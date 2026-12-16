@@ -1,8 +1,8 @@
-﻿// features/auth/service.js
+// features/auth/service.js
 // Fluxos de autenticaÃ§Ã£o (orquestra repositÃ³rios e emite eventos/stores)
 import { auth, authReady } from '@data/firebase/client.js';
 import {
-  signInWithPopup,
+  signInWithPopup, signInWithRedirect, getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signOut
@@ -50,7 +50,7 @@ export async function loginWithGoogle() {
   try {
     authStore.setState({ loading: true, error: null });
     const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
+    let result; try { result = await signInWithPopup(auth, provider); } catch(e) { if (String(e.code||"").includes("popup") || String(e.code||"").includes("cancelled")) { await signInWithRedirect(auth, provider); return null; } throw e; }
 
     // Salvar perfil do usuÃ¡rio
     try {
