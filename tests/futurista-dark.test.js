@@ -19,6 +19,6 @@ describe('redesign futurista dark', () => {
     expect(html).toContain('content="#040b1a"');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v5.7.0-20261216-tema-automatico');
+    expect(sw).toContain('v5.8.0-20261216-escuro-corrigido');
   });
 });

@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v5.7.0-20261216-tema-automatico');
+    expect(sw).toContain('v5.8.0-20261216-escuro-corrigido');
   });
 });

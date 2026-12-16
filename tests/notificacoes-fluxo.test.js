@@ -42,7 +42,7 @@ describe('fluxo de notificações entre membros', () => {
     expect(css).toContain('NOTIFICACOES COMPACTO');
     expect(css).toContain('grid-template-columns:repeat(4');
     const sw = read('public/service-worker.js');
-    expect(sw).toContain('tema-automatico');
+    expect(sw).toContain('escuro-corrigido');
     const svc = read('src/features/transactions/service.js');
     expect(svc).toContain('sendTransactionNotification');
     expect(svc).toContain('sendTransactionUpdatedNotification');
