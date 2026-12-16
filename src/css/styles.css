@@ -5871,3 +5871,30 @@ body{height:var(--app-height,100dvh)!important;max-height:var(--app-height,100dv
 #bottom-nav.bottom-nav-container{order:999!important;flex:0 0 calc(64px + env(safe-area-inset-bottom,0px))!important;
   min-height:calc(64px + env(safe-area-inset-bottom,0px))!important}
 body.app-authenticated #bottom-nav.bottom-nav-container{display:block!important;visibility:visible!important;opacity:1!important}
+
+/* ============================================================
+   RESPIRO FINAL (print Categorias 13:43) — último item acima
+   do menu + FAB em todas as telas roláveis.
+   Causa: o respiro crítico de 176px era sobrescrito pela
+   camada app-shell (104px), menor que menu (64px) + FAB.
+   Correção: espaçador real ::after no fim da rolagem (o
+   padding inferior de container rolável é ignorado/clipado
+   em alguns Safari), com folga acima do topo do FAB.
+   ============================================================ */
+:root{--st-scroll-end-clearance:calc(208px + env(safe-area-inset-bottom,0px))}
+#app-content,.content-area,main{
+  padding-bottom:24px!important;
+  scroll-padding-bottom:var(--st-scroll-end-clearance)!important}
+#app-content::after,.content-area::after,main::after{
+  content:""!important;display:block!important;
+  height:var(--st-scroll-end-clearance)!important;
+  flex:0 0 auto!important;pointer-events:none!important}
+/* Roladores internos (listas em modal/categoria) e modais:
+   respiro próprio para o último item não encostar na borda. */
+#app-content .overflow-y-auto,#app-content .overflow-auto,
+.modal-content,.modal>div,.voice-content,.drawer{
+  scroll-padding-bottom:32px!important}
+#app-content .overflow-y-auto,#app-content .overflow-auto{
+  padding-bottom:32px!important}
+.modal-content,.modal>div,.voice-content,.drawer{
+  padding-bottom:max(32px,env(safe-area-inset-bottom,0px))!important}

@@ -74,7 +74,8 @@
     #static-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;color:#334155;text-decoration:none;font-size:10px;font-weight:650;line-height:1.1;border-radius:12px;-webkit-tap-highlight-color:transparent}
     #static-bottom-nav a span:first-child{font-size:20px;line-height:1}
     #static-bottom-nav a.active{background:#e3edff;color:#0b2a5b}
-    #app-content{padding-bottom:176px!important}
+    #app-content{padding-bottom:24px!important;scroll-padding-bottom:calc(208px + env(safe-area-inset-bottom,0px))}
+    #app-content::after{content:"";display:block;height:calc(208px + env(safe-area-inset-bottom,0px));flex:0 0 auto;pointer-events:none}
     #fab-container{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
   </style>
   <!-- App Principal -->
