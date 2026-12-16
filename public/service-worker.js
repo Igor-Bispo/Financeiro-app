@@ -1,7 +1,7 @@
 // Service Worker avançado para PWA (produção)
 // Versão do Service Worker - atualize sempre que modificar este arquivo
 // 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v6.4.0-20261216-login-redirect-embutido';
+const VERSION = 'v6.5.0-20261216-login-headers-sw';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
@@ -146,11 +146,20 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // NUNCA interceptar login/Google/Firebase Auth: cross-origin
+  // (apis.google.com/js, accounts.google.com, identitytoolkit,
+  // securetoken) e o namespace reservado /__/auth/** vão direto
+  // para a rede, sem passar pelo cache. Antes, isStaticAsset era
+  // testado primeiro e /js/ casava com apis.google.com/js/api.js,
+  // que o SW buscava/cacheava por conta própria — o iframe do
+  // Firebase Auth quebrava com auth/internal-error até no Safari.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/__/') || isNetworkOnly(url)) {
+    return;
+  }
+
   // Estratégia para diferentes tipos de recursos
   if (isStaticAsset(url.pathname)) {
     e.respondWith(cacheFirst(request));
-  } else if (isNetworkOnly(url)) {
-    e.respondWith(networkOnly(request));
   } else if (isStaleWhileRevalidate(url.pathname)) {
     e.respondWith(staleWhileRevalidate(request));
   } else {

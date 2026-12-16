@@ -2,7 +2,7 @@
 // Inicialização central do Firebase (env ou fallback)
 
 import { initializeApp } from 'firebase/app';
-import { initializeAuth, getAuth, browserLocalPersistence, browserPopupRedirectResolver } from 'firebase/auth';
+import { initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics } from 'firebase/analytics';
 
@@ -36,13 +36,14 @@ const app = initializeApp(firebaseConfig);
 try {
   console.info('[Firebase] Connected project:', firebaseConfig.projectId);
 } catch {}
-// Persistência local e resolvedor popup/redirect já na inicialização.
+// Persistência padrão do Firebase (IndexedDB com fallback localStorage)
+// e resolvedor popup/redirect já na inicialização.
 // Antes era getAuth() + setPersistence() depois, com listeners e login
 // correndo contra a troca de persistência no iPhone (loop de login).
 let auth;
 try {
   auth = initializeAuth(app, {
-    persistence: browserLocalPersistence,
+    persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     popupRedirectResolver: browserPopupRedirectResolver,
   });
 } catch {

@@ -97,7 +97,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.4.0-20261216-login-redirect-embutido');
+    expect(sw).toContain('v6.5.0-20261216-login-headers-sw');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {
@@ -114,14 +114,36 @@ describe('login Google confiável no iPhone', () => {
     expect(client).not.toContain("|| 'controle-financeiro-b98ec.firebaseapp.com'");
   });
 
-  it('regra /__/auth/** vem antes de ** e sem DENY (iframe do Auth)', () => {
+  it('regra /__/auth/** vem DEPOIS de ** e vence o DENY (iframe do Auth)', () => {
+    // No Firebase Hosting, para o mesmo header a ÚLTIMA regra que casa
+    // vence. Com /__/auth/** primeiro, a regra ** (DENY + frame-ancestors
+    // 'none') sobrescrevia e bloqueava o iframe do Auth em todo navegador.
     const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
     const headers = cfg.hosting.headers;
-    expect(headers[0].source).toBe('/__/auth/**');
-    const authHeaders = JSON.stringify(headers[0].headers);
+    const authIdx = headers.findIndex((h) => h.source === '/__/auth/**');
+    const allIdx = headers.findIndex((h) => h.source === '**');
+    expect(authIdx).toBeGreaterThan(allIdx);
+    expect(authIdx).toBe(headers.length - 1);
+    const authHeaders = JSON.stringify(headers[authIdx].headers);
     expect(authHeaders).toContain('frame-ancestors');
+    expect(authHeaders).toContain('SAMEORIGIN');
     expect(authHeaders).not.toContain('DENY');
     expect(authHeaders).not.toContain("'none'");
+    const csp = headers[allIdx].headers.find((h) => h.key === 'Content-Security-Policy').value;
+    expect(csp).toContain('https://identitytoolkit.googleapis.com');
+    expect(csp).toContain('https://securetoken.googleapis.com');
+    expect(csp).toContain('https://oauth2.googleapis.com');
+    expect(csp).toContain('frame-src');
+    expect(csp).toContain('https://accounts.google.com');
+  });
+
+  it('service worker não intercepta login/Google/Auth', () => {
+    expect(sw).toContain("url.origin !== self.location.origin");
+    expect(sw).toContain("url.pathname.startsWith('/__/')");
+    const bypass = sw.indexOf("url.origin !== self.location.origin");
+    const staticCheck = sw.indexOf('isStaticAsset(url.pathname)');
+    expect(bypass).toBeGreaterThan(-1);
+    expect(bypass).toBeLessThan(staticCheck);
   });
 
   it('getRedirectResult é chamado uma única vez por carregamento', async () => {
@@ -145,6 +167,7 @@ describe('login Google confiável no iPhone', () => {
     const client = fs.readFileSync('src/data/firebase/client.js', 'utf8');
     expect(client).toContain('initializeAuth');
     expect(client).toContain('browserPopupRedirectResolver');
+    expect(client).toContain('indexedDBLocalPersistence');
     expect(client).not.toContain('setPersistence(auth');
     expect(authService).toContain('await processRedirectLogin()');
     const service = fs.readFileSync('src/features/auth/service.js', 'utf8');

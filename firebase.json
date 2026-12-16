@@ -8,19 +8,6 @@
     ],
     "headers": [
       {
-        "source": "/__/auth/**",
-        "headers": [
-          {
-            "key": "Content-Security-Policy",
-            "value": "frame-ancestors 'self' https://controle-financeiro-b98ec.web.app https://controle-financeiro-b98ec.firebaseapp.com"
-          },
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
         "source": "**",
         "headers": [
           {
@@ -45,7 +32,7 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://apis.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://controle-financeiro-b98ec.web.app https://controle-financeiro-b98ec.firebaseapp.com https://accounts.google.com https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.google-analytics.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src 'self' https://accounts.google.com https://apis.google.com https://controle-financeiro-b98ec.web.app https://controle-financeiro-b98ec.firebaseapp.com; frame-ancestors 'none'; base-uri 'self'"
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://apis.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://controle-financeiro-b98ec.web.app https://controle-financeiro-b98ec.firebaseapp.com https://accounts.google.com https://firestore.googleapis.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.google-analytics.com https://oauth2.googleapis.com https://www.google.com https://firebaseinstallations.googleapis.com wss://firestore.googleapis.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src 'self' https://accounts.google.com https://apis.google.com https://controle-financeiro-b98ec.web.app https://controle-financeiro-b98ec.firebaseapp.com; frame-ancestors 'none'; base-uri 'self'"
           }
         ]
       },
@@ -97,6 +84,23 @@
       {
         "source": "/index.html",
         "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/__/auth/**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors 'self' https://controle-financeiro-b98ec.web.app https://controle-financeiro-b98ec.firebaseapp.com"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          },
           {
             "key": "Cache-Control",
             "value": "no-cache"
