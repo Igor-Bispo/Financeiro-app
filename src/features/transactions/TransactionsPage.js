@@ -6,6 +6,9 @@ import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { setupTransactionButtons } from '../config/ConfigService.js';
 import perf from '@core/telemetry/perf.js';
 import { renderFAB } from '../ui/UIService.js';
+// Valores em R$ com vírgula e milhar (pt-BR)
+export function fmtBRL(v){const n=parseFloat(v)||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
 
 // Fallback seguro para pesquisa de transações (usa global se existir)
 function setupTransactionSearch() {
@@ -136,7 +139,7 @@ export async function render(container) {
       <div class="flex justify-between items-center mb-6">
         <h3 class="text-lg font-bold text-gray-900 dark:text-white">📋 Lista de Transações</h3>
   <button onclick="window.showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">
-          âž• Nova Transação
+          ➕ Nova Transação
         </button>
       </div>
       
@@ -267,7 +270,7 @@ export function renderTransactions() {
                 </div>
                 <div class="text-right">
                   <div class="text-2xl md:text-3xl font-bold ${saldo >= 0 ? 'text-green-200' : 'text-red-200'}">
-                    R$ ${saldo.toFixed(2)}
+                    R$ ${fmtBRL(saldo)}
                   </div>
                   <p class="text-xs opacity-90">${saldo >= 0 ? '✓ Saldo Positivo' : '⚠️ Saldo Negativo'}</p>
                 </div>
@@ -277,13 +280,13 @@ export function renderTransactions() {
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">💚</div>
-                  <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ${receitas.toFixed(2)}</div>
+                  <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ${fmtBRL(receitas)}</div>
                   <div class="text-sm opacity-90">Receitas</div>
                 </div>
                 
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">💸</div>
-                  <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ${despesas.toFixed(2)}</div>
+                  <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ${fmtBRL(despesas)}</div>
                   <div class="text-sm opacity-90">Despesas</div>
                 </div>
                 
@@ -310,7 +313,7 @@ export function renderTransactions() {
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Transações</h3>
                   <div class="flex gap-2">
                     <button id="add-transaction-btn" class="u-btn u-btn--primary mobile-btn">
-                      âž• Nova Transação
+                      ➕ Nova Transação
             </button>
                     <button id="voice-btn" class="u-btn u-btn--outline mobile-btn">
                       🎤 Voz
@@ -585,16 +588,16 @@ export function renderAllTransactions() {
     const despesasMes = transacoesMes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
     const saldoMes = receitasMes - despesasMes;
     return `
-  <div id="month-${mesAno}" class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-6" data-mes="${mesAno}" data-loaded="0">
-        <div class="bg-gradient-to-r from-green-50 to-teal-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
+  <div id="month-${mesAno}" class="u-card tx-month-card" data-mes="${mesAno}" data-loaded="0">
+        <div class="tx-month-head">
           <div class="flex justify-between items-center">
             <div>
-              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">${nomeMes} ${ano}</h3>
+              <h3 class="tx-month-title">${nomeMes} ${ano}</h3>
               <p class="text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
             </div>
             <div class="text-right">
-              <div class="text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${saldoMes.toFixed(2)}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">+R$ ${receitasMes.toFixed(2)} • -R$ ${despesasMes.toFixed(2)}</div>
+              <div class="text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${fmtBRL(saldoMes)}</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">+R$ ${fmtBRL(receitasMes)} • -R$ ${fmtBRL(despesasMes)}</div>
             </div>
           </div>
         </div>
@@ -649,11 +652,11 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
   const isMesSelecionado = (parseInt(ano) === parseInt(selYear) && parseInt(mes) === parseInt(selMonth));
 
   return `
-  <div id="month-${mesAno}" class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-6" data-mes="${mesAno}" data-loaded="1">
-      <div class="bg-gradient-to-r from-green-50 to-teal-50 dark:from-gray-800 dark:to-gray-800 p-3 sm:p-4 border-b border-gray-200 dark:border-gray-700">
+  <div id="month-${mesAno}" class="u-card tx-month-card" data-mes="${mesAno}" data-loaded="1">
+      <div class="tx-month-head">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
           <div class="order-2 sm:order-1">
-            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">${nomeMes} ${ano} ${isMesAtual ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Mês atual</span>' : ''} ${!isMesAtual && isMesSelecionado ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Mês selecionado</span>' : ''}</h3>
+            <h3 class="tx-month-title">${nomeMes} ${ano} ${isMesAtual ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Mês atual</span>' : ''} ${!isMesAtual && isMesSelecionado ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Mês selecionado</span>' : ''}</h3>
             <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
             <div class="mt-1 flex items-center gap-2 text-[11px] sm:text-xs text-gray-600 dark:text-gray-400">
               <button class="hover:underline" onclick="window.expandAllDays && window.expandAllDays('${mesAno}')">Expandir todos</button>
@@ -662,12 +665,12 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
             </div>
           </div>
           <div class="order-1 sm:order-2 sm:text-right">
-            <div class="text-base sm:text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${saldoMes.toFixed(2)}</div>
-            <div class="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">+R$ ${receitasMes.toFixed(2)} • -R$ ${despesasMes.toFixed(2)}</div>
+            <div class="text-base sm:text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${fmtBRL(saldoMes)}</div>
+            <div class="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">+R$ ${fmtBRL(receitasMes)} • -R$ ${fmtBRL(despesasMes)}</div>
           </div>
         </div>
       </div>
-      <div class="p-3 sm:p-4">
+      <div class="tx-month-body">
         ${transacoesMes.length === 0 ? `
           <div class="text-center py-8">
             <div class="text-5xl mb-3">🔍</div>
@@ -763,7 +766,7 @@ function renderDayGroupHTML(key, entries, ano, mes) {
       label = localDay.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
     }
     const collapsed = isDayCollapsed(key);
-    const chevron = collapsed ? 'â–¸' : 'â–¾';
+    const chevron = collapsed ? '▸' : '▾';
     return `
       <div class="tx-day-group">
         <div class="tx-day-header tx-day-header--clickable" data-day-key="${key}" onclick="window.toggleDayGroup && window.toggleDayGroup('${key}')">
@@ -771,11 +774,11 @@ function renderDayGroupHTML(key, entries, ano, mes) {
           ${label}
         </div>
         <div class="tx-day-summary">
-          <span class="text-green-600">+R$ ${receitas.toFixed(2)}</span>
+          <span class="tx-pos">+R$ ${fmtBRL(receitas)}</span>
           <span class="text-gray-400">•</span>
-          <span class="text-red-600">-R$ ${despesas.toFixed(2)}</span>
+          <span class="tx-neg">-R$ ${fmtBRL(despesas)}</span>
           <span class="text-gray-400">•</span>
-          <span class="${saldo >= 0 ? 'text-green-700' : 'text-red-700'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${Math.abs(saldo).toFixed(2)}</span>
+          <span class="${saldo >= 0 ? 'tx-pos' : 'tx-neg'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${fmtBRL(Math.abs(saldo))}</span>
         </div>
         <div class="tx-day-items space-y-2 sm:space-y-3" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'block'}">${items}</div>
       </div>
@@ -945,7 +948,7 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
 
         // Estado de colapso por dia
         const collapsed = isDayCollapsed(key);
-        const chevron = collapsed ? 'â–¸' : 'â–¾';
+        const chevron = collapsed ? '▸' : '▾';
 
         return `
           <div class="tx-day-group">
@@ -954,11 +957,11 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
               ${label}
             </div>
             <div class="tx-day-summary">
-              <span class="text-green-600">+R$ ${receitas.toFixed(2)}</span>
+              <span class="tx-pos">+R$ ${fmtBRL(receitas)}</span>
               <span class="text-gray-400">•</span>
-              <span class="text-red-600">-R$ ${despesas.toFixed(2)}</span>
+              <span class="tx-neg">-R$ ${fmtBRL(despesas)}</span>
               <span class="text-gray-400">•</span>
-              <span class="${saldo >= 0 ? 'text-green-700' : 'text-red-700'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${Math.abs(saldo).toFixed(2)}</span>
+              <span class="${saldo >= 0 ? 'tx-pos' : 'tx-neg'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${fmtBRL(Math.abs(saldo))}</span>
             </div>
             <div class="tx-day-items space-y-2 sm:space-y-3" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'block'}">${items}</div>
           </div>
@@ -1030,26 +1033,17 @@ export function renderTransactionItemHTML(t, ano, mes) {
   }
 
   return `
-    <div class="list-item p-3 sm:p-4 bg-gray-50 dark:bg-gray-800 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 group ${isReceita ? 'border-l-4 border-green-500' : 'border-l-4 border-red-500'}">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3 flex-1 min-w-0">
-          <div class="flex flex-col items-center">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base sm:text-lg ${isReceita ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">${isReceita ? '💰' : '💸'}</div>
-            <div class="w-3 h-3 rounded-full mt-1" style="background-color: ${categoria?.cor || '#6B7280'}"></div>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="list-item-title font-medium text-gray-900 dark:text-gray-100 truncate">${t.descricao}</p>
-          </div>
-        </div>
-        <div class="text-right mt-0.5 sm:mt-0">
-          <span class="font-bold text-base sm:text-lg ${isReceita ? 'text-green-600' : 'text-red-600'}">${isReceita ? '+' : '-'}R$ ${parseFloat(t.valor).toFixed(2)}</span>
-        </div>
+    <div class="list-item tx-item ${isReceita ? 'tx-item--pos' : 'tx-item--neg'}">
+      <div class="tx-item-icon" aria-hidden="true">${isReceita ? '💰' : '💸'}</div>
+      <div class="tx-item-main">
+        <p class="list-item-title tx-item-title">${t.descricao}</p>
+        <p class="list-item-subtitle tx-item-sub">${categoria?.nome || 'Sem categoria'} • ${dataFormatada}${parcelaInfo}</p>
       </div>
-      <div class="mt-2 flex items-center justify-between gap-3">
-        <p class="list-item-subtitle text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">${categoria?.nome || 'Sem categoria'} • ${dataFormatada}${parcelaInfo}</p>
-        <div class="opacity-80 sm:opacity-60 group-hover:opacity-100 flex gap-1">
-          <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900 transition-all duration-200" title="Editar transação">✏️</button>
-          <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-200" title="Excluir transação">🗑️</button>
+      <div class="tx-item-side">
+        <span class="tx-item-value ${isReceita ? 'tx-pos' : 'tx-neg'}">${isReceita ? '+' : '-'}R$ ${fmtBRL(t.valor)}</span>
+        <div class="tx-item-actions">
+          <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="tx-action" title="Editar transação" aria-label="Editar transação">✏️</button>
+          <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="tx-action tx-action--danger" title="Excluir transação" aria-label="Excluir transação">🗑️</button>
         </div>
       </div>
     </div>
@@ -1112,8 +1106,8 @@ export function renderFilteredTransactions(filteredTransactions) {
           </div>
         </div>
         <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-          <span class="text-sm sm:text-base font-bold ${isReceita ? 'text-green-600' : 'text-red-600'}">
-            ${isReceita ? '+' : '-'}R$ ${parseFloat(t.valor).toFixed(2)}
+          <span class="tx-item-value ${isReceita ? 'tx-pos' : 'tx-neg'}">
+            ${isReceita ? '+' : '-'}R$ ${fmtBRL(parseFloat(t.valor))}
           </span>
           <div class="flex gap-1">
             <button onclick="window.editTransaction('${t.id}')" class="u-btn u-btn--outline mobile-btn" title="Editar transação">
@@ -1171,7 +1165,7 @@ export function toggleDayGroup(key) {
   if (items) {
     const nowCollapsed = items.style.display !== 'none' ? true : false;
     items.style.display = nowCollapsed ? 'none' : 'block';
-    if (chev) chev.textContent = nowCollapsed ? 'â–¸' : 'â–¾';
+    if (chev) chev.textContent = nowCollapsed ? '▸' : '▾';
     // Persistir estado
     if (nowCollapsed) set.add(key); else set.delete(key);
     saveCollapsedDays(set);
@@ -1195,7 +1189,7 @@ export function expandAllDays(mesAno) {
       if (key) set.delete(key);
     });
     // Atualizar chevrons
-    document.querySelectorAll(`#month-${mesAno} .tx-day-chevron`).forEach(ch => ch.textContent = 'â–¾');
+    document.querySelectorAll(`#month-${mesAno} .tx-day-chevron`).forEach(ch => ch.textContent = '▾');
     saveCollapsedDays(set);
   } catch {}
 }
@@ -1217,7 +1211,7 @@ export function collapseAllDays(mesAno) {
       if (key) set.add(key);
     });
     // Atualizar chevrons
-    document.querySelectorAll(`#month-${mesAno} .tx-day-chevron`).forEach(ch => ch.textContent = 'â–¸');
+    document.querySelectorAll(`#month-${mesAno} .tx-day-chevron`).forEach(ch => ch.textContent = '▸');
     saveCollapsedDays(set);
   } catch {}
 }
