@@ -79,3 +79,4 @@ export async function renderAnalytics(container) {
   renderTelemetrySection(holder, {});
   return root;
 }
+export const AnalyticsPage={render:async()=>{const el=document.createElement('div');await renderAnalytics(el);return el;}};
