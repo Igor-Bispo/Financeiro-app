@@ -22,5 +22,5 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v5.4.0-20261216-categorias-compacto'); });
+  it('cache novo', () => { expect(sw).toContain('v5.7.0-20261216-tema-automatico'); });
 });

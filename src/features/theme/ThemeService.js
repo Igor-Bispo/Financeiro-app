@@ -1,175 +1,147 @@
 // features/theme/ThemeService.js
+// Tema automático seguindo o celular (prefers-color-scheme), com
+// escolha manual em Configurações: Automático (padrão) / Claro / Escuro.
+// A preferência fica salva no aparelho; no Automático, o app troca
+// sozinho quando o celular troca, sem recarregar.
 import { eventBus } from '@core/events/eventBus.js';
 
-// Função para configurar toggle de tema
-export function setupThemeToggle() {
-  console.log('🎨 Configurando toggle de tema...');
+export const THEME_PREFERENCE_KEY = 'theme-preference';
+const VALID = new Set(['auto', 'light', 'dark']);
+const THEME_COLORS = { light: '#eef4fb', dark: '#040b1a' };
 
-  const button = document.getElementById('theme-toggle-btn');
-  if (!button) {
-    // Não há botão global; OK fora da aba Configurações
-    applyCurrentTheme();
-    return;
-  }
+let mediaQuery = null;
+let listening = false;
 
-  // Marcar como configurado para evitar duplicação
-  if (window.__themeToggleWired) {
-    console.log('⏭️ Toggle de tema já configurado');
-    return;
-  }
-
-  window.__themeToggleWired = true;
-
-  // Configurar evento de clique
-  button.addEventListener('click', () => {
-    console.log('🎨 Toggle de tema clicado');
-    toggleTheme();
-  });
-
-  // Aplicar tema inicial
-  applyCurrentTheme();
-
-  console.log('✅ Toggle de tema configurado');
-}
-
-// Função para alternar tema
-export function toggleTheme() {
+function systemPrefersDark() {
   try {
-    const currentTheme = localStorage.getItem('theme') || 'light';
-    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-
-    console.log('🎨 Alternando tema:', { de: currentTheme, para: newTheme });
-
-    // Salvar no localStorage
-    localStorage.setItem('theme', newTheme);
-
-    // Aplicar tema
-    applyTheme(newTheme);
-
-    // Emitir evento
-    eventBus.emit('theme:changed', newTheme);
-
-    // Atualizar ícone do botão
-    updateThemeButtonIcon(newTheme);
-
-    console.log('✅ Tema alterado para:', newTheme);
-
-  } catch (error) {
-    console.error('❌ Erro ao alternar tema:', error);
-  }
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch { return false; }
 }
 
-// Função para aplicar tema
+export function getThemePreference() {
+  try {
+    const saved = localStorage.getItem(THEME_PREFERENCE_KEY);
+    return VALID.has(saved) ? saved : 'auto';
+  } catch { return 'auto'; }
+}
+
+export function resolveTheme(preference = getThemePreference()) {
+  if (preference === 'light' || preference === 'dark') return preference;
+  return systemPrefersDark() ? 'dark' : 'light';
+}
+
+export function getResolvedTheme() {
+  return resolveTheme();
+}
+
+// Compatibilidade: código antigo pergunta o tema atual (resolvido).
+export function getCurrentTheme() {
+  return getResolvedTheme();
+}
+
 export function applyTheme(theme) {
+  const resolved = theme === 'dark' ? 'dark' : 'light';
   try {
     const root = document.documentElement;
-
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.classList.remove('light');
-    } else {
-      root.classList.add('light');
-      root.classList.remove('dark');
+    root.dataset.theme = resolved;
+    root.dataset.themePreference = getThemePreference();
+    root.classList.toggle('dark', resolved === 'dark');
+    root.classList.toggle('light', resolved === 'light');
+    root.style.colorScheme = resolved;
+    if (document.body) {
+      document.body.classList.remove('theme-light', 'theme-dark');
+      document.body.classList.add(`theme-${resolved}`);
     }
-
-    // Aplicar classes CSS específicas
-    document.body.className = document.body.className
-      .replace(/theme-\w+/g, '')
-      .trim();
-    document.body.classList.add(`theme-${theme}`);
-
-    console.log('✅ Tema aplicado:', theme);
-
-  } catch (error) {
-    console.error('❌ Erro ao aplicar tema:', error);
-  }
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      if (!meta.hasAttribute('media')) meta.setAttribute('content', THEME_COLORS[resolved]);
+    });
+    try { localStorage.setItem('theme', resolved); } catch {}
+  } catch {}
+  return resolved;
 }
 
-// Função para aplicar tema atual
 export function applyCurrentTheme() {
-  try {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    applyTheme(savedTheme);
-    updateThemeButtonIcon(savedTheme);
-
-    console.log('✅ Tema atual aplicado:', savedTheme);
-
-  } catch (error) {
-    console.error('❌ Erro ao aplicar tema atual:', error);
-  }
+  return applyTheme(resolveTheme());
 }
 
-// Função para atualizar ícone do botão
+export function setThemePreference(preference) {
+  const pref = VALID.has(preference) ? preference : 'auto';
+  try { localStorage.setItem(THEME_PREFERENCE_KEY, pref); } catch {}
+  const resolved = applyTheme(resolveTheme(pref));
+  try { eventBus.emit('theme:changed', resolved); } catch {}
+  try { window.dispatchEvent(new CustomEvent('theme:changed', { detail: { preference: pref, theme: resolved } })); } catch {}
+  updateThemeButtonIcon(resolved);
+  return resolved;
+}
+
+// Botão antigo de alternar: vira escolha manual oposta ao tema atual.
+export function toggleTheme() {
+  return setThemePreference(getResolvedTheme() === 'dark' ? 'light' : 'dark');
+}
+
+function onSystemChange() {
+  if (getThemePreference() !== 'auto') return;
+  const resolved = applyCurrentTheme();
+  try { eventBus.emit('theme:changed', resolved); } catch {}
+  try { window.dispatchEvent(new CustomEvent('theme:changed', { detail: { preference: 'auto', theme: resolved } })); } catch {}
+  updateThemeButtonIcon(resolved);
+}
+
+export function watchSystemTheme() {
+  if (listening) return;
+  try {
+    mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onSystemChange);
+    else if (mediaQuery.addListener) mediaQuery.addListener(onSystemChange);
+    window.addEventListener('storage', (e) => {
+      if (e.key === THEME_PREFERENCE_KEY) applyCurrentTheme();
+    });
+    listening = true;
+  } catch {}
+}
+
+export function setupThemeToggle() {
+  watchSystemTheme();
+  applyCurrentTheme();
+  const button = document.getElementById('theme-toggle-btn');
+  if (!button || window.__themeToggleWired) return;
+  window.__themeToggleWired = true;
+  button.addEventListener('click', () => toggleTheme());
+  updateThemeButtonIcon(getResolvedTheme());
+}
+
 function updateThemeButtonIcon(theme) {
   try {
     const button = document.getElementById('theme-toggle-btn');
-    if (!button) return;
-
-    const icon = button.querySelector('.theme-icon');
-    if (icon) {
-      icon.textContent = theme === 'dark' ? '☀️' : '🌙';
-      icon.setAttribute('title', theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
-    }
-
-  } catch (error) {
-    console.error('❌ Erro ao atualizar ícone do tema:', error);
-  }
+    const icon = button?.querySelector('.theme-icon');
+    if (!icon) return;
+    icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+    icon.setAttribute('title', theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
+  } catch {}
 }
 
-// Função para aplicar modo compacto
 export function applyCompactMode() {
   try {
     const isCompact = localStorage.getItem('compactMode') === 'true';
-
-    if (isCompact) {
-      document.body.classList.add('compact-mode');
-      console.log('✅ Modo compacto aplicado');
-    } else {
-      document.body.classList.remove('compact-mode');
-      console.log('✅ Modo normal aplicado');
-    }
-
-  } catch (error) {
-    console.error('❌ Erro ao aplicar modo compacto:', error);
-  }
+    document.body?.classList.toggle('compact-mode', isCompact);
+  } catch {}
 }
 
-// Função para alternar modo compacto
 export function toggleCompactMode() {
   try {
-    const currentMode = localStorage.getItem('compactMode') === 'true';
-    const newMode = !currentMode;
-
-    localStorage.setItem('compactMode', newMode.toString());
+    const next = localStorage.getItem('compactMode') !== 'true';
+    localStorage.setItem('compactMode', String(next));
     applyCompactMode();
-
-    // Emitir evento
-    eventBus.emit('compactMode:changed', newMode);
-
-    console.log('✅ Modo compacto alterado para:', newMode);
-
-  } catch (error) {
-    console.error('❌ Erro ao alternar modo compacto:', error);
-  }
+    eventBus.emit('compactMode:changed', next);
+  } catch {}
 }
 
-// Função para obter tema atual
-export function getCurrentTheme() {
-  return localStorage.getItem('theme') || 'light';
-}
-
-// Função para obter modo compacto atual
 export function getCurrentCompactMode() {
-  return localStorage.getItem('compactMode') === 'true';
+  try { return localStorage.getItem('compactMode') === 'true'; } catch { return false; }
 }
 
-// Função para aplicar configurações de tema
 export function applyThemeSettings() {
-  try {
-    applyCurrentTheme();
-    applyCompactMode();
-    console.log('✅ Configurações de tema aplicadas');
-  } catch (error) {
-    console.error('❌ Erro ao aplicar configurações de tema:', error);
-  }
+  watchSystemTheme();
+  applyCurrentTheme();
+  applyCompactMode();
 }

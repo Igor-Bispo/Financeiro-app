@@ -6531,3 +6531,253 @@ button,a,.card,.u-card,.list-item{transition:transform .1s ease!important}
 .notifications-page .notif-card>div{padding:8px 10px!important}
 .notifications-page .notif-card .space-y-3>:not([hidden])~:not([hidden]){margin-top:4px!important}
 .notifications-page .notif-card .mt-3{margin-top:6px!important;padding:7px 9px!important}
+
+/* ============================================================
+   TEMA AUTOMÁTICO CLARO/ESCURO — 2026-12-16
+   Igor Bispo: o app acompanha o celular (claro de dia, escuro
+   à noite). Escuro = camada futurista acima; claro = esta
+   camada, mesmo padrão compacto, azul-marinho Servotech/verde,
+   contraste alto. Alterna por html[data-theme] sem recarregar.
+   ============================================================ */
+/* Escolha de tema em Configurações (vale nos dois temas) */
+.theme-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.theme-choice button{min-height:44px;border-radius:11px;font-size:14px;font-weight:700}
+.theme-choice button.theme-choice--active{background:linear-gradient(120deg,#0b5cff,#00a86b)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(11,92,255,.35)!important}
+#theme-status{font-size:13px;font-weight:600}
+
+html[data-theme="light"]{
+  --st-bg:#eef4fb;--st-surface:rgba(255,255,255,.96);--st-surface-2:#eaf2fd;
+  --st-text:#0a2144;--st-muted:#3d5a80;--st-border:rgba(11,92,255,.28);
+  --st-navy:#07182e;--st-navy-2:#0a2a52;--st-blue:#0b5cff;--st-neon:#00a86b;
+  --st-green:#00875a;--st-red:#d92d20;--st-red-soft:rgba(217,45,32,.10);
+  --st-blue-soft:rgba(11,92,255,.10);
+  --st-shadow:0 10px 26px rgba(7,24,46,.12),0 0 0 1px rgba(11,92,255,.06);
+  color-scheme:light;
+}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(560px 380px at 85% -60px,rgba(0,168,107,.16),transparent 62%),
+    radial-gradient(640px 460px at -120px 12%,rgba(11,92,255,.16),transparent 64%),
+    linear-gradient(180deg,#e8f1fd 0,#f4f8fd 42%,#eef4fb 100%)!important;
+  color:#0a2144!important;
+}
+html[data-theme="light"] .app-container,html[data-theme="light"] #app-content,
+html[data-theme="light"] .content-area,html[data-theme="light"] main{background:transparent!important;color:#0a2144!important}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4{color:#07182e!important}
+html[data-theme="light"] #app-content p,html[data-theme="light"] #app-content span,html[data-theme="light"] #app-content label,
+html[data-theme="light"] #app-content li,html[data-theme="light"] #app-content td,html[data-theme="light"] #app-content th,
+html[data-theme="light"] #app-content small{color:#16345e}
+html[data-theme="light"] #app-content h1,html[data-theme="light"] #app-content h2,html[data-theme="light"] #app-content h3,
+html[data-theme="light"] #app-content h4,html[data-theme="light"] #app-content strong,html[data-theme="light"] #app-content b{color:#07182e}
+html[data-theme="light"] .text-gray-900,html[data-theme="light"] .text-gray-800,html[data-theme="light"] .text-gray-700,
+html[data-theme="light"] .text-slate-900,html[data-theme="light"] .text-slate-800,
+html[data-theme="light"] #app-content .text-gray-300,html[data-theme="light"] #app-content .text-gray-400,
+html[data-theme="light"] #app-content .text-gray-500,html[data-theme="light"] #app-content .text-gray-600,
+html[data-theme="light"] #app-content .text-gray-700,html[data-theme="light"] #app-content .text-gray-800,
+html[data-theme="light"] #app-content .text-gray-900,html[data-theme="light"] #app-content .text-slate-400,
+html[data-theme="light"] #app-content .text-slate-500,html[data-theme="light"] #app-content .text-slate-600,
+html[data-theme="light"] #app-content .text-slate-700{color:#16345e!important}
+html[data-theme="light"] .text-gray-600,html[data-theme="light"] .text-gray-500,html[data-theme="light"] .text-gray-400,
+html[data-theme="light"] .text-slate-600,html[data-theme="light"] .text-slate-500{color:#3d5a80!important}
+html[data-theme="light"] .dark\:text-white,html[data-theme="light"] .dark\:text-gray-100,html[data-theme="light"] .dark\:text-gray-200,
+html[data-theme="light"] #app-content .dark\:text-gray-100,html[data-theme="light"] #app-content .dark\:text-white{color:#07182e!important}
+html[data-theme="light"] .dark\:text-gray-300,html[data-theme="light"] .dark\:text-gray-400,html[data-theme="light"] .dark\:text-gray-500,
+html[data-theme="light"] #app-content .dark\:text-gray-300,html[data-theme="light"] #app-content .dark\:text-gray-400,
+html[data-theme="light"] #app-content .dark\:text-gray-500{color:#3d5a80!important}
+html[data-theme="light"] .text-blue-500,html[data-theme="light"] .text-blue-600,html[data-theme="light"] .text-blue-700,
+html[data-theme="light"] #app-content .text-blue-500,html[data-theme="light"] #app-content .text-blue-600,
+html[data-theme="light"] #app-content .text-blue-700{color:#0b4fd6!important}
+html[data-theme="light"] .text-green-500,html[data-theme="light"] .text-green-600,html[data-theme="light"] .text-emerald-600,
+html[data-theme="light"] .text-emerald-700,html[data-theme="light"] #app-content .text-green-600,
+html[data-theme="light"] #app-content .text-green-700,html[data-theme="light"] .analytics-pos,
+html[data-theme="light"] .tx-pos{color:#00875a!important}
+html[data-theme="light"] .text-red-500,html[data-theme="light"] .text-red-600,html[data-theme="light"] .text-red-700,
+html[data-theme="light"] #app-content .text-red-500,html[data-theme="light"] #app-content .text-red-600,
+html[data-theme="light"] #app-content .text-red-700,html[data-theme="light"] .analytics-neg,
+html[data-theme="light"] .tx-neg{color:#d92d20!important}
+html[data-theme="light"] .text-yellow-600,html[data-theme="light"] .text-yellow-700{color:#b54708!important}
+html[data-theme="light"] .text-purple-600,html[data-theme="light"] .text-indigo-600{color:#4338ca!important}
+
+/* Cards claros */
+html[data-theme="light"] .card,html[data-theme="light"] .u-card,html[data-theme="light"] .card-standard,
+html[data-theme="light"] .settings-card,html[data-theme="light"] .analytics-card,html[data-theme="light"] .list-item,
+html[data-theme="light"] .empty-state,html[data-theme="light"] .bg-white,html[data-theme="light"] .bg-white\/95,
+html[data-theme="light"] .bg-white\/98,html[data-theme="light"] .dark\:bg-gray-800,html[data-theme="light"] .dark\:bg-gray-900,
+html[data-theme="light"] .dark\:bg-gray-800\/95,html[data-theme="light"] .dark\:bg-gray-800\/98,
+html[data-theme="light"] .dark\:bg-gray-700{
+  background:linear-gradient(160deg,#ffffff,#f2f7fe)!important;color:#0a2144!important;
+  border:1px solid rgba(11,92,255,.24)!important;box-shadow:var(--st-shadow)!important;backdrop-filter:none}
+html[data-theme="light"] .bg-gray-50,html[data-theme="light"] .bg-gray-100,html[data-theme="light"] .dark\:bg-gray-700\/50{
+  background:#eaf2fd!important;color:#0a2144!important}
+html[data-theme="light"] .bg-gray-200{background:#d7e6fa!important}
+html[data-theme="light"] .bg-blue-50,html[data-theme="light"] .bg-blue-100{background:#e3eeff!important;color:#0a3d91!important}
+html[data-theme="light"] .bg-green-50,html[data-theme="light"] .bg-green-100{background:#dcf5e9!important;color:#006644!important}
+html[data-theme="light"] .bg-red-50,html[data-theme="light"] .bg-red-100{background:#fde8e5!important;color:#b42318!important}
+html[data-theme="light"] .bg-yellow-50{background:#fef3c7!important;color:#92400e!important}
+html[data-theme="light"] .border,html[data-theme="light"] .border-gray-100,html[data-theme="light"] .border-gray-200,
+html[data-theme="light"] .border-gray-300,html[data-theme="light"] .dark\:border-gray-700,
+html[data-theme="light"] .dark\:border-gray-800{border-color:rgba(11,92,255,.24)!important}
+html[data-theme="light"] .divide-gray-200>:not([hidden])~:not([hidden]){border-color:rgba(11,92,255,.16)!important}
+
+/* Cabeçalho e seções: faixa azul-marinho continua, texto da seção escuro */
+html[data-theme="light"] .settings-section-head h2,html[data-theme="light"] .notifications-page .content-spacing h2,
+html[data-theme="light"] .notif-section-head h2{color:#07182e!important}
+html[data-theme="light"] .settings-section-bar,html[data-theme="light"] .notifications-page .w-1.h-6{
+  background:linear-gradient(180deg,#0b5cff,#00a86b)!important;box-shadow:0 0 8px rgba(0,168,107,.45)!important}
+/* Resumos em gradiente azul-marinho: texto branco nos dois temas */
+html[data-theme="light"] .bg-gradient-to-br,html[data-theme="light"] .bg-gradient-to-r,html[data-theme="light"] .bg-gradient-to-b,
+html[data-theme="light"] .analytics-summary{color:#fff!important}
+html[data-theme="light"] .bg-gradient-to-br h1,html[data-theme="light"] .bg-gradient-to-br h2,html[data-theme="light"] .bg-gradient-to-br h3,
+html[data-theme="light"] .bg-gradient-to-br p,html[data-theme="light"] .bg-gradient-to-br span,html[data-theme="light"] .bg-gradient-to-br div,
+html[data-theme="light"] .bg-gradient-to-br strong,html[data-theme="light"] .bg-gradient-to-br b,
+html[data-theme="light"] .analytics-summary h1,html[data-theme="light"] .analytics-summary h2,html[data-theme="light"] .analytics-summary h3,
+html[data-theme="light"] .analytics-summary p,html[data-theme="light"] .analytics-summary span,html[data-theme="light"] .analytics-summary div,
+html[data-theme="light"] .analytics-summary strong,html[data-theme="light"] .analytics-summary b{color:#fff!important}
+html[data-theme="light"] .bg-gradient-to-r.from-purple-50,html[data-theme="light"] .bg-gradient-to-r.from-green-50,
+html[data-theme="light"] .bg-gradient-to-r.from-red-50,html[data-theme="light"] .bg-gradient-to-r.from-blue-50,
+html[data-theme="light"] .bg-gradient-to-r.from-indigo-50{background:#eaf2fd!important;color:#0a2144!important;border:1px solid rgba(11,92,255,.24)!important}
+html[data-theme="light"] .bg-gradient-to-r.from-purple-50 *,html[data-theme="light"] .bg-gradient-to-r.from-green-50 *,
+html[data-theme="light"] .bg-gradient-to-r.from-red-50 *,html[data-theme="light"] .bg-gradient-to-r.from-blue-50 *,
+html[data-theme="light"] .bg-gradient-to-r.from-indigo-50 *{color:#16345e!important}
+
+/* Seletor de mês claro */
+html[data-theme="light"] .period-indicator{background:#fff!important;border:1px solid rgba(11,92,255,.30)!important;
+  box-shadow:var(--st-shadow)!important;color:#07182e!important}
+html[data-theme="light"] .period-indicator__btn,html[data-theme="light"] .period-indicator button{
+  background:#e3eeff!important;color:#0b4fd6!important;border:1px solid rgba(11,92,255,.40)!important}
+html[data-theme="light"] .period-indicator__current,html[data-theme="light"] .period-indicator__month{
+  color:#07182e!important;text-shadow:none!important}
+html[data-theme="light"] .period-indicator__year{color:#0b4fd6!important}
+
+/* Botões claros */
+html[data-theme="light"] .btn-secondary,html[data-theme="light"] .u-btn--outline,
+html[data-theme="light"] .settings-card button,html[data-theme="light"] .settings-simple button{
+  background:#fff!important;color:#0a3d91!important;border:1.5px solid rgba(11,92,255,.50)!important}
+html[data-theme="light"] .settings-card button.theme-choice--active{background:linear-gradient(120deg,#0b5cff,#00a86b)!important;color:#fff!important;border:0!important}
+html[data-theme="light"] .u-btn--ghost{background:transparent!important;color:#0b4fd6!important}
+html[data-theme="light"] .settings-card #btn-logout,html[data-theme="light"] .settings-card #sharing-leave{
+  background:#fde8e5!important;color:#b42318!important;border-color:rgba(217,45,32,.55)!important}
+html[data-theme="light"] button:focus-visible,html[data-theme="light"] input:focus-visible,
+html[data-theme="light"] select:focus-visible,html[data-theme="light"] textarea:focus-visible,
+html[data-theme="light"] a:focus-visible{outline:3px solid rgba(11,92,255,.55)!important;outline-offset:2px}
+
+/* Campos claros */
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea,
+html[data-theme="light"] .input,html[data-theme="light"] .u-input,
+html[data-theme="light"] #app-content input,html[data-theme="light"] #app-content select,html[data-theme="light"] #app-content textarea{
+  background:#fff!important;color:#07182e!important;border:1.5px solid rgba(11,92,255,.42)!important}
+html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder,
+html[data-theme="light"] #app-content input::placeholder,html[data-theme="light"] #app-content textarea::placeholder{
+  color:#5b7aa6!important;opacity:1!important}
+html[data-theme="light"] #app-content select option{background:#fff;color:#07182e}
+html[data-theme="light"] label,html[data-theme="light"] .form-label,html[data-theme="light"] .settings-card label{color:#16345e!important}
+html[data-theme="light"] .settings-card p,html[data-theme="light"] .settings-simple p{color:#3d5a80!important}
+html[data-theme="light"] #sharing-status,html[data-theme="light"] #theme-status{color:#0b4fd6!important}
+html[data-theme="light"] #sharing-invitations{color:#3d5a80!important}
+html[data-theme="light"] input[type="checkbox"],html[data-theme="light"] input[type="radio"]{accent-color:#00a86b}
+
+/* Listas, estados e alertas claros */
+html[data-theme="light"] .list-item-title{color:#07182e!important}
+html[data-theme="light"] .list-item-subtitle{color:#3d5a80!important}
+html[data-theme="light"] .empty-state{border:1.5px dashed rgba(11,92,255,.45)!important;color:#3d5a80!important}
+html[data-theme="light"] .empty-state .empty-text,html[data-theme="light"] .empty-description{color:#3d5a80!important}
+html[data-theme="light"] [role="alert"],html[data-theme="light"] .error,html[data-theme="light"] .alert-error{
+  background:#fde8e5!important;color:#b42318!important;border:1px solid rgba(217,45,32,.45)!important}
+html[data-theme="light"] canvas{filter:none}
+
+/* Histórico / recorrentes / categorias / notificações claros */
+html[data-theme="light"] .tx-month-card{background:#fff!important;border:1px solid rgba(11,92,255,.26)!important;box-shadow:var(--st-shadow)!important}
+html[data-theme="light"] .tx-month-head{border-bottom:1px solid rgba(11,92,255,.16)!important}
+html[data-theme="light"] .tx-month-title{color:#07182e!important;text-shadow:none!important}
+html[data-theme="light"] .tx-month-head p,html[data-theme="light"] .tx-day-summary{color:#3d5a80!important}
+html[data-theme="light"] .tx-month-head button{color:#0b4fd6!important}
+html[data-theme="light"] .tx-day-header{background:#e3eeff!important;color:#07182e!important;border:1px solid rgba(11,92,255,.26)!important}
+html[data-theme="light"] .tx-item,html[data-theme="light"] .rec-item,html[data-theme="light"] .cat-item{
+  background:#fff!important;border:1px solid rgba(11,92,255,.24)!important}
+html[data-theme="light"] .tx-item--pos{border-left:4px solid #00a86b!important}
+html[data-theme="light"] .tx-item--neg{border-left:4px solid #d92d20!important}
+html[data-theme="light"] .tx-item-icon{background:#e3eeff!important}
+html[data-theme="light"] .tx-item-title,html[data-theme="light"] .rec-item-name{color:#07182e!important}
+html[data-theme="light"] .tx-item-sub{color:#3d5a80!important}
+html[data-theme="light"] .tx-action,html[data-theme="light"] .rec-action,html[data-theme="light"] .cat-action{
+  background:#e3eeff!important;border:1px solid rgba(11,92,255,.40)!important;color:#0a3d91!important}
+html[data-theme="light"] .tx-action--danger,html[data-theme="light"] .rec-action--danger,html[data-theme="light"] .cat-action--danger{
+  background:#fde8e5!important;border-color:rgba(217,45,32,.45)!important}
+html[data-theme="light"] .rec-badge{border-color:rgba(11,92,255,.45)!important;color:#0b4fd6!important}
+html[data-theme="light"] .rec-item-value{color:#16345e!important}
+html[data-theme="light"] .rec-status--applied,html[data-theme="light"] .rec-status--active{color:#00875a!important}
+html[data-theme="light"] .rec-status--pending{color:#b54708!important}
+html[data-theme="light"] .rec-status--off{color:#5b7aa6!important}
+html[data-theme="light"] .cat-item-head{border-bottom:1px solid rgba(11,92,255,.16)!important}
+html[data-theme="light"] .cat-item--alert{border-color:rgba(217,45,32,.55)!important}
+html[data-theme="light"] .notifications-page .notif-card{background:#fff!important;color:#0a2144!important}
+html[data-theme="light"] .notifications-page .header-unread-badge{background:#d92d20!important;color:#fff!important}
+
+/* Topo, modais, snackbar claros */
+html[data-theme="light"] .app-header,html[data-theme="light"] header{background:rgba(255,255,255,.96)!important;
+  color:#07182e!important;border-bottom:1px solid rgba(11,92,255,.26)!important;backdrop-filter:none!important}
+html[data-theme="light"] #app-modal,html[data-theme="light"] .modal-overlay,
+html[data-theme="light"] [id*="modal-overlay"],html[data-theme="light"] [class*="modal-overlay"]{background:rgba(7,24,46,.45)!important}
+html[data-theme="light"] #app-modal>div,html[data-theme="light"] .modal-content,html[data-theme="light"] [class*="modal-content"],
+html[data-theme="light"] [class*="modal-card"],html[data-theme="light"] [class*="modal-box"],
+html[data-theme="light"] .drawer,html[data-theme="light"] .voice-content{
+  background:linear-gradient(165deg,#ffffff,#eef5fe)!important;color:#0a2144!important;
+  border:1px solid rgba(11,92,255,.35)!important;box-shadow:0 24px 60px rgba(7,24,46,.28)!important}
+html[data-theme="light"] .modal,html[data-theme="light"] .modal-content,html[data-theme="light"] [role="dialog"]{color:#0a2144!important}
+html[data-theme="light"] .modal p,html[data-theme="light"] .modal span,html[data-theme="light"] .modal label,html[data-theme="light"] .modal li,
+html[data-theme="light"] [role="dialog"] p,html[data-theme="light"] [role="dialog"] span,html[data-theme="light"] [role="dialog"] label,
+html[data-theme="light"] .modal-body{color:#16345e!important}
+html[data-theme="light"] #app-modal h1,html[data-theme="light"] #app-modal h2,html[data-theme="light"] #app-modal h3,
+html[data-theme="light"] .modal-content h1,html[data-theme="light"] .modal-content h2,html[data-theme="light"] .modal-content h3,
+html[data-theme="light"] [class*="modal-title"],html[data-theme="light"] .modal h1,html[data-theme="light"] .modal h2,
+html[data-theme="light"] .modal h3,html[data-theme="light"] [role="dialog"] h1,html[data-theme="light"] [role="dialog"] h2,
+html[data-theme="light"] [role="dialog"] h3{color:#07182e!important;text-shadow:none!important}
+html[data-theme="light"] #app-modal label,html[data-theme="light"] .modal-label,html[data-theme="light"] .form-label,
+html[data-theme="light"] #app-modal .modal-info{color:#0a3d91!important}
+html[data-theme="light"] #app-modal input,html[data-theme="light"] #app-modal select,html[data-theme="light"] #app-modal textarea,
+html[data-theme="light"] .modal-content input,html[data-theme="light"] .modal-content select,html[data-theme="light"] .modal-content textarea,
+html[data-theme="light"] .modal input,html[data-theme="light"] .modal select,html[data-theme="light"] .modal textarea,
+html[data-theme="light"] [role="dialog"] input,html[data-theme="light"] [role="dialog"] select,html[data-theme="light"] [role="dialog"] textarea{
+  background:#fff!important;color:#07182e!important;border:1.5px solid rgba(11,92,255,.45)!important}
+html[data-theme="light"] #app-modal input::placeholder,html[data-theme="light"] .modal-content input::placeholder,
+html[data-theme="light"] .modal input::placeholder,html[data-theme="light"] [role="dialog"] input::placeholder{color:#5b7aa6!important;opacity:1!important}
+html[data-theme="light"] #app-modal input[type="date"]{color-scheme:light!important}
+html[data-theme="light"] #modal-close-btn,html[data-theme="light"] #app-modal [aria-label="Fechar"],
+html[data-theme="light"] .modal-content [aria-label="Fechar"]{background:#e3eeff!important;color:#07182e!important;border:1px solid rgba(11,92,255,.45)!important}
+html[data-theme="light"] #app-modal .btn-secondary,html[data-theme="light"] #app-modal button:not([type="submit"]):not(#modal-close-btn){
+  background:#e3eeff!important;color:#0a3d91!important;border:1px solid rgba(11,92,255,.45)!important}
+html[data-theme="light"] #app-modal button[type="submit"],html[data-theme="light"] #app-modal .btn-primary,
+html[data-theme="light"] .modal-content button[type="submit"]{color:#fff!important}
+
+/* Menu inferior claro */
+html[data-theme="light"] #static-bottom-nav,html[data-theme="light"] .bottom-nav,html[data-theme="light"] .bottom-nav-container{
+  background:rgba(255,255,255,.97)!important;border-top:1px solid rgba(11,92,255,.35)!important;
+  box-shadow:0 -10px 30px rgba(7,24,46,.16)!important;backdrop-filter:none!important}
+html[data-theme="light"] #static-bottom-nav a,html[data-theme="light"] .bottom-nav .nav-btn{color:#33517a!important;background:transparent!important}
+html[data-theme="light"] #static-bottom-nav a.active,html[data-theme="light"] .bottom-nav .nav-btn.active{
+  background:linear-gradient(135deg,#dbeafe,#bbf7d0)!important;color:#06204a!important;
+  box-shadow:inset 0 0 0 1px rgba(0,168,107,.55)!important}
+html[data-theme="light"] .bottom-nav .tab-indicator{background:#00a86b!important;box-shadow:none!important}
+
+/* Login e carregamento claros */
+html[data-theme="light"] #login-page,html[data-theme="light"] #loading-page{
+  background:
+    radial-gradient(520px 360px at 85% 0,rgba(0,168,107,.20),transparent 62%),
+    radial-gradient(620px 480px at 0 90%,rgba(11,92,255,.22),transparent 64%),
+    linear-gradient(180deg,#e8f1fd,#f7fbff)!important}
+html[data-theme="light"] #login-page .u-card,html[data-theme="light"] #login-page .login-card{
+  background:linear-gradient(165deg,#ffffff,#eef5fe)!important;color:#0a2144!important;
+  border:1px solid rgba(11,92,255,.35)!important;box-shadow:0 24px 60px rgba(7,24,46,.22)!important}
+html[data-theme="light"] #login-page h1,html[data-theme="light"] #login-page h2,html[data-theme="light"] #login-page h3,
+html[data-theme="light"] #login-page p,html[data-theme="light"] #login-page span,html[data-theme="light"] #login-page div{
+  color:#0a2144!important;text-shadow:none!important}
+html[data-theme="light"] #login-page #btn-entrar,html[data-theme="light"] #login-page .btn-login-google{
+  background:#fff!important;color:#0b2a5b!important;border:1.5px solid rgba(11,92,255,.45)!important;
+  box-shadow:0 10px 24px rgba(7,24,46,.14)!important}
+html[data-theme="light"] #login-page #btn-entrar *,html[data-theme="light"] #login-page .btn-login-google *{color:#0b2a5b!important}
+html[data-theme="light"] #login-page #biometric-login-btn{background:#e3eeff!important;color:#0b4fd6!important;
+  border:1.5px solid rgba(11,92,255,.55)!important}
+html[data-theme="light"] #login-page #biometric-login-btn *{color:#0b4fd6!important}
+html[data-theme="light"] #loading-page p{color:#0a3d91!important}
+html[data-theme="light"] #loading-page .animate-spin{border-color:rgba(11,92,255,.30)!important;border-bottom-color:#00a86b!important}
+html[data-theme="light"] .tab-title-highlight{color:#fff!important}

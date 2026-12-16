@@ -5,8 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <title>Controle Financeiro</title>
   <meta name="theme-color" content="#040b1a" />
-  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#eef4fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#040b1a" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Tema antes da primeira pintura: Automático segue o celular */
+    (function(){try{var pref=localStorage.getItem('theme-preference');if(pref!=='light'&&pref!=='dark')pref='auto';var dark=pref==='dark'||(pref==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var root=document.documentElement;root.dataset.theme=dark?'dark':'light';root.dataset.themePreference=pref;root.classList.add(dark?'dark':'light');root.style.colorScheme=dark?'dark':'light';var meta=document.querySelector('meta[name="theme-color"]:not([media])');if(meta)meta.setAttribute('content',dark?'#040b1a':'#eef4fb');}catch(e){}})();
+  </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta
@@ -79,6 +84,12 @@
     #app-content{padding-bottom:24px!important;scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
     #app-content::after{content:"";display:block;height:calc(112px + env(safe-area-inset-bottom,0px));flex:0 0 auto;pointer-events:none}
     #fab-container{bottom:calc(54px + env(safe-area-inset-bottom,0px))!important}
+    html[data-theme="light"]{background:#eef4fb}
+    html[data-theme="light"] body{background:#eef4fb;color:#0a2144}
+    html[data-theme="light"] #static-bottom-nav{background:rgba(255,255,255,.97);border-top:1px solid rgba(11,92,255,.35);box-shadow:0 -10px 30px rgba(7,24,46,.16)}
+    html[data-theme="light"] #static-bottom-nav a{color:#33517a}
+    html[data-theme="light"] #static-bottom-nav a.active{background:linear-gradient(135deg,#dbeafe,#bbf7d0);color:#06204a;box-shadow:inset 0 0 0 1px rgba(0,168,107,.55)}
+    html[data-theme="light"] #static-bottom-nav .notification-badge{box-shadow:0 0 0 2px #fff}
   </style>
   <!-- App Principal -->
   <script type="module" src="./app/entry.js"></script>

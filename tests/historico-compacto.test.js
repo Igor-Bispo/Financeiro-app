@@ -8,5 +8,5 @@ describe('histórico compacto', () => {
   it('valores pt-BR com vírgula', () => { expect(page).toContain("toLocaleString('pt-BR'"); });
   it('mês do grupo em destaque e item compacto', () => { expect(page).toContain('tx-month-title'); expect(page).toContain('tx-item'); expect(css).toContain('.tx-month-title{color:#fff'); });
   it('sem ponto cinza', () => { expect(page).not.toContain("categoria?.cor || '#6B7280'"); });
-  it('cache novo', () => { expect(sw).toContain('categorias-compacto'); });
+  it('cache novo', () => { expect(sw).toContain('tema-automatico'); });
 });

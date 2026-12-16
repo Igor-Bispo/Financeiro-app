@@ -3,6 +3,7 @@
 /* global window, localStorage, Notification */
 import * as authService from '@features/auth/service.js';
 import { logout as authLogout } from '@features/auth/service.js';
+import { getThemePreference, getResolvedTheme, setThemePreference } from '@features/theme/ThemeService.js';
 
 // Compartilhamento real (Fase 0): convidar, aceitar/recusar, entrar pelo
 // ID e sair. O serviço é importado sob demanda para não pesar a tela.
@@ -98,6 +99,18 @@ export function renderSettings(container) {
   <div class="tab-header"><h2 class="tab-title-highlight">⚙️ Configurações</h2></div>
   <div class="tab-content"><div class="content-spacing">
     <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🎨 Aparência</h2></div>
+      <div class="u-card settings-card">
+        <p>Tema do aplicativo. No automático, acompanha o celular: claro de dia, escuro à noite.</p>
+        <div class="theme-choice" role="group" aria-label="Tema do aplicativo">
+          <button type="button" data-theme-choice="auto">Automático</button>
+          <button type="button" data-theme-choice="light">Claro</button>
+          <button type="button" data-theme-choice="dark">Escuro</button>
+        </div>
+        <p id="theme-status" role="status"></p>
+      </div>
+    </div>
+    <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔔 Notificações</h2></div>
       <div class="u-card settings-card">
         <label class="settings-check"><input id="notif-toasts-enabled" type="checkbox" /> Mostrar notificações do sistema</label>
@@ -138,6 +151,31 @@ export function renderSettings(container) {
   </div></div>
 </div>
   `;
+
+
+  // Tema: Automático (segue o celular) / Claro / Escuro, salvo no aparelho
+  try {
+    const themeStatus = document.getElementById('theme-status');
+    const paintThemeChoice = () => {
+      const pref = getThemePreference();
+      document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+        const active = b.getAttribute('data-theme-choice') === pref;
+        b.classList.toggle('theme-choice--active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (themeStatus) {
+        const resolved = getResolvedTheme() === 'dark' ? 'escuro' : 'claro';
+        themeStatus.textContent = pref === 'auto'
+          ? `Automático: agora está ${resolved}, igual ao celular.`
+          : `Tema ${resolved} fixo neste aparelho.`;
+      }
+    };
+    document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+      b.addEventListener('click', () => { setThemePreference(b.getAttribute('data-theme-choice')); paintThemeChoice(); });
+    });
+    window.addEventListener('theme:changed', paintThemeChoice);
+    paintThemeChoice();
+  } catch {}
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
 
