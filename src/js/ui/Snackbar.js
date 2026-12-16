@@ -305,8 +305,6 @@ class SnackbarSystem {
       'rounded-lg',
       'shadow-lg',
       'max-w-sm',
-      'w-full',
-      'mx-4',
       'opacity-0',
       'translate-y-4',
       'transition-all',

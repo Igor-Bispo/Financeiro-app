@@ -5536,16 +5536,8 @@ input,select{border-radius:14px!important;padding:14px!important}
  .card,.rounded-xl,.rounded-2xl{margin-left:8px!important;margin-right:8px!important}
 }
 
-/* === Tela cheia celular === */
-@media (max-width:768px){
- html,body{background:#0b1220!important;margin:0!important;padding:0!important}
- body>*{max-width:100vw!important}
- #app-content,.app-container,.content-area,main,.container{width:100vw!important;max-width:100vw!important;margin:0!important;padding:8px!important;border-radius:0!important;box-shadow:none!important}
-}
-@media (max-width:768px){
- div{max-width:100%!important}
- .card,.rounded-xl,.rounded-2xl{margin-left:0!important;margin-right:0!important;width:100%!important}
-}
+/* Removidos remendos antigos de 100vw e de largura forçada em
+   .rounded-*: comiam as laterais e esticavam ícones/pílulas. */
 
 /* === Clean atual === */
 :root{--radius:18px}
@@ -5771,3 +5763,64 @@ body.app-authenticated #fab-container{display:block!important}
 .modal,.voice-modal{z-index:9500!important}
 #login-page,#loading-page{z-index:10000!important}
 @media(max-width:380px){#bottom-nav .nav-btn>span:last-child{font-size:9px!important}}
+
+/* ============================================================
+   ALINHAMENTO MOBILE — laterais nunca cortadas (360–430px)
+   Causas corrigidas: 100vw+padding, .rounded-* com width:100%
+   e margin zerada, card de login sem margem, snackbar com
+   w-full+mx-4 vazando 16px e respiros laterais somados.
+   Regra: um respiro lateral só, no #app-content.
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-x:clip!important}
+body{min-height:100dvh}
+img,video,canvas,svg{max-width:100%}
+canvas{height:auto!important}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.app-container{width:100%!important;max-width:760px!important;margin-inline:auto!important;padding:0!important;min-width:0!important;overflow-x:clip!important}
+#app-content,.content-area,main{
+  width:100%!important;max-width:760px!important;margin-inline:auto!important;min-width:0!important;
+  padding-top:16px!important;
+  padding-left:max(14px,env(safe-area-inset-left,0px))!important;
+  padding-right:max(14px,env(safe-area-inset-right,0px))!important;
+  padding-bottom:calc(var(--st-bottom-nav-height,68px) + env(safe-area-inset-bottom,0px) + 92px)!important;
+  overflow-x:clip!important}
+.container,.container-wide{width:100%!important;max-width:760px!important;margin-inline:auto!important;
+  padding-left:max(14px,env(safe-area-inset-left,0px))!important;
+  padding-right:max(14px,env(safe-area-inset-right,0px))!important;min-width:0!important}
+.tab-container,.tab-content,.content-spacing{width:100%!important;max-width:100%!important;margin-inline:0!important;padding-inline:0!important;min-width:0!important}
+.settings-simple{width:100%!important;max-width:100%!important;margin-inline:0!important;padding-left:0!important;padding-right:0!important;min-width:0!important}
+.card,.u-card,.card-standard,.list-item,.empty-state{max-width:100%!important;min-width:0!important}
+.grid>*{min-width:0!important}
+.flex>*{min-width:0}
+input,select,textarea{max-width:100%!important}
+h1,h2,h3,p,span,div,button,label{overflow-wrap:break-word}
+/* Cabeçalho de aba e período alinhados à largura útil */
+.tab-header{width:100%!important;max-width:100%!important}
+.tab-title-highlight{max-width:100%!important}
+.period-indicator{width:100%!important;max-width:100%!important;justify-content:space-between!important;box-sizing:border-box!important}
+.period-indicator__current{flex:1 1 auto!important;min-width:0!important;text-align:center!important}
+/* Login com margem lateral de verdade */
+#login-page,#loading-page{padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))!important;box-sizing:border-box!important;overflow-x:clip!important}
+#login-page .u-card{width:100%!important;max-width:384px!important;margin:0 auto!important;padding:28px 22px!important}
+#login-page .w-16{width:64px!important;height:64px!important;margin-inline:auto!important;padding:0!important}
+/* Snackbar dentro da tela, sem vazar à direita */
+.snackbar{left:16px!important;right:16px!important;width:auto!important;max-width:560px!important;
+  margin-inline:auto!important;transform:translateY(8px)!important;box-sizing:border-box!important}
+.snackbar.snackbar-show{transform:translateY(0)!important;opacity:1!important}
+.snackbar.snackbar-hide{transform:translateY(12px)!important;opacity:0!important}
+.snackbar [class*="snackbar"]{position:static!important;bottom:auto!important}
+#update-banner{left:12px!important;right:12px!important;max-width:736px!important;margin-inline:auto!important;box-sizing:border-box!important;flex-wrap:wrap!important}
+#swipe-indicator{max-width:calc(100% - 32px)!important;box-sizing:border-box!important;white-space:normal!important;text-align:center!important}
+/* Modais e gaveta dentro da largura útil */
+.modal,.voice-modal{padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important}
+.modal-content,.voice-content,.drawer{width:100%!important;max-width:min(560px,100%)!important;margin-inline:auto!important;box-sizing:border-box!important}
+#fab-container{right:max(14px,env(safe-area-inset-right,0px))!important}
+@media(max-width:380px){
+  #app-content,.content-area,main{padding-left:max(12px,env(safe-area-inset-left,0px))!important;padding-right:max(12px,env(safe-area-inset-right,0px))!important}
+  .card,.u-card,.card-standard{padding:16px!important}
+}
+.list-item{display:block!important;width:100%!important}
+.list-item>*{min-width:0!important;max-width:100%!important}
+.snackbar-close{flex:0 0 48px!important;width:48px!important;height:48px!important;min-width:48px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.snackbar-action{flex:0 0 auto!important}
