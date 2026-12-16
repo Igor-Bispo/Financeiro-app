@@ -5553,3 +5553,165 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .dark body{background:#0b1220;color:#f9fafb}
 .card,.rounded-xl,.rounded-2xl{border-radius:var(--radius)!important;box-shadow:0 4px 20px rgba(0,0,0,.06)!important;border:1px solid rgba(0,0,0,.05)}
 button{border-radius:14px!important;font-weight:600}
+
+/* ============================================================
+   FASE 1 — Sistema visual Servotech (tema claro único)
+   Camada final: vence remendos antigos sem tocar em lógica/rotas.
+   ============================================================ */
+:root{
+  --st-navy:#071a3d; --st-navy-2:#0b2a5b; --st-blue:#0b5ed7;
+  --st-blue-soft:#e8f1fe; --st-green:#078047; --st-green-soft:#e6f6ee;
+  --st-red:#b42318; --st-red-soft:#fdecea; --st-amber:#9a5b00;
+  --st-bg:#f4f7fb; --st-surface:#ffffff; --st-surface-2:#eef3f9;
+  --st-text:#10233f; --st-muted:#4d6079; --st-border:#d7e1ee;
+  --st-radius:18px; --st-radius-sm:14px;
+  --st-shadow:0 4px 18px rgba(7,26,61,.07);
+  --bg-primary:#fff; --bg-secondary:#eef3f9; --text-primary:#10233f;
+  --text-secondary:#4d6079; --border-light:#d7e1ee; --primary-color:#0b5ed7;
+}
+html{background:var(--st-bg)!important;color-scheme:light}
+body,body.mobile-ui,.dark body,html.dark body{
+  background:var(--st-bg)!important;color:var(--st-text)!important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif!important;
+  font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{color:var(--st-navy-2)!important;letter-spacing:-.02em;line-height:1.2}
+h1{font-size:26px} h2{font-size:21px} h3{font-size:18px}
+p,span,div,label,li,td,th{color:inherit}
+small,.text-muted,.text-gray-400,.text-gray-500,.text-gray-600{color:var(--st-muted)!important}
+.text-gray-700,.text-gray-800,.text-gray-900{color:var(--st-text)!important}
+a{color:var(--st-blue)}
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Largura total, um respiro só — sem containers aninhados */
+.app-container{width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0!important;background:transparent!important}
+.content-area,#app-content,main{width:100%!important;max-width:760px!important;margin:0 auto!important;
+  padding:16px 14px calc(96px + env(safe-area-inset-bottom))!important;background:transparent!important}
+.content-area .content-area,.content-area main{padding:0!important}
+@media(max-width:768px){.content-area,#app-content,main{padding-left:12px!important;padding-right:12px!important}}
+
+/* Superfícies e cards suaves */
+.card,.u-card,.card-standard,.settings-container,.modal-content,.voice-content,
+.bg-white,.bg-white\/95,.bg-white\/98{background:var(--st-surface)!important;color:var(--st-text)!important}
+.card,.u-card,.card-standard{border:1px solid var(--st-border)!important;border-radius:var(--st-radius)!important;
+  box-shadow:var(--st-shadow)!important;padding:18px!important;margin:0 0 14px!important;width:100%!important}
+.rounded-xl,.rounded-2xl,.rounded-3xl{border-radius:var(--st-radius)!important}
+.shadow,.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl,.shadow-2xl{box-shadow:var(--st-shadow)!important}
+.border,.border-gray-100,.border-gray-200,.border-gray-300{border-color:var(--st-border)!important}
+.bg-gray-50,.bg-gray-100{background:var(--st-surface-2)!important;color:var(--st-text)!important}
+.bg-gray-200{background:#dbe5f1!important}
+.bg-blue-50,.bg-blue-100{background:var(--st-blue-soft)!important;color:var(--st-navy-2)!important}
+.bg-green-500,.bg-emerald-500{background:var(--st-green)!important;color:#fff!important}
+.bg-red-50,.bg-red-100{background:var(--st-red-soft)!important;color:var(--st-red)!important}
+.bg-yellow-50{background:#fff4d6!important;color:#6b4300!important}
+.text-green-500,.text-green-600,.text-emerald-600,.text-emerald-700{color:var(--st-green)!important}
+.text-red-500,.text-red-600,.text-red-700{color:var(--st-red)!important}
+.text-blue-500,.text-blue-600,.text-blue-700{color:var(--st-blue)!important}
+
+/* Resumo principal: azul-marinho Servotech, número grande e legível */
+.bg-gradient-to-br,.bg-gradient-to-r,.bg-gradient-to-b{
+  background:linear-gradient(135deg,var(--st-navy),var(--st-navy-2) 62%,#0d4aa8)!important;color:#fff!important}
+.bg-gradient-to-br h1,.bg-gradient-to-br h2,.bg-gradient-to-br h3,.bg-gradient-to-br p,.bg-gradient-to-br span,
+.bg-gradient-to-r h1,.bg-gradient-to-r h2,.bg-gradient-to-r h3{color:#fff!important}
+.bg-gradient-to-br .text-white,.text-white{color:#fff!important}
+/* faixas claras de cabeçalho de seção não viram bloco escuro */
+.bg-gradient-to-r.from-purple-50,.bg-gradient-to-r.from-green-50,.bg-gradient-to-r.from-red-50,
+.bg-gradient-to-r.from-blue-50,.bg-gradient-to-r.from-indigo-50{
+  background:var(--st-surface-2)!important;color:var(--st-text)!important}
+.bg-gradient-to-r.from-purple-50 h3,.bg-gradient-to-r.from-green-50 h3,.bg-gradient-to-r.from-red-50 h3{color:var(--st-navy-2)!important}
+
+/* Números financeiros alinhados */
+[class*="valor"],[class*="amount"],[class*="saldo"],.list-item-amount,td{font-variant-numeric:tabular-nums}
+
+/* Botões obviamente clicáveis */
+button,.btn,.u-btn,[role="button"]{min-height:48px!important;border-radius:var(--st-radius-sm)!important;
+  font-size:16px!important;font-weight:700!important;cursor:pointer;
+  transition:transform .12s ease,background .12s ease!important}
+button:active,.btn:active,.u-btn:active{transform:scale(.985)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+  outline:3px solid rgba(11,94,215,.45)!important;outline-offset:2px}
+.btn-primary,.u-btn--primary,.btn-login-google{background:var(--st-blue)!important;color:#fff!important;
+  border:2px solid var(--st-blue)!important;box-shadow:0 6px 16px rgba(11,94,215,.25)!important}
+.btn-secondary,.u-btn--outline,.btn-login-bio{background:#fff!important;color:var(--st-blue)!important;
+  border:2px solid var(--st-blue)!important;box-shadow:none!important}
+.u-btn--ghost{background:transparent!important;color:var(--st-blue)!important;border:2px solid transparent!important}
+button:disabled,.btn:disabled{opacity:.55!important;cursor:not-allowed}
+.list-item button{min-width:48px!important;min-height:48px!important}
+
+/* Campos claros */
+input,select,textarea,.input{min-height:52px!important;height:auto!important;width:100%;
+  padding:13px 14px!important;border:2px solid #a9bed8!important;border-radius:var(--st-radius-sm)!important;
+  background:#fff!important;color:var(--st-text)!important;font-size:16px!important;box-sizing:border-box}
+input::placeholder,textarea::placeholder{color:#71839c!important;opacity:1}
+input[type="checkbox"],input[type="radio"]{width:24px!important;height:24px!important;min-height:24px!important;accent-color:var(--st-blue)}
+label,.form-label{font-weight:650;color:#243b5a!important}
+
+/* Login e carregamento claros */
+#login-page,#loading-page{background:linear-gradient(180deg,var(--st-navy) 0,var(--st-navy-2) 34%,var(--st-bg) 34.1%)!important}
+#login-page .u-card{border-radius:24px!important;padding:30px 24px!important;box-shadow:0 18px 44px rgba(7,26,61,.22)!important}
+#loading-page p{color:var(--st-navy-2)!important;font-weight:700}
+#loading-page .animate-spin{border-color:var(--st-blue-soft)!important;border-bottom-color:var(--st-blue)!important}
+
+/* Topo enxuto */
+.app-header,header{background:rgba(255,255,255,.96)!important;color:var(--st-text)!important;
+  border-bottom:1px solid var(--st-border)!important;box-shadow:none!important;backdrop-filter:none!important}
+
+/* Barra inferior limpa */
+.bottom-nav,.bottom-nav-container{background:#fff!important;border-top:1px solid var(--st-border)!important;
+  box-shadow:0 -6px 20px rgba(7,26,61,.08)!important;backdrop-filter:none!important}
+.bottom-nav .nav-btn,.bottom-nav button{min-height:56px!important;color:var(--st-muted)!important;
+  background:transparent!important;border:0!important;border-radius:14px!important;font-size:12px!important}
+.bottom-nav .nav-btn.active,.bottom-nav button.active{background:var(--st-blue-soft)!important;color:var(--st-navy-2)!important}
+.bottom-nav .tab-indicator{background:var(--st-green)!important}
+
+/* Ação principal flutuante */
+.fab{background:var(--st-green)!important;color:#fff!important;border-radius:18px!important;
+  box-shadow:0 10px 24px rgba(7,128,71,.32)!important}
+
+/* Listas */
+.list-item{background:#fff!important;color:var(--st-text)!important;border:1px solid var(--st-border)!important;
+  border-radius:16px!important;padding:14px!important;margin-bottom:10px!important}
+.list-item-title{color:var(--st-text)!important;font-weight:700}
+.list-item-subtitle{color:var(--st-muted)!important}
+
+/* Estados vazio / erro / carregando */
+.empty-state{background:#fff!important;border:1.5px dashed #b9cbe2!important;border-radius:var(--st-radius)!important;
+  padding:30px 20px!important;color:var(--st-muted)!important;text-align:center}
+.empty-state .empty-text,.empty-description{color:var(--st-muted)!important;font-weight:600}
+[role="alert"],.error,.alert-error{background:var(--st-red-soft)!important;color:var(--st-red)!important;
+  border:1px solid #f3b8b2!important;border-radius:var(--st-radius-sm)!important;padding:14px!important;font-weight:650}
+.snackbar,#snackbar{background:var(--st-navy)!important;color:#fff!important;border-radius:14px!important;
+  box-shadow:0 12px 30px rgba(7,26,61,.28)!important}
+
+/* Modais e gaveta */
+.modal,.drawer{color:var(--st-text)!important}
+.modal-content,.drawer{background:#fff!important;border-radius:22px!important;box-shadow:0 20px 50px rgba(7,26,61,.22)!important}
+
+/* Tema escuro antigo não pode voltar a ficar ilegível: superfícies claras sempre */
+.dark .card,.dark .u-card,.dark .bg-gray-800,.dark .dark\:bg-gray-800,.dark .dark\:bg-gray-900,
+.dark .dark\:bg-gray-800\/95,.dark .dark\:bg-gray-800\/98,.dark .dark\:bg-gray-700{
+  background:#fff!important;color:var(--st-text)!important;border-color:var(--st-border)!important}
+.dark .dark\:text-white,.dark .dark\:text-gray-100,.dark .dark\:text-gray-200,.dark .dark\:text-gray-300{
+  color:var(--st-text)!important}
+.dark .dark\:text-gray-400,.dark .dark\:text-gray-500{color:var(--st-muted)!important}
+.dark .dark\:border-gray-700,.dark .dark\:border-gray-800{border-color:var(--st-border)!important}
+.dark .bottom-nav,.dark header{background:#fff!important;color:var(--st-text)!important}
+
+/* Performance e acessibilidade de movimento */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+.animate-pulse,.animate-bounce{animation:none!important}
+
+/* Fase 1 — refinamento da equipe de design */
+.tab-container,.tab-content,.content-spacing{background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important}
+.btn-primary,.u-btn--primary{background:var(--st-green)!important;border-color:var(--st-green)!important;box-shadow:0 6px 16px rgba(7,128,71,.24)!important}
+#btn-entrar,.btn-login-google{background:#fff!important;color:var(--st-navy-2)!important;border:2px solid var(--st-navy-2)!important;box-shadow:var(--st-shadow)!important}
+.btn-login-text{color:var(--st-navy-2)!important;text-shadow:none!important}
+.settings-simple button{background:#fff!important;color:var(--st-navy-2)!important;border-color:#b9cbe2!important;box-shadow:none!important}
+.settings-simple #sharing-invite,.settings-simple #sharing-enter{background:var(--st-green)!important;color:#fff!important;border-color:var(--st-green)!important}
+.settings-simple #btn-logout,.settings-simple #sharing-leave{color:var(--st-red)!important;border-color:var(--st-red)!important}
+.bottom-nav .nav-btn,.bottom-nav button{font-size:11px!important;transform:none!important}
+.period-indicator__btn{min-width:48px!important;min-height:48px!important;width:48px!important;height:48px!important}
+.text-\[10px\],.text-\[11px\],.text-xs{font-size:12px!important;line-height:1.35!important}
+[class*="bg-white\/15"],[class*="bg-white\/10"],[class*="bg-white\/20"]{background:rgba(255,255,255,.14)!important;color:#fff!important}
