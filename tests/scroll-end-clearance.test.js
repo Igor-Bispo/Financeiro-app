@@ -18,6 +18,6 @@ describe('respiro final acima do menu + FAB', () => {
     expect(css).toContain('.modal-content,.modal>div');
   });
   it('cache novo', () => {
-    expect(sw).toContain('abas-padrao');
+    expect(sw).toContain('futurista');
   });
 });

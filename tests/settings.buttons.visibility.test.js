@@ -35,7 +35,7 @@ describe('SettingsPage buttons visibility', () => {
   window.__lastSettingsRender = 0;
   });
 
-  it('shows Sair for shared budgets', async () => {
+  it('shows one clear leave-budget button, no duplicate Sair/Excluir', async () => {
     const me = 'user-1';
     window.appState = {
       currentUser: { uid: me, email: 'me@x.com' },
@@ -47,11 +47,12 @@ describe('SettingsPage buttons visibility', () => {
     };
 
     await renderSettings();
-    const leaveButtons = document.querySelectorAll('.leave-button');
-    expect(leaveButtons.length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('#sharing-leave').length).toBe(1);
+    expect(document.querySelectorAll('.leave-button,.delete-button').length).toBe(0);
+    expect(document.querySelectorAll('#btn-logout').length).toBe(1);
   });
 
-  it('shows Excluir for owned budgets', async () => {
+  it('has no ghost Excluir button in settings', async () => {
     const me = 'user-2';
     window.appState = {
       currentUser: { uid: me, email: 'me2@x.com' },
@@ -63,10 +64,7 @@ describe('SettingsPage buttons visibility', () => {
     };
 
     await renderSettings();
-    const deleteButtons = document.querySelectorAll('.delete-button .delete-text');
-    expect(deleteButtons.length).toBeGreaterThan(0);
-    // Ensure the label text appears
-    const anyHasText = Array.from(deleteButtons).some(el => /Excluir/i.test(el.textContent || ''));
-    expect(anyHasText).toBe(true);
+    expect(document.querySelectorAll('.delete-button').length).toBe(0);
+    expect(document.body.textContent).not.toMatch(/Tema escuro|Biometria/);
   });
 });

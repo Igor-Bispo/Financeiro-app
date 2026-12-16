@@ -124,21 +124,16 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
       <div class="u-card settings-card">
-        <button onclick="window.showExportOptions&&window.showExportOptions()">Backup e exportar</button>
-        <button onclick="location.reload(true)">Atualizar aplicativo</button>
-        <button onclick="document.documentElement.classList.toggle('dark')">Tema escuro/claro</button>
-        <button onclick="alert('Biometria: ative em Entrar com Biometria na tela de login')">Biometria</button>
-        <button id="btn-changelog">O que mudou</button>
-        <button onclick="alert('Servo Tech Controle Financeiro v4.2.0')">Sobre o app</button>
+        <button id="btn-export" type="button">Backup e exportar</button>
+        <button id="btn-update" type="button">Atualizar aplicativo</button>
+        <button id="btn-changelog" type="button">O que mudou</button>
+        <button id="btn-about" type="button">Sobre o app</button>
+        <p id="settings-app-status" role="status"></p>
       </div>
     </div>
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👤 Conta</h2></div>
       <div class="u-card settings-card"><button id="btn-logout">Sair da conta</button></div>
-    </div>
-    <div id="budgets-actions">
-      <div class="leave-button" style="display:none"><button>Sair</button></div>
-      <div class="delete-button" style="display:none"><button class="delete-text">Excluir</button></div>
     </div>
   </div></div>
 </div>
@@ -160,14 +155,25 @@ export function renderSettings(container) {
   }
 
   const testBtn = document.getElementById('notif-test-btn');
-  if (testBtn) testBtn.addEventListener('click', () => { try { window.__notifCtl?.showTestNotification?.(); } catch {} });
+  if (testBtn) testBtn.addEventListener('click', async () => {
+    try {
+      if (window.__notifCtl?.showTestNotification) return window.__notifCtl.showTestNotification();
+      if ('Notification' in window && Notification.permission === 'granted') return new Notification('Servo Tech Finanças', { body: 'Notificação de teste funcionando.' });
+      if (typeof window.Snackbar === 'function') window.Snackbar({ message: 'Ative a permissão de notificações para testar.', type: 'info' });
+    } catch {}
+  });
 
   const permBtn = document.getElementById('notif-perm-btn');
-  if (permBtn) permBtn.addEventListener('click', async () => { try { if ('Notification' in window) await Notification.requestPermission(); } catch {} });
+  if (permBtn) permBtn.addEventListener('click', async () => {
+    try {
+      const r = 'Notification' in window ? await Notification.requestPermission() : 'unsupported';
+      if (typeof window.Snackbar === 'function') window.Snackbar({ message: r === 'granted' ? 'Permissão concedida.' : 'Permissão não concedida neste aparelho.', type: 'info' });
+    } catch {}
+  });
 
   // Logout button behavior for tests
   const logoutBtn = document.getElementById('btn-logout');
-  if (logoutBtn) logoutBtn.addEventListener('click', () => { try { if (typeof window.onLogout === 'function') window.onLogout(); } catch {} });
+  if (logoutBtn) logoutBtn.addEventListener('click', () => { try { window.handleLogoutClick?.(); } catch {} });
 
   // Expose a global handler used by tests to trigger logout flow directly
   try {
@@ -222,28 +228,29 @@ export function renderSettings(container) {
 
   const changelogBtn = document.getElementById('btn-changelog');
   // Ensure the global handler exists so tests can assert its type immediately after render
-  try { window.openChangelogModal = function () {}; } catch {}
-  if (changelogBtn) changelogBtn.addEventListener('click', () => { try { window.openChangelogModal(); } catch {} });
+  const appStatus = document.getElementById('settings-app-status');
+  const appSay = (m) => { if (appStatus) appStatus.textContent = m; };
+  window.openChangelogModal = function () {
+    appSay('Novidades: análise financeira avançada mensal, abas padronizadas, menu inferior fixo e compartilhamento por ID e convite.');
+  };
+  if (changelogBtn) changelogBtn.addEventListener('click', () => window.openChangelogModal());
+  document.getElementById('btn-about')?.addEventListener('click', () => appSay('Servo Tech Controle Financeiro. Seus dados ficam no seu orçamento compartilhado; a análise é feita no próprio aparelho.'));
+  document.getElementById('btn-update')?.addEventListener('click', async () => {
+    appSay('Buscando a versão mais nova…');
+    try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
+    location.reload();
+  });
+  document.getElementById('btn-export')?.addEventListener('click', async () => {
+    try {
+      const mod = await import('../../features/backup/BackupService.js');
+      if (typeof mod.showExportOptions === 'function') return mod.showExportOptions();
+      appSay('Exportação indisponível agora. Tente de novo em instantes.');
+    } catch { appSay('Exportação indisponível agora. Tente de novo em instantes.'); }
+  });
 
   const openNotifBtn = document.getElementById('btn-open-notifications');
   if (openNotifBtn) openNotifBtn.addEventListener('click', () => { try { location.hash = '#/notifications'; localStorage.setItem('settings_last_section', 'notifications'); } catch {} });
 
-  // Render budget action buttons based on window.appState to satisfy tests
-  try {
-    const budgetsRoot = document.getElementById('budgets-actions');
-    const me = window?.appState?.currentUser?.uid || null;
-    const budgets = Array.isArray(window?.appState?.budgets) ? window.appState.budgets : [];
-    if (budgetsRoot) {
-      const leaveContainer = budgetsRoot.querySelector('.leave-button');
-      const deleteContainer = budgetsRoot.querySelector('.delete-button');
-      if (budgets.some(b => !b.isOwner)) {
-        if (leaveContainer) leaveContainer.style.display = '';
-      }
-      if (budgets.some(b => b.isOwner && b.userId === me)) {
-        if (deleteContainer) deleteContainer.style.display = '';
-      }
-    }
-  } catch {}
 
   // Hide logout button when no user is present (tests expect button to be absent in that case)
   try {
@@ -271,7 +278,7 @@ try {
     };
     // Ensure handlers tests expect are defined
     try {
-      window.openChangelogModal = window.openChangelogModal || function () {};
+      window.openChangelogModal = window.openChangelogModal || function () { const e=document.getElementById('settings-app-status'); if(e) e.textContent='Novidades: análise avançada, abas padronizadas e menu fixo.'; };
     } catch {}
     try {
       window.handleLogoutClick = window.handleLogoutClick || (async function () { /* noop fallback */ });
