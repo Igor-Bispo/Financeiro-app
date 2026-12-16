@@ -81,6 +81,16 @@ if (import.meta.env && import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
       const registration = await navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' });
+      // Novo SW assumiu: recarrega uma vez para o iPhone pegar o CSS novo
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          try {
+            if (sessionStorage.getItem('sw-shell-reloaded')) return;
+            sessionStorage.setItem('sw-shell-reloaded','1');
+          } catch {}
+          window.location.reload();
+        }, { once: true });
+      }
       try { await registration.update(); } catch {}
       logger.info('Service Worker registrado:', registration.scope);
 

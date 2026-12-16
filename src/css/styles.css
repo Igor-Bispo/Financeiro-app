@@ -5824,3 +5824,35 @@ h1,h2,h3,p,span,div,button,label{overflow-wrap:break-word}
 .list-item>*{min-width:0!important;max-width:100%!important}
 .snackbar-close{flex:0 0 48px!important;width:48px!important;height:48px!important;min-width:48px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .snackbar-action{flex:0 0 auto!important}
+
+/* ============================================================
+   APP SHELL iPhone/Safari/PWA — correção pelo print real
+   Print: layout mais largo que a tela, direita cortada, FAB
+   cortado e rodapé só uma faixinha abaixo do visível.
+   Causa provável: página rolando no body com altura 100vh e
+   rodapé position:fixed (iOS desloca/esconde fixed com barra
+   do Safari e com overflow-x em html/body), somado a zoom.
+   Correção estrutural: body = coluna de 100dvh sem rolagem;
+   só #app-content rola; rodapé NO FLUXO, sempre visível.
+   ============================================================ */
+html{height:100%!important}
+body{height:100vh!important;height:100svh!important;height:100dvh!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  width:100%!important;max-width:100%!important;margin:0!important;position:relative!important}
+.app-container{flex:1 1 auto!important;min-height:0!important;height:auto!important;
+  display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;
+  margin:0!important;overflow:hidden!important}
+#app-content,.content-area,main{flex:1 1 auto!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;width:100%!important;max-width:760px!important;margin-inline:auto!important;
+  padding-bottom:104px!important}
+#bottom-nav.bottom-nav-container{position:static!important;flex:0 0 auto!important;
+  width:100%!important;max-width:100%!important;margin:0!important;transform:none!important;
+  height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+  padding:4px 2px env(safe-area-inset-bottom,0px)!important}
+#bottom-nav .bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important;height:100%!important}
+#bottom-nav .nav-btn{min-height:56px!important;padding:4px 0!important}
+#fab-container{position:absolute!important;right:max(14px,env(safe-area-inset-right,0px))!important;
+  bottom:calc(64px + env(safe-area-inset-bottom,0px) + 14px)!important;transform:none!important}
+input,select,textarea{font-size:16px!important}
+.tab-header,.period-indicator,.card,.u-card,.list-item{max-width:100%!important}
