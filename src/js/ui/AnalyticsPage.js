@@ -93,21 +93,29 @@ const escapar = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
 export async function renderResumoMensal(holder) {
   const { resumoMes, csvDoMes, formatarReais, chaveMes } =
     await import('../../features/analytics/relatorioMensal.js');
+  const { analiseAvancada } = await import('../../features/analytics/analiseAvancada.js');
   const { ano, mes } = periodoSelecionado();
   const transacoes = window?.appState?.transactions || [];
   const categorias = window?.appState?.categories || [];
   const r = resumoMes(transacoes, categorias, ano, mes);
+  const a = analiseAvancada(transacoes, categorias, window?.appState?.recorrentes || [], ano, mes);
+  const fmtPct = (v) => (v === null || v === undefined ? '—' : `${v.toFixed(0)}%`);
+  const fmtVar = (v) => (v === null || v === undefined ? 'sem base' : `${v > 0 ? '+' : ''}${v.toFixed(0)}%`);
+  const coresSituacao = { saudavel: '#16a34a', atencao: '#d97706', critica: '#dc2626', 'sem-dados': '#64748b' };
+  const rotulosSituacao = { saudavel: 'Saudável', atencao: 'Atenção', critica: 'Crítica', 'sem-dados': 'Sem dados' };
+  const card = (titulo, corpo) => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px;box-sizing:border-box;max-width:100%"><h3 style="margin:0 0 8px;font-size:16px;color:#0f2a5c">${titulo}</h3>${corpo}</div>`;
+  const linha = (rotulo, valorHtml) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0"><span style="opacity:.8">${rotulo}</span><strong style="text-align:right">${valorHtml}</strong></div>`;
   const nomeMes = new Date(ano, mes - 1, 1)
     .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
   const secao = document.createElement('section');
   secao.id = 'analytics-resumo';
   secao.style.cssText = 'width:100%;box-sizing:border-box;padding:16px;';
-  const barras = r.despesasPorCategoria.slice(0, 8).map((c) => `
+  const barras = a.categoriasAnalise.slice(0, 8).map((c) => `
     <div style="margin:10px 0">
       <div style="display:flex;justify-content:space-between;font-size:14px">
         <span>${escapar(c.categoria)}</span>
-        <strong>${formatarReais(c.total)} (${c.percentual.toFixed(0)}%)</strong>
+        <strong>${formatarReais(c.total)} · ${c.percentual.toFixed(0)}% dos gastos${c.percentualRenda !== null ? ` · ${c.percentualRenda.toFixed(0)}% da renda` : ''}</strong>
       </div>
       <div style="height:8px;border-radius:4px;background:rgba(127,127,127,.25)">
         <div style="height:8px;border-radius:4px;width:${Math.min(100, c.percentual)}%;background:#2563eb"></div>
@@ -122,10 +130,42 @@ export async function renderResumoMensal(holder) {
       <div><div style="font-size:12px;opacity:.75">Despesas</div><strong style="color:#dc2626">${formatarReais(r.despesas)}</strong></div>
       <div><div style="font-size:12px;opacity:.75">Saldo</div><strong>${formatarReais(r.saldo)}</strong></div>
     </div>
+    ${card('Diagnóstico do mês', `
+      <p style="margin:0 0 8px"><strong style="color:${coresSituacao[a.situacao]};font-size:17px">${rotulosSituacao[a.situacao]}</strong></p>
+      <p style="margin:0 0 8px;font-size:14px">${escapar(a.situacaoTexto)}</p>
+      ${linha('Taxa de poupança', fmtPct(a.taxaPoupanca))}
+      ${linha('Comprometimento da renda', fmtPct(a.comprometimento))}
+      <p style="margin:8px 0 0;font-size:12px;opacity:.65">Análise inteligente feita no próprio aparelho, com seus lançamentos. Nenhum dado sai do aplicativo.</p>`)}
     ${r.quantidade === 0
-      ? '<p style="margin:20px 0">Nenhum lançamento neste mês ainda.</p>'
-      : `<h3 style="margin:20px 0 4px;font-size:16px">Despesas por categoria</h3>${barras}
-         ${r.maiorDespesa ? `<p style="margin:14px 0 0;font-size:14px">Maior despesa: <strong>${escapar(r.maiorDespesa.descricao)}</strong> · ${formatarReais(r.maiorDespesa.valor)}</p>` : ''}`}
+      ? '<p style="margin:20px 0">Nenhum lançamento neste mês ainda. Registre receitas e despesas para ver a análise completa.</p>'
+      : `
+      ${card('Comparação com o mês anterior', a.comparacao.temBase ? `
+        ${linha('Receitas', `${formatarReais(a.anterior.receitas)} → ${formatarReais(r.receitas)} (${fmtVar(a.comparacao.receitas)})`)}
+        ${linha('Despesas', `${formatarReais(a.anterior.despesas)} → ${formatarReais(r.despesas)} (${fmtVar(a.comparacao.despesas)})`)}
+        ${linha('Saldo', `${formatarReais(a.anterior.saldo)} → ${formatarReais(r.saldo)} (${fmtVar(a.comparacao.saldo)})`)}`
+        : '<p style="margin:0;font-size:14px">Sem lançamentos no mês anterior para comparar.</p>')}
+      ${card('Gastos por categoria', `${barras}
+        ${a.concentracaoTop3 !== null ? linha('Concentração (3 maiores)', fmtPct(a.concentracaoTop3)) : ''}
+        ${r.maiorDespesa ? linha('Maior despesa', `${escapar(r.maiorDespesa.descricao)} · ${formatarReais(r.maiorDespesa.valor)}`) : ''}
+        ${a.queMaisCresceram.length ? `<p style="margin:10px 0 4px;font-size:14px"><strong>Que mais cresceram:</strong></p>${a.queMaisCresceram.map((c) => linha(escapar(c.categoria), `+${formatarReais(c.diferenca)} (${fmtVar(c.variacao)})`)).join('')}` : ''}`)}
+      ${card('Ritmo do mês', `
+        ${linha('Gasto médio por dia', formatarReais(a.ritmo.gastoMedioDia))}
+        ${a.ritmo.ehMesCorrente ? `
+          ${linha('Dias restantes', String(a.ritmo.diasRestantes))}
+          ${linha('Projeção de despesas no fechamento', formatarReais(a.ritmo.projecaoDespesas))}
+          ${linha('Projeção de saldo', formatarReais(a.ritmo.projecaoSaldo))}
+          ${a.ritmo.podeGastarPorDia !== null ? linha('Pode gastar por dia sem estourar', formatarReais(a.ritmo.podeGastarPorDia)) : ''}`
+          : linha('Mês fechado', `${a.ritmo.diasNoMes} dias`)}`)}
+      ${card('Compromissos recorrentes', a.recorrentes.quantidade ? `
+        ${linha('Recorrentes ativas (despesa)', String(a.recorrentes.quantidade))}
+        ${linha('Total mensal fixo', formatarReais(a.recorrentes.total))}
+        ${linha('Peso na renda', fmtPct(a.recorrentes.pesoRenda))}
+        ${linha('Peso nas despesas', fmtPct(a.recorrentes.pesoDespesas))}`
+        : '<p style="margin:0;font-size:14px">Nenhuma despesa recorrente ativa carregada.</p>')}
+      ${a.vencimentosProximos.length ? card('Vencimentos ainda neste mês', a.vencimentosProximos.map((v) => linha(`Dia ${v.dia} · ${escapar(v.descricao)}`, formatarReais(v.valor))).join('')) : ''}
+      ${card('Alertas inteligentes', a.alertas.map((al) => `<p style="margin:6px 0;font-size:14px;border-left:4px solid ${al.nivel === 'critico' ? '#dc2626' : al.nivel === 'atencao' ? '#d97706' : al.nivel === 'ok' ? '#16a34a' : '#2563eb'};padding-left:10px">${escapar(al.texto)}</p>`).join(''))}
+      ${card('Recomendações práticas', `<ol style="margin:0;padding-left:20px;font-size:14px">${a.recomendacoes.map((rec) => `<li style="margin:6px 0">${escapar(rec)}</li>`).join('')}</ol>`)}
+      `}
     <div style="display:flex;gap:8px;margin-top:20px">
       <button id="analytics-exportar-csv" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px">Exportar relatório</button>
       <button id="analytics-imprimir" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0f2a5c;color:#fff;font-size:15px">Imprimir / PDF</button>
