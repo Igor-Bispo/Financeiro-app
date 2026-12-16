@@ -6420,3 +6420,17 @@ button,a,.card,.u-card,.list-item{transition:transform .1s ease!important}
 .settings-check{min-height:40px!important;padding:5px 0!important}
 .empty-state{padding:10px!important}
 .empty-icon{font-size:24px!important;margin-bottom:4px!important}
+
+/* MODAIS PADRAO ESCURO 2026-12-16 */
+#app-modal,.modal-overlay,[id*="modal-overlay"],[class*="modal-overlay"]{position:fixed!important;inset:0!important;z-index:120!important;background:rgba(2,6,18,.78)!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:10px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#app-modal>div,.modal-content,[class*="modal-content"],[class*="modal-card"],[class*="modal-box"]{background:linear-gradient(160deg,#0a1c38,#061226)!important;color:#eef6ff!important;border:1px solid rgba(56,189,248,.45)!important;border-radius:18px!important;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 24px rgba(34,211,238,.18)!important;width:100%!important;max-width:480px!important;max-height:calc(var(--app-height,100dvh) - 24px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;padding:16px 14px!important;position:relative!important}
+#app-modal h1,#app-modal h2,#app-modal h3,.modal-content h1,.modal-content h2,.modal-content h3,[class*="modal-title"]{color:#fff!important;font-size:18px!important;font-weight:800!important;line-height:1.25!important;margin:0 44px 12px 0!important;text-shadow:0 0 12px rgba(52,211,153,.35)!important}
+#app-modal label,.modal-label,.form-label,#app-modal .modal-info{color:#bfe3ff!important;font-size:13px!important;font-weight:700!important;opacity:1!important;display:block!important;margin:10px 0 4px!important}
+#app-modal input,#app-modal select,#app-modal textarea,.modal-content input,.modal-content select,.modal-content textarea{background:#0b1e3a!important;color:#fff!important;border:1px solid rgba(56,189,248,.5)!important;border-radius:12px!important;min-height:46px!important;padding:10px 12px!important;font-size:16px!important;width:100%!important;box-sizing:border-box!important}
+#app-modal input::placeholder,.modal-content input::placeholder{color:#8fb8dd!important;opacity:1!important}
+#app-modal input[type="date"]{color-scheme:dark!important}
+#modal-close-btn,#app-modal [aria-label="Fechar"],.modal-content [aria-label="Fechar"]{position:absolute!important;top:10px!important;right:10px!important;width:40px!important;height:40px!important;border-radius:12px!important;background:rgba(56,189,248,.16)!important;color:#fff!important;border:1px solid rgba(56,189,248,.5)!important;font-size:20px!important;line-height:1!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:2!important}
+#app-modal button[type="submit"],#app-modal .btn-primary,.modal-content button[type="submit"]{background:linear-gradient(90deg,#22c55e,#06b6d4)!important;color:#fff!important;border:none!important;border-radius:12px!important;min-height:46px!important;font-weight:800!important}
+#app-modal .btn-secondary,#app-modal button:not([type="submit"]):not(#modal-close-btn){background:rgba(56,189,248,.14)!important;color:#e6f4ff!important;border:1px solid rgba(56,189,248,.45)!important;border-radius:12px!important;min-height:46px!important}
+#app-modal .btn-danger,#app-modal button[class*="danger"],#app-modal button[class*="red"]{background:linear-gradient(90deg,#ef4444,#f97316)!important;color:#fff!important;border:none!important}
+.modal-body{color:#eef6ff!important}
