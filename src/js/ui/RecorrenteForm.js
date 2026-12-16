@@ -193,8 +193,14 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
     }
   }, 100);
 
-  form.addEventListener('submit', e => {
+  let salvando = false;
+  form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (salvando) return;
+    salvando = true;
+    const btnSalvar = form.querySelector('button[type="submit"]');
+    if (btnSalvar) { btnSalvar.disabled = true; btnSalvar.textContent = 'Salvando…'; }
+    form.querySelectorAll('input, select, button').forEach(el => { el.disabled = true; });
     const valorInput = parseFloat(document.getElementById('rec-valor').value);
     let parcelasRestantes = document.getElementById('rec-parcelas').value
       ? parseInt(document.getElementById('rec-parcelas').value)
@@ -230,7 +236,8 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
       ativa: true,
       efetivarMesAtual: document.getElementById('rec-efetivar').checked
     };
-    onSubmit(dados);
+    try { await onSubmit(dados); }
+    catch { salvando = false; form.querySelectorAll('input, select, button').forEach(el => { el.disabled = false; }); if (btnSalvar) btnSalvar.textContent = 'Salvar'; }
   });
 
   return form;

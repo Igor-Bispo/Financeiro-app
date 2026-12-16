@@ -20,7 +20,7 @@ export async function render(container) {
       <div class="flex justify-between items-center mb-6">
         <h3 class="text-lg font-bold text-gray-900 dark:text-white">🔁 Gerenciar Recorrentes</h3>
   <button onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()" class="u-btn u-btn--primary mobile-btn">
-          âž• Nova Recorrente
+          ➕ Nova Recorrente
         </button>
       </div>
       <div class="text-center py-8">
@@ -165,9 +165,9 @@ export async function renderRecorrentes() {
               <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-4 flex flex-col md:flex-row gap-3 md:gap-4 md:items-center md:justify-between">
                 <div class="text-sm text-gray-600 dark:text-gray-400">Período selecionado: <strong>${monthName}/${selYear}</strong></div>
                 <div class="flex gap-2">
-                  <button onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()" class="u-btn u-btn--primary mobile-btn">âž• Nova Recorrente</button>
+                  <button onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()" class="u-btn u-btn--primary mobile-btn">➕ Nova Recorrente</button>
                   <button ${pendentesMes === 0 ? 'disabled' : ''} onclick="window.efetivarRecorrentesMesAtual && window.efetivarRecorrentesMesAtual()" class="u-btn u-btn--outline mobile-btn" ${pendentesMes === 0 ? 'disabled' : ''}>
-                    âš¡ Efetivar Pendentes (${pendentesMes})
+                    ⚡ Efetivar Pendentes (${pendentesMes})
                   </button>
                 </div>
               </div>
@@ -230,7 +230,7 @@ export async function renderRecorrentes() {
     } catch {}
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">♻️</div><div class="empty-text">Nenhuma recorrente cadastrada</div><div class="empty-description">Crie sua primeira recorrente para automatizar lançamentos</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()">âž• Nova Recorrente</button></div></div>';
+      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">♻️</div><div class="empty-text">Nenhuma recorrente cadastrada</div><div class="empty-description">Crie sua primeira recorrente para automatizar lançamentos</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()">➕ Nova Recorrente</button></div></div>';
     } else {
       const ano = selYear; const mes = selMonth;
       const parts = items.map(it => {
@@ -244,12 +244,12 @@ export async function renderRecorrentes() {
         const nome = it.descricao || it.nome || it.name || it.id;
         const ativo = it.ativa !== false;
         const badge = st?.temParcelas ? `<span class=\"ml-2 text-xs px-2 py-1 rounded bg-gray-100 dark:bg-gray-800\">${st.parcelaAtual}/${st.totalParcelas}</span>` : '';
-        const aplicado = st?.foiEfetivadaEsteMes ? '<span class=\"text-xs text-green-600 ml-2\">aplicada</span>' : '';
+        const aplicado = st?.foiEfetivadaEsteMes ? '<span class=\"text-xs text-green-600 ml-2\">Aplicada neste mês</span>' : '';
         const valorNum = Number(it.valor ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
         return `
           <div class=\"p-3 rounded border border-gray-200 dark:border-gray-700 flex justify-between items-center mb-2\">
             <div class=\"truncate\">
-              <div class=\"font-medium ${ativo ? '' : 'line-through opacity-70'}\">${nome}${badge}${aplicado}</div>
+              <div class=\"font-medium ${ativo ? '' : 'line-through opacity-70'}\">${nome}${badge}${aplicado ? ' · ' + aplicado : ''}</div>
               <div class=\"text-sm text-gray-500\">R$ ${valorNum}</div>
             </div>
             <div class=\"flex items-center gap-2\">

@@ -7,7 +7,9 @@ import {
 import { Snackbar } from './ui/Snackbar.js';
 import { collection, addDoc, getDocs, query, where } from 'firebase/firestore';
 
+let salvandoRecorrente = false;
 window.showAddRecorrenteModal = function (dados = {}) {
+  if (document.getElementById('app-modal')) return;
   const isEdicao = !!dados && Object.keys(dados).length > 0;
   const modal = Modal({
     title: isEdicao ? 'Editar Despesa Recorrente' : 'Nova Despesa Recorrente',
@@ -35,6 +37,8 @@ window.showAddRecorrenteModal = function (dados = {}) {
   const form = RecorrenteForm({
     initialData: dados,
     onSubmit: async dadosForm => {
+      if (salvandoRecorrente) return;
+      salvandoRecorrente = true;
       try {
         // Esconder FAB enquanto o modal está aberto
         document.querySelector('.fab')?.classList.add('hidden');
@@ -170,13 +174,14 @@ window.showAddRecorrenteModal = function (dados = {}) {
 
         // Fechar modal e mostrar feedback
         modal.remove();
-        Snackbar({
-          message: isEdicao
-            ? 'Despesa recorrente editada!'
-            : 'Despesa recorrente salva!',
-          type: 'success'
+        const confirmacao = Modal({
+          title: isEdicao ? 'Recorrente atualizada' : 'Recorrente salva',
+          content: `<p style="margin:0 0 16px">✅ ${dadosForm.descricao} foi ${isEdicao ? 'atualizada' : 'salva'} uma única vez.</p><button type="button" class="u-btn u-btn--primary" style="width:100%" onclick="document.getElementById('app-modal')?.remove()">Entendi</button>`,
+          onClose: () => confirmacao.remove()
         });
+        document.body.appendChild(confirmacao);
 
+        salvandoRecorrente = false;
         // Sincronização completa de todos os dados
         setTimeout(async () => {
           document.querySelector('.fab')?.classList.remove('hidden');
@@ -242,6 +247,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
           document.dispatchEvent(new CustomEvent('dados-atualizados'));
         }, 100);
       } catch (err) {
+        salvandoRecorrente = false;
         // Mostrar FAB novamente em caso de erro
         document.querySelector('.fab')?.classList.remove('hidden');
         console.error('Erro ao adicionar/editar recorrente:', err);
