@@ -1,5 +1,5 @@
-﻿// core/telemetry/perf.js
-// Telemetria leve de performance (local, nÃ£o envia dados)
+// core/telemetry/perf.js
+// Telemetria leve de performance (local, não envia dados)
 
 const MAX_EVENTS = 200;
 

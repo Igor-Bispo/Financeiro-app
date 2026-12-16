@@ -1,5 +1,5 @@
-﻿// data/repositories/categoriesRepo.js
-// RepositÃ³rio de categorias: encapsula acesso ao Firestore.
+// data/repositories/categoriesRepo.js
+// Repositório de categorias: encapsula acesso ao Firestore.
 
 import { db } from '../firebase/client.js';
 import {
@@ -49,7 +49,7 @@ export async function create(dto) {
   return res.id;
 }
 
-// Criar e retornar documento completo carregado (Ãºtil para consumo imediato)
+// Criar e retornar documento completo carregado (útil para consumo imediato)
 export async function createAndReturn(dto) {
   const collRef = collection(db, COLL);
   const res = await addDoc(collRef, dto);
@@ -69,7 +69,7 @@ export async function remove(id) {
   return true;
 }
 
-// Listener em tempo real para mudanÃ§as
+// Listener em tempo real para mudanças
 export function listenToChanges(budgetId, callback) {
   const colRef = collection(db, COLL);
   const q = query(colRef, where('budgetId', '==', budgetId), orderBy('nome'));

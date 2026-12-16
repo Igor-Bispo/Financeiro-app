@@ -1,4 +1,4 @@
-﻿// ConfiguraÃ§Ã£o centralizada de eventos da aplicaÃ§Ã£o
+// Configuração centralizada de eventos da aplicação
 import { eventBus } from './eventBus.js';
 import { logger } from '@core/logger/logger.js';
 import * as globalUtils from '@core/utils/globalUtils.js';
@@ -8,23 +8,23 @@ import { Modal } from '@js/ui/Modal.js';
 export function setupEventListeners() {
   logger.info('Configurando listeners de eventos...');
 
-  // Eventos de notificaÃ§Ã£o
+  // Eventos de notificação
   eventBus.on('notification:show', ({ message, type }) => {
-    // Implementar sistema de notificaÃ§Ãµes
-    logger.info(`NotificaÃ§Ã£o [${type}]: ${message}`);
+    // Implementar sistema de notificações
+    logger.info(`Notificação [${type}]: ${message}`);
   });
 
   // Eventos de modal
   eventBus.on('modal:show', async (payload = {}) => {
     try {
       const { content, options = {}, title, type, data } = payload;
-      const logHint = title || type || (content ? '[conteÃºdo HTML]' : 'sem conteÃºdo');
+      const logHint = title || type || (content ? '[conteúdo HTML]' : 'sem conteúdo');
       logger.info('Modal solicitado:', logHint);
 
-      // Se veio conteÃºdo HTML, renderiza diretamente
+      // Se veio conteúdo HTML, renderiza diretamente
       if (content) {
         const modal = Modal({
-          title: options.title || title || 'InformaÃ§Ã£o',
+          title: options.title || title || 'Informação',
           content,
           onClose: () => modal.remove()
         });
@@ -32,9 +32,9 @@ export function setupEventListeners() {
         return;
       }
 
-      // Sem conteÃºdo: encaminhar por tipo conhecido
+      // Sem conteúdo: encaminhar por tipo conhecido
       if (type === 'transaction') {
-        // Carrega o modal moderno de transaÃ§Ã£o sob demanda
+        // Carrega o modal moderno de transação sob demanda
         await import('@js/showAddTransactionModal.js');
         if (typeof window.showAddTransactionModal === 'function') {
           window.showAddTransactionModal(data || {});
@@ -60,8 +60,8 @@ export function setupEventListeners() {
         }
       }
 
-      // Fallback mÃ­nimo
-      globalUtils.showSnackbar('NÃ£o foi possÃ­vel abrir o modal solicitado', 'error');
+      // Fallback mínimo
+      globalUtils.showSnackbar('Não foi possível abrir o modal solicitado', 'error');
     } catch (err) {
       logger.error('Falha ao processar modal:show', err);
       globalUtils.showSnackbar('Erro ao abrir modal', 'error');
@@ -79,36 +79,36 @@ export function setupEventListeners() {
     logger.info(`Snackbar [${type}]: ${message}`);
   });
 
-  // Eventos de transaÃ§Ãµes
+  // Eventos de transações
   eventBus.on('transaction:added', (transaction) => {
-    logger.info('TransaÃ§Ã£o adicionada:', transaction.id);
-    globalUtils.showSnackbar('TransaÃ§Ã£o adicionada com sucesso', 'success');
+    logger.info('Transação adicionada:', transaction.id);
+    globalUtils.showSnackbar('Transação adicionada com sucesso', 'success');
   });
 
   eventBus.on('transaction:updated', ({ id }) => {
-    logger.info('TransaÃ§Ã£o atualizada:', id);
-    globalUtils.showSnackbar('TransaÃ§Ã£o atualizada com sucesso', 'success');
+    logger.info('Transação atualizada:', id);
+    globalUtils.showSnackbar('Transação atualizada com sucesso', 'success');
   });
 
   eventBus.on('transaction:deleted', ({ id }) => {
-    logger.info('TransaÃ§Ã£o removida:', id);
-    globalUtils.showSnackbar('TransaÃ§Ã£o removida com sucesso', 'success');
+    logger.info('Transação removida:', id);
+    globalUtils.showSnackbar('Transação removida com sucesso', 'success');
   });
 
-  // Eventos de orÃ§amentos
+  // Eventos de orçamentos
   eventBus.on('budget:created', (budget) => {
-    logger.info('OrÃ§amento criado:', budget.id);
-    globalUtils.showSnackbar('OrÃ§amento criado com sucesso', 'success');
+    logger.info('Orçamento criado:', budget.id);
+    globalUtils.showSnackbar('Orçamento criado com sucesso', 'success');
   });
 
   eventBus.on('budget:updated', ({ id }) => {
-    logger.info('OrÃ§amento atualizado:', id);
-    globalUtils.showSnackbar('OrÃ§amento atualizado com sucesso', 'success');
+    logger.info('Orçamento atualizado:', id);
+    globalUtils.showSnackbar('Orçamento atualizado com sucesso', 'success');
   });
 
   eventBus.on('budget:deleted', ({ id }) => {
-    logger.info('OrÃ§amento removido:', id);
-    globalUtils.showSnackbar('OrÃ§amento removido com sucesso', 'success');
+    logger.info('Orçamento removido:', id);
+    globalUtils.showSnackbar('Orçamento removido com sucesso', 'success');
   });
 
   // Eventos de categorias
@@ -140,13 +140,13 @@ export function setupEventListeners() {
 
   // Eventos de erro
   eventBus.on('error:transaction', (error) => {
-    logger.error('Erro em transaÃ§Ã£o:', error);
-    globalUtils.showSnackbar('Erro ao processar transaÃ§Ã£o', 'error');
+    logger.error('Erro em transação:', error);
+    globalUtils.showSnackbar('Erro ao processar transação', 'error');
   });
 
   eventBus.on('error:budget', (error) => {
-    logger.error('Erro em orÃ§amento:', error);
-    globalUtils.showSnackbar('Erro ao processar orÃ§amento', 'error');
+    logger.error('Erro em orçamento:', error);
+    globalUtils.showSnackbar('Erro ao processar orçamento', 'error');
   });
 
   eventBus.on('error:category', (error) => {
@@ -154,31 +154,31 @@ export function setupEventListeners() {
     globalUtils.showSnackbar('Erro ao processar categoria', 'error');
   });
 
-  // Eventos de autenticaÃ§Ã£o
+  // Eventos de autenticação
   eventBus.on('auth:login', (user) => {
-    logger.info('UsuÃ¡rio logado:', user.uid);
+    logger.info('Usuário logado:', user.uid);
     globalUtils.showSnackbar('Login realizado com sucesso', 'success');
   });
 
   eventBus.on('auth:logout', () => {
-    logger.info('UsuÃ¡rio deslogado');
+    logger.info('Usuário deslogado');
     globalUtils.showSnackbar('Logout realizado', 'info');
   });
 
   eventBus.on('auth:error', (error) => {
-    logger.error('Erro de autenticaÃ§Ã£o:', error);
-    globalUtils.showSnackbar('Erro de autenticaÃ§Ã£o', 'error');
+    logger.error('Erro de autenticação:', error);
+    globalUtils.showSnackbar('Erro de autenticação', 'error');
   });
 
-  // Eventos de aplicaÃ§Ã£o
+  // Eventos de aplicação
   eventBus.on('app:ready', (appState) => {
-    logger.info('AplicaÃ§Ã£o pronta:', appState);
-    globalUtils.showSnackbar('AplicaÃ§Ã£o carregada', 'success');
+    logger.info('Aplicação pronta:', appState);
+    globalUtils.showSnackbar('Aplicação carregada', 'success');
   });
 
   eventBus.on('app:error', (error) => {
-    logger.error('Erro na aplicaÃ§Ã£o:', error);
-    globalUtils.showSnackbar('Erro ao carregar aplicaÃ§Ã£o', 'error');
+    logger.error('Erro na aplicação:', error);
+    globalUtils.showSnackbar('Erro ao carregar aplicação', 'error');
   });
 
   logger.info('Listeners de eventos configurados');

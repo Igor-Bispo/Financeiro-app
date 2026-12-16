@@ -1,4 +1,4 @@
-﻿// Shared legacy data fixers: ensure documents missing budgetId are stamped
+// Shared legacy data fixers: ensure documents missing budgetId are stamped
 // and refresh stores. Expose functions and also attach to window for UI buttons.
 
 import { collection, query, where, getDocs, updateDoc, serverTimestamp } from 'firebase/firestore';
@@ -32,7 +32,7 @@ export async function corrigirCategoriasSemBudget(options = {}) {
   try {
     const { user, budget } = getCtx();
     if (!user || !budget) {
-      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'FaÃ§a login e selecione um orÃ§amento.', type: 'error' });
+      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Faça login e selecione um orçamento.', type: 'error' });
       return { corrigidas: 0 };
     }
     const multiBudget = Array.isArray(window.appState?.budgets) && window.appState.budgets.length > 1;
@@ -42,7 +42,7 @@ export async function corrigirCategoriasSemBudget(options = {}) {
       const data = d.data() || {};
       if (!data.budgetId) {
         if (multiBudget) {
-          // Em mÃºltiplos orÃ§amentos, nÃ£o arriscar atribuiÃ§Ã£o errada automaticamente
+          // Em múltiplos orçamentos, não arriscar atribuição errada automaticamente
           continue;
         } else {
           await updateDoc(d.ref, { budgetId: budget.id, updatedAt: serverTimestamp() });
@@ -53,7 +53,7 @@ export async function corrigirCategoriasSemBudget(options = {}) {
     await reloadStores(budget.id, user.uid);
     if (!options.silent && window.Snackbar) {
       const msg = (Array.isArray(window.appState?.budgets) && window.appState.budgets.length > 1 && corrigidas === 0)
-        ? 'Categorias antigas sem budgetId foram mantidas (mÃºltiplos orÃ§amentos).'
+        ? 'Categorias antigas sem budgetId foram mantidas (múltiplos orçamentos).'
         : `${corrigidas} categorias corrigidas com budgetId`;
       window.Snackbar({ message: msg, type: 'success' });
     }
@@ -69,11 +69,11 @@ export async function corrigirTransacoesSemBudget(options = {}) {
   try {
     const { user, budget } = getCtx();
     if (!user || !budget) {
-      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'FaÃ§a login e selecione um orÃ§amento.', type: 'error' });
+      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Faça login e selecione um orçamento.', type: 'error' });
       return { corrigidas: 0 };
     }
     const multiBudget = Array.isArray(window.appState?.budgets) && window.appState.budgets.length > 1;
-    // Construir mapa categoriaId -> budgetId para inferÃªncia segura
+    // Construir mapa categoriaId -> budgetId para inferência segura
     let catMap = new Map();
     try {
       const allCats = await categoriesRepo.list({ userId: user.uid });
@@ -87,14 +87,14 @@ export async function corrigirTransacoesSemBudget(options = {}) {
       const data = d.data() || {};
       if (!data.budgetId) {
         if (multiBudget) {
-          // Em mÃºltiplos orÃ§amentos, atribuir apenas se houver categoria com budgetId conhecido
+          // Em múltiplos orçamentos, atribuir apenas se houver categoria com budgetId conhecido
           const catId = data.categoryId || data.categoriaId;
           const inferred = catId ? catMap.get(catId) : null;
           if (inferred) {
             await updateDoc(d.ref, { budgetId: inferred, updatedAt: serverTimestamp() });
             corrigidas++;
           } else {
-            // Sem inferÃªncia, nÃ£o atribuir para evitar vazamento entre orÃ§amentos
+            // Sem inferência, não atribuir para evitar vazamento entre orçamentos
           }
         } else {
           await updateDoc(d.ref, { budgetId: budget.id, updatedAt: serverTimestamp() });
@@ -105,14 +105,14 @@ export async function corrigirTransacoesSemBudget(options = {}) {
     await reloadStores(budget.id, user.uid);
     if (!options.silent && window.Snackbar) {
       const msg = (multiBudget && corrigidas === 0)
-        ? 'TransaÃ§Ãµes antigas sem budgetId foram mantidas (mÃºltiplos orÃ§amentos).'
-        : `${corrigidas} transaÃ§Ãµes corrigidas com budgetId`;
+        ? 'Transações antigas sem budgetId foram mantidas (múltiplos orçamentos).'
+        : `${corrigidas} transações corrigidas com budgetId`;
       window.Snackbar({ message: msg, type: 'success' });
     }
     return { corrigidas };
   } catch (e) {
-    console.error('Erro ao corrigir transaÃ§Ãµes sem budgetId:', e);
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro ao corrigir transaÃ§Ãµes', type: 'error' });
+    console.error('Erro ao corrigir transações sem budgetId:', e);
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro ao corrigir transações', type: 'error' });
     return { corrigidas: 0, error: e };
   }
 }
@@ -121,11 +121,11 @@ export async function corrigirRecorrentesSemBudget(options = {}) {
   try {
     const { user, budget } = getCtx();
     if (!user || !budget) {
-      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'FaÃ§a login e selecione um orÃ§amento.', type: 'error' });
+      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Faça login e selecione um orçamento.', type: 'error' });
       return { corrigidas: 0 };
     }
     const multiBudget = Array.isArray(window.appState?.budgets) && window.appState.budgets.length > 1;
-    // Mapa de categorias para inferÃªncia
+    // Mapa de categorias para inferência
     let catMap = new Map();
     try {
       const allCats = await categoriesRepo.list({ userId: user.uid });
@@ -145,7 +145,7 @@ export async function corrigirRecorrentesSemBudget(options = {}) {
             await updateDoc(d.ref, { budgetId: inferred, updatedAt: serverTimestamp() });
             corrigidas++;
           } else {
-            // sem inferÃªncia segura, nÃ£o atribuir
+            // sem inferência segura, não atribuir
           }
         } else {
           await updateDoc(d.ref, { budgetId: budget.id, updatedAt: serverTimestamp() });
@@ -156,7 +156,7 @@ export async function corrigirRecorrentesSemBudget(options = {}) {
     await reloadStores(budget.id, user.uid);
     if (!options.silent && window.Snackbar) {
       const msg = (multiBudget && corrigidas === 0)
-        ? 'Recorrentes antigas sem budgetId foram mantidas (mÃºltiplos orÃ§amentos).'
+        ? 'Recorrentes antigas sem budgetId foram mantidas (múltiplos orçamentos).'
         : `${corrigidas} recorrentes corrigidas com budgetId`;
       window.Snackbar({ message: msg, type: 'success' });
     }
@@ -170,15 +170,15 @@ export async function corrigirRecorrentesSemBudget(options = {}) {
 
 export async function corrigirTudoSemBudget(options = {}) {
   try {
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Iniciando correÃ§Ã£o de dados antigos...', type: 'info' });
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Iniciando correção de dados antigos...', type: 'info' });
     const r1 = await corrigirCategoriasSemBudget({ silent: !!options.silent });
     const r2 = await corrigirTransacoesSemBudget({ silent: !!options.silent });
     const r3 = await corrigirRecorrentesSemBudget({ silent: !!options.silent });
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'CorreÃ§Ã£o concluÃ­da.', type: 'success' });
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Correção concluída.', type: 'success' });
     return { categorias: r1.corrigidas, transacoes: r2.corrigidas, recorrentes: r3.corrigidas };
   } catch (e) {
-    console.error('Erro ao executar correÃ§Ãµes:', e);
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro ao executar correÃ§Ãµes', type: 'error' });
+    console.error('Erro ao executar correções:', e);
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro ao executar correções', type: 'error' });
     return { categorias: 0, transacoes: 0, recorrentes: 0, error: e };
   }
 }
@@ -237,11 +237,11 @@ export async function migrarOrfaosPorCategoria(options = {}) {
       if (curBudgetId) await reloadStores(curBudgetId, curUserId);
     } catch {}
 
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: `MigraÃ§Ã£o: ${txCorr} transaÃ§Ãµes e ${recCorr} recorrentes atribuÃ­das por categoria`, type: 'success' });
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: `Migração: ${txCorr} transações e ${recCorr} recorrentes atribuídas por categoria`, type: 'success' });
     return { tx: txCorr, rec: recCorr };
   } catch (e) {
-    console.warn('MigraÃ§Ã£o global por categoria falhou:', e);
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro na migraÃ§Ã£o global', type: 'error' });
+    console.warn('Migração global por categoria falhou:', e);
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro na migração global', type: 'error' });
     return { tx: 0, rec: 0, error: e };
   }
 }
@@ -251,7 +251,7 @@ export async function corrigirOrfaosDoOrcamento(options = {}) {
   try {
     const { user, budget } = getCtx();
     if (!user?.uid || !budget?.id) {
-      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'FaÃ§a login e selecione um orÃ§amento.', type: 'error' });
+      if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Faça login e selecione um orçamento.', type: 'error' });
       return { tx: 0, rec: 0 };
     }
 
@@ -294,11 +294,11 @@ export async function corrigirOrfaosDoOrcamento(options = {}) {
     // Refresh only current budget stores
     try { await reloadStores(budget.id, user.uid); } catch {}
 
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: `CorreÃ§Ã£o do orÃ§amento: ${txCorr} transaÃ§Ãµes e ${recCorr} recorrentes atribuÃ­das`, type: 'success' });
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: `Correção do orçamento: ${txCorr} transações e ${recCorr} recorrentes atribuídas`, type: 'success' });
     return { tx: txCorr, rec: recCorr };
   } catch (e) {
-    console.warn('CorreÃ§Ã£o por orÃ§amento falhou:', e);
-    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro na correÃ§Ã£o do orÃ§amento', type: 'error' });
+    console.warn('Correção por orçamento falhou:', e);
+    if (!options.silent && window.Snackbar) window.Snackbar({ message: 'Erro na correção do orçamento', type: 'error' });
     return { tx: 0, rec: 0, error: e };
   }
 }

@@ -1,4 +1,4 @@
-﻿export function RecorrenteForm({ onSubmit, initialData = {} }) {
+export function RecorrenteForm({ onSubmit, initialData = {} }) {
   const form = document.createElement('form');
   form.className = 'space-y-4';
   form.innerHTML = `
@@ -51,7 +51,7 @@
       a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })
     )
     .map(cat => {
-      // Calcular gasto atual da categoria no mÃªs atual
+      // Calcular gasto atual da categoria no mês atual
       const now = new Date();
       const anoAtual = now.getFullYear();
       const mesAtual = now.getMonth() + 1;
@@ -86,12 +86,12 @@
       const saldo =
               cat.tipo === 'receita' ? gastoAtual : limite - gastoAtual;
 
-      // Formatar texto da opÃ§Ã£o
+      // Formatar texto da opção
       let textoOpcao = cat.nome;
       if (limite > 0) {
         textoOpcao += ` - Limite: R$ ${limite.toFixed(2)}`;
         if (cat.tipo === 'despesa') {
-          textoOpcao += ` (DisponÃ­vel: R$ ${Math.max(0, saldo).toFixed(2)})`;
+          textoOpcao += ` (Disponível: R$ ${Math.max(0, saldo).toFixed(2)})`;
         } else {
           textoOpcao += ` (Recebido: R$ ${gastoAtual.toFixed(2)})`;
         }
@@ -103,14 +103,14 @@
       </select>
     </div>
     <div>
-      <label class="modal-label">Data de InÃ­cio da RecorrÃªncia</label>
+      <label class="modal-label">Data de Início da Recorrência</label>
       <input type="date" id="rec-data" required
         class="u-input w-full"
              value="${initialData.dataInicio || new Date().toISOString().split('T')[0]}"
         style="font-weight: 500;">
     </div>
     <div>
-      <label class="modal-label">NÃºmero de Parcelas (deixe vazio para infinito)</label>
+      <label class="modal-label">Número de Parcelas (deixe vazio para infinito)</label>
       <input type="number" id="rec-parcelas" min="0"
         class="u-input w-full"
              placeholder="Ex: 12 para 1 ano, 24 para 2 anos"
@@ -122,7 +122,7 @@
       <input type="checkbox" id="rec-efetivar" 
              class="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 focus:ring-2" 
              ${initialData.efetivarMesAtual ? 'checked' : ''} />
-      <label for="rec-efetivar" class="checkbox-label">Criar transaÃ§Ã£o para este mÃªs automaticamente</label>
+      <label for="rec-efetivar" class="checkbox-label">Criar transação para este mês automaticamente</label>
     </div>
     <div class="flex justify-end space-x-3 pt-4">
   <button type="button" onclick="(window.closeModal ? window.closeModal() : (document.getElementById('app-modal')?.remove()))" class="u-btn u-btn--ghost">Cancelar</button>
@@ -130,7 +130,7 @@
     </div>
   `;
 
-  // FunÃ§Ã£o para atualizar a exibiÃ§Ã£o dos valores
+  // Função para atualizar a exibição dos valores
   function atualizarValoresInfo() {
     const valorInput = document.getElementById('rec-valor');
     const parcelasInput = document.getElementById('rec-parcelas');
@@ -165,14 +165,14 @@
     radio.addEventListener('change', atualizarValoresInfo);
   });
 
-  // Garantir que os botÃµes sejam inicializados corretamente
+  // Garantir que os botões sejam inicializados corretamente
   setTimeout(() => {
     atualizarValoresInfo();
 
-    // ForÃ§ar a seleÃ§Ã£o correta dos botÃµes de rÃ¡dio
+    // Forçar a seleção correta dos botões de rádio
     const tipoValor = form.querySelector('input[name="tipo-valor"]:checked');
     if (!tipoValor) {
-      // Se nenhum estiver selecionado, selecionar "total" por padrÃ£o
+      // Se nenhum estiver selecionado, selecionar "total" por padrão
       const totalRadio = form.querySelector('input[name="tipo-valor"][value="total"]');
       if (totalRadio) {
         totalRadio.checked = true;
@@ -200,7 +200,7 @@
       ? parseInt(document.getElementById('rec-parcelas').value)
       : null;
     if (parcelasRestantes !== null && parcelasRestantes < 1) {
-      parcelasRestantes = null; // NÃ£o permitir zero ou negativo
+      parcelasRestantes = null; // Não permitir zero ou negativo
     }
     const tipoValor = form.querySelector(
       'input[name="tipo-valor"]:checked'
@@ -222,7 +222,7 @@
     const dados = {
       descricao: document.getElementById('rec-desc').value,
       valor, // valor da parcela
-      valorTotal, // salva tambÃ©m o valor total
+      valorTotal, // salva também o valor total
       categoriaId: document.getElementById('rec-categoria').value,
       dataInicio: document.getElementById('rec-data').value,
       parcelasRestantes,

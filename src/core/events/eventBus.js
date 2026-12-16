@@ -1,4 +1,4 @@
-﻿// core/events/eventBus.js
+// core/events/eventBus.js
 // Pub/Sub simples
 
 class EventBus {
@@ -62,7 +62,7 @@ class EventBus {
 }
 export const eventBus = new EventBus();
 
-// FunÃ§Ãµes auxiliares para uso direto
+// Funções auxiliares para uso direto
 export function on(event, handler) {
   return eventBus.on(event, handler);
 }

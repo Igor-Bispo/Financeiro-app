@@ -1,4 +1,4 @@
-﻿import * as categoriesRepo from '@data/repositories/categoriesRepo.js';
+import * as categoriesRepo from '@data/repositories/categoriesRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
 
@@ -12,12 +12,12 @@ export const categoriesStore = createStore({
 // Listeners ativos
 let listeners = new Map();
 
-// Carregar categorias do orÃ§amento
+// Carregar categorias do orçamento
 export async function loadCategories(budgetId) {
   try {
     categoriesStore.setState({ loading: true, error: null });
     let categories = await categoriesRepo.list({ budgetId });
-    // Fallback legado: algumas categorias antigas podem nÃ£o ter budgetId
+    // Fallback legado: algumas categorias antigas podem não ter budgetId
     try {
       if ((!categories || categories.length === 0) && typeof window !== 'undefined') {
         const userId = window.appState?.currentUser?.uid;
@@ -25,7 +25,7 @@ export async function loadCategories(budgetId) {
         const isMultiBudget = Array.isArray(budgets) && budgets.length > 1;
         if (userId) {
           const all = await categoriesRepo.list({ userId });
-          // Em multi-orÃ§amentos, nÃ£o exibir itens sem budgetId para evitar vazamento
+          // Em multi-orçamentos, não exibir itens sem budgetId para evitar vazamento
           categories = isMultiBudget
             ? (all || []).filter(c => c.budgetId === budgetId)
             : (all || []).filter(c => !c.budgetId || c.budgetId === budgetId);
@@ -85,7 +85,7 @@ export async function createCategory(data) {
     const id = await categoriesRepo.create(enriched);
     const category = { id, ...enriched };
     eventBus.emit('category:created', category);
-    // AtualizaÃ§Ã£o otimista do store e estado global
+    // Atualização otimista do store e estado global
     try {
       const cur = categoriesStore.getState().categories || [];
       const exists = cur.some(c => c.id === id);
@@ -104,7 +104,7 @@ export async function createCategory(data) {
         }
       }
     } catch {}
-    // Enviar notificaÃ§Ã£o de categoria criada (orÃ§amento compartilhado)
+    // Enviar notificação de categoria criada (orçamento compartilhado)
     try {
       const budgetId = category.budgetId || (typeof window !== 'undefined' ? window?.appState?.currentBudget?.id : undefined);
       const senderUid = category.userId || (typeof window !== 'undefined' ? window?.appState?.currentUser?.uid : undefined);
@@ -112,7 +112,7 @@ export async function createCategory(data) {
         const { sendCategoryChangeNotification } = await import('@features/notifications/NotificationService.js');
         await sendCategoryChangeNotification(budgetId, senderUid, category, 'category_added');
       }
-    } catch (e) { console.warn('Falha ao notificar criaÃ§Ã£o de categoria:', e); }
+    } catch (e) { console.warn('Falha ao notificar criação de categoria:', e); }
 
     return category;
   } catch (error) {
@@ -123,14 +123,14 @@ export async function createCategory(data) {
 
 export async function updateCategory(id, data) {
   try {
-    // Obter snapshot anterior para compor changeSet na notificaÃ§Ã£o
+    // Obter snapshot anterior para compor changeSet na notificação
     let prev = null;
     try { prev = await categoriesRepo.getById?.(id); } catch {}
 
     await categoriesRepo.update(id, data);
     eventBus.emit('category:updated', { id, data });
 
-    // Enviar notificaÃ§Ã£o de atualizaÃ§Ã£o de categoria com changeSet
+    // Enviar notificação de atualização de categoria com changeSet
     try {
       const budgetId = data?.budgetId || prev?.budgetId || (typeof window !== 'undefined' ? window?.appState?.currentBudget?.id : undefined);
       const senderUid = data?.userId || prev?.userId || (typeof window !== 'undefined' ? window?.appState?.currentUser?.uid : undefined);
@@ -139,7 +139,7 @@ export async function updateCategory(id, data) {
         const { sendCategoryChangeNotification } = await import('@features/notifications/NotificationService.js');
         await sendCategoryChangeNotification(budgetId, senderUid, category, 'category_updated', prev || null);
       }
-    } catch (e) { console.warn('Falha ao notificar atualizaÃ§Ã£o de categoria:', e); }
+    } catch (e) { console.warn('Falha ao notificar atualização de categoria:', e); }
   } catch (error) {
     eventBus.emit('error:category', error);
     throw error;
@@ -148,13 +148,13 @@ export async function updateCategory(id, data) {
 
 export async function deleteCategory(id) {
   try {
-    // Obter snapshot para notificaÃ§Ã£o antes de remover
+    // Obter snapshot para notificação antes de remover
     let snapshot = null;
     try { snapshot = await categoriesRepo.getById?.(id); } catch {}
     await categoriesRepo.remove(id);
     eventBus.emit('category:deleted', { id });
 
-    // Enviar notificaÃ§Ã£o de exclusÃ£o de categoria
+    // Enviar notificação de exclusão de categoria
     try {
       const budgetId = snapshot?.budgetId || (typeof window !== 'undefined' ? window?.appState?.currentBudget?.id : undefined);
       const senderUid = snapshot?.userId || (typeof window !== 'undefined' ? window?.appState?.currentUser?.uid : undefined);
@@ -163,7 +163,7 @@ export async function deleteCategory(id) {
         const categoryData = snapshot ? { id, ...snapshot } : { id };
         await sendCategoryChangeNotification(budgetId, senderUid, categoryData, 'category_deleted', snapshot || null);
       }
-    } catch (e) { console.warn('Falha ao notificar exclusÃ£o de categoria:', e); }
+    } catch (e) { console.warn('Falha ao notificar exclusão de categoria:', e); }
   } catch (error) {
     eventBus.emit('error:category', error);
     throw error;

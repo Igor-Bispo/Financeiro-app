@@ -1,5 +1,5 @@
-﻿// data/repositories/userSettingsRepo.js
-// PreferÃªncias do usuÃ¡rio (ex.: notificaÃ§Ãµes) persistidas no Firestore
+// data/repositories/userSettingsRepo.js
+// Preferências do usuário (ex.: notificações) persistidas no Firestore
 
 import { db } from '../firebase/client.js';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';

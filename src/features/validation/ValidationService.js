@@ -1,19 +1,19 @@
-﻿// features/validation/ValidationService.js
+// features/validation/ValidationService.js
 
-// FunÃ§Ã£o para validar transaÃ§Ã£o
+// Função para validar transação
 export function validateTransaction(transactionData) {
   const errors = [];
 
-  // Validar descriÃ§Ã£o
+  // Validar descrição
   if (!transactionData.descricao || transactionData.descricao.trim().length === 0) {
-    errors.push('DescriÃ§Ã£o Ã© obrigatÃ³ria');
+    errors.push('Descrição é obrigatória');
   } else if (transactionData.descricao.trim().length < 3) {
-    errors.push('DescriÃ§Ã£o deve ter pelo menos 3 caracteres');
+    errors.push('Descrição deve ter pelo menos 3 caracteres');
   }
 
   // Validar valor
   if (!transactionData.valor || isNaN(transactionData.valor)) {
-    errors.push('Valor deve ser um nÃºmero vÃ¡lido');
+    errors.push('Valor deve ser um número válido');
   } else if (transactionData.valor <= 0) {
     errors.push('Valor deve ser maior que zero');
   }
@@ -25,14 +25,14 @@ export function validateTransaction(transactionData) {
 
   // Validar categoria
   if (!transactionData.categoriaId) {
-    errors.push('Categoria Ã© obrigatÃ³ria');
+    errors.push('Categoria é obrigatória');
   }
 
   // Validar data
   if (transactionData.data) {
     const date = new Date(transactionData.data);
     if (isNaN(date.getTime())) {
-      errors.push('Data deve ser vÃ¡lida');
+      errors.push('Data deve ser válida');
     }
   }
 
@@ -42,13 +42,13 @@ export function validateTransaction(transactionData) {
   };
 }
 
-// FunÃ§Ã£o para validar categoria
+// Função para validar categoria
 export function validateCategory(categoryData) {
   const errors = [];
 
   // Validar nome
   if (!categoryData.nome || categoryData.nome.trim().length === 0) {
-    errors.push('Nome da categoria Ã© obrigatÃ³rio');
+    errors.push('Nome da categoria é obrigatório');
   } else if (categoryData.nome.trim().length < 2) {
     errors.push('Nome da categoria deve ter pelo menos 2 caracteres');
   }
@@ -61,15 +61,15 @@ export function validateCategory(categoryData) {
   // Validar limite (opcional)
   if (categoryData.limite !== undefined && categoryData.limite !== null) {
     if (isNaN(categoryData.limite)) {
-      errors.push('Limite deve ser um nÃºmero vÃ¡lido');
+      errors.push('Limite deve ser um número válido');
     } else if (categoryData.limite < 0) {
-      errors.push('Limite nÃ£o pode ser negativo');
+      errors.push('Limite não pode ser negativo');
     }
   }
 
   // Validar cor
   if (categoryData.cor && !isValidColor(categoryData.cor)) {
-    errors.push('Cor deve ser um cÃ³digo de cor vÃ¡lido');
+    errors.push('Cor deve ser um código de cor válido');
   }
 
   return {
@@ -78,27 +78,27 @@ export function validateCategory(categoryData) {
   };
 }
 
-// FunÃ§Ã£o para validar orÃ§amento
+// Função para validar orçamento
 export function validateBudget(budgetData) {
   const errors = [];
 
   // Validar nome
   if (!budgetData.nome || budgetData.nome.trim().length === 0) {
-    errors.push('Nome do orÃ§amento Ã© obrigatÃ³rio');
+    errors.push('Nome do orçamento é obrigatório');
   } else if (budgetData.nome.trim().length < 3) {
-    errors.push('Nome do orÃ§amento deve ter pelo menos 3 caracteres');
+    errors.push('Nome do orçamento deve ter pelo menos 3 caracteres');
   }
 
   // Validar valor total
   if (!budgetData.valorTotal || isNaN(budgetData.valorTotal)) {
-    errors.push('Valor total deve ser um nÃºmero vÃ¡lido');
+    errors.push('Valor total deve ser um número válido');
   } else if (budgetData.valorTotal <= 0) {
     errors.push('Valor total deve ser maior que zero');
   }
 
-  // Validar perÃ­odo
+  // Validar período
   if (budgetData.periodo && !['mensal', 'semanal', 'anual'].includes(budgetData.periodo)) {
-    errors.push('PerÃ­odo deve ser "mensal", "semanal" ou "anual"');
+    errors.push('Período deve ser "mensal", "semanal" ou "anual"');
   }
 
   return {
@@ -107,13 +107,13 @@ export function validateBudget(budgetData) {
   };
 }
 
-// FunÃ§Ã£o para validar email
+// Função para validar email
 export function validateEmail(email) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 }
 
-// FunÃ§Ã£o para validar senha
+// Função para validar senha
 export function validatePassword(password) {
   const errors = [];
 
@@ -122,15 +122,15 @@ export function validatePassword(password) {
   }
 
   if (!/[A-Z]/.test(password)) {
-    errors.push('Senha deve conter pelo menos uma letra maiÃºscula');
+    errors.push('Senha deve conter pelo menos uma letra maiúscula');
   }
 
   if (!/[a-z]/.test(password)) {
-    errors.push('Senha deve conter pelo menos uma letra minÃºscula');
+    errors.push('Senha deve conter pelo menos uma letra minúscula');
   }
 
   if (!/\d/.test(password)) {
-    errors.push('Senha deve conter pelo menos um nÃºmero');
+    errors.push('Senha deve conter pelo menos um número');
   }
 
   return {
@@ -139,18 +139,18 @@ export function validatePassword(password) {
   };
 }
 
-// FunÃ§Ã£o para validar CPF
+// Função para validar CPF
 export function validateCPF(cpf) {
-  // Remove caracteres nÃ£o numÃ©ricos
+  // Remove caracteres não numéricos
   cpf = cpf.replace(/[^\d]/g, '');
 
-  // Verifica se tem 11 dÃ­gitos
+  // Verifica se tem 11 dígitos
   if (cpf.length !== 11) return false;
 
-  // Verifica se todos os dÃ­gitos sÃ£o iguais
+  // Verifica se todos os dígitos são iguais
   if (/^(\d)\1{10}$/.test(cpf)) return false;
 
-  // ValidaÃ§Ã£o do primeiro dÃ­gito verificador
+  // Validação do primeiro dígito verificador
   let sum = 0;
   for (let i = 0; i < 9; i++) {
     sum += parseInt(cpf.charAt(i)) * (10 - i);
@@ -158,7 +158,7 @@ export function validateCPF(cpf) {
   let remainder = sum % 11;
   let digit1 = remainder < 2 ? 0 : 11 - remainder;
 
-  // ValidaÃ§Ã£o do segundo dÃ­gito verificador
+  // Validação do segundo dígito verificador
   sum = 0;
   for (let i = 0; i < 10; i++) {
     sum += parseInt(cpf.charAt(i)) * (11 - i);
@@ -169,18 +169,18 @@ export function validateCPF(cpf) {
   return parseInt(cpf.charAt(9)) === digit1 && parseInt(cpf.charAt(10)) === digit2;
 }
 
-// FunÃ§Ã£o para validar cor
+// Função para validar cor
 function isValidColor(color) {
   const s = new Option().style;
   s.color = color;
   return s.color !== '';
 }
 
-// FunÃ§Ã£o para validar telefone
+// Função para validar telefone
 export function validatePhone(phone) {
-  // Remove caracteres nÃ£o numÃ©ricos
+  // Remove caracteres não numéricos
   phone = phone.replace(/[^\d]/g, '');
 
-  // Verifica se tem 10 ou 11 dÃ­gitos (com DDD)
+  // Verifica se tem 10 ou 11 dígitos (com DDD)
   return phone.length >= 10 && phone.length <= 11;
 }

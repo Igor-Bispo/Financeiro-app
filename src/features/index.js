@@ -1,4 +1,4 @@
-﻿// features/index.js - ExportaÃ§Ãµes centralizadas de todas as features
+// features/index.js - Exportações centralizadas de todas as features
 
 // Dashboard
 // Temporarily use a minimal renderer to ensure clean dev imports; switch back to DashboardPage when stable

@@ -1,4 +1,4 @@
-﻿// src/ui/CardResumo.js
+// src/ui/CardResumo.js
 // Componente de card para resumo de dados
 
 export function CardResumo({ title, value, icon, type = 'default', onClick }) {
@@ -21,7 +21,7 @@ export function CardResumo({ title, value, icon, type = 'default', onClick }) {
   return card;
 }
 
-// FunÃ§Ã£o helper para criar cards de resumo
+// Função helper para criar cards de resumo
 export function createCardResumo(title, value, icon, type = 'default', onClick) {
   return CardResumo({ title, value, icon, type, onClick });
 }

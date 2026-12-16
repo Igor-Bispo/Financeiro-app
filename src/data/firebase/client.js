@@ -1,12 +1,12 @@
-﻿// data/firebase/client.js
-// InicializaÃ§Ã£o central do Firebase (env ou fallback)
+// data/firebase/client.js
+// Inicialização central do Firebase (env ou fallback)
 
 import { initializeApp } from 'firebase/app';
 import { getAuth, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics } from 'firebase/analytics';
 
-// Config via env; se nÃ£o houver, usar os valores atuais do projeto para compatibilidade
+// Config via env; se não houver, usar os valores atuais do projeto para compatibilidade
 const firebaseConfig = {
   apiKey: import.meta?.env?.VITE_FIREBASE_API_KEY || 'AIzaSyCbBmmxn4Qj4CU6ymfG4MY5VGqCPSo13HY',
   authDomain: import.meta?.env?.VITE_FIREBASE_AUTH_DOMAIN || 'controle-financeiro-b98ec.firebaseapp.com',
@@ -24,9 +24,9 @@ try {
 const auth = getAuth(app);
 const db = getFirestore(app);
 let analytics = null;
-try { analytics = getAnalytics(app); } catch { /* analytics pode nÃ£o estar disponÃ­vel */ }
+try { analytics = getAnalytics(app); } catch { /* analytics pode não estar disponível */ }
 
-// Garanta que a persistÃªncia esteja configurada antes de qualquer listener de auth
+// Garanta que a persistência esteja configurada antes de qualquer listener de auth
 const authReady = setPersistence(auth, browserLocalPersistence)
   .then(() => {
     try { console.info('[Firebase] Auth persistence set to local'); } catch {}

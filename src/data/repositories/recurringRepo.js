@@ -1,4 +1,4 @@
-﻿// Recorrentes repository - Firestore access layer
+// Recorrentes repository - Firestore access layer
 import { db } from '@data/firebase/client.js';
 import { collection, query, where, addDoc, updateDoc, deleteDoc, doc, getDocs, getDoc } from 'firebase/firestore';
 
@@ -10,7 +10,7 @@ export async function listByBudget(budgetId) {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-// Fallback: lista todas as recorrentes do usuÃ¡rio (independente de orÃ§amento)
+// Fallback: lista todas as recorrentes do usuário (independente de orçamento)
 export async function listByUser(userId) {
   const q = query(collection(db, COL), where('userId', '==', userId));
   const snap = await getDocs(q);

@@ -1,4 +1,4 @@
-﻿import { db } from '@data/firebase/client.js';
+import { db } from '@data/firebase/client.js';
 import {
   collection,
   addDoc,
@@ -136,17 +136,17 @@ export async function createFromRecurring({ userId, budgetId, rec, createdDate, 
   return { id: ref.id };
 }
 
-// Listener em tempo real para mudanÃ§as
-// userId Ã© aceito para compatibilidade, mas ignorado no listener realtime de orÃ§amentos compartilhados
+// Listener em tempo real para mudanças
+// userId é aceito para compatibilidade, mas ignorado no listener realtime de orçamentos compartilhados
 // eslint-disable-next-line no-unused-vars
 export function listenToChanges({ budgetId, userId }, callback) {
   const colRef = collection(db, COL);
   const clauses = [];
   if (budgetId) clauses.push(where('budgetId', '==', budgetId));
-  // Importante: nÃ£o filtrar por userId aqui.
-  // Em orÃ§amentos compartilhados, queremos ouvir mudanÃ§as de todos os usuÃ¡rios do mesmo orÃ§amento.
-  // O filtro por usuÃ¡rio fica para consultas pontuais (ex.: histÃ³rico pessoal), nÃ£o para realtime.
-  // Sem orderBy para evitar necessidade de Ã­ndices compostos; ordenar no cliente
+  // Importante: não filtrar por userId aqui.
+  // Em orçamentos compartilhados, queremos ouvir mudanças de todos os usuários do mesmo orçamento.
+  // O filtro por usuário fica para consultas pontuais (ex.: histórico pessoal), não para realtime.
+  // Sem orderBy para evitar necessidade de índices compostos; ordenar no cliente
   const q = clauses.length ? query(colRef, ...clauses) : query(colRef);
 
   return onSnapshot(q, (snapshot) => {

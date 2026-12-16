@@ -1,7 +1,7 @@
-﻿import { renderPage } from '/src/app/routes.js';
+import { renderPage } from '/src/app/routes.js';
 import { APP_CONFIG } from '@core/config/index.js';
 
-// Expor uma funÃ§Ã£o global apenas para testes manuais sem alterar o fluxo legado
+// Expor uma função global apenas para testes manuais sem alterar o fluxo legado
 // Ex.: window.routerNavigate('/analytics')
 if (typeof window !== 'undefined') {
   window.routerNavigate = async (path) => {
@@ -26,8 +26,8 @@ if (typeof window !== 'undefined') {
   window.disableRouter = () => {
     try {
       localStorage.removeItem('useRouter');
-  // NÃ£o hÃ¡ teardown do legado aqui; um reload garante estado
-  console.info('Router desabilitado (removido de localStorage). Recarregue se necessÃ¡rio.');
+  // Não há teardown do legado aqui; um reload garante estado
+  console.info('Router desabilitado (removido de localStorage). Recarregue se necessário.');
     } catch (err) {
       console.error('Falha ao desabilitar router:', err);
     }
@@ -35,7 +35,7 @@ if (typeof window !== 'undefined') {
 }
 
 // Se a flag estiver ativa, inicializa o router automaticamente
-// MantÃ©m desligado por padrÃ£o (APP_CONFIG.ui.useRouter === false)
+// Mantém desligado por padrão (APP_CONFIG.ui.useRouter === false)
 function wantRouter() {
   try {
     const fromConfig = !!(APP_CONFIG && APP_CONFIG.ui && APP_CONFIG.ui.useRouter);
@@ -53,7 +53,7 @@ function wantRouter() {
 
 async function startRouter() {
   if (typeof window !== 'undefined' && window.__routerBootstrapped) {
-    return; // evitar bootstraps mÃºltiplos
+    return; // evitar bootstraps múltiplos
   }
   try {
     const mod = await import('./main.js');

@@ -1,5 +1,5 @@
-﻿// data/repositories/invitationsRepo.js
-// Encapsula acesso Ã  coleÃ§Ã£o de convites de orÃ§amento
+// data/repositories/invitationsRepo.js
+// Encapsula acesso à coleção de convites de orçamento
 
 import { db } from '@data/firebase/client.js';
 import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';

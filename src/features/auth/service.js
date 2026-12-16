@@ -1,5 +1,5 @@
 // features/auth/service.js
-// Fluxos de autenticaÃ§Ã£o (orquestra repositÃ³rios e emite eventos/stores)
+// Fluxos de autenticação (orquestra repositórios e emite eventos/stores)
 import { auth, authReady } from '@data/firebase/client.js';
 import {
   signInWithPopup, signInWithRedirect, getRedirectResult,
@@ -10,21 +10,21 @@ import {
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
 
-// Store local para autenticaÃ§Ã£o
+// Store local para autenticação
 export const authStore = createStore({
   user: null,
   loading: true,
   error: null
 });
 
-// Aguardar autenticaÃ§Ã£o inicial
+// Aguardar autenticação inicial
 export function waitForAuth() {
   return new Promise((resolve) => {
     const start = () => onAuthStateChanged(auth, (user) => {
       authStore.setState({ user, loading: false });
       eventBus.emit('auth:changed', user);
 
-      // Garantir que o perfil do usuÃ¡rio esteja salvo/atualizado
+      // Garantir que o perfil do usuário esteja salvo/atualizado
       if (user) {
         ensureUserProfile(user).catch(() => {});
       }
@@ -35,7 +35,7 @@ export function waitForAuth() {
         resolve(null);
       }
 
-      // Parar de escutar apÃ³s primeira autenticaÃ§Ã£o
+      // Parar de escutar após primeira autenticação
       unsubscribe();
     });
     let unsubscribe;
@@ -54,7 +54,7 @@ export async function loginWithGoogle() {
     const provider = new GoogleAuthProvider();
     let result; try { result = await signInWithPopup(auth, provider); } catch(e) { if (String(e.code||"").includes("popup") || String(e.code||"").includes("cancelled")) { await signInWithRedirect(auth, provider); return null; } throw e; }
 
-    // Salvar perfil do usuÃ¡rio
+    // Salvar perfil do usuário
     try {
       await ensureUserProfile(result.user);
     } catch {}
@@ -83,17 +83,17 @@ export async function logout() {
   }
 }
 
-// Obter usuÃ¡rio atual
+// Obter usuário atual
 export function getCurrentUser() {
   return authStore.getState().user;
 }
 
-// Verificar se estÃ¡ autenticado
+// Verificar se está autenticado
 export function isAuthenticated() {
   return !!authStore.getState().user;
 }
 
-// Garante que o documento do usuÃ¡rio exista/esteja atualizado em /users/{uid}
+// Garante que o documento do usuário exista/esteja atualizado em /users/{uid}
 export async function ensureUserProfile(user) {
   try {
     if (!user || !user.uid) return;
@@ -118,6 +118,6 @@ export async function ensureUserProfile(user) {
     }
   } catch (err) {
 
-    console.warn('ensureUserProfile: falha ao salvar perfil do usuÃ¡rio:', err?.message || err);
+    console.warn('ensureUserProfile: falha ao salvar perfil do usuário:', err?.message || err);
   }
 }

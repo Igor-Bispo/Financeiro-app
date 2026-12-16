@@ -1,4 +1,4 @@
-﻿// src/ui/index.js - ExportaÃ§Ãµes centralizadas de todos os componentes UI
+// src/ui/index.js - Exportações centralizadas de todos os componentes UI
 
 // Componentes principais
 // export { Modal } from './Modal.js';
@@ -7,14 +7,14 @@ export { CardResumo } from './CardResumo.js';
 // export { ThemeToggle } from './ThemeToggle.js';
 // export { VoiceSystem } from './VoiceSystem.js';
 
-// Componentes de pÃ¡ginas
-// export { AnalyticsPage } from './AnalyticsPage.js'; // Arquivo nÃ£o existe aqui, AnalyticsPage estÃ¡ em src/js/ui/
-// export { PeriodIndicator } from './PeriodIndicator.js'; // NÃ£o existe essa exportaÃ§Ã£o
+// Componentes de páginas
+// export { AnalyticsPage } from './AnalyticsPage.js'; // Arquivo não existe aqui, AnalyticsPage está em src/js/ui/
+// export { PeriodIndicator } from './PeriodIndicator.js'; // Não existe essa exportação
 // export { Analytics } from './Analytics.js';
 
-// Componentes de navegaÃ§Ã£o
+// Componentes de navegação
 // export { SwipeNavigation } from './SwipeTabs.js';
 
-// UtilitÃ¡rios UI
+// Utilitários UI
 export { createPeriodIndicator } from './PeriodIndicator.js';
 // export { renderAnalytics } from './AnalyticsRoute.js';

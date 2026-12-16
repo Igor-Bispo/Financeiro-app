@@ -1,4 +1,4 @@
-﻿// Shim de compatibilidade: reexporta as funÃ§Ãµes do novo service
+// Shim de compatibilidade: reexporta as funções do novo service
 export {
   calcularParcelaRecorrente,
   calcularStatusRecorrente,

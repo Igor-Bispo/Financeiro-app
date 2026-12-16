@@ -1,4 +1,4 @@
-﻿// Helper for Service Worker update flow
+// Helper for Service Worker update flow
 // Detects new service worker, prompts user (callback), and handles skipWaiting+refresh
 
 export function registerServiceWorker({ path = '/service-worker.js', onNewVersion } = {}) {
@@ -19,7 +19,7 @@ export function registerServiceWorker({ path = '/service-worker.js', onNewVersio
             }
           });
         } else if (navigator.serviceWorker?.controller) {
-          // Fallback (menos confiÃ¡vel)
+          // Fallback (menos confiável)
           navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
         }
       } catch {}

@@ -1,4 +1,4 @@
-﻿import { db } from '@data/firebase/client.js';
+import { db } from '@data/firebase/client.js';
 import { addDoc, collection, doc, getDocs, onSnapshot, query, updateDoc, where, writeBatch } from 'firebase/firestore';
 
 const COL = 'notifications';
@@ -32,19 +32,19 @@ export function listenByRecipient(recipientUid, onData, max = 50) {
   });
 }
 
-// Cria uma notificaÃ§Ã£o (documento Ãºnico) e retorna o ID
+// Cria uma notificação (documento único) e retorna o ID
 export async function create(notification) {
   const ref = await addDoc(collection(db, COL), notification);
   return ref.id;
 }
 
-// Marca uma notificaÃ§Ã£o como lida
+// Marca uma notificação como lida
 export async function markAsRead(notificationId) {
   if (!notificationId) { return; }
   await updateDoc(doc(db, COL, notificationId), { read: true });
 }
 
-// Marca vÃ¡rias notificaÃ§Ãµes como lidas
+// Marca várias notificações como lidas
 export async function markManyAsRead(notificationIds = []) {
   if (!Array.isArray(notificationIds) || notificationIds.length === 0) { return; }
   const batch = writeBatch(db);
@@ -54,7 +54,7 @@ export async function markManyAsRead(notificationIds = []) {
   await batch.commit();
 }
 
-// Apaga vÃ¡rias notificaÃ§Ãµes pelos IDs
+// Apaga várias notificações pelos IDs
 export async function deleteMany(notificationIds = []) {
   if (!Array.isArray(notificationIds) || notificationIds.length === 0) { return; }
   const batch = writeBatch(db);
@@ -64,20 +64,20 @@ export async function deleteMany(notificationIds = []) {
   await batch.commit();
 }
 
-// Apaga uma notificaÃ§Ã£o
+// Apaga uma notificação
 export async function deleteOne(notificationId) {
   if (!notificationId) { return; }
-  // Reutiliza a operaÃ§Ã£o em lote para consistÃªncia
+  // Reutiliza a operação em lote para consistência
   await deleteMany([notificationId]);
 }
 
-// Marca uma notificaÃ§Ã£o como fixada/desfixada
+// Marca uma notificação como fixada/desfixada
 export async function pin(notificationId, pinned = true) {
   if (!notificationId) { return; }
   await updateDoc(doc(db, COL, notificationId), { pinned: !!pinned });
 }
 
-// Marca vÃ¡rias como fixadas/desfixadas
+// Marca várias como fixadas/desfixadas
 export async function pinMany(notificationIds = [], pinned = true) {
   if (!Array.isArray(notificationIds) || notificationIds.length === 0) { return; }
   const batch = writeBatch(db);
@@ -87,14 +87,14 @@ export async function pinMany(notificationIds = [], pinned = true) {
   await batch.commit();
 }
 
-// Arquiva/Desarquiva uma notificaÃ§Ã£o
+// Arquiva/Desarquiva uma notificação
 export async function archive(notificationId, archived = true) {
   if (!notificationId) { return; }
   const payload = archived ? { archivedAt: new Date().toISOString() } : { archivedAt: null };
   await updateDoc(doc(db, COL, notificationId), payload);
 }
 
-// Arquiva em lote notificaÃ§Ãµes lidas
+// Arquiva em lote notificações lidas
 export async function archiveMany(notificationIds = []) {
   if (!Array.isArray(notificationIds) || notificationIds.length === 0) { return; }
   const batch = writeBatch(db);

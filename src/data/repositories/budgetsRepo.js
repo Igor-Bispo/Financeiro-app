@@ -1,5 +1,5 @@
-﻿// data/repositories/budgetsRepo.js
-// RepositÃ³rio de orÃ§amentos: esconde Firebase atrÃ¡s de um contrato estÃ¡vel.
+// data/repositories/budgetsRepo.js
+// Repositório de orçamentos: esconde Firebase atrás de um contrato estável.
 
 import { db } from '../firebase/client.js';
 import {
@@ -62,10 +62,10 @@ export async function remove(id) {
   return true;
 }
 
-// Listener em tempo real para mudanÃ§as
+// Listener em tempo real para mudanças
 export function listenToChanges(userId, callback) {
   const colRef = collection(db, COLL);
-  // Sem orderBy; ordenar no cliente para evitar Ã­ndices
+  // Sem orderBy; ordenar no cliente para evitar índices
   const q = query(colRef, where('userId', '==', userId));
 
   return onSnapshot(q, (snapshot) => {
@@ -77,7 +77,7 @@ export function listenToChanges(userId, callback) {
   });
 }
 
-// Adiciona um usuÃ¡rio ao orÃ§amento (array usuariosPermitidos)
+// Adiciona um usuário ao orçamento (array usuariosPermitidos)
 export async function addUser(id, userId) {
   if (!id || !userId) return false;
   const ref = doc(db, COLL, id);

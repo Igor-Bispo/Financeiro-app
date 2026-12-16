@@ -1,4 +1,4 @@
-﻿// Settings feature shim: delegate to legacy implementation for full compatibility
+// Settings feature shim: delegate to legacy implementation for full compatibility
 export async function render(container) {
   // Clear provided container (usually #app-content) to avoid flicker
   if (container) {
@@ -23,6 +23,6 @@ export async function render(container) {
   // Fallback UI if legacy module is unavailable
   const el = document.createElement('div');
   el.className = 'p-4';
-  el.textContent = 'NÃ£o foi possÃ­vel carregar as ConfiguraÃ§Ãµes.';
+  el.textContent = 'Não foi possível carregar as Configurações.';
   (container || document.body).appendChild(el);
 }
