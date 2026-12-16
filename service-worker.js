@@ -1,5 +1,5 @@
 // Versão do Service Worker - atualize sempre que modificar este arquivo
-const VERSION = '2026-12-15-v4';
+const VERSION = '2026-12-15-v5';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
