@@ -1,10 +1,18 @@
 // features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
-import { loginWithGoogle, processRedirectLogin } from '../../js/auth.js';
+import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser } from '../../js/auth.js';
 
 // Função para configurar botão de login
 export function setupLoginButton() {
+  // Navegador embutido (app Muse etc.): mostrar saída clara para o Safari
+  // ANTES de ele ficar preso no erro do Google.
+  try {
+    if (isEmbeddedIOSBrowser(navigator.userAgent)) {
+      const hint = document.getElementById('login-safari-hint');
+      if (hint) hint.classList.remove('hidden');
+    }
+  } catch {}
   const loginBtn = document.getElementById('btn-entrar');
   if (loginBtn) {
     // Evitar múltiplos binds

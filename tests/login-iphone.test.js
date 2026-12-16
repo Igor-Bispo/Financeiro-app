@@ -15,7 +15,7 @@ vi.mock('../src/js/firebase.js', () => ({ auth: {}, authReady: Promise.resolve()
 const snackbar = vi.fn();
 vi.mock('../src/js/ui/Snackbar.js', () => ({ Snackbar: (...a) => snackbar(...a) }));
 
-const { loginWithGoogle, processRedirectLogin, resetRedirectLoginCache, shouldFallbackToRedirect, loginErrorMessagePT } =
+const { loginWithGoogle, processRedirectLogin, resetRedirectLoginCache, shouldFallbackToRedirect, loginErrorMessagePT, isEmbeddedIOSBrowser, shouldUseRedirectFirst } =
   await import('../src/js/auth.js');
 
 const sw = fs.readFileSync('public/service-worker.js', 'utf8');
@@ -24,13 +24,31 @@ const authService = fs.readFileSync('src/features/auth/AuthService.js', 'utf8');
 describe('login Google confiável no iPhone', () => {
   beforeEach(() => { popup.mockReset(); redirect.mockReset(); redirectResult.mockReset(); snackbar.mockReset(); resetRedirectLoginCache(); try { sessionStorage.clear(); } catch {} });
 
-  it('auth/internal-error tenta o popup de novo e entra, sem erro cru', async () => {
-    popup.mockRejectedValueOnce(Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }));
-    popup.mockResolvedValueOnce({ user: { uid: 'u9' } });
-    await expect(loginWithGoogle()).resolves.toEqual({ uid: 'u9' });
-    expect(popup).toHaveBeenCalledTimes(2);
-    expect(redirect).not.toHaveBeenCalled();
+  it('auth/internal-error cai para redirecionamento, sem repetir popup', async () => {
+    popup.mockRejectedValue(Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }));
+    redirect.mockResolvedValue(undefined);
+    await expect(loginWithGoogle()).resolves.toBeNull();
+    expect(popup).toHaveBeenCalledTimes(1);
+    expect(redirect).toHaveBeenCalledTimes(1);
     expect(snackbar).not.toHaveBeenCalled();
+  });
+
+  it('navegador embutido iOS (sem Safari/) usa redirecionamento direto', () => {
+    const wk = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+    const safari = wk + ' Version/17.0 Safari/604.1';
+    expect(isEmbeddedIOSBrowser(wk)).toBe(true);
+    expect(isEmbeddedIOSBrowser(safari)).toBe(false);
+    expect(shouldUseRedirectFirst({ userAgent: wk })).toBe(true);
+    expect(shouldUseRedirectFirst({ userAgent: safari })).toBe(false);
+    expect(shouldUseRedirectFirst({ userAgent: safari, standalone: true })).toBe(true);
+  });
+
+  it('tela de login tem saída clara para o Safari no embutido', () => {
+    const html = fs.readFileSync('src/index.html', 'utf8');
+    expect(html).toContain('login-safari-hint');
+    expect(html).toContain('Abrir no Safari');
+    expect(html).toContain('https://controle-financeiro-b98ec.firebaseapp.com/');
+    expect(authService).toContain('isEmbeddedIOSBrowser');
   });
 
   it('popup bloqueado continua por redirecionamento (mesmo domínio)', async () => {
@@ -40,8 +58,9 @@ describe('login Google confiável no iPhone', () => {
     expect(redirect).toHaveBeenCalledTimes(1);
   });
 
-  it('internal-error repetido mostra português com código de diagnóstico', async () => {
+  it('internal-error e redirect falhando mostra português com código', async () => {
     popup.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/internal-error' }));
+    redirect.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/internal-error' }));
     await expect(loginWithGoogle()).rejects.toBeTruthy();
     const arg = snackbar.mock.calls[0][0];
     expect(arg.message).toContain('não concluiu a entrada');
@@ -71,14 +90,14 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('códigos de plano B e mensagens em português', () => {
-    expect(shouldFallbackToRedirect('auth/internal-error')).toBe(false);
+    expect(shouldFallbackToRedirect('auth/internal-error')).toBe(true);
     expect(shouldFallbackToRedirect('auth/popup-blocked')).toBe(true);
     expect(shouldFallbackToRedirect('auth/too-many-requests')).toBe(false);
     expect(loginErrorMessagePT('auth/internal-error')).toContain('código: auth/internal-error');
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.3.0-20261216-login-mesmo-dominio');
+    expect(sw).toContain('v6.4.0-20261216-login-redirect-embutido');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {

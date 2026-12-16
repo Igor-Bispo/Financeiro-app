@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.3.0-20261216-login-mesmo-dominio");
+    expect(sw).toContain("v6.4.0-20261216-login-redirect-embutido");
   });
 });

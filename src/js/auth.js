@@ -3,17 +3,33 @@ import { auth, authReady } from './firebase.js';
 import { Snackbar } from './ui/Snackbar.js';
 
 // Estratégia de login (iPhone/navegador embutido):
-// 1) Popup chamado DIRETO no clique, sem await antes (o Safari só abre
-//    janela a partir do gesto do usuário; esperar antes quebra o popup).
-// 2) Se o popup não for suportado/bloqueado, continua por redirecionamento
-//    — agora com authDomain no mesmo domínio do app, o retorno conclui.
-// 3) auth/internal-error: tenta o popup mais uma vez; se falhar de novo,
-//    mostra o código do erro em português para diagnóstico, sem loop cego.
+// 1) Navegador embutido (WKWebView do app Muse etc.) e PWA instalado no
+//    iOS NÃO têm popup de verdade: signInWithPopup falha com
+//    auth/internal-error mesmo no domínio certo. Nesses ambientes o
+//    padrão é REDIRECIONAMENTO direto, sem tentar popup antes.
+// 2) Nos demais, popup chamado DIRETO no clique, sem await antes.
+// 3) Se o popup falhar com internal-error/bloqueado/sem suporte, continua
+//    por redirecionamento — nunca repetir o popup que já falhou.
 const REDIRECT_FALLBACK_CODES = new Set([
+  'auth/internal-error',
   'auth/popup-blocked',
   'auth/operation-not-supported-in-this-environment',
   'auth/web-storage-unsupported',
 ]);
+
+// WKWebView no iOS: UA de iPhone/iPad SEM o token "Safari/" (o Safari de
+// verdade sempre traz "Safari/604.1" etc.). É o navegador embutido de
+// outros apps, onde popup do Google não conclui.
+export function isEmbeddedIOSBrowser(userAgent) {
+  const ua = String(userAgent || '');
+  return /iP(hone|ad|od)/.test(ua) && !/Safari\//.test(ua);
+}
+
+export function shouldUseRedirectFirst(env = {}) {
+  const ua = env.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  const standalone = env.standalone ?? (typeof navigator !== 'undefined' && navigator.standalone === true);
+  return isEmbeddedIOSBrowser(ua) || standalone === true;
+}
 
 export function shouldFallbackToRedirect(code) {
   return REDIRECT_FALLBACK_CODES.has(String(code || ''));
@@ -38,7 +54,7 @@ export function loginErrorMessagePT(code) {
       base = 'Este endereço ainda não está autorizado para login no Firebase. Avise o suporte.';
       break;
     case 'auth/internal-error':
-      base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, abra o link no Safari.';
+      base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, toque em “Abrir no Safari” abaixo do botão de login.';
       break;
     default:
       base = 'Não foi possível entrar agora. Toque em “Tentar de novo”.';
@@ -77,6 +93,23 @@ export function loginWithGoogle() {
   if (loginInFlight) return loginInFlight;
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  // Embutido/PWA iOS: redirecionamento direto, popup nem é tentado.
+  if (shouldUseRedirectFirst()) {
+    loginInFlight = (async () => {
+      try {
+        markRedirectPending();
+        await signInWithRedirect(auth, provider);
+        return null;
+      } catch (error) {
+        clearRedirectPending();
+        showLoginError(error);
+        throw error;
+      } finally {
+        loginInFlight = null;
+      }
+    })();
+    return loginInFlight;
+  }
   // Popup imediato, ainda dentro do gesto do clique (sem await antes).
   const firstAttempt = signInWithPopup(auth, provider);
   loginInFlight = (async () => {
@@ -87,12 +120,6 @@ export function loginWithGoogle() {
         return result.user;
       } catch (e) {
         const code = e && e.code;
-        if (code === 'auth/internal-error') {
-          // Segunda chance do popup antes de desistir.
-          const retry = await signInWithPopup(auth, provider);
-          clearRedirectPending();
-          return retry.user;
-        }
         if (shouldFallbackToRedirect(code)) {
           markRedirectPending();
           await signInWithRedirect(auth, provider);

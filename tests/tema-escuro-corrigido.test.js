@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.3.0-20261216-login-mesmo-dominio');
+    expect(sw).toContain('v6.4.0-20261216-login-redirect-embutido');
   });
 });
