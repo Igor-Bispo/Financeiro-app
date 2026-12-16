@@ -1,4 +1,4 @@
-﻿// settings page - minimal, stable shim
+// settings page - minimal, stable shim
 /* eslint-disable no-console */
 /* global window, localStorage, Notification */
 import * as authService from '@features/auth/service.js';
@@ -30,6 +30,11 @@ export function renderSettings(container) {
         <button id="btn-open-notifications">Abrir feed de Notificações</button>
       </div>
 
+            <div style="margin-top:18px;display:grid;gap:8px">
+        <button onclick="window.showExportOptions&&window.showExportOptions()">Backup e exportar</button>
+        <button onclick="location.reload(true)">Atualizar aplicativo</button>
+        <button onclick="alert('Orçamentos e compartilhamento: use o seletor de orçamento no topo do painel')">Orçamentos e compartilhamento</button>
+      </div>
       <div id="budgets-actions" style="margin-top:12px">
         <!-- Buttons rendered for budgets; tests query by classes -->
         <div class="leave-button" style="display:none"><button>Sair</button></div>
