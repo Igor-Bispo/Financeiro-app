@@ -5483,6 +5483,7 @@ textarea {
   .period-indicator__year {
     font-size: var(--font-size-base);
   }
+}
 /* === Forced Colors Mode (modern replacement for -ms-high-contrast) === */
 @media (forced-colors: active) {
   /* Let the UA apply high-contrast palette by default */
