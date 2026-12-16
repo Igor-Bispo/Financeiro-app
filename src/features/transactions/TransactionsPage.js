@@ -7,7 +7,7 @@ import { setupTransactionButtons } from '../config/ConfigService.js';
 import perf from '@core/telemetry/perf.js';
 import { renderFAB } from '../ui/UIService.js';
 
-// Fallback seguro para pesquisa de transaçÃµes (usa global se existir)
+// Fallback seguro para pesquisa de transações (usa global se existir)
 function setupTransactionSearch() {
   try {
     if (typeof window.setupTransactionSearch === 'function') {
@@ -123,32 +123,32 @@ export async function render(container) {
   // Header da aba
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
-  header.innerHTML = '<h2 class="tab-title-highlight">ðŸ’¸ TransaçÃµes</h2><div id="tx-period-indicator"></div>';
-  // O indicador de período serÃ¡ injetado pela renderização principal (placeholder tx-period-indicator)
+  header.innerHTML = '<h2 class="tab-title-highlight">💸 Transações</h2><div id="tx-period-indicator"></div>';
+  // O indicador de período será injetado pela renderização principal (placeholder tx-period-indicator)
   
   root.appendChild(header);
   
-  // Conteúdo das transaçÃµes
+  // Conteúdo das transações
   const content = document.createElement('div');
   content.className = 'transactions-content';
   content.innerHTML = `
   <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white">ðŸ“‹ Lista de TransaçÃµes</h3>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white">📋 Lista de Transações</h3>
   <button onclick="window.showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">
           âž• Nova Transação
         </button>
       </div>
       
       <div class="text-center py-8">
-        <div class="text-4xl mb-4">ðŸ’¸</div>
-        <p class="text-gray-600 dark:text-gray-400">PÃ¡gina de transaçÃµes em desenvolvimento</p>
-        <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando transaçÃµes...</p>
+        <div class="text-4xl mb-4">💸</div>
+        <p class="text-gray-600 dark:text-gray-400">Página de transações em desenvolvimento</p>
+        <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando transações...</p>
       </div>
     </div>
   `;
 
-  // Garantir que a seção do mês selecionado exista mesmo sem transaçÃµes
+  // Garantir que a seção do mês selecionado exista mesmo sem transações
   try {
     const { year: chkYear, month: chkMonth } = getSelectedPeriod();
     const selKeyEnsure = `${chkYear}-${String(chkMonth).padStart(2, '0')}`;
@@ -169,7 +169,7 @@ export async function render(container) {
     container.appendChild(root);
   }
   
-  // Carregar transaçÃµes reais
+  // Carregar transações reais
   await loadTransactions(content);
   // Montar indicador de período no header
   try { mountPeriodIndicator('#tx-period-indicator'); } catch {}
@@ -177,7 +177,7 @@ export async function render(container) {
 
 async function loadTransactions() {
   try {
-    // Aqui seria carregado transaçÃµes reais do Firebase
+    // Aqui seria carregado transações reais do Firebase
     console.log('Transactions: Carregando dados...');
     // Após carregamento, renderizar visão completa usando estado atual
     try {
@@ -186,11 +186,11 @@ async function loadTransactions() {
       console.warn('renderTransactions falhou:', e);
     }
   } catch (error) {
-    console.error('Erro ao carregar transaçÃµes:', error);
+    console.error('Erro ao carregar transações:', error);
   }
 }
 
-// Função para renderizar transaçÃµes (movida do app.js)
+// Função para renderizar transações (movida do app.js)
 export function renderTransactions() {
   const renderStart = Date.now();
   // Helper: permitir override de teste via window.getSelectedPeriod()
@@ -207,7 +207,7 @@ export function renderTransactions() {
   try {
     const now = Date.now();
     if (window.__lastTransactionsRender && (now - window.__lastTransactionsRender) < 300) {
-      console.log('â±ï¸ renderTransactions chamado muito próximo do anterior, pulando...');
+      console.log('⏱️ renderTransactions chamado muito próximo do anterior, pulando...');
       return;
     }
     window.__lastTransactionsRender = now;
@@ -216,7 +216,7 @@ export function renderTransactions() {
   // Teardown do infinite scroll anterior antes de re-renderizar
   try { teardownInfiniteScroll(); } catch {}
   
-  // Calcular estatísticas das transaçÃµes (seguir mês selecionado no Dashboard)
+  // Calcular estatísticas das transações (seguir mês selecionado no Dashboard)
   const allTransacoes = window.appState.transactions || [];
   const { year: selYear, month: selMonth } = pickSelectedPeriod();
   const selKey = `${selYear}-${String(selMonth).padStart(2, '0')}`;
@@ -227,7 +227,7 @@ export function renderTransactions() {
   const saldo = receitas - despesas;
   const totalTransacoes = transacoes.length;
   
-  // Agrupar transaçÃµes por mês
+  // Agrupar transações por mês
   const transacoesPorMes = {};
   transacoes.forEach(t => {
   const data = getTransactionDate(t) || (t.createdAt && t.createdAt.toDate ? t.createdAt.toDate() : new Date(t.createdAt));
@@ -238,23 +238,23 @@ export function renderTransactions() {
     transacoesPorMes[chave].push(t);
   });
   
-  // (removido cÃ¡lculo de nomes de meses não utilizados)
+  // (removido cálculo de nomes de meses não utilizados)
 
   content.innerHTML = `
     <div class="tab-container">
       <div class="tab-header">
-        <h2 class="tab-title-highlight">ðŸ“‹ TransaçÃµes</h2>
+        <h2 class="tab-title-highlight">📋 Transações</h2>
         <div id="tx-period-indicator"></div>
       </div>
       <div class="tab-content">
         <div class="content-spacing">
           
           
-          <!-- ========== SEÇÃO 1: RESUMO ANALÃTICO ========== -->
+          <!-- ========== SEÇÃO 1: RESUMO ANALÍTICO ========== -->
       <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-green-500 rounded-full"></div>
-  <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ’° Resumo</h2>
+  <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">💰 Resumo</h2>
             </div>
             
             <div class="bg-gradient-to-br from-blue-500 via-green-500 to-teal-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6">
@@ -262,58 +262,58 @@ export function renderTransactions() {
         <div class="flex items-center justify-between mb-6">
                 <div>
                   <h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>
-          <p class="text-sm opacity-90">${totalTransacoes} transaçÃµes registradas</p>
+          <p class="text-sm opacity-90">${totalTransacoes} transações registradas</p>
           <p class="text-xs opacity-90 mt-1">Período: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl md:text-3xl font-bold ${saldo >= 0 ? 'text-green-200' : 'text-red-200'}">
                     R$ ${saldo.toFixed(2)}
                   </div>
-                  <p class="text-xs opacity-90">${saldo >= 0 ? 'âœ“ Saldo Positivo' : 'âš ï¸ Saldo Negativo'}</p>
+                  <p class="text-xs opacity-90">${saldo >= 0 ? '✓ Saldo Positivo' : '⚠️ Saldo Negativo'}</p>
                 </div>
               </div>
               
               <!-- Grid de Métricas -->
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸ’š</div>
+                  <div class="text-2xl mb-2">💚</div>
                   <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ${receitas.toFixed(2)}</div>
                   <div class="text-sm opacity-90">Receitas</div>
                 </div>
                 
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸ’¸</div>
+                  <div class="text-2xl mb-2">💸</div>
                   <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ${despesas.toFixed(2)}</div>
                   <div class="text-sm opacity-90">Despesas</div>
                 </div>
                 
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸ“Š</div>
+                  <div class="text-2xl mb-2">📊</div>
                   <div class="text-2xl md:text-3xl font-bold">${totalTransacoes}</div>
-                  <div class="text-sm opacity-90">TransaçÃµes</div>
+                  <div class="text-sm opacity-90">Transações</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- ========== SEÇÃO 2: AÇÃ•ES E FILTROS ========== -->
+          <!-- ========== SEÇÃO 2: AÇÕES E FILTROS ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-blue-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AçÃµes & Filtros</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">🔧 Ações & Filtros</h2>
             </div>
             
             <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
               <!-- Header -->
               <div class="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap justify-between items-center gap-2">
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar TransaçÃµes</h3>
+                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Transações</h3>
                   <div class="flex gap-2">
                     <button id="add-transaction-btn" class="u-btn u-btn--primary mobile-btn">
                       âž• Nova Transação
             </button>
                     <button id="voice-btn" class="u-btn u-btn--outline mobile-btn">
-                      ðŸŽ¤ Voz
+                      🎤 Voz
             </button>
                   </div>
                 </div>
@@ -325,25 +325,25 @@ export function renderTransactions() {
       <input 
                 type="text" 
                 id="transaction-search" 
-                    placeholder="ðŸ” Pesquisar por descrição, categoria ou valor..." 
+                    placeholder="🔍 Pesquisar por descrição, categoria ou valor..." 
         class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <span class="text-gray-400 text-lg">ðŸ”</span>
+                    <span class="text-gray-400 text-lg">🔍</span>
               </div>
             </div>
             <div id="transaction-search-results" class="mt-2 text-sm text-gray-600 dark:text-gray-400 hidden">
-              <span id="transaction-search-count">0</span> transação(Ãµes) encontrada(s)
+              <span id="transaction-search-count">0</span> transação(ões) encontrada(s)
                 </div>
               </div>
             </div>
           </div>
           
-          <!-- ========== SEÇÃO 3: LISTA DE TRANSAÇÃ•ES ========== -->
+          <!-- ========== SEÇÃO 3: LISTA DE TRANSAÇÕES ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“‹ Histórico</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📋 Histórico</h2>
             </div>
 
             <!-- Indicador de período padronizado movido para o cabeçalho -->
@@ -352,8 +352,8 @@ export function renderTransactions() {
             <div id="transactions-list">${renderAllTransactions()}</div>
             ${transacoes.length === 0 ? `
               <div class="empty-state mt-4">
-                <div class="empty-icon">ðŸ§¾</div>
-                <div class="empty-text">Sem transaçÃµes neste período</div>
+                <div class="empty-icon">🧾</div>
+                <div class="empty-text">Sem transações neste período</div>
                 <div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transação</button></div>
               </div>` : ''}
           </div>
@@ -371,7 +371,7 @@ export function renderTransactions() {
     });
   } catch {}
 
-  // Rodapé opcional de métricas (somente quando telemetria estÃ¡ ativada)
+  // Rodapé opcional de métricas (somente quando telemetria está ativada)
   try {
     if (perf.isEnabled()) {
       const box = document.createElement('div');
@@ -390,12 +390,12 @@ export function renderTransactions() {
           <div class="font-semibold mb-1">Métricas (local)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <div class="text-gray-500">Ãšltimo render</div>
-              <div>${lastMs !== null ? lastMs + ' ms' : 'â€”'}</div>
+              <div class="text-gray-500">Último render</div>
+              <div>${lastMs !== null ? lastMs + ' ms' : '—'}</div>
             </div>
             <div>
               <div class="text-gray-500">Média (10)</div>
-              <div>${avgMs !== null ? avgMs + ' ms' : 'â€”'}</div>
+              <div>${avgMs !== null ? avgMs + ' ms' : '—'}</div>
             </div>
             <div>
               <div class="text-gray-500">Período</div>
@@ -405,11 +405,11 @@ export function renderTransactions() {
           <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <div class="text-gray-500">Inicial virtualizado</div>
-              <div>${vInit ? `${vInit.rendered}/${vInit.keys} grupos â€¢ chunk ${vInit.chunk} â€¢ ${vInit.durationMs} ms` : 'â€”'}</div>
+              <div>${vInit ? `${vInit.rendered}/${vInit.keys} grupos • chunk ${vInit.chunk} • ${vInit.durationMs} ms` : '—'}</div>
             </div>
             <div>
-              <div class="text-gray-500">Ãšltimo loadMore</div>
-              <div>${vMore ? `+${vMore.added} â€¢ nextIndex ${vMore.nextIndex} â€¢ ${vMore.durationMs} ms` : 'â€”'}</div>
+              <div class="text-gray-500">Último loadMore</div>
+              <div>${vMore ? `+${vMore.added} • nextIndex ${vMore.nextIndex} • ${vMore.durationMs} ms` : '—'}</div>
             </div>
           </div>
         </div>`;
@@ -484,7 +484,7 @@ export function renderTransactions() {
   } catch (e) {
     console.warn('Falha ao garantir handlers de edição/exclusão', e);
   }
-  // Configurar botÃµes da tela de transaçÃµes
+  // Configurar botões da tela de transações
   if (typeof document !== 'undefined') {
     setTimeout(() => {
       try {
@@ -544,7 +544,7 @@ export default function() {
   return render(container);
 }
 
-// FunçÃµes auxiliares para renderização de transaçÃµes (movidas do app.js)
+// Funções auxiliares para renderização de transações (movidas do app.js)
 export function renderAllTransactions() {
   // Seguir mês selecionado do Dashboard por padrão (permitir override em testes)
   const pickSelectedPeriod = () => {
@@ -559,11 +559,11 @@ export function renderAllTransactions() {
   const { year: selYear, month: selMonth } = pickSelectedPeriod();
   const selKey = `${selYear}-${String(selMonth).padStart(2, '0')}`;
 
-  // Agrupar transaçÃµes por mês
+  // Agrupar transações por mês
   const transacoesPorMes = {};
   (window.appState.transactions || []).forEach(t => {
   const chave = getTransactionYearMonth(t);
-  if (!chave) { return; } // ignora itens sem data vÃ¡lida
+  if (!chave) { return; } // ignora itens sem data válida
   if (!transacoesPorMes[chave]) { transacoesPorMes[chave] = []; }
     transacoesPorMes[chave].push(t);
   });
@@ -590,17 +590,17 @@ export function renderAllTransactions() {
           <div class="flex justify-between items-center">
             <div>
               <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">${nomeMes} ${ano}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transaçÃµes</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
             </div>
             <div class="text-right">
               <div class="text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${saldoMes.toFixed(2)}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">+R$ ${receitasMes.toFixed(2)} â€¢ -R$ ${despesasMes.toFixed(2)}</div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">+R$ ${receitasMes.toFixed(2)} • -R$ ${despesasMes.toFixed(2)}</div>
             </div>
           </div>
         </div>
         <div class="p-4">
           <button class="u-btn u-btn--outline mobile-btn w-full" onclick="window.loadMonthSection && window.loadMonthSection('${mesAno}')">
-            Carregar transaçÃµes deste mês
+            Carregar transações deste mês
           </button>
         </div>
       </div>
@@ -657,7 +657,7 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
             <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
             <div class="mt-1 flex items-center gap-2 text-[11px] sm:text-xs text-gray-600 dark:text-gray-400">
               <button class="hover:underline" onclick="window.expandAllDays && window.expandAllDays('${mesAno}')">Expandir todos</button>
-              <span class="text-gray-400">â€¢</span>
+              <span class="text-gray-400">•</span>
               <button class="hover:underline" onclick="window.collapseAllDays && window.collapseAllDays('${mesAno}')">Colapsar todos</button>
             </div>
           </div>
@@ -698,8 +698,8 @@ function getDayGroupChunk() {
     } catch {}
     const h = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 800;
     const mem = (typeof navigator !== 'undefined' && navigator.deviceMemory) ? navigator.deviceMemory : 4;
-    if (h >= 900 || mem >= 6) return 16; // telas maiores ou mais memória â†’ mais itens
-    if (h <= 700 || mem <= 2) return 10; // telas pequenas ou pouca memória â†’ menos itens
+    if (h >= 900 || mem >= 6) return 16; // telas maiores ou mais memória → mais itens
+    if (h <= 700 || mem <= 2) return 10; // telas pequenas ou pouca memória → menos itens
     return DEFAULT_DAY_GROUP_CHUNK; // padrão
   } catch {
     return DEFAULT_DAY_GROUP_CHUNK;
@@ -772,9 +772,9 @@ function renderDayGroupHTML(key, entries, ano, mes) {
         </div>
         <div class="tx-day-summary">
           <span class="text-green-600">+R$ ${receitas.toFixed(2)}</span>
-          <span class="text-gray-400">â€¢</span>
+          <span class="text-gray-400">•</span>
           <span class="text-red-600">-R$ ${despesas.toFixed(2)}</span>
-          <span class="text-gray-400">â€¢</span>
+          <span class="text-gray-400">•</span>
           <span class="${saldo >= 0 ? 'text-green-700' : 'text-red-700'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${Math.abs(saldo).toFixed(2)}</span>
         </div>
         <div class="tx-day-items space-y-2 sm:space-y-3" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'block'}">${items}</div>
@@ -836,7 +836,7 @@ export function loadMoreDayGroups(mesAno) {
       if (anchor && typeof window !== 'undefined') {
         const rect = anchor.getBoundingClientRect();
         const vh = window.innerHeight || 0;
-        if (rect.top > 0 && rect.top < vh + 200) { // apenas se o sentinel estÃ¡ próximo/visível
+        if (rect.top > 0 && rect.top < vh + 200) { // apenas se o sentinel está próximo/visível
           shouldAdjust = true;
           adjust = rect.top;
         }
@@ -877,10 +877,10 @@ export function loadMoreDayGroups(mesAno) {
   } catch {}
 }
 
-// Helper: agrupa transaçÃµes por dia e renderiza com cabeçalho por data
+// Helper: agrupa transações por dia e renderiza com cabeçalho por data
 export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
   try {
-    // Mapa YYYY-MM-DD -> array de transaçÃµes
+    // Mapa YYYY-MM-DD -> array de transações
     const groups = {};
     const toDate = (t) => {
       try {
@@ -927,7 +927,7 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
         const despesas = dayEntries.reduce((sum, { t }) => sum + (t?.tipo === 'despesa' ? parseFloat(t.valor) || 0 : 0), 0);
         const saldo = receitas - despesas;
 
-        // Ordenar transaçÃµes do dia por horÃ¡rio desc
+        // Ordenar transações do dia por horário desc
         const items = dayEntries
           .sort((a, b) => b.d.getTime() - a.d.getTime())
           .map(({ t }) => renderTransactionItemHTML(t, ano, mes))
@@ -955,9 +955,9 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
             </div>
             <div class="tx-day-summary">
               <span class="text-green-600">+R$ ${receitas.toFixed(2)}</span>
-              <span class="text-gray-400">â€¢</span>
+              <span class="text-gray-400">•</span>
               <span class="text-red-600">-R$ ${despesas.toFixed(2)}</span>
-              <span class="text-gray-400">â€¢</span>
+              <span class="text-gray-400">•</span>
               <span class="${saldo >= 0 ? 'text-green-700' : 'text-red-700'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${Math.abs(saldo).toFixed(2)}</span>
             </div>
             <div class="tx-day-items space-y-2 sm:space-y-3" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'block'}">${items}</div>
@@ -966,7 +966,7 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
       })
       .join('');
   } catch (e) {
-    console.warn('Falha ao agrupar por dia, render bÃ¡sico:', e);
+    console.warn('Falha ao agrupar por dia, render básico:', e);
     return transacoesMes.map(t => renderTransactionItemHTML(t, ano, mes)).join('');
   }
 }
@@ -1023,9 +1023,9 @@ export function renderTransactionItemHTML(t, ano, mes) {
     }
 
     if (parcelasTotal && parcelasTotal > 1) {
-      parcelaInfo = ` â€¢ ðŸ”„ ${parcelaAtual}/${parcelasTotal}`;
+      parcelaInfo = ` • 🔄 ${parcelaAtual}/${parcelasTotal}`;
     } else {
-      parcelaInfo = ' â€¢ ðŸ”„ â™¾ï¸';
+      parcelaInfo = ' • 🔄 ♾️';
     }
   }
 
@@ -1034,7 +1034,7 @@ export function renderTransactionItemHTML(t, ano, mes) {
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-0">
           <div class="flex flex-col items-center">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base sm:text-lg ${isReceita ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">${isReceita ? 'ðŸ’°' : 'ðŸ’¸'}</div>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base sm:text-lg ${isReceita ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}">${isReceita ? '💰' : '💸'}</div>
             <div class="w-3 h-3 rounded-full mt-1" style="background-color: ${categoria?.cor || '#6B7280'}"></div>
           </div>
           <div class="min-w-0 flex-1">
@@ -1046,22 +1046,22 @@ export function renderTransactionItemHTML(t, ano, mes) {
         </div>
       </div>
       <div class="mt-2 flex items-center justify-between gap-3">
-        <p class="list-item-subtitle text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">${categoria?.nome || 'Sem categoria'} â€¢ ${dataFormatada}${parcelaInfo}</p>
+        <p class="list-item-subtitle text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">${categoria?.nome || 'Sem categoria'} • ${dataFormatada}${parcelaInfo}</p>
         <div class="opacity-80 sm:opacity-60 group-hover:opacity-100 flex gap-1">
-          <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900 transition-all duration-200" title="Editar transação">âœï¸</button>
-          <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-200" title="Excluir transação">ðŸ—‘ï¸</button>
+          <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900 transition-all duration-200" title="Editar transação">✏️</button>
+          <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-200" title="Excluir transação">🗑️</button>
         </div>
       </div>
     </div>
   `;
 }
 
-// Função para renderizar transaçÃµes filtradas
+// Função para renderizar transações filtradas
 export function renderFilteredTransactions(filteredTransactions) {
   if (!filteredTransactions.length) {
     return `
       <div class="text-center py-8">
-        <div class="text-4xl mb-4">ðŸ”</div>
+        <div class="text-4xl mb-4">🔍</div>
         <div class="text-lg font-semibold text-gray-800 dark:text-white mb-2">Nenhuma transação encontrada</div>
         <div class="text-gray-600 dark:text-gray-400">Tente usar termos diferentes na pesquisa</div>
       </div>
@@ -1078,8 +1078,8 @@ export function renderFilteredTransactions(filteredTransactions) {
         <div class="flex-1 min-w-0">
           <div class="list-item-title truncate">${t.descricao}</div>
           <div class="list-item-subtitle text-xs sm:text-sm">
-            ${categoria?.nome || 'Sem categoria'} â€¢ ${data}
-            ${t.recorrenteId ? ' â€¢ Recorrente' : ''}
+            ${categoria?.nome || 'Sem categoria'} • ${data}
+            ${t.recorrenteId ? ' • Recorrente' : ''}
             ${(() => {
               if (!t.recorrenteId) return '';
               
@@ -1104,9 +1104,9 @@ export function renderFilteredTransactions(filteredTransactions) {
               }
               
               if (parcelasTotal && parcelasTotal > 1) {
-                return ` â€¢ ${parcelaAtual} de ${parcelasTotal}`;
+                return ` • ${parcelaAtual} de ${parcelasTotal}`;
               } else {
-                return ' â€¢ Infinito';
+                return ' • Infinito';
               }
             })()}
           </div>
@@ -1117,10 +1117,10 @@ export function renderFilteredTransactions(filteredTransactions) {
           </span>
           <div class="flex gap-1">
             <button onclick="window.editTransaction('${t.id}')" class="u-btn u-btn--outline mobile-btn" title="Editar transação">
-              <span class="icon-standard">âœï¸</span>
+              <span class="icon-standard">✏️</span>
             </button>
             <button onclick="window.deleteTransactionWithConfirmation('${t.id}', '${t.descricao.replace(/'/g, "\\'")}')" class="u-btn u-btn--danger mobile-btn" title="Excluir transação">
-              <span class="icon-standard">ðŸ—‘ï¸</span>
+              <span class="icon-standard">🗑️</span>
             </button>
           </div>
         </div>
@@ -1157,7 +1157,7 @@ export function loadMonthSection(mesAno) {
 // Toggle do estado de colapso por dia
 export function toggleDayGroup(key) {
   if (!key) return;
-  // Inicializar set na memória (e carregar do storage se necessÃ¡rio)
+  // Inicializar set na memória (e carregar do storage se necessário)
   if (!window.appState) window.appState = {};
   if (!window.appState.ui) window.appState.ui = {};
   if (!window.appState.ui.collapsedDays) {
@@ -1222,7 +1222,7 @@ export function collapseAllDays(mesAno) {
   } catch {}
 }
 
-// Normaliza a data de uma transação, suportando vÃ¡rios campos
+// Normaliza a data de uma transação, suportando vários campos
 export function getTransactionDate(t) {
   try {
   let v = t?.dataEfetivacao || t?.dataLancamento || t?.data || t?.date || t?.createdAt;
@@ -1233,7 +1233,7 @@ export function getTransactionDate(t) {
       const d = new Date(v.seconds * 1000);
       return isNaN(d.getTime()) ? null : d;
     }
-    // Se vier string, tratar 'YYYY-MM-DD' como data local para evitar shift de fuso horÃ¡rio
+    // Se vier string, tratar 'YYYY-MM-DD' como data local para evitar shift de fuso horário
     if (typeof v === 'string') {
       const s = v.trim();
       const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -1260,7 +1260,7 @@ export function getTransactionDate(t) {
   }
 }
 
-// Extrai YYYY-MM de forma robusta a partir da transação (aceita vÃ¡rios formatos)
+// Extrai YYYY-MM de forma robusta a partir da transação (aceita vários formatos)
 export function getTransactionYearMonth(t) {
   try {
     // Campos explícitos de competência (BR): MM/YYYY, YYYY-MM
@@ -1273,7 +1273,7 @@ export function getTransactionYearMonth(t) {
       if (m) return `${m[1]}-${m[2]}`;
     }
 
-    // Pares (mes, ano) em diferentes convençÃµes
+    // Pares (mes, ano) em diferentes convenções
     const monthCandidates = [t?.mes, t?.mesReferencia, t?.mesLancamento, t?.mesCompetencia];
     const yearCandidates = [t?.ano, t?.anoReferencia, t?.anoLancamento, t?.anoCompetencia];
     const mesIdx = monthCandidates.findIndex(v => v !== undefined && v !== null && v !== '');
@@ -1419,7 +1419,7 @@ export function setupInfiniteScrollForMonth(mesAno) {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
       return; // mantém fallback do botão "Carregar mais dias"
     }
-  // Se o IO estÃ¡ disponível, podemos ocultar o botão de fallback para uma UX mais limpa
+  // Se o IO está disponível, podemos ocultar o botão de fallback para uma UX mais limpa
   const btn = document.getElementById(`more-days-${mesAno}`);
   if (btn) { btn.style.display = 'none'; }
     let obs;
@@ -1427,7 +1427,7 @@ export function setupInfiniteScrollForMonth(mesAno) {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           if (st.loading[mesAno]) return;
-          // Verificar se ainda hÃ¡ o que carregar no cache
+          // Verificar se ainda há o que carregar no cache
           const cache = ensureGroupCache();
           const state = cache[mesAno];
           if (!state) return;

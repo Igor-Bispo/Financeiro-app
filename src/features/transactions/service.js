@@ -3,7 +3,7 @@ import * as transactionsRepo from '@data/repositories/transactionsRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
 
-// Store local para transaçÃµes
+// Store local para transações
 export const transactionsStore = createStore({
   transactions: [],
   loading: false,
@@ -13,14 +13,14 @@ export const transactionsStore = createStore({
 // Listeners ativos
 let listeners = new Map();
 
-// Carregar transaçÃµes iniciais
+// Carregar transações iniciais
 export async function loadTransactions(budgetId, userId) {
   try {
     transactionsStore.setState({ loading: true, error: null });
-    // Carregar por orçamento; não filtrar por usuÃ¡rio para incluir dados compartilhados
+    // Carregar por orçamento; não filtrar por usuário para incluir dados compartilhados
     const filters = { budgetId };
     let transactions = await transactionsRepo.list(filters);
-    // Fallback legado: se vazio, tentar por usuÃ¡rio e filtrar itens sem budgetId (dados antigos)
+    // Fallback legado: se vazio, tentar por usuário e filtrar itens sem budgetId (dados antigos)
     try {
       if ((!transactions || transactions.length === 0) && typeof window !== 'undefined') {
         const userIdEff = userId || window.appState?.currentUser?.uid;
@@ -53,7 +53,7 @@ export async function loadTransactions(budgetId, userId) {
 // Iniciar listener em tempo real
 export function startTransactionsListener(budgetId, userId) {
   const key = `${budgetId}-${userId}`;
-  if (listeners.has(key)) return; // JÃ¡ estÃ¡ ativo
+  if (listeners.has(key)) return; // Já está ativo
 
   const unsubscribe = transactionsRepo.listenToChanges({ budgetId, userId }, (transactions) => {
     transactionsStore.setState({ transactions });
@@ -123,12 +123,12 @@ export async function createFromRecurring(data) {
   }
 }
 
-// FunçÃµes com notificaçÃµes (migradas do app.js)
+// Funções com notificações (migradas do app.js)
 export async function addTransactionWithNotifications(transactionData) {
   try {
     const user = window.appState.currentUser;
     if (!user) {
-      throw new Error('UsuÃ¡rio não autenticado');
+      throw new Error('Usuário não autenticado');
     }
 
     const budget = window.appState.currentBudget;
@@ -143,9 +143,9 @@ export async function addTransactionWithNotifications(transactionData) {
     };
 
     const { id: newId } = await transactionsRepo.create(transaction);
-    console.log('âœ… Transação adicionada com ID:', newId);
+    console.log('✅ Transação adicionada com ID:', newId);
     
-    // Enviar notificaçÃµes para membros do orçamento (exceto o autor) - com fallback de import direto
+    // Enviar notificações para membros do orçamento (exceto o autor) - com fallback de import direto
     try {
       if (typeof window !== 'undefined' && typeof window.sendTransactionNotification === 'function') {
         await window.sendTransactionNotification(budget.id, user.uid, { ...transaction, id: newId });
@@ -154,7 +154,7 @@ export async function addTransactionWithNotifications(transactionData) {
         await sendTransactionNotification(budget.id, user.uid, { ...transaction, id: newId });
       }
     } catch (notifyErr) {
-      console.warn('Não foi possível enviar notificaçÃµes de nova transação:', notifyErr);
+      console.warn('Não foi possível enviar notificações de nova transação:', notifyErr);
     }
     
     // Verificar limites de categoria
@@ -183,7 +183,7 @@ export async function addTransactionWithNotifications(transactionData) {
     }
     return newId;
   } catch (error) {
-    console.error('âŒ Erro ao adicionar transação:', error);
+    console.error('❌ Erro ao adicionar transação:', error);
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {
@@ -200,7 +200,7 @@ export async function addTransactionWithNotifications(transactionData) {
 
 export async function updateTransactionWithNotifications(transactionId, transactionData) {
   try {
-    // Ler snapshot anterior para compor diffs nas notificaçÃµes
+    // Ler snapshot anterior para compor diffs nas notificações
     let prev = null;
     try {
       prev = await transactionsRepo.getById(transactionId);
@@ -208,9 +208,9 @@ export async function updateTransactionWithNotifications(transactionId, transact
 
     await transactionsRepo.update(transactionId, { ...transactionData });
     
-    console.log('âœ… Transação atualizada:', transactionId);
+    console.log('✅ Transação atualizada:', transactionId);
 
-    // Enviar notificaçÃµes de atualização (exceto o autor), incluindo detalhes do que mudou
+    // Enviar notificações de atualização (exceto o autor), incluindo detalhes do que mudou
     try {
       const user = window.appState.currentUser;
       const budgetId = window.appState.currentBudget?.id;
@@ -241,7 +241,7 @@ export async function updateTransactionWithNotifications(transactionId, transact
         }
       }
     } catch (notifyErr) {
-      console.warn('Não foi possível enviar notificaçÃµes de atualização de transação:', notifyErr);
+      console.warn('Não foi possível enviar notificações de atualização de transação:', notifyErr);
     }
     
     // Verificar limites de categoria
@@ -268,7 +268,7 @@ export async function updateTransactionWithNotifications(transactionId, transact
       window.Snackbar.show('Transação atualizada com sucesso!', 'success');
     }
   } catch (error) {
-    console.error('âŒ Erro ao atualizar transação:', error);
+    console.error('❌ Erro ao atualizar transação:', error);
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {
@@ -308,9 +308,9 @@ export async function deleteTransactionWithNotifications(transactionId) {
       }
     } catch {}
     
-    console.log('âœ… Transação deletada:', transactionId);
+    console.log('✅ Transação deletada:', transactionId);
     
-    // Enviar notificaçÃµes de exclusão para membros do orçamento (exceto o autor)
+    // Enviar notificações de exclusão para membros do orçamento (exceto o autor)
     try {
       const user = window.appState.currentUser;
       const budgetId = txDataForNotification?.budgetId || window.appState.currentBudget?.id;
@@ -324,7 +324,7 @@ export async function deleteTransactionWithNotifications(transactionId) {
         }
       }
     } catch (notifyErr) {
-      console.warn('Não foi possível enviar notificaçÃµes de exclusão de transação:', notifyErr);
+      console.warn('Não foi possível enviar notificações de exclusão de transação:', notifyErr);
     }
     
     // Verificar limites de categoria
@@ -346,7 +346,7 @@ export async function deleteTransactionWithNotifications(transactionId) {
     const undo = async () => {
       try {
         if (!txDataForNotification) { return; }
-        // Recriar a transação com os mesmos dados bÃ¡sicos
+        // Recriar a transação com os mesmos dados básicos
         const { id: newId } = await transactionsRepo.create(txDataForNotification);
         // Atualizar estado local rapidamente
         try {
@@ -372,7 +372,7 @@ export async function deleteTransactionWithNotifications(transactionId) {
       window.Snackbar.show('Transação excluída', 'success');
     }
   } catch (error) {
-    console.error('âŒ Erro ao deletar transação:', error);
+    console.error('❌ Erro ao deletar transação:', error);
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {

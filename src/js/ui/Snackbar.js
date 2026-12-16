@@ -1,4 +1,4 @@
-// Sistema de NotificaçÃµes Snackbar Melhorado
+// Sistema de Notificações Snackbar Melhorado
 // Versão 2.3.0 - API consistente, robusta, integrada ao eventBus, com anti-spam
 
 // Use caminho relativo para facilitar mock nos testes (vitest)
@@ -20,7 +20,7 @@ class SnackbarSystem {
     try {
       this.reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)')?.matches;
     } catch { this.reducedMotion = false; }
-    // Em ambiente de teste (jsdom), force reducedMotion para acelerar animaçÃµes/timeout
+    // Em ambiente de teste (jsdom), force reducedMotion para acelerar animações/timeout
     try {
       const ua = typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '';
       if (/jsdom/i.test(ua)) {
@@ -49,7 +49,7 @@ class SnackbarSystem {
     this._stats = { totalShown: 0, byType: Object.create(null), last: null };
   }
 
-  // Método principal para mostrar notificaçÃµes
+  // Método principal para mostrar notificações
   show(message, type = 'info', duration = null, action) {
     const config = {
       message,
@@ -83,7 +83,7 @@ class SnackbarSystem {
       this.queue.shift();
     }
     this.queue.push(config);
-    // Atualizar métricas no enfileiramento (contabiliza todas as solicitaçÃµes aceitas)
+    // Atualizar métricas no enfileiramento (contabiliza todas as solicitações aceitas)
     try {
       this._stats.totalShown += 1;
       this._stats.byType[type] = (this._stats.byType[type] || 0) + 1;
@@ -101,7 +101,7 @@ class SnackbarSystem {
     }
   }
 
-  // Processar fila de notificaçÃµes
+  // Processar fila de notificações
   processQueue() {
     if (this.isShowing || this.queue.length === 0) {
       return;
@@ -173,7 +173,7 @@ class SnackbarSystem {
     // Configurar event listeners
     this.setupEventListeners(snackbar, action);
 
-    // Métricas jÃ¡ são atualizadas no enfileiramento; não duplicar aqui
+    // Métricas já são atualizadas no enfileiramento; não duplicar aqui
 
     // Animar entrada
     const showNow = () => snackbar.classList.add('snackbar-show');
@@ -578,7 +578,7 @@ Snackbar.__resetStatsForTest = () => snackbarInstance.resetStats();
 function __bindEventBusListeners() {
   try {
     if (!eventBus || typeof eventBus.on !== 'function') return;
-    // Evita duplo-bind: se jÃ¡ houver listener de show, assumimos todos presentes
+    // Evita duplo-bind: se já houver listener de show, assumimos todos presentes
     try { if (eventBus.hasListeners && eventBus.hasListeners('snackbar:show')) return; } catch {}
 
     eventBus.on('snackbar:show', (payload) => {
@@ -633,7 +633,7 @@ try {
   }
 } catch {}
 
-// Métodos utilitÃ¡rios
+// Métodos utilitários
 Snackbar.close = () => snackbarInstance.closeCurrent();
 Snackbar.clearQueue = () => snackbarInstance.clearQueue();
 

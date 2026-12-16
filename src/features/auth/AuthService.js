@@ -15,10 +15,10 @@ export function setupLoginButton() {
     loginBtn.style.pointerEvents = 'auto';
     loginBtn.disabled = false;
     loginBtn.tabIndex = 0;
-    console.log('ðŸ” Botão de login pronto para clique');
+    console.log('🔐 Botão de login pronto para clique');
 
     loginBtn.addEventListener('click', async () => {
-      console.log('ðŸ” Clique no botão de login detectado');
+      console.log('🔐 Clique no botão de login detectado');
       try {
         // Mostrar loading se a função estiver disponível
         if (typeof window.showLoading === 'function') {
@@ -26,23 +26,23 @@ export function setupLoginButton() {
         }
         const user = await loginWithGoogle();
         if (user) {
-          // Garantir documento do usuÃ¡rio no Firestore
+          // Garantir documento do usuário no Firestore
           try {
             const { ensureUserProfile } = await import('./service.js');
             await ensureUserProfile(user);
           } catch {}
           window.appState.currentUser = user;
-          // toggleLoginPage estÃ¡ definida no próprio arquivo
+          // toggleLoginPage está definida no próprio arquivo
           toggleLoginPage(false);
           // setupNavigation(); // Removido: função não existe
 
           // Carregar dados e listeners via bootstrap moderno
           try {
-            console.log('ðŸ“Š Carregando dados do usuÃ¡rio após login...');
+            console.log('📊 Carregando dados do usuário após login...');
             await activateRealtimeAfterLogin(user);
-            console.log('âœ… Dados carregados com sucesso após login');
+            console.log('✅ Dados carregados com sucesso após login');
           } catch (error) {
-            console.error('âŒ Erro ao carregar dados após login:', error);
+            console.error('❌ Erro ao carregar dados após login:', error);
           }
 
           // Navegar para o dashboard
@@ -52,7 +52,7 @@ export function setupLoginButton() {
             // Re-render explicitamente para garantir UI pronta
             await renderPage('/dashboard');
           } catch {
-            console.warn('âš ï¸ Router não disponível, usando fallback');
+            console.warn('⚠️ Router não disponível, usando fallback');
             window.location.hash = '#/dashboard';
           }
         }
@@ -75,7 +75,7 @@ export function checkAuthState() {
     // Manter listener permanente para detectar mudanças de autenticação
     auth.onAuthStateChanged((user) => {
       if (user) {
-        console.log('âœ… UsuÃ¡rio autenticado:', user.email);
+        console.log('✅ Usuário autenticado:', user.email);
         window.appState.currentUser = user;
         toggleLoginPage(false);
 
@@ -84,10 +84,10 @@ export function checkAuthState() {
           resolve(true);
         }
       } else {
-        console.log('âŒ UsuÃ¡rio não autenticado');
+        console.log('❌ Usuário não autenticado');
         window.appState.currentUser = null;
 
-        // Parar todos os listeners quando usuÃ¡rio faz logout
+        // Parar todos os listeners quando usuário faz logout
         if (typeof window.stopAllListeners === 'function') {
           window.stopAllListeners();
         }
@@ -116,13 +116,13 @@ export function checkAuthState() {
 export async function logout() {
   try {
     await auth.signOut();
-    console.log('âœ… Logout realizado com sucesso');
+    console.log('✅ Logout realizado com sucesso');
   } catch (error) {
-    console.error('âŒ Erro ao fazer logout:', error);
+    console.error('❌ Erro ao fazer logout:', error);
   }
 }
 
-// Função para alternar pÃ¡gina de login
+// Função para alternar página de login
 export function toggleLoginPage(show) {
   const loginPage = document.getElementById('login-page');
   const appContent = document.getElementById('app-content');

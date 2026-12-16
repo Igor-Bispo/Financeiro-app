@@ -11,12 +11,12 @@ export function renderNotificationCard(notification) {
           ? 'bg-emerald-100 dark:bg-emerald-900'
           : 'bg-blue-100 dark:bg-blue-900');
   const icon = notification.type === 'deleted_transaction'
-    ? 'ðŸ—‘ï¸'
+    ? '🗑️'
     : notification.type === 'updated_transaction'
-      ? 'âœï¸'
+      ? '✏️'
       : (notification.type && notification.type.startsWith('category_'))
-        ? 'ðŸ“‚'
-        : (notification.type === 'test_notification' ? 'ðŸ“£' : 'ðŸ’°');
+        ? '📂'
+        : (notification.type === 'test_notification' ? '📣' : '💰');
   const title = (notification.type === 'deleted_transaction' && 'Transação Excluída')
     || (notification.type === 'updated_transaction' && 'Transação Atualizada')
     || (notification.type === 'new_transaction' && 'Nova Transação')
@@ -36,25 +36,25 @@ export function renderNotificationCard(notification) {
   const hasChanges = Object.keys(changes).length > 0;
   const changesBlock = hasChanges ? `
     <div class="mt-3 p-3 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800">
-      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">AlteraçÃµes</div>
+      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">Alterações</div>
       <ul class="text-sm space-y-1 text-gray-800 dark:text-gray-200">
-        ${changes.descricao ? `<li>âœï¸ Descrição: <span class="line-through opacity-60">${changes.descricao.from || '-'}</span> â†’ <span class="font-medium">${changes.descricao.to || '-'}</span></li>` : ''}
-        ${changes.valor ? `<li>ðŸ’µ Valor: <span class="line-through opacity-60">${fmtCurrency(changes.valor.from)}</span> â†’ <span class="font-medium">${fmtCurrency(changes.valor.to)}</span></li>` : ''}
-        ${changes.categoria ? `<li>ðŸ“‚ Categoria: <span class="line-through opacity-60">${changes.categoria.from || '-'}</span> â†’ <span class="font-medium">${changes.categoria.to || '-'}</span></li>` : ''}
-        ${changes.tipo ? `<li>ðŸ” Tipo: <span class="line-through opacity-60">${changes.tipo.from || '-'}</span> â†’ <span class="font-medium">${changes.tipo.to || '-'}</span></li>` : ''}
+        ${changes.descricao ? `<li>✏️ Descrição: <span class="line-through opacity-60">${changes.descricao.from || '-'}</span> → <span class="font-medium">${changes.descricao.to || '-'}</span></li>` : ''}
+        ${changes.valor ? `<li>💵 Valor: <span class="line-through opacity-60">${fmtCurrency(changes.valor.from)}</span> → <span class="font-medium">${fmtCurrency(changes.valor.to)}</span></li>` : ''}
+        ${changes.categoria ? `<li>📂 Categoria: <span class="line-through opacity-60">${changes.categoria.from || '-'}</span> → <span class="font-medium">${changes.categoria.to || '-'}</span></li>` : ''}
+        ${changes.tipo ? `<li>🔁 Tipo: <span class="line-through opacity-60">${changes.tipo.from || '-'}</span> → <span class="font-medium">${changes.tipo.to || '-'}</span></li>` : ''}
       </ul>
     </div>
   ` : '';
 
-  // AlteraçÃµes de categoria (nome, tipo, limite)
+  // Alterações de categoria (nome, tipo, limite)
   const hasCatChanges = !!(changes && (changes.nome || changes.tipo || changes.limite));
   const categoryChangesBlock = hasCatChanges ? `
     <div class="mt-3 p-3 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800">
-      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">AlteraçÃµes da Categoria</div>
+      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">Alterações da Categoria</div>
       <ul class="text-sm space-y-1 text-gray-800 dark:text-gray-200">
-        ${changes.nome ? `<li>ðŸ·ï¸ Nome: <span class="line-through opacity-60">${changes.nome.from || '-'}</span> â†’ <span class="font-medium">${changes.nome.to || '-'}</span></li>` : ''}
-        ${changes.tipo ? `<li>ðŸ” Tipo: <span class="line-through opacity-60">${changes.tipo.from || '-'}</span> â†’ <span class="font-medium">${changes.tipo.to || '-'}</span></li>` : ''}
-        ${changes.limite ? `<li>ðŸ“ Limite: <span class="line-through opacity-60">${fmtCurrency(changes.limite.from)}</span> â†’ <span class="font-medium">${fmtCurrency(changes.limite.to)}</span></li>` : ''}
+        ${changes.nome ? `<li>🏷️ Nome: <span class="line-through opacity-60">${changes.nome.from || '-'}</span> → <span class="font-medium">${changes.nome.to || '-'}</span></li>` : ''}
+        ${changes.tipo ? `<li>🔁 Tipo: <span class="line-through opacity-60">${changes.tipo.from || '-'}</span> → <span class="font-medium">${changes.tipo.to || '-'}</span></li>` : ''}
+        ${changes.limite ? `<li>📏 Limite: <span class="line-through opacity-60">${fmtCurrency(changes.limite.from)}</span> → <span class="font-medium">${fmtCurrency(changes.limite.to)}</span></li>` : ''}
       </ul>
     </div>
   ` : '';
@@ -65,12 +65,12 @@ export function renderNotificationCard(notification) {
     <div class="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
       <div class="font-semibold mb-2 text-gray-800 dark:text-gray-200">Resumo</div>
       <ul class="text-sm space-y-1 text-gray-800 dark:text-gray-200">
-        <li>ðŸ“ Descrição: <span class="font-medium">${notification.transactionDescricao || '-'}</span></li>
-        <li>ðŸ’µ Valor: <span class="font-medium">${fmtCurrency(notification.transactionValor)}</span></li>
-        <li>ðŸ“‚ Categoria: <span class="font-medium">${notification.transactionCategoria || '-'}</span></li>
-        <li>ðŸ” Tipo: <span class="font-medium">${(notification.transactionTipo || 'despesa') === 'receita' ? 'Receita' : 'Despesa'}</span></li>
-  <li>ðŸ“ Limite da categoria: <span class="font-medium">${notification.transactionCategoriaLimite !== null && notification.transactionCategoriaLimite !== undefined ? fmtCurrency(notification.transactionCategoriaLimite) : '-'}</span></li>
-  ${notification.recorrenteParcelaAtual && notification.recorrenteParcelasTotal ? `<li>ðŸ“… Parcela: <span class="font-medium">${notification.recorrenteParcelaAtual}/${notification.recorrenteParcelasTotal}</span></li>` : ''}
+        <li>📝 Descrição: <span class="font-medium">${notification.transactionDescricao || '-'}</span></li>
+        <li>💵 Valor: <span class="font-medium">${fmtCurrency(notification.transactionValor)}</span></li>
+        <li>📂 Categoria: <span class="font-medium">${notification.transactionCategoria || '-'}</span></li>
+        <li>🔁 Tipo: <span class="font-medium">${(notification.transactionTipo || 'despesa') === 'receita' ? 'Receita' : 'Despesa'}</span></li>
+  <li>📏 Limite da categoria: <span class="font-medium">${notification.transactionCategoriaLimite !== null && notification.transactionCategoriaLimite !== undefined ? fmtCurrency(notification.transactionCategoriaLimite) : '-'}</span></li>
+  ${notification.recorrenteParcelaAtual && notification.recorrenteParcelasTotal ? `<li>📅 Parcela: <span class="font-medium">${notification.recorrenteParcelaAtual}/${notification.recorrenteParcelasTotal}</span></li>` : ''}
       </ul>
     </div>
   ` : '';
@@ -86,7 +86,7 @@ export function renderNotificationCard(notification) {
               <p class="text-sm text-gray-500 dark:text-gray-400">Orçamento: ${notification.budgetName || 'Orçamento'}</p>
             </div>
           </div>
-          <div class="text-right">${!notification.read ? '<div class="text-2xl">ðŸ“¬</div>' : '<div class="text-2xl">âœ…</div>'}</div>
+          <div class="text-right">${!notification.read ? '<div class="text-2xl">📬</div>' : '<div class="text-2xl">✅</div>'}</div>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export function renderNotificationCard(notification) {
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-sm text-gray-600 dark:text-gray-400">Enviado por:</span>
-            <span class="font-medium text-gray-900 dark:text-gray-100">${notification.senderName || 'UsuÃ¡rio'}</span>
+            <span class="font-medium text-gray-900 dark:text-gray-100">${notification.senderName || 'Usuário'}</span>
           </div>
           ${notification.type && notification.type.startsWith('category_') ? `
             <div class="flex items-center justify-between">
@@ -139,11 +139,11 @@ export function renderNotificationCard(notification) {
             confirmText: 'Sim, Marcar',
             confirmColor: 'bg-blue-500 hover:bg-blue-600',
             onConfirm: () => window.markNotificationAsRead && window.markNotificationAsRead('${notification.id}')
-          })" class="flex-1 u-btn u-btn--primary text-sm flex items-center justify-center gap-2">âœ… Marcar como lida</button>
+          })" class="flex-1 u-btn u-btn--primary text-sm flex items-center justify-center gap-2">✅ Marcar como lida</button>
           ` : ''}
-          <button onclick="window.__pinNotification && window.__pinNotification('${notification.id}', ${!notification.pinned})" class="flex-1 u-btn ${notification.pinned ? 'u-btn--danger' : 'u-btn--outline'} text-sm flex items-center justify-center gap-2">${notification.pinned ? 'ðŸ“Œ Desfixar' : 'ðŸ“ Fixar'}</button>
-          <button onclick="window.__archiveNotification && window.__archiveNotification('${notification.id}', ${!notification.archivedAt})" class="flex-1 u-btn u-btn--outline text-sm flex items-center justify-center gap-2">${notification.archivedAt ? 'ðŸ“‚ Restaurar' : 'ðŸ—ƒï¸ Arquivar'}</button>
-          <button onclick="window.openNotificationTarget && window.openNotificationTarget('${notification.id}','${notification.type || ''}')" class="flex-1 u-btn u-btn--outline text-sm flex items-center justify-center gap-2">ðŸ”— Ver no app</button>
+          <button onclick="window.__pinNotification && window.__pinNotification('${notification.id}', ${!notification.pinned})" class="flex-1 u-btn ${notification.pinned ? 'u-btn--danger' : 'u-btn--outline'} text-sm flex items-center justify-center gap-2">${notification.pinned ? '📌 Desfixar' : '📍 Fixar'}</button>
+          <button onclick="window.__archiveNotification && window.__archiveNotification('${notification.id}', ${!notification.archivedAt})" class="flex-1 u-btn u-btn--outline text-sm flex items-center justify-center gap-2">${notification.archivedAt ? '📂 Restaurar' : '🗃️ Arquivar'}</button>
+          <button onclick="window.openNotificationTarget && window.openNotificationTarget('${notification.id}','${notification.type || ''}')" class="flex-1 u-btn u-btn--outline text-sm flex items-center justify-center gap-2">🔗 Ver no app</button>
         </div>
       </div>
     </div>

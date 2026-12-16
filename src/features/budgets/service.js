@@ -13,7 +13,7 @@ export const budgetsStore = createStore({
 // Listeners ativos
 let listeners = new Map();
 
-// Carregar orçamentos do usuÃ¡rio
+// Carregar orçamentos do usuário
 export async function loadUserBudgets(userId) {
   try {
     budgetsStore.setState({ loading: true, error: null });
@@ -34,7 +34,7 @@ export async function loadUserBudgets(userId) {
     const byId = new Map();
     [...ownNorm, ...sharedNorm].forEach(b => {
       const existing = byId.get(b.id);
-      // Se jÃ¡ existe, priorizar a versão que marca o usuÃ¡rio como dono (isOwner = true)
+      // Se já existe, priorizar a versão que marca o usuário como dono (isOwner = true)
       if (!existing || (b.isOwner && !existing.isOwner)) {
         byId.set(b.id, b);
       }
@@ -137,7 +137,7 @@ export function stopAllListeners() {
 // Função para selecionar orçamento padrão (primeiro da lista ou criar um novo)
 export async function selectDefaultBudget(userId) {
   try {
-    // Carregar orçamentos do usuÃ¡rio
+    // Carregar orçamentos do usuário
     const budgets = await loadUserBudgets(userId);
 
     if (budgets && budgets.length > 0) {
@@ -150,10 +150,10 @@ export async function selectDefaultBudget(userId) {
         window.appState.currentBudget = defaultBudget;
       }
 
-      console.log('âœ… Orçamento padrão selecionado:', defaultBudget.nome);
+      console.log('✅ Orçamento padrão selecionado:', defaultBudget.nome);
       return defaultBudget;
     } else {
-      // Se não hÃ¡ orçamentos, criar um padrão
+      // Se não há orçamentos, criar um padrão
       const defaultBudgetData = {
         nome: 'Orçamento Principal',
         descricao: 'Orçamento padrão criado automaticamente',
@@ -174,14 +174,14 @@ export async function selectDefaultBudget(userId) {
           window.appState.currentBudget = newBudget;
         }
 
-        console.log('âœ… Novo orçamento padrão criado:', newBudget.nome);
+        console.log('✅ Novo orçamento padrão criado:', newBudget.nome);
         return newBudget;
       }
     }
 
     return null;
   } catch (error) {
-    console.error('âŒ Erro ao selecionar orçamento padrão:', error);
+    console.error('❌ Erro ao selecionar orçamento padrão:', error);
     throw error;
   }
 }

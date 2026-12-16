@@ -16,7 +16,7 @@ export async function importBackup() {
       if (data.transactions && data.categories && data.budgets) {
         eventBus.emit('backup:imported', { file, data });
       } else {
-        eventBus.emit('backup:error', 'Arquivo de backup invÃ¡lido');
+        eventBus.emit('backup:error', 'Arquivo de backup inválido');
       }
     } catch (err) {
       eventBus.emit('backup:error', `Erro ao ler backup: ${err.message}`);
@@ -37,10 +37,10 @@ export async function previewBackup(data) {
   eventBus.emit('backup:preview', data);
 }
 
-// FunçÃµes de exportação (migradas do app.js)
+// Funções de exportação (migradas do app.js)
 export function downloadBackup() {
   try {
-    // Verificar se hÃ¡ dados para exportar
+    // Verificar se há dados para exportar
     if (!window.appState || !window.appState.transactions) {
       if (window.Snackbar) {
         window.Snackbar({
@@ -53,7 +53,7 @@ export function downloadBackup() {
       return;
     }
 
-    // Baixa um JSON com todos os dados do usuÃ¡rio
+    // Baixa um JSON com todos os dados do usuário
     const data = {
       transactions: window.appState.transactions,
       categories: window.appState.categories,
@@ -74,12 +74,12 @@ export function downloadBackup() {
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Backup JSON exportado com sucesso!',
+        message: '✅ Backup JSON exportado com sucesso!',
         type: 'success'
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar backup:', error);
+    console.error('❌ Erro ao exportar backup:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar backup: ' + error.message,
@@ -93,12 +93,12 @@ export function downloadBackup() {
 
 export async function exportToExcel() {
   try {
-    // Carregar XLSX sob demanda, se necessÃ¡rio
+    // Carregar XLSX sob demanda, se necessário
     if (typeof window.XLSX === 'undefined') {
       await import('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     }
 
-    // Verificar se hÃ¡ dados para exportar
+    // Verificar se há dados para exportar
     if (!window.appState || !window.appState.transactions) {
       if (window.Snackbar) {
         window.Snackbar({
@@ -111,10 +111,10 @@ export async function exportToExcel() {
       return;
     }
 
-    // Gera planilha Excel com transaçÃµes, categorias e orçamentos
+    // Gera planilha Excel com transações, categorias e orçamentos
     const wb = window.XLSX.utils.book_new();
 
-    // TransaçÃµes
+    // Transações
     const transacoes = window.appState.transactions.map(t => ({
       Descricao: t.descricao,
       Valor: t.valor,
@@ -122,7 +122,7 @@ export async function exportToExcel() {
       Categoria: window.appState.categories.find(c => c.id === t.categoriaId)?.nome || '',
       Data: t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toLocaleDateString() : ''
     }));
-    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(transacoes), 'TransaçÃµes');
+    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(transacoes), 'Transações');
 
     // Categorias
     const categorias = window.appState.categories.map(c => ({
@@ -145,12 +145,12 @@ export async function exportToExcel() {
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Arquivo Excel exportado com sucesso!',
+        message: '✅ Arquivo Excel exportado com sucesso!',
         type: 'success'
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar Excel:', error);
+    console.error('❌ Erro ao exportar Excel:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar Excel: ' + error.message,
@@ -164,12 +164,12 @@ export async function exportToExcel() {
 
 export async function exportToPDF() {
   try {
-    // Carregar jsPDF sob demanda, se necessÃ¡rio
+    // Carregar jsPDF sob demanda, se necessário
     if (typeof window.jspdf === 'undefined') {
       await import('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     }
 
-    // Verificar se hÃ¡ dados para exportar
+    // Verificar se há dados para exportar
     if (!window.appState || !window.appState.transactions) {
       if (window.Snackbar) {
         window.Snackbar({
@@ -182,7 +182,7 @@ export async function exportToPDF() {
       return;
     }
 
-    // Gera PDF com resumo das transaçÃµes, categorias e orçamentos
+    // Gera PDF com resumo das transações, categorias e orçamentos
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     let y = 10;
@@ -190,10 +190,10 @@ export async function exportToPDF() {
     // Cabeçalho
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
-    doc.text('ðŸ“Š Relatório Financeiro', 10, y);
+    doc.text('📊 Relatório Financeiro', 10, y);
     y += 15;
 
-    // InformaçÃµes do orçamento atual
+    // Informações do orçamento atual
     const currentBudget = window.appState.currentBudget;
     if (currentBudget) {
       doc.setFontSize(14);
@@ -231,10 +231,10 @@ export async function exportToPDF() {
     doc.text(`Saldo: R$ ${saldo.toFixed(2)}`, 12, y);
     // y += 10; // not used further
 
-    // TransaçÃµes recentes
+    // Transações recentes
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.text('TransaçÃµes Recentes:', 10, y);
+    doc.text('Transações Recentes:', 10, y);
     y += 8;
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
@@ -289,12 +289,12 @@ export async function exportToPDF() {
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Relatório PDF exportado com sucesso!',
+        message: '✅ Relatório PDF exportado com sucesso!',
         type: 'success'
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar PDF:', error);
+    console.error('❌ Erro ao exportar PDF:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar PDF: ' + error.message,
@@ -308,16 +308,16 @@ export async function exportToPDF() {
 
 export function exportReadmePDF() {
   try {
-    // Verificar se a biblioteca jsPDF estÃ¡ disponível
+    // Verificar se a biblioteca jsPDF está disponível
     if (typeof window.jspdf === 'undefined') {
-      console.error('âŒ Biblioteca jsPDF não estÃ¡ disponível');
+      console.error('❌ Biblioteca jsPDF não está disponível');
       if (window.Snackbar) {
         window.Snackbar({
-          message: 'Erro: Biblioteca jsPDF não estÃ¡ carregada. Tente recarregar a pÃ¡gina.',
+          message: 'Erro: Biblioteca jsPDF não está carregada. Tente recarregar a página.',
           type: 'error'
         });
       } else {
-        alert('Erro: Biblioteca jsPDF não estÃ¡ carregada. Tente recarregar a pÃ¡gina.');
+        alert('Erro: Biblioteca jsPDF não está carregada. Tente recarregar a página.');
       }
       return;
     }
@@ -355,66 +355,66 @@ export function exportReadmePDF() {
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(0, 0, 0);
-    y = addText('ðŸŽ¯ Como Usar o Aplicativo', 20, y);
+    y = addText('🎯 Como Usar o Aplicativo', 20, y);
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
     y = addText('1. Faça login com sua conta Google', 25, y);
     y = addText('2. Crie categorias para organizar suas despesas e receitas', 25, y);
-    y = addText('3. Adicione transaçÃµes usando o botão + ou comandos de voz', 25, y);
+    y = addText('3. Adicione transações usando o botão + ou comandos de voz', 25, y);
     y = addText('4. Configure despesas recorrentes para pagamentos fixos', 25, y);
     y = addText('5. Monitore seu saldo e gastos no dashboard', 25, y);
     y += 10;
 
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    y = addText('ðŸŽ¤ Comandos de Voz Disponíveis', 20, y);
+    y = addText('🎤 Comandos de Voz Disponíveis', 20, y);
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    y = addText('â€¢ "gastei 50 reais no supermercado em alimentação"', 25, y);
-    y = addText('â€¢ "recebi 2000 de salÃ¡rio em rendimentos"', 25, y);
-    y = addText('â€¢ "criar categoria alimentação despesa 500"', 25, y);
-    y = addText('â€¢ "qual meu saldo"', 25, y);
-    y = addText('â€¢ "mostrar transaçÃµes"', 25, y);
+    y = addText('• "gastei 50 reais no supermercado em alimentação"', 25, y);
+    y = addText('• "recebi 2000 de salário em rendimentos"', 25, y);
+    y = addText('• "criar categoria alimentação despesa 500"', 25, y);
+    y = addText('• "qual meu saldo"', 25, y);
+    y = addText('• "mostrar transações"', 25, y);
     y += 10;
 
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  y = addText('ðŸ“Š Funcionalidades Principais', 20, y);
+  y = addText('📊 Funcionalidades Principais', 20, y);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  y = addText('â€¢ Dashboard com resumo financeiro', 25, y);
-  y = addText('â€¢ Gestão de transaçÃµes e categorias', 25, y);
-  y = addText('â€¢ Sistema de despesas recorrentes', 25, y);
-  y = addText('â€¢ Alertas de limite de categoria', 25, y);
-  y = addText('â€¢ Backup e exportação de dados', 25, y);
-  y = addText('â€¢ Interface responsiva para mobile', 25, y);
+  y = addText('• Dashboard com resumo financeiro', 25, y);
+  y = addText('• Gestão de transações e categorias', 25, y);
+  y = addText('• Sistema de despesas recorrentes', 25, y);
+  y = addText('• Alertas de limite de categoria', 25, y);
+  y = addText('• Backup e exportação de dados', 25, y);
+  y = addText('• Interface responsiva para mobile', 25, y);
   y += 10;
 
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  y = addText('ðŸ’¾ Backup e Exportação', 20, y);
+  y = addText('💾 Backup e Exportação', 20, y);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  y = addText('â€¢ Exportação em JSON para backup completo', 25, y);
-  y = addText('â€¢ Exportação em Excel para relatórios', 25, y);
-  y = addText('â€¢ Exportação em PDF para documentação', 25, y);
-  y = addText('â€¢ Restauração de dados de backup', 25, y);
+  y = addText('• Exportação em JSON para backup completo', 25, y);
+  y = addText('• Exportação em Excel para relatórios', 25, y);
+  y = addText('• Exportação em PDF para documentação', 25, y);
+  y = addText('• Restauração de dados de backup', 25, y);
   y += 10;
 
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  y = addText('ðŸ”§ Suporte e Contato', 20, y);
+  y = addText('🔧 Suporte e Contato', 20, y);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
   y = addText('Para dúvidas ou problemas:', 25, y);
-  y = addText('â€¢ Verifique os logs do console (F12)', 30, y);
-  y = addText('â€¢ Teste em diferentes navegadores', 30, y);
-  y = addText('â€¢ Consulte a documentação técnica', 30, y);
+  y = addText('• Verifique os logs do console (F12)', 30, y);
+  y = addText('• Teste em diferentes navegadores', 30, y);
+  y = addText('• Consulte a documentação técnica', 30, y);
   // Garantir leitura de y para satisfazer o linter (no-unused-vars)
   if (y) { /* noop: posição final Y */ }
 
@@ -422,12 +422,12 @@ export function exportReadmePDF() {
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Guia PDF exportado com sucesso!',
+        message: '✅ Guia PDF exportado com sucesso!',
         type: 'success'
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar guia PDF:', error);
+    console.error('❌ Erro ao exportar guia PDF:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar guia PDF: ' + error.message,
@@ -440,26 +440,26 @@ export function exportReadmePDF() {
 }
 
 export function showExportOptions() {
-  console.log('ðŸ” showExportOptions chamada');
+  console.log('🔍 showExportOptions chamada');
   import('@ui/index.js').then(({ Modal }) => {
     Modal({
-      title: 'ðŸ“¤ OpçÃµes de Exportação',
+      title: '📤 Opções de Exportação',
       content: `
         <div class="space-y-4">
           <button onclick="window.downloadBackup && window.downloadBackup()" class="w-full u-btn u-btn--primary">
-            <span class="icon-standard">ðŸ’¾</span>
+            <span class="icon-standard">💾</span>
             Backup JSON Completo
           </button>
           <button onclick="window.exportToExcel && window.exportToExcel()" class="w-full u-btn u-btn--outline">
-            <span class="icon-standard">ðŸ“Š</span>
+            <span class="icon-standard">📊</span>
             Exportar para Excel
           </button>
           <button onclick="window.exportToPDF && window.exportToPDF()" class="w-full u-btn u-btn--outline">
-            <span class="icon-standard">ðŸ“„</span>
+            <span class="icon-standard">📄</span>
             Exportar para PDF
           </button>
           <button onclick="window.exportReadmePDF && window.exportReadmePDF()" class="w-full u-btn u-btn--outline">
-            <span class="icon-standard">ðŸ“–</span>
+            <span class="icon-standard">📖</span>
             Guia de Uso (PDF)
           </button>
         </div>
@@ -467,6 +467,6 @@ export function showExportOptions() {
     });
   }).catch(() => {
     // fallback simples
-    alert('Abra as opçÃµes de exportação nas configuraçÃµes.');
+    alert('Abra as opções de exportação nas configurações.');
   });
 }

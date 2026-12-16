@@ -30,7 +30,7 @@ export class SwipeNavigation {
       return;
     }
 
-    // Verificar se o usuÃ¡rio estÃ¡ logado antes de inicializar
+    // Verificar se o usuário está logado antes de inicializar
     if (!window.appState?.currentUser) {return;}
 
     this.createSwipeIndicator();
@@ -47,7 +47,7 @@ export class SwipeNavigation {
       <div class="swipe-dots">
         ${this.tabs.map((_, index) => `<div class="swipe-dot ${index === 0 ? 'active' : ''}" data-index="${index}"></div>`).join('')}
       </div>
-      <div class="swipe-hint">â† Deslize para navegar â†’</div>
+      <div class="swipe-hint">← Deslize para navegar →</div>
     `;
     this.swipeIndicator.className = 'swipe-indicator';
 
@@ -137,7 +137,7 @@ export class SwipeNavigation {
   }
 
   bindEvents() {
-    // Verificar se não estÃ¡ na tela de login
+    // Verificar se não está na tela de login
     const loginPage = document.getElementById('login-page');
     if (loginPage && loginPage.style.display !== 'none') {return;}
 
@@ -221,7 +221,7 @@ export class SwipeNavigation {
     const deltaX = this.touchEndX - this.touchStartX;
     const deltaY = this.touchEndY - this.touchStartY;
 
-    // Verificar se é um swipe vÃ¡lido
+    // Verificar se é um swipe válido
     if (
       Math.abs(deltaX) > this.swipeThreshold &&
       Math.abs(deltaX) > Math.abs(deltaY)
@@ -272,7 +272,7 @@ export class SwipeNavigation {
   }
 
   handleKeydown(e) {
-    // Verificar se não estÃ¡ em um input ou textarea
+    // Verificar se não está em um input ou textarea
     if (
       e.target.tagName === 'INPUT' ||
       e.target.tagName === 'TEXTAREA' ||
@@ -334,7 +334,7 @@ export class SwipeNavigation {
       window.location.hash = targetTab;
     }
 
-    // Atualizar título da pÃ¡gina
+    // Atualizar título da página
     if (window.updatePageTitle) {
       window.updatePageTitle(targetTab);
     }
@@ -371,7 +371,7 @@ export class SwipeNavigation {
 
     switch (type) {
     case 'edge':
-      message = this.currentTabIndex === 0 ? 'Primeira aba' : 'Ãšltima aba';
+      message = this.currentTabIndex === 0 ? 'Primeira aba' : 'Última aba';
       break;
     default:
       return;
@@ -390,7 +390,7 @@ export class SwipeNavigation {
   }
 
   provideHapticFeedback() {
-    // Feedback tÃ¡til no mobile
+    // Feedback tátil no mobile
     if ('vibrate' in navigator) {
       navigator.vibrate(50);
     }

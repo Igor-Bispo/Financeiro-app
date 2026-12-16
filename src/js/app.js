@@ -1,4 +1,4 @@
-﻿/* eslint-disable no-unused-vars */
+/* eslint-disable no-unused-vars */
 import '../css/styles.css';
 import { Modal } from './ui/Modal.js';
 import { auth, db } from './firebase.js';
@@ -641,7 +641,7 @@ function logout() {
     toggleLoginPage(true);
     window.location.hash = '';
   }).catch((error) => {
-    console.error('âŒ Erro no logout:', error);
+    console.error('❌ Erro no logout:', error);
   });
 }
 
@@ -812,7 +812,7 @@ window.showCategoriasAlertaModal = function() {
     const content = document.getElementById('categorias-alerta-content');
 
     if (!modal || !content) {
-      console.error('âŒ Modal de categorias em alerta nao encontrado');
+      console.error('❌ Modal de categorias em alerta nao encontrado');
       return;
     }
 
@@ -859,11 +859,11 @@ window.showCategoriasAlertaModal = function() {
     if (porcentagem >= 90) {
       corBarra = 'bg-red-500';
       statusTexto = 'Cri­tico';
-      statusIcon = 'ðŸš¨';
+      statusIcon = '🚨';
     } else if (porcentagem >= 75) {
       corBarra = 'bg-yellow-500';
       statusTexto = 'Atencao';
-      statusIcon = 'âš ï¸';
+      statusIcon = '⚠️';
     } else if (porcentagem >= 50) {
       corBarra = 'bg-orange-500';
       statusTexto = 'Moderado';
@@ -905,7 +905,7 @@ window.showCategoriasAlertaModal = function() {
         
         <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900 rounded-lg">
           <p class="text-sm text-blue-800 dark:text-blue-200">
-            <strong>ðŸ¡ Dica:</strong> Categorias em alerta sao aquelas que ji¡ utilizaram 75% ou mais do limite definido.
+            <strong>🡠Dica:</strong> Categorias em alerta sao aquelas que ji¡ utilizaram 75% ou mais do limite definido.
           </p>
         </div>
       `;
@@ -913,7 +913,7 @@ window.showCategoriasAlertaModal = function() {
 
     modal.classList.remove('hidden');
   } catch (error) {
-    console.error('âŒ Erro ao mostrar modal de categorias em alerta:', error);
+    console.error('❌ Erro ao mostrar modal de categorias em alerta:', error);
   }
 };
 
@@ -1404,7 +1404,7 @@ async function router(path) {
             throw new Error('Funcao renderAnalytics nao disponi­vel');
           }
         } catch (dynErr) {
-          console.error('âŒ Erro ao importar AnalyticsRoute dinamicamente:', dynErr);
+          console.error('❌ Erro ao importar AnalyticsRoute dinamicamente:', dynErr);
           const content = document.getElementById('app-content');
           if (content) {
             content.innerHTML = `
@@ -1424,7 +1424,7 @@ async function router(path) {
         }
       }
     } catch (e) {
-      console.error('âŒ Erro ao renderizar ani¡lises:', e);
+      console.error('❌ Erro ao renderizar ani¡lises:', e);
     }
     renderBottomNav('/analytics');
     console.log('✅ Ani¡lises renderizadas');
@@ -1434,7 +1434,7 @@ async function router(path) {
     if (window._renderRecorrentes || window.renderRecorrentes) {
       (window._renderRecorrentes || window.renderRecorrentes)();
     } else {
-      console.warn('âš ï¸ RecorrentesPage nao disponi­vel; tentando carregar mi³dulo diretamente');
+      console.warn('⚠️ RecorrentesPage nao disponi­vel; tentando carregar mi³dulo diretamente');
       try {
         const mod = await import('./recorrentes/RecorrentesPage.js');
         if (mod?.renderRecorrentes) {
@@ -1454,13 +1454,13 @@ async function router(path) {
     console.log('✅ Recorrentes renderizadas');
     break;
   case '/notifications':
-    console.log('ðŸ"„ Renderizando notificacoes...');
+    console.log('ðŸ"" Renderizando notificacoes...');
     if (window.renderNotifications) {
       await window.loadNotifications();
       window.renderNotifications();
     } else {
       // Fallback se a funcao nao existir
-      console.log('âš ï¸ Funcao renderNotifications nao encontrada, usando fallback');
+      console.log('⚠️ Funcao renderNotifications nao encontrada, usando fallback');
       const content = document.getElementById('app-content');
       if (content) {
         content.innerHTML = `
@@ -1486,11 +1486,11 @@ async function router(path) {
     console.log('✅ Notificacoes renderizadas');
     break;
   case '/settings':
-    console.log('ðŸ"„ Renderizando configuracoes...');
+    console.log('ðŸ"" Renderizando configuracoes...');
     if (window.renderSettings) {
       window.renderSettings();
     } else {
-      console.warn('âš ï¸ SettingsPage nao disponi­vel; tentando carregar mi³dulo diretamente');
+      console.warn('⚠️ SettingsPage nao disponi­vel; tentando carregar mi³dulo diretamente');
       try {
         const mod = await import('./config/SettingsPage.js');
         if (mod?.renderSettings) {
@@ -1511,7 +1511,7 @@ async function router(path) {
     console.log('✅ Configuracoes renderizadas');
     break;
   default:
-    console.log('ðŸ"„ Rota nao reconhecida, usando dashboard como fallback');
+    console.log('ðŸ"" Rota nao reconhecida, usando dashboard como fallback');
     await renderDashboard();
     renderBottomNav('/dashboard');
     console.log('✅ Dashboard renderizado (fallback)');
@@ -1538,7 +1538,7 @@ window.editTransaction = function(transactionId) {
   console.log('ðŸ"§ Editando transacao:', transactionId);
 
   if (!transactionId) {
-    console.error('âŒ ID da transacao nao fornecido');
+    console.error('❌ ID da transacao nao fornecido');
     return;
   }
 
@@ -1546,7 +1546,7 @@ window.editTransaction = function(transactionId) {
   const transaction = window.appState.transactions?.find(t => t.id === transactionId);
 
   if (!transaction) {
-    console.error('âŒ Transacao nao encontrada:', transactionId);
+    console.error('❌ Transacao nao encontrada:', transactionId);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Transacao nao encontrada',
@@ -1562,7 +1562,7 @@ window.editTransaction = function(transactionId) {
   if (window.showAddTransactionModal) {
     window.showAddTransactionModal(transaction);
   } else {
-    console.error('âŒ Funcao showAddTransactionModal nao disponi­vel');
+    console.error('❌ Funcao showAddTransactionModal nao disponi­vel');
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Funcao de edicao nao disponi­vel',
@@ -1577,7 +1577,7 @@ window.editCategory = function(categoryId) {
   console.log('ðŸ"§ Editando categoria:', categoryId);
 
   if (!categoryId) {
-    console.error('âŒ ID da categoria nao fornecido');
+    console.error('❌ ID da categoria nao fornecido');
     return;
   }
 
@@ -1585,7 +1585,7 @@ window.editCategory = function(categoryId) {
   const category = window.appState.categories?.find(c => c.id === categoryId);
 
   if (!category) {
-    console.error('âŒ Categoria nao encontrada:', categoryId);
+    console.error('❌ Categoria nao encontrada:', categoryId);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Categoria nao encontrada',
@@ -1601,7 +1601,7 @@ window.editCategory = function(categoryId) {
   if (window.showAddCategoryModal) {
     window.showAddCategoryModal(category);
   } else {
-    console.error('âŒ Funcao showAddCategoryModal nao disponi­vel');
+    console.error('❌ Funcao showAddCategoryModal nao disponi­vel');
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Funcao de edicao nao disponi­vel',
@@ -1616,7 +1616,7 @@ window.showCategoryHistory = function(categoryId) {
   console.log('ðŸ"¨ Mostrando histi³rico da categoria:', categoryId);
 
   if (!categoryId) {
-    console.error('âŒ ID da categoria nao fornecido');
+    console.error('❌ ID da categoria nao fornecido');
     return;
   }
 
@@ -1624,7 +1624,7 @@ window.showCategoryHistory = function(categoryId) {
   const category = window.appState.categories?.find(c => c.id === categoryId);
 
   if (!category) {
-    console.error('âŒ Categoria nao encontrada:', categoryId);
+    console.error('❌ Categoria nao encontrada:', categoryId);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Categoria nao encontrada',
@@ -1685,7 +1685,7 @@ window.showCategoryHistory = function(categoryId) {
       onConfirm: () => {}
     });
   } else {
-    console.error('âŒ Funcao Modal nao disponi­vel');
+    console.error('❌ Funcao Modal nao disponi­vel');
   }
 };
 
@@ -1729,7 +1729,7 @@ const checkAuthState = async () => {
 
 // Inicializacao da aplicacao
 document.addEventListener('DOMContentLoaded', async () => {
-  console.log('ðŸš€ Iniciando aplicacao...');
+  console.log('🚀 Iniciando aplicacao...');
 
   // Estado global da aplicacao
   window.appState = {
@@ -1890,7 +1890,7 @@ window.addCategoryWithConfirmation = async function (categoryData) {
           }
           resolve(result);
         } catch (error) {
-          console.error('âŒ Erro ao adicionar categoria:', error);
+          console.error('❌ Erro ao adicionar categoria:', error);
           if (window.Snackbar) {
             window.Snackbar({
               message: 'Erro ao adicionar categoria: ' + error.message,
@@ -1901,7 +1901,7 @@ window.addCategoryWithConfirmation = async function (categoryData) {
         }
       },
       onCancel: () => {
-        console.log('âŒ Adicao de categoria cancelada pelo usui¡rio');
+        console.log('❌ Adicao de categoria cancelada pelo usui¡rio');
         reject(new Error('Operacao cancelada pelo usui¡rio'));
       }
     });
@@ -2045,7 +2045,7 @@ window.setupHeaderButtons = function() {
     closeVoiceModalBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      console.log('âŒ Close voice modal button clicked');
+      console.log('❌ Close voice modal button clicked');
       closeVoiceModal();
     });
     console.log('✅ Close voice modal button configurado');
@@ -2089,7 +2089,7 @@ function openVoiceModal() {
       }, 500);
     }
 
-    console.log('ðŸŽ¤ Modal de voz aberto');
+    console.log('🎤 Modal de voz aberto');
   }
 }
 
@@ -2108,12 +2108,12 @@ window.setupCategoryButtons = function() {
     addCategoryBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      console.log('ðŸ"‚ Add category button clicked');
+      console.log('ðŸ"' Add category button clicked');
 
       if (window.showAddCategoryModal) {
         window.showAddCategoryModal();
       } else {
-        console.warn('âš ï¸ Funcao de adicionar categoria nao disponi­vel');
+        console.warn('⚠️ Funcao de adicionar categoria nao disponi­vel');
         if (window.Snackbar) {
           window.Snackbar.show('Funcionalidade de adicionar categoria nao disponi­vel', 'warning');
         }
@@ -2128,12 +2128,12 @@ window.setupCategoryButtons = function() {
     migrarBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      console.log('ðŸ"„ Migrar button clicked');
+      console.log('ðŸ"" Migrar button clicked');
 
       if (window.migrarTransacoesAntigas) {
         window.migrarTransacoesAntigas();
       } else {
-        console.warn('âš ï¸ Funcao de migrar nao disponi­vel');
+        console.warn('⚠️ Funcao de migrar nao disponi­vel');
       }
     });
     console.log('✅ Migrar button configurado');
@@ -2150,7 +2150,7 @@ window.setupCategoryButtons = function() {
       if (window.corrigirTipoCategoria) {
         window.corrigirTipoCategoria();
       } else {
-        console.warn('âš ï¸ Funcao de corrigir nao disponi­vel');
+        console.warn('⚠️ Funcao de corrigir nao disponi­vel');
       }
     });
     console.log('✅ Corrigir button configurado');
@@ -2187,17 +2187,17 @@ function setupTransactionButtons() {
     voiceBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      console.log('ðŸŽ¤ Voice button clicked');
+      console.log('🎤 Voice button clicked');
 
       if (window.startVoiceRecognition) {
         window.startVoiceRecognition('transaction');
       } else {
-        console.warn('âš ï¸ Funcao de voz nao disponi­vel');
+        console.warn('⚠️ Funcao de voz nao disponi­vel');
       }
     });
     console.log('✅ Voice button configurado');
   } else {
-    console.warn('âš ï¸ Botao de voz nao encontrado');
+    console.warn('⚠️ Botao de voz nao encontrado');
   }
 }
 
@@ -2216,7 +2216,7 @@ window.setupDashboardButtons = function() {
       if (window.showExportOptions) {
         window.showExportOptions();
       } else {
-        console.warn('âš ï¸ Funcao de exportacao nao disponi­vel');
+        console.warn('⚠️ Funcao de exportacao nao disponi­vel');
         if (window.Snackbar) {
           window.Snackbar({
             message: 'Funcionalidade de exportacao nao disponi­vel',
@@ -2285,7 +2285,7 @@ window.setupDashboardButtons = function() {
 
 window.migrarTransacoesAntigas = async function () {
   try {
-    console.log('ðŸ"„ Iniciando migracao de transacoes antigas...');
+    console.log('ðŸ"" Iniciando migracao de transacoes antigas...');
     const user = window.appState.currentUser;
     if (!user) {
       Snackbar({ message: 'Usui¡rio nao autenticado', type: 'error' });
@@ -2341,7 +2341,7 @@ window.migrarTransacoesAntigas = async function () {
     await loadTransactions();
     Snackbar({ message: `${atualizadas} transacoes migradas para categoria "Geral"`, type: 'success' });
   } catch (error) {
-    console.error('âŒ Erro na migracao:', error);
+    console.error('❌ Erro na migracao:', error);
     Snackbar({ message: 'Erro ao migrar transacoes', type: 'error' });
   }
 };
@@ -2389,7 +2389,7 @@ window.corrigirTipoCategoria = async function () {
     await loadCategories();
     Snackbar({ message: `${corrigidas} categorias corrigidas`, type: 'success' });
   } catch (error) {
-    console.error('âŒ Erro na correcao:', error);
+    console.error('❌ Erro na correcao:', error);
     Snackbar({ message: 'Erro ao corrigir categorias', type: 'error' });
   }
 };
@@ -2510,7 +2510,7 @@ async function listenNotifications() {
 
   const user = auth.currentUser;
   if (!user) {
-    console.log('âš ï¸ Usui¡rio nao autenticado, nao iniciando listener de notificacoes');
+    console.log('⚠️ Usui¡rio nao autenticado, nao iniciando listener de notificacoes');
     return;
   }
 
@@ -2588,7 +2588,7 @@ async function listenNotifications() {
       }
     });
   } catch (error) {
-    console.error('âŒ Erro ao configurar listener de notificacoes:', error);
+    console.error('❌ Erro ao configurar listener de notificacoes:', error);
   }
 }
 
@@ -2706,10 +2706,10 @@ async function renderNotifications() {
                       confirmColor: 'bg-red-500 hover:bg-red-600',
                       onConfirm: 'window.deleteAllReadNotifications && window.deleteAllReadNotifications()'
                     })" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg">
-                      ðŸ—'ï¸ Apagar lidas
+                      ðŸ—'️ Apagar lidas
                     </button>
                     <button onclick="window.renderNotifications()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 shadow-md hover:shadow-lg">
-                      ðŸ"„ Atualizar
+                      ðŸ"" Atualizar
                     </button>
                   </div>
                 </div>
@@ -2889,7 +2889,7 @@ async function renderNotifications() {
                     <div class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Nenhuma notificacao</div>
                     <div class="text-gray-600 dark:text-gray-400 mb-4">Vociª nao tem notificacoes no momento</div>
                     <button onclick="window.renderNotifications()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 shadow-lg">
-                      ðŸ"„ Atualizar
+                      ðŸ"" Atualizar
                     </button>
                   </div>
                 </div>
@@ -3129,7 +3129,7 @@ window.addTransactionWithConfirmation = async function(transactionData) {
           }
           resolve(result);
         } catch (error) {
-          console.error('âŒ Erro ao adicionar transacao:', error);
+          console.error('❌ Erro ao adicionar transacao:', error);
           if (window.Snackbar) {
             window.Snackbar({
               message: 'Erro ao adicionar transacao: ' + error.message,
@@ -3140,7 +3140,7 @@ window.addTransactionWithConfirmation = async function(transactionData) {
         }
       },
       onCancel: () => {
-        console.log('âŒ Adicao de transacao cancelada pelo usui¡rio');
+        console.log('❌ Adicao de transacao cancelada pelo usui¡rio');
         reject(new Error('Operacao cancelada pelo usui¡rio'));
       }
     });
@@ -3228,7 +3228,7 @@ window.showExportOptions = function () {
             <span>ðŸ"¨</span> Relati³rio Excel
           </button>
           <button onclick="window.exportToPDF()" class="w-full bg-red-500 text-white py-2 rounded-lg font-semibold hover:bg-red-600 flex items-center justify-center gap-2 text-base">
-            <span>ðŸ"„</span> Relati³rio PDF
+            <span>ðŸ""</span> Relati³rio PDF
           </button>
           <button onclick="window.exportReadmePDF()" class="w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-600 flex items-center justify-center gap-2 text-base">
             <span>ðŸ"–</span> Guia de Uso (PDF)
@@ -3249,7 +3249,7 @@ window.showExportOptions = function () {
     console.log('ðŸ" Modal adicionado ao DOM');
 
   } catch (error) {
-    console.error('âŒ Erro ao criar modal:', error);
+    console.error('❌ Erro ao criar modal:', error);
     alert('Erro ao abrir modal de exportacao: ' + error.message);
   }
 };
@@ -3259,7 +3259,7 @@ window.exportToExcel = function () {
   try {
     // Verificar se a biblioteca XLSX esti¡ disponi­vel
     if (typeof XLSX === 'undefined') {
-      console.error('âŒ Biblioteca XLSX nao esti¡ disponi­vel');
+      console.error('❌ Biblioteca XLSX nao esti¡ disponi­vel');
       if (window.Snackbar) {
         window.Snackbar({
           message: 'Erro: Biblioteca XLSX nao esti¡ carregada. Tente recarregar a pi¡gina.',
@@ -3356,7 +3356,7 @@ window.exportToPDF = function () {
   try {
     // Verificar se a biblioteca jsPDF esti¡ disponi­vel
     if (typeof window.jspdf === 'undefined') {
-      console.error('âŒ Biblioteca jsPDF nao esti¡ disponi­vel');
+      console.error('❌ Biblioteca jsPDF nao esti¡ disponi­vel');
       if (window.Snackbar) {
         window.Snackbar({
           message: 'Erro: Biblioteca jsPDF nao esti¡ carregada. Tente recarregar a pi¡gina.',
@@ -3448,7 +3448,7 @@ window.exportToPDF = function () {
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar PDF:', error);
+    console.error('❌ Erro ao exportar PDF:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar PDF: ' + error.message,
@@ -3502,7 +3502,7 @@ window.downloadBackup = function () {
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar backup:', error);
+    console.error('❌ Erro ao exportar backup:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar backup: ' + error.message,
@@ -3519,7 +3519,7 @@ window.exportReadmePDF = function () {
   try {
     // Verificar se a biblioteca jsPDF esti¡ disponi­vel
     if (typeof window.jspdf === 'undefined') {
-      console.error('âŒ Biblioteca jsPDF nao esti¡ disponi­vel');
+      console.error('❌ Biblioteca jsPDF nao esti¡ disponi­vel');
       if (window.Snackbar) {
         window.Snackbar({
           message: 'Erro: Biblioteca jsPDF nao esti¡ carregada. Tente recarregar a pi¡gina.',
@@ -3577,26 +3577,26 @@ window.exportReadmePDF = function () {
     y = addText('6. CONFIGURAi‡i•ES - Personalize o aplicativo e exporte seus dados.', 20, y);
     y += 15;
 
-    y = addText('ðŸŽ¯ FUNCIONALIDADES PRINCIPAIS', 20, y);
+    y = addText('🎯 FUNCIONALIDADES PRINCIPAIS', 20, y);
     y += 10;
 
-    y = addText('â€¢ Navegacao por deslizamento entre abas', 20, y);
-    y = addText('â€¢ Reconhecimento de voz para adicionar transacoes', 20, y);
-    y = addText('â€¢ Exportacao para Excel e PDF', 20, y);
-    y = addText('â€¢ Backup e restauracao de dados', 20, y);
-    y = addText('â€¢ Notificacoes push para alertas', 20, y);
-    y = addText('â€¢ Tema claro/escuro', 20, y);
-    y = addText('â€¢ Instalacao como PWA', 20, y);
+    y = addText('• Navegacao por deslizamento entre abas', 20, y);
+    y = addText('• Reconhecimento de voz para adicionar transacoes', 20, y);
+    y = addText('• Exportacao para Excel e PDF', 20, y);
+    y = addText('• Backup e restauracao de dados', 20, y);
+    y = addText('• Notificacoes push para alertas', 20, y);
+    y = addText('• Tema claro/escuro', 20, y);
+    y = addText('• Instalacao como PWA', 20, y);
     y += 15;
 
     y = addText('ðŸ"§ DICAS DE USO', 20, y);
     y += 10;
 
-    y = addText('â€¢ Use as setas do teclado para navegar entre abas', 20, y);
-    y = addText('â€¢ Deslize horizontalmente para trocar de tela no mobile', 20, y);
-    y = addText('â€¢ Configure limites nas categorias para receber alertas', 20, y);
-    y = addText('â€¢ Use o botao de voz para adicionar transacoes rapidamente', 20, y);
-    y = addText('â€¢ Faca backup regular dos seus dados', 20, y);
+    y = addText('• Use as setas do teclado para navegar entre abas', 20, y);
+    y = addText('• Deslize horizontalmente para trocar de tela no mobile', 20, y);
+    y = addText('• Configure limites nas categorias para receber alertas', 20, y);
+    y = addText('• Use o botao de voz para adicionar transacoes rapidamente', 20, y);
+    y = addText('• Faca backup regular dos seus dados', 20, y);
 
     // Salvar arquivo
     doc.save('servo-tech-financas-guia.pdf');
@@ -3608,7 +3608,7 @@ window.exportReadmePDF = function () {
       });
     }
   } catch (error) {
-    console.error('âŒ Erro ao exportar guia PDF:', error);
+    console.error('❌ Erro ao exportar guia PDF:', error);
     if (window.Snackbar) {
       window.Snackbar({
         message: 'Erro ao exportar guia PDF: ' + error.message,
@@ -3655,10 +3655,10 @@ function showNotification(title, body, options = {}) {
 
       console.log('✅ Notificacao enviada com sucesso!');
     } catch (error) {
-      console.error('âŒ Erro ao criar notificacao:', error);
+      console.error('❌ Erro ao criar notificacao:', error);
     }
   } else {
-    console.log('âŒ Notificao nao enviada - permissao ou configuracao invi¡lida');
+    console.log('❌ Notificao nao enviada - permissao ou configuracao invi¡lida');
     console.log('   Permissao:', Notification.permission);
     console.log('   Habilitada:', localStorage.getItem('notifications-enabled'));
   }
@@ -3689,7 +3689,7 @@ function checkLimitesCategoria() {
   console.log('ðŸ" Notificacoes habilitadas:', localStorage.getItem('notifications-enabled') === 'true');
 
   if (localStorage.getItem('notifications-enabled') !== 'true') {
-    console.log('âŒ Notificacoes desabilitadas, pulando verificacao');
+    console.log('❌ Notificacoes desabilitadas, pulando verificacao');
     return;
   }
 
@@ -3711,18 +3711,18 @@ function checkLimitesCategoria() {
       console.log(`ðŸ" ${cat.nome}: R$ ${gasto.toFixed(2)} / R$ ${limite.toFixed(2)} (${percentual.toFixed(1)}%)`);
 
       if (percentual >= 80) {
-        console.log(`âš ï¸ ${cat.nome} atingiu ${percentual.toFixed(1)}% do limite!`);
+        console.log(`⚠️ ${cat.nome} atingiu ${percentual.toFixed(1)}% do limite!`);
         showNotification(
-          'âš ï¸ Limite de Categoria',
+          '⚠️ Limite de Categoria',
           `${cat.nome} esti¡ com ${percentual.toFixed(1)}% do limite usado (R$ ${gasto.toFixed(2)} / R$ ${limite.toFixed(2)}).`
         );
       }
 
       // Notificacao especi­fica quando ultrapassa 100%
       if (percentual > 100) {
-        console.log(`ðŸš¨ ${cat.nome} ULTRAPASSOU o limite em ${(percentual - 100).toFixed(1)}%!`);
+        console.log(`🚨 ${cat.nome} ULTRAPASSOU o limite em ${(percentual - 100).toFixed(1)}%!`);
         showNotification(
-          'ðŸš¨ LIMITE ULTRAPASSADO!',
+          '🚨 LIMITE ULTRAPASSADO!',
           `${cat.nome} ultrapassou o limite em ${(percentual - 100).toFixed(1)}%! (R$ ${gasto.toFixed(2)} / R$ ${limite.toFixed(2)})`
         );
       }
@@ -3732,7 +3732,7 @@ function checkLimitesCategoria() {
 
 // Funcao global para forcar atualizacao da interface
 window.forceUIUpdate = function () {
-  console.log('ðŸ"„ Forcando atualizacao da UI...');
+  console.log('ðŸ"" Forcando atualizacao da UI...');
   const currentTab = document
     .querySelector('.nav-btn.active')
     ?.getAttribute('data-route');
@@ -3741,7 +3741,7 @@ window.forceUIUpdate = function () {
   // Usar requestAnimationFrame para otimizar a renderizacao
   requestAnimationFrame(() => {
     if (currentTab && window.router) {
-      console.log('ðŸ"„ Recarregando aba:', currentTab);
+      console.log('ðŸ"" Recarregando aba:', currentTab);
       window.router(currentTab);
     }
   });
@@ -3761,10 +3761,10 @@ window.syncThemeAcrossTabs = function() {
   // Atualizar i­cones de tema
   const themeIcons = document.querySelectorAll('#theme-icon');
   themeIcons.forEach(icon => {
-    icon.textContent = isDark ? 'ðŸŒ™' : 'â˜€ï¸';
+    icon.textContent = isDark ? '🌙' : '☀️';
   });
 
-  console.log('ðŸŽ¨ Tema sincronizado em todas as abas');
+  console.log('🎨 Tema sincronizado em todas as abas');
 };
 
 // Funcao para testar notificacoes
@@ -3777,7 +3777,7 @@ window.testNotification = function () {
   const enabled = localStorage.getItem('notifications-enabled') === 'true';
 
   if (permission === 'granted' && enabled) {
-    console.log('âœ… Notificacoes ativadas - enviando teste...');
+    console.log('✅ Notificacoes ativadas - enviando teste...');
     showNotification(
       'ðŸ"" Teste de Notificacao',
       'As notificacoes estao funcionando perfeitamente!'
@@ -3785,23 +3785,23 @@ window.testNotification = function () {
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Notificacao de teste enviada!',
+        message: '✅ Notificacao de teste enviada!',
         type: 'success'
       });
     }
   } else {
     let message = '';
     if (permission === 'denied') {
-      message = 'âŒ Permissao negada pelo navegador. Vi¡ em Configuracoes > Notificacoes e permita.';
+      message = '❌ Permissao negada pelo navegador. Vi¡ em Configuracoes > Notificacoes e permita.';
     } else if (permission === 'default') {
-      message = 'âŒ Permissao nao solicitada. Clique em "Ativar Notificacoes" primeiro.';
+      message = '❌ Permissao nao solicitada. Clique em "Ativar Notificacoes" primeiro.';
     } else if (!enabled) {
-      message = 'âŒ Notificacoes desativadas. Clique em "Ativar Notificacoes" primeiro.';
+      message = '❌ Notificacoes desativadas. Clique em "Ativar Notificacoes" primeiro.';
     } else {
-      message = 'âŒ Erro desconhecido com notificacoes.';
+      message = '❌ Erro desconhecido com notificacoes.';
     }
 
-    console.log('âŒ Erro:', message);
+    console.log('❌ Erro:', message);
 
     if (window.Snackbar) {
       window.Snackbar({
@@ -3822,7 +3822,7 @@ window.updatePageTitle = updatePageTitle;
 
 // Funcao de teste para forcar renderizacao da navegacao
 window.testBottomNav = function() {
-  console.log('ðŸ§ª Teste: Forcando renderizacao da navegacao...');
+  console.log('🧪 Teste: Forcando renderizacao da navegacao...');
   renderBottomNav('/dashboard');
 
   // Verificar se foi renderizada
@@ -3832,7 +3832,7 @@ window.testBottomNav = function() {
       console.log('✅ Navegacao renderizada com sucesso');
       console.log('ðŸ"‹ Conteiºdo:', bottomNav.innerHTML);
     } else {
-      console.error('âŒ Navegacao nao foi renderizada');
+      console.error('❌ Navegacao nao foi renderizada');
     }
   }, 100);
 };
@@ -3855,7 +3855,7 @@ async function listenCurrentBudget(budgetId) {
   unsubscribeBudget = onSnapshot(ref, snap => {
     if (snap.exists()) {
       window.appState.currentBudget = { id: snap.id, ...snap.data() };
-      console.log('ðŸ"„ Orcamento atualizado:', snap.data().nome);
+      console.log('ðŸ"" Orcamento atualizado:', snap.data().nome);
 
       // Forcar atualizacao imediata
       setTimeout(async () => {
@@ -3876,7 +3876,7 @@ async function listenCurrentBudget(budgetId) {
 async function listenTransactions(budgetId) {
   if (unsubscribeTransactions) {unsubscribeTransactions();}
   if (!budgetId) {return;}
-  console.log('ðŸŽ§ Iniciando listener de transacoes para budgetId:', budgetId);
+  console.log('🎧 Iniciando listener de transacoes para budgetId:', budgetId);
 
   const { query, collection, where, onSnapshot } = await import('firebase/firestore');
   const q = query(
@@ -3886,7 +3886,7 @@ async function listenTransactions(budgetId) {
   unsubscribeTransactions = onSnapshot(
     q,
     snapshot => {
-      console.log('ðŸŽ§ Listener de transacoes executado!');
+      console.log('🎧 Listener de transacoes executado!');
       const transactions = [];
       snapshot.forEach(doc => {
         transactions.push({ id: doc.id, ...doc.data() });
@@ -3940,11 +3940,11 @@ async function listenTransactions(budgetId) {
       });
 
       window.appState.transactions = transactions;
-      console.log('ðŸ"„ Transacoes atualizadas:', transactions.length, 'itens');
-      console.log('ðŸ"„ Houve mudanca?', hasChanged);
+      console.log('ðŸ"" Transacoes atualizadas:', transactions.length, 'itens');
+      console.log('ðŸ"" Houve mudanca?', hasChanged);
 
       if (hasChanged) {
-        console.log('ðŸŽ¯ Atualizando UI api³s mudanca nas transacoes...');
+        console.log('🎯 Atualizando UI api³s mudanca nas transacoes...');
         if (window.renderDashboard) {
           console.log('ðŸ"¨ Executando renderDashboard...');
           window.renderDashboard();
@@ -3964,7 +3964,7 @@ async function listenTransactions(budgetId) {
       }
     },
     error => {
-      console.error('âŒ Erro no listener de transacoes:', error);
+      console.error('❌ Erro no listener de transacoes:', error);
     }
   );
 }
@@ -3973,7 +3973,7 @@ async function listenTransactions(budgetId) {
 async function listenCategories(budgetId) {
   if (unsubscribeCategories) {unsubscribeCategories();}
   if (!budgetId) {return;}
-  console.log('ðŸŽ§ Iniciando listener de categorias para budgetId:', budgetId);
+  console.log('🎧 Iniciando listener de categorias para budgetId:', budgetId);
 
   const { query, collection, where, onSnapshot } = await import('firebase/firestore');
   const q = query(
@@ -3983,7 +3983,7 @@ async function listenCategories(budgetId) {
   unsubscribeCategories = onSnapshot(
     q,
     snapshot => {
-      console.log('ðŸŽ§ Listener de categorias executado!');
+      console.log('🎧 Listener de categorias executado!');
       const categories = [];
       snapshot.forEach(doc => {
         categories.push({ id: doc.id, ...doc.data() });
@@ -4007,17 +4007,17 @@ async function listenCategories(budgetId) {
       const hasChanged = idsChanged || contentChanged;
 
       window.appState.categories = categories;
-      console.log('ðŸ"„ Categorias atualizadas:', categories.length, 'itens');
-      console.log('ðŸ"„ Houve mudanca?', hasChanged);
+      console.log('ðŸ"" Categorias atualizadas:', categories.length, 'itens');
+      console.log('ðŸ"" Houve mudanca?', hasChanged);
 
       if (hasChanged) {
-        console.log('ðŸŽ¯ Atualizando UI api³s mudanca nas categorias...');
+        console.log('🎯 Atualizando UI api³s mudanca nas categorias...');
         if (window.renderDashboard) {
           console.log('ðŸ"¨ Executando renderDashboard...');
           window.renderDashboard();
         }
         if (window.renderCategories) {
-          console.log('ðŸ"‚ Executando renderCategories...');
+          console.log('ðŸ"' Executando renderCategories...');
           window.renderCategories();
         }
 
@@ -4031,7 +4031,7 @@ async function listenCategories(budgetId) {
       }
     },
     error => {
-      console.error('âŒ Erro no listener de categorias:', error);
+      console.error('❌ Erro no listener de categorias:', error);
     }
   );
 }
@@ -4040,7 +4040,7 @@ async function listenCategories(budgetId) {
 async function listenRecorrentes(budgetId) {
   if (unsubscribeRecorrentes) {unsubscribeRecorrentes();}
   if (!budgetId) {return;}
-  console.log('ðŸŽ§ Iniciando listener de recorrentes para budgetId:', budgetId);
+  console.log('🎧 Iniciando listener de recorrentes para budgetId:', budgetId);
 
   const { query, collection, where, onSnapshot } = await import('firebase/firestore');
   const q = query(
@@ -4050,7 +4050,7 @@ async function listenRecorrentes(budgetId) {
   unsubscribeRecorrentes = onSnapshot(
     q,
     snapshot => {
-      console.log('ðŸŽ§ Listener de recorrentes executado!');
+      console.log('🎧 Listener de recorrentes executado!');
       const recorrentes = [];
       snapshot.forEach(doc => {
         recorrentes.push({ id: doc.id, ...doc.data() });
@@ -4086,17 +4086,17 @@ async function listenRecorrentes(budgetId) {
       const hasChanged = idsChanged || contentChanged;
 
       window.appState.recorrentes = recorrentes;
-      console.log('ðŸ"„ Recorrentes atualizados:', recorrentes.length, 'itens');
-      console.log('ðŸ"„ Houve mudanca?', hasChanged);
+      console.log('ðŸ"" Recorrentes atualizados:', recorrentes.length, 'itens');
+      console.log('ðŸ"" Houve mudanca?', hasChanged);
 
       if (hasChanged) {
-        console.log('ðŸŽ¯ Atualizando UI api³s mudanca nos recorrentes...');
+        console.log('🎯 Atualizando UI api³s mudanca nos recorrentes...');
         if (window.renderDashboard) {
           console.log('ðŸ"¨ Executando renderDashboard...');
           window.renderDashboard();
         }
         if (window._renderRecorrentes) {
-          console.log('ðŸ"„ Executando _renderRecorrentes...');
+          console.log('ðŸ"" Executando _renderRecorrentes...');
           window._renderRecorrentes();
         }
 
@@ -4110,14 +4110,14 @@ async function listenRecorrentes(budgetId) {
       }
     },
     error => {
-      console.error('âŒ Erro no listener de recorrentes:', error);
+      console.error('❌ Erro no listener de recorrentes:', error);
     }
   );
 }
 
 // Funcao para iniciar todos os listeners
 async function startAllListeners(budgetId) {
-  console.log('ðŸš€ Iniciando listeners para orcamento:', budgetId);
+  console.log('🚀 Iniciando listeners para orcamento:', budgetId);
   console.log('ðŸ" Estado atual:', {
     currentUser: window.appState.currentUser?.uid,
     currentBudget: window.appState.currentBudget?.id,
@@ -4133,7 +4133,7 @@ async function startAllListeners(budgetId) {
   await listenRecorrentes(budgetId);
   await listenNotifications();
 
-  console.log('âœ… Todos os listeners iniciados');
+  console.log('✅ Todos os listeners iniciados');
   console.log('ðŸ" Verificando se listeners estao ativos:', {
     unsubscribeBudget: !!unsubscribeBudget,
     unsubscribeTransactions: !!unsubscribeTransactions,
@@ -4143,7 +4143,7 @@ async function startAllListeners(budgetId) {
 
   // Teste: verificar se os listeners estao funcionando
   setTimeout(() => {
-    console.log('ðŸ§ª Teste de listeners api³s 2 segundos:', {
+    console.log('🧪 Teste de listeners api³s 2 segundos:', {
       unsubscribeBudget: !!unsubscribeBudget,
       unsubscribeTransactions: !!unsubscribeTransactions,
       unsubscribeCategories: !!unsubscribeCategories,
@@ -4169,14 +4169,14 @@ function stopAllListeners() {
       try {
         window[listenerName]();
         window[listenerName] = null;
-        console.log(`âœ… Listener ${listenerName} parado`);
+        console.log(`✅ Listener ${listenerName} parado`);
       } catch (error) {
-        console.error(`âŒ Erro ao parar listener ${listenerName}:`, error);
+        console.error(`❌ Erro ao parar listener ${listenerName}:`, error);
       }
     }
   });
 
-  console.log('âœ… Todos os listeners parados');
+  console.log('✅ Todos os listeners parados');
 }
 
 // Expor funcoes de listeners globalmente
@@ -4191,11 +4191,11 @@ window.listenRecorrentes = listenRecorrentes;
 
 // Funcao para migrar transacoes antigas
 window.migrarTransacoesAntigas = function() {
-  console.log('ðŸ"„ Iniciando migracao de transacoes antigas...');
+  console.log('ðŸ"" Iniciando migracao de transacoes antigas...');
 
   if (window.Snackbar) {
     window.Snackbar({
-      message: 'ðŸ"„ Migracao iniciada...',
+      message: 'ðŸ"" Migracao iniciada...',
       type: 'info'
     });
   }
@@ -4204,7 +4204,7 @@ window.migrarTransacoesAntigas = function() {
   setTimeout(() => {
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Migracao conclui­da com sucesso!',
+        message: '✅ Migracao conclui­da com sucesso!',
         type: 'success'
       });
     }
@@ -4226,7 +4226,7 @@ window.corrigirTipoCategoria = function() {
   setTimeout(() => {
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… Correcao conclui­da com sucesso!',
+        message: '✅ Correcao conclui­da com sucesso!',
         type: 'success'
       });
     }
@@ -4241,7 +4241,7 @@ window.showCategoryHistory = function(categoryId) {
   if (!category) {
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âŒ Categoria nao encontrada',
+        message: '❌ Categoria nao encontrada',
         type: 'error'
       });
     }
@@ -4399,7 +4399,7 @@ window.showConfirmationModal = function(options) {
   const modalContent = `
     <div class="modal-content max-w-md mx-auto">
       <div class="text-center">
-        <div class="text-6xl mb-4">âš ï¸</div>
+        <div class="text-6xl mb-4">⚠️</div>
         <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">${title}</h3>
         <p class="text-gray-600 dark:text-gray-400 mb-6">${message}</p>
         

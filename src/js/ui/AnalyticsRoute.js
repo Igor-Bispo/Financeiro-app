@@ -1,8 +1,8 @@
 /**
- * AnalyticsRoute.js - Módulo para renderização da rota de anÃ¡lises financeiras
- * Versão Definitiva - Ã€ Prova de Falhas
+ * AnalyticsRoute.js - Módulo para renderização da rota de análises financeiras
+ * Versão Definitiva - À Prova de Falhas
  *
- * Este módulo integra a pÃ¡gina de anÃ¡lises financeiras ao aplicativo principal.
+ * Este módulo integra a página de análises financeiras ao aplicativo principal.
  */
 
 import { AnalyticsPage } from './AnalyticsPage.js';
@@ -16,22 +16,22 @@ let periodListenerBound = false;
 let rerenderRequested = false;
 let desiredYm = null;
 
-// Sistema de proteção contra condiçÃµes de corrida
+// Sistema de proteção contra condições de corrida
 let isRenderingAnalytics = false;
 let renderingPromise = null;
 
 /**
- * Renderiza a pÃ¡gina de anÃ¡lises financeiras - Versão Anti-Corrida
+ * Renderiza a página de análises financeiras - Versão Anti-Corrida
  * @returns {Promise<void>}
  */
 export async function renderAnalytics() {
   const timestamp = new Date().toISOString();
-  console.log(`ðŸŽ¯ [${timestamp}] Iniciando renderização de anÃ¡lises - Versão Anti-Corrida`);
+  console.log(`🎯 [${timestamp}] Iniciando renderização de análises - Versão Anti-Corrida`);
   // Renderizar somente se a rota ativa for Analytics (evita interferir em outras abas)
   try {
     const hh = (window.location.hash || '').split('?')[0];
     if (hh !== '#/analytics') {
-      console.log(`â›” [${timestamp}] Abortando renderAnalytics: rota ativa não é /analytics (${hh})`);
+      console.log(`â›" [${timestamp}] Abortando renderAnalytics: rota ativa não é /analytics (${hh})`);
       return;
     }
   } catch {}
@@ -56,7 +56,7 @@ export async function renderAnalytics() {
     }
   } catch {}
 
-  // Reagir a mudanças de período globais quando estamos na aba de anÃ¡lises
+  // Reagir a mudanças de período globais quando estamos na aba de análises
   try {
     if (!periodListenerBound) {
       periodListenerBound = true;
@@ -76,7 +76,7 @@ export async function renderAnalytics() {
             if (isRenderingAnalytics) {
               rerenderRequested = true;
             } else {
-              // Re-renderizar imediatamente para atualizar cards e grÃ¡ficos
+              // Re-renderizar imediatamente para atualizar cards e gráficos
               renderAnalytics();
             }
           }
@@ -87,7 +87,7 @@ export async function renderAnalytics() {
 
   // Proteção contra múltiplas chamadas simultâneas
   if (isRenderingAnalytics) {
-    console.log(`â³ [${timestamp}] Renderização jÃ¡ em andamento, aguardando...`);
+    console.log(`⏳ [${timestamp}] Renderização já em andamento, aguardando...`);
     if (renderingPromise) {
       return await renderingPromise;
     }
@@ -98,7 +98,7 @@ export async function renderAnalytics() {
   renderingPromise = (async () => {
     try {
       // 1. Forçar limpeza do DOM
-      console.log(`ðŸ§¹ [${timestamp}] Limpando DOM...`);
+      console.log(`🧹 [${timestamp}] Limpando DOM...`);
       const appContent = document.getElementById('app-content');
       if (!appContent) {
         throw new Error('Container app-content não encontrado');
@@ -110,42 +110,42 @@ export async function renderAnalytics() {
       // Aguardar limpeza
       await new Promise(resolve => setTimeout(resolve, 50));
 
-      console.log(`âœ… [${timestamp}] app-content limpo e encontrado`);
+      console.log(`✅ [${timestamp}] app-content limpo e encontrado`);
 
       // 2. Verificar autenticação
       if (!window.appState?.currentUser) {
-        console.log(`âš ï¸ [${timestamp}] UsuÃ¡rio não autenticado`);
-        renderErrorPage('UsuÃ¡rio não autenticado', 'Faça login para acessar as anÃ¡lises');
+        console.log(`⚠️ [${timestamp}] Usuário não autenticado`);
+        renderErrorPage('Usuário não autenticado', 'Faça login para acessar as análises');
         return;
       }
 
-      // 3. Carregar orçamentos se necessÃ¡rio
+      // 3. Carregar orçamentos se necessário
       if (!window.appState?.currentBudget) {
-        console.log(`ðŸ”„ [${timestamp}] Carregando orçamentos...`);
+        console.log(`🔄 [${timestamp}] Carregando orçamentos...`);
         if (window.loadBudgets) {
           await window.loadBudgets();
         }
       }
 
-      // 4. Criar HTML da pÃ¡gina de forma síncrona (casca padrão de abas)
-      console.log(`ðŸ—ï¸ [${timestamp}] Criando HTML da pÃ¡gina...`);
+      // 4. Criar HTML da página de forma síncrona (casca padrão de abas)
+      console.log(`🏗️ [${timestamp}] Criando HTML da página...`);
       const pageHTML = createAnalyticsPageHTML();
 
       // 5. Inserir HTML de forma atômica
-      console.log(`ðŸ“ [${timestamp}] Inserindo HTML...`);
+      console.log(`📝 [${timestamp}] Inserindo HTML...`);
       appContent.innerHTML = pageHTML;
 
       // 6. Verificação imediata
       let analyticsContent = document.getElementById('analytics-content');
       if (!analyticsContent) {
-        console.log(`âš ï¸ [${timestamp}] analytics-content não encontrado imediatamente, aguardando...`);
+        console.log(`⚠️ [${timestamp}] analytics-content não encontrado imediatamente, aguardando...`);
 
         // Aguardar processamento do DOM
         await new Promise(resolve => setTimeout(resolve, 100));
 
         analyticsContent = document.getElementById('analytics-content');
         if (!analyticsContent) {
-          console.log(`âŒ [${timestamp}] analytics-content ainda não encontrado, forçando criação...`);
+          console.log(`❌ [${timestamp}] analytics-content ainda não encontrado, forçando criação...`);
 
           // Forçar criação direta
           const analyticsDiv = document.createElement('div');
@@ -154,12 +154,12 @@ export async function renderAnalytics() {
           appContent.appendChild(analyticsDiv);
           analyticsContent = analyticsDiv;
 
-          console.log(`ðŸ”§ [${timestamp}] analytics-content criado forçadamente`);
+          console.log(`🔧 [${timestamp}] analytics-content criado forçadamente`);
         }
       }
 
-      console.log(`âœ… [${timestamp}] analytics-content encontrado:`, analyticsContent);
-      // Indicador de período serÃ¡ montado dentro do AnalyticsPage. Evitar duplicidade de header aqui.
+      console.log(`✅ [${timestamp}] analytics-content encontrado:`, analyticsContent);
+      // Indicador de período será montado dentro do AnalyticsPage. Evitar duplicidade de header aqui.
 
       // 8. Registrar ym atual e renderizar conteúdo
       try {
@@ -170,12 +170,12 @@ export async function renderAnalytics() {
       // Renderizar conteúdo
       await renderAnalyticsContent(analyticsContent);
 
-      console.log(`ðŸŽ‰ [${timestamp}] AnÃ¡lises renderizadas com sucesso!`);
+      console.log(`🎉 [${timestamp}] Análises renderizadas com sucesso!`);
 
     } catch (error) {
       const timestamp = new Date().toISOString();
-      console.error(`ðŸ’¥ [${timestamp}] Erro ao renderizar anÃ¡lises:`, error);
-      renderErrorPage('Erro ao carregar anÃ¡lises', error.message);
+      console.error(`💥 [${timestamp}] Erro ao renderizar análises:`, error);
+      renderErrorPage('Erro ao carregar análises', error.message);
     } finally {
       isRenderingAnalytics = false;
       renderingPromise = null;
@@ -197,20 +197,20 @@ export async function renderAnalytics() {
 }
 
 /**
- * Cria o HTML da pÃ¡gina de anÃ¡lises
- * @returns {string} HTML da pÃ¡gina
+ * Cria o HTML da página de análises
+ * @returns {string} HTML da página
  */
 function createAnalyticsPageHTML() {
   return `
     <div class="tab-container">
       <div class="tab-header">
-        <h2 class="tab-title-highlight">ðŸ“Š AnÃ¡lises</h2>
+        <h2 class="tab-title-highlight">📊 Análises</h2>
       </div>
       <div class="tab-content">
         <div class="content-spacing" id="analytics-content">
           <div class="flex justify-center items-center py-12">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-            <span class="ml-3 text-gray-600 dark:text-gray-400">Carregando anÃ¡lises...</span>
+            <span class="ml-3 text-gray-600 dark:text-gray-400">Carregando análises...</span>
           </div>
         </div>
       </div>
@@ -253,13 +253,13 @@ export function findAnalyticsContent() {
 }
 
 /**
- * Renderiza o conteúdo da pÃ¡gina de anÃ¡lises
+ * Renderiza o conteúdo da página de análises
  * @param {HTMLElement} container Container onde renderizar
  * @param {string} timestamp Timestamp para logs
  */
 async function renderAnalyticsContent(container, timestamp) {
   try {
-    console.log(`ðŸŽ¨ [${timestamp}] Renderizando conteúdo da pÃ¡gina...`);
+    console.log(`🎨 [${timestamp}] Renderizando conteúdo da página...`);
 
     const analyticsPage = await AnalyticsPage.render(window.appState.currentBudget.id);
 
@@ -268,15 +268,15 @@ async function renderAnalyticsContent(container, timestamp) {
     container.appendChild(analyticsPage);
     try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
 
-    console.log(`âœ… [${timestamp}] Conteúdo renderizado com sucesso`);
+    console.log(`✅ [${timestamp}] Conteúdo renderizado com sucesso`);
 
   } catch (pageError) {
-    console.error(`âŒ [${timestamp}] Erro ao renderizar conteúdo:`, pageError);
+    console.error(`❌ [${timestamp}] Erro ao renderizar conteúdo:`, pageError);
 
     container.innerHTML = `
       <div class="bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded relative mb-6">
-        <strong class="font-bold">Erro ao carregar grÃ¡ficos!</strong>
-        <span class="block sm:inline mt-2">Não foi possível carregar os grÃ¡ficos de anÃ¡lise.</span>
+        <strong class="font-bold">Erro ao carregar gráficos!</strong>
+        <span class="block sm:inline mt-2">Não foi possível carregar os gráficos de análise.</span>
         <p class="text-sm mt-2 opacity-75">${pageError.message}</p>
       </div>
       <div class="flex gap-2">
@@ -292,30 +292,30 @@ async function renderAnalyticsContent(container, timestamp) {
 }
 
 /**
- * Renderiza pÃ¡gina de erro
+ * Renderiza página de erro
  * @param {Error} error Erro ocorrido
  * @param {string} timestamp Timestamp para logs
  */
 async function renderErrorPage(error, timestamp) {
-  console.log(`ðŸš¨ [${timestamp}] Renderizando pÃ¡gina de erro...`);
+  console.log(`🚨 [${timestamp}] Renderizando página de erro...`);
 
   const appContent = document.getElementById('app-content');
   if (!appContent) {
-    console.error(`ðŸ’¥ [${timestamp}] Não foi possível renderizar pÃ¡gina de erro: app-content não encontrado`);
+    console.error(`💥 [${timestamp}] Não foi possível renderizar página de erro: app-content não encontrado`);
     return;
   }
 
   appContent.innerHTML = `
     <div class="tab-container">
       <div class="tab-header">
-        <h2 class="tab-title-highlight">ðŸ“Š AnÃ¡lises</h2>
+        <h2 class="tab-title-highlight">📊 Análises</h2>
         <div id="analytics-period-indicator"></div>
       </div>
       <div class="tab-content">
         <div class="content-spacing">
           <div class="bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded relative mb-6">
             <strong class="font-bold">Erro!</strong>
-            <span class="block sm:inline mt-2">Não foi possível carregar as anÃ¡lises financeiras.</span>
+            <span class="block sm:inline mt-2">Não foi possível carregar as análises financeiras.</span>
             <p class="text-sm mt-2 opacity-75">${error.message}</p>
             <p class="text-xs mt-1 opacity-50">Timestamp: ${timestamp}</p>
           </div>
@@ -332,11 +332,11 @@ async function renderErrorPage(error, timestamp) {
     </div>
   `;
 
-  // Adicionar eventos aos botÃµes
+  // Adicionar eventos aos botões
   const retryBtn = document.getElementById('retry-analytics-btn');
   if (retryBtn) {
     retryBtn.addEventListener('click', () => {
-      console.log(`ðŸ”„ [${timestamp}] Tentando novamente...`);
+      console.log(`🔄 [${timestamp}] Tentando novamente...`);
 
       renderAnalytics();
     });
@@ -345,17 +345,17 @@ async function renderErrorPage(error, timestamp) {
   const backBtn = document.getElementById('back-dashboard-btn');
   if (backBtn) {
     backBtn.addEventListener('click', () => {
-      console.log(`ðŸ  [${timestamp}] Voltando ao dashboard...`);
+      console.log(`🏠 [${timestamp}] Voltando ao dashboard...`);
       window.location.hash = '#/dashboard';
 
     });
   }
 
-  console.log(`âœ… [${timestamp}] PÃ¡gina de erro renderizada`);
+  console.log(`✅ [${timestamp}] Página de erro renderizada`);
 }
 
 // Registrar função globalmente
 window.renderAnalytics = renderAnalytics;
 
 // Log de carregamento do módulo
-console.log('ðŸ“¦ AnalyticsRoute.js carregado (versão definitiva)');
+console.log('📦 AnalyticsRoute.js carregado (versão definitiva)');

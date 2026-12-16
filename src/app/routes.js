@@ -5,20 +5,20 @@ export const routes = {
   '/transactions': () => import('@features/transactions/TransactionsPage.js'),
   '/categories': () => import('@features/categories/CategoriesPage.js'),
   '/recorrentes': () => import('@features/index.js').then(m => ({ default: m.renderRecorrentes })),
-  // AnÃ¡lises: usar a pÃ¡gina real via shim de features (que delega p/ js/ui/AnalyticsPage)
+  // Análises: usar a página real via shim de features (que delega p/ js/ui/AnalyticsPage)
   '/analytics': () => import('@features/analytics/AnalyticsPage.js'),
   '/notifications': () => import('@features/notifications/NotificationsPage.js'),
-  // ConfiguraçÃµes: usar a pÃ¡gina real de settings
+  // Configurações: usar a página real de settings
   '/settings': () => import('@features/settings/SettingsPage.js'),
 };
 
-// Função para renderizar pÃ¡gina baseada na rota
+// Função para renderizar página baseada na rota
 export async function renderPage(route) {
   try {
     // Normalizar rota removendo query/fragments estranhos e mapeando raiz para dashboard
     const cleanRoute = (route || '/').split('?')[0] || '/';
     const effectiveRoute = cleanRoute === '/' ? '/dashboard' : cleanRoute;
-    console.log('ðŸ”„ Renderizando pÃ¡gina:', effectiveRoute);
+    console.log('🔄 Renderizando página:', effectiveRoute);
     const container = document.getElementById('app-content');
 
     if (routes[effectiveRoute]) {
@@ -37,7 +37,7 @@ export async function renderPage(route) {
       if (typeof renderFunction === 'function') {
         await renderFunction(container);
         try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
-        // Garantir FAB visível após render da pÃ¡gina
+        // Garantir FAB visível após render da página
         try {
           const { renderFAB } = await import('@features/index.js');
           renderFAB();
@@ -63,12 +63,12 @@ export async function renderPage(route) {
         } catch (e) {
           console.warn('Swipe Navigation não pôde ser inicializado/atualizado:', e);
         }
-        console.log('âœ… PÃ¡gina renderizada:', effectiveRoute);
+        console.log('✅ Página renderizada:', effectiveRoute);
       } else {
-        console.error('âŒ Função de renderização não encontrada para:', effectiveRoute);
+        console.error('❌ Função de renderização não encontrada para:', effectiveRoute);
       }
     } else {
-      console.warn('âš ï¸ Rota não encontrada:', effectiveRoute);
+      console.warn('⚠️ Rota não encontrada:', effectiveRoute);
       // Fallback para dashboard
       if (routes['/dashboard']) {
         const dashboardModule = await routes['/dashboard']();
@@ -96,7 +96,7 @@ export async function renderPage(route) {
       }
     }
   } catch (error) {
-    console.error('âŒ Erro ao renderizar pÃ¡gina:', route, error);
+    console.error('❌ Erro ao renderizar página:', route, error);
     // Fallback para dashboard em caso de erro
     try {
       const containerEl = document.getElementById('app-content');
@@ -125,7 +125,7 @@ export async function renderPage(route) {
         }
       }
     } catch (fallbackError) {
-      console.error('âŒ Erro no fallback para dashboard:', fallbackError);
+      console.error('❌ Erro no fallback para dashboard:', fallbackError);
     }
   }
 }

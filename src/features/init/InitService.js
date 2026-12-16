@@ -3,18 +3,18 @@ import { eventBus } from '@core/events/eventBus.js';
 
 // Função para inicializar a aplicação
 export async function initializeApp() {
-  console.log('ðŸš€ Inicializando aplicação...');
+  console.log('🚀 Inicializando aplicação...');
 
   try {
-    // Verificar se a aplicação jÃ¡ foi inicializada
+    // Verificar se a aplicação já foi inicializada
     if (window.appState?.isInitialized) {
-      console.log('âœ… Aplicação jÃ¡ inicializada');
+      console.log('✅ Aplicação já inicializada');
       return;
     }
 
-    // Carregar dados iniciais se o usuÃ¡rio estiver autenticado
+    // Carregar dados iniciais se o usuário estiver autenticado
     if (window.appState?.currentUser) {
-      console.log('âœ… UsuÃ¡rio jÃ¡ autenticado, configurando aplicação...');
+      console.log('✅ Usuário já autenticado, configurando aplicação...');
 
       // Carregar dados iniciais
       await loadInitialData();
@@ -54,25 +54,25 @@ export async function initializeApp() {
       // Configurar event listeners
       setupEventListeners();
 
-      console.log('âœ… Aplicação inicializada com sucesso');
+      console.log('✅ Aplicação inicializada com sucesso');
     } else {
-      console.log('â³ Aguardando autenticação do usuÃ¡rio...');
+      console.log('⏳ Aguardando autenticação do usuário...');
     }
 
   } catch (error) {
-    console.error('âŒ Erro ao inicializar aplicação:', error);
+    console.error('❌ Erro ao inicializar aplicação:', error);
   }
 }
 
 // Função para carregar dados iniciais
 async function loadInitialData() {
   try {
-    console.log('ðŸ“Š Carregando dados iniciais...');
+    console.log('📊 Carregando dados iniciais...');
 
     // Obter userId do estado da aplicação
     const userId = window.appState?.currentUser?.uid;
     if (!userId) {
-      console.warn('âš ï¸ UsuÃ¡rio não autenticado, pulando carregamento de dados');
+      console.warn('⚠️ Usuário não autenticado, pulando carregamento de dados');
       return;
     }
 
@@ -82,7 +82,7 @@ async function loadInitialData() {
     // Selecionar orçamento padrão
     const { selectDefaultBudget } = await import('@features/budgets/service.js');
     await selectDefaultBudget(userId);
-    // Carregar dados usando funçÃµes globais
+    // Carregar dados usando funções globais
     if (typeof window.loadTransactions === 'function') {
       await window.loadTransactions();
     }
@@ -102,21 +102,21 @@ async function loadInitialData() {
     }
 
     if (window.appState.currentBudget?.id) {
-      // startAllListeners estÃ¡ disponível globalmente
+      // startAllListeners está disponível globalmente
       if (typeof window.startAllListeners === 'function') {
         await window.startAllListeners(window.appState.currentBudget.id);
       }
     }
 
-    console.log('âœ… Dados iniciais carregados com sucesso');
+    console.log('✅ Dados iniciais carregados com sucesso');
   } catch (error) {
-    console.error('âŒ Erro ao carregar dados iniciais:', error);
+    console.error('❌ Erro ao carregar dados iniciais:', error);
   }
 }
 
 // Função para configurar event listeners
 export function setupEventListeners() {
-  console.log('ðŸ”§ Configurando event listeners...');
+  console.log('🔧 Configurando event listeners...');
 
   // Event listeners para mudanças de dados
   eventBus.on('transaction:added', handleTransactionAdded);
@@ -127,41 +127,41 @@ export function setupEventListeners() {
   eventBus.on('category:deleted', handleCategoryDeleted);
   eventBus.on('budget:changed', handleBudgetChanged);
 
-  console.log('âœ… Event listeners configurados');
+  console.log('✅ Event listeners configurados');
 }
 
 // Handlers para eventos
 function handleTransactionAdded(transaction) {
-  console.log('ðŸ“ Nova transação adicionada:', transaction);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('📝 Nova transação adicionada:', transaction);
+  // Atualizar UI conforme necessário
 }
 
 function handleTransactionUpdated(transaction) {
-  console.log('ðŸ“ Transação atualizada:', transaction);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('📝 Transação atualizada:', transaction);
+  // Atualizar UI conforme necessário
 }
 
 function handleTransactionDeleted(transactionId) {
-  console.log('ðŸ—‘ï¸ Transação deletada:', transactionId);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('🗑️ Transação deletada:', transactionId);
+  // Atualizar UI conforme necessário
 }
 
 function handleCategoryAdded(category) {
-  console.log('ðŸ“‚ Nova categoria adicionada:', category);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('📂 Nova categoria adicionada:', category);
+  // Atualizar UI conforme necessário
 }
 
 function handleCategoryUpdated(category) {
-  console.log('ðŸ“‚ Categoria atualizada:', category);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('📂 Categoria atualizada:', category);
+  // Atualizar UI conforme necessário
 }
 
 function handleCategoryDeleted(categoryId) {
-  console.log('ðŸ—‘ï¸ Categoria deletada:', categoryId);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('🗑️ Categoria deletada:', categoryId);
+  // Atualizar UI conforme necessário
 }
 
 function handleBudgetChanged(budget) {
-  console.log('ðŸ’° Orçamento alterado:', budget);
-  // Atualizar UI conforme necessÃ¡rio
+  console.log('💰 Orçamento alterado:', budget);
+  // Atualizar UI conforme necessário
 }

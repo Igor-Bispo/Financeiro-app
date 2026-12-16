@@ -36,7 +36,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
     initialData: dados,
     onSubmit: async dadosForm => {
       try {
-        // Esconder FAB enquanto o modal estÃ¡ aberto
+        // Esconder FAB enquanto o modal está aberto
         document.querySelector('.fab')?.classList.add('hidden');
         if (isEdicao && dados.id) {
           // Edição: atualizar recorrente existente
@@ -50,12 +50,12 @@ window.showAddRecorrenteModal = function (dados = {}) {
           );
           // Se marcado, efetivar no mês atual
           if (dadosForm.efetivarMesAtual) {
-            console.log('ðŸš€ Efetivando recorrente no mês atual...');
+            console.log('🚀 Efetivando recorrente no mês atual...');
             const now = new Date();
             const mesAtual = now.getMonth() + 1;
             const anoAtual = now.getFullYear();
 
-            // Buscar se jÃ¡ existe transação deste recorrente neste mês
+            // Buscar se já existe transação deste recorrente neste mês
             const { db } = await import('./firebase.js');
             const ref = collection(db, 'transactions');
             const snap = await getDocs(
@@ -81,7 +81,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
               );
             });
 
-            console.log('ðŸ” JÃ¡ existe transação neste mês?', jaExiste);
+            console.log('🔍 Já existe transação neste mês?', jaExiste);
 
             if (!jaExiste) {
               // Criar transação para o mês atual
@@ -102,7 +102,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
                 transacaoData
               );
               console.log(
-                'âœ… Transação criada para mês atual:',
+                '✅ Transação criada para mês atual:',
                 transacaoRef.id
               );
 
@@ -144,7 +144,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
                   transacaoId: transacaoRef.id,
                   aplicacaoImediata: true
                 });
-                console.log('ðŸ“ Aplicação imediata registrada no log');
+                console.log('📝 Aplicação imediata registrada no log');
               } catch (error) {
                 console.error(
                   'Erro ao registrar aplicação imediata no log:',
@@ -152,7 +152,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
                 );
               }
             } else {
-              console.log('â­ï¸ Transação jÃ¡ existe para este mês, pulando...');
+              console.log('⏭️ Transação já existe para este mês, pulando...');
             }
           }
         }
@@ -181,13 +181,13 @@ window.showAddRecorrenteModal = function (dados = {}) {
         setTimeout(async () => {
           document.querySelector('.fab')?.classList.remove('hidden');
 
-          // Se for edição, recalcular transaçÃµes aplicadas (se função existir)
+          // Se for edição, recalcular transações aplicadas (se função existir)
           if (isEdicao && dados.id && typeof window.recalcularTransacoesRecorrente === 'function') {
             try {
-              console.log('ðŸ”„ Recalculando transaçÃµes da recorrente editada:', dados.id);
+              console.log('🔄 Recalculando transações da recorrente editada:', dados.id);
               await window.recalcularTransacoesRecorrente(dados.id, dadosForm);
             } catch (err) {
-              console.warn('Falha ao recalcular transaçÃµes da recorrente:', err);
+              console.warn('Falha ao recalcular transações da recorrente:', err);
             }
           }
 
@@ -212,7 +212,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
             if (typeof window.loadTransactions === 'function') {
               await window.loadTransactions();
             } else {
-              console.warn('Falha ao recarregar transaçÃµes:', err);
+              console.warn('Falha ao recarregar transações:', err);
             }
           }
 

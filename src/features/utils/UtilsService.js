@@ -12,7 +12,7 @@ export function formatCurrency(value, currency = 'BRL') {
       currency: currency
     }).format(value);
   } catch (error) {
-    console.error('âŒ Erro ao formatar moeda:', error);
+    console.error('❌ Erro ao formatar moeda:', error);
     return `R$ ${value.toFixed(2).replace('.', ',')}`;
   }
 }
@@ -34,7 +34,7 @@ export function formatDate(date, options = {}) {
 
     return new Intl.DateTimeFormat('pt-BR', defaultOptions).format(dateObj);
   } catch (error) {
-    console.error('âŒ Erro ao formatar data:', error);
+    console.error('❌ Erro ao formatar data:', error);
     return '';
   }
 }

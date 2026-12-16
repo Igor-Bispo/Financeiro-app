@@ -3,74 +3,74 @@ import { eventBus } from '@core/events/eventBus.js';
 
 // Função para renderizar FAB
 export function renderFAB() {
-  console.log('ðŸ”§ Renderizando FAB corrigido...');
+  console.log('🔧 Renderizando FAB corrigido...');
   const fabContainer = document.getElementById('fab-container');
 
   if (!fabContainer) {
-    console.error('âŒ Container FAB não encontrado');
+    console.error('❌ Container FAB não encontrado');
     return;
   }
 
-  console.log('âœ… Container FAB encontrado, criando FAB corrigido...');
+  console.log('✅ Container FAB encontrado, criando FAB corrigido...');
 
   try {
     // Limpar container e event listeners antigos
     if (window.currentFAB && window.currentFAB.cleanup) {
-      console.log('ðŸ§¹ Limpando FAB anterior...');
+      console.log('🧹 Limpando FAB anterior...');
       window.currentFAB.cleanup();
     }
 
     fabContainer.innerHTML = '';
 
     // Criar FAB corrigido
-    console.log('ðŸ”§ Criando FAB corrigido...');
+    console.log('🔧 Criando FAB corrigido...');
     import('@js/ui/FAB.js').then(({ FAB }) => {
       const fab = FAB();
-      console.log('ðŸ”§ FAB corrigido criado:', fab);
+      console.log('🔧 FAB corrigido criado:', fab);
       fabContainer.appendChild(fab);
-      console.log('ðŸ”§ FAB corrigido adicionado ao container');
+      console.log('🔧 FAB corrigido adicionado ao container');
 
       // Armazenar referência para limpeza
       window.currentFAB = fab;
 
-      console.log('âœ… FAB corrigido criado e adicionado ao DOM');
+      console.log('✅ FAB corrigido criado e adicionado ao DOM');
 
-      // Verificar se o FAB estÃ¡ visível e funcionando
+      // Verificar se o FAB está visível e funcionando
       setTimeout(() => {
         const fabMain = document.getElementById('fab-main');
         const fabContainerMain = document.getElementById('fab-container-main');
         const fabActions = document.getElementById('fab-actions');
 
         if (fabMain) {
-          console.log('âœ… FAB principal encontrado e visível');
+          console.log('✅ FAB principal encontrado e visível');
         } else {
-          console.error('âŒ FAB principal não encontrado');
+          console.error('❌ FAB principal não encontrado');
         }
 
         if (fabContainerMain) {
-          console.log('âœ… Container FAB principal encontrado');
+          console.log('✅ Container FAB principal encontrado');
         } else {
-          console.error('âŒ Container FAB principal não encontrado');
+          console.error('❌ Container FAB principal não encontrado');
         }
 
         if (fabActions) {
-          console.log('âœ… Container de açÃµes FAB encontrado');
+          console.log('✅ Container de ações FAB encontrado');
         } else {
-          console.error('âŒ Container de açÃµes FAB não encontrado');
+          console.error('❌ Container de ações FAB não encontrado');
         }
 
-        // Verificar botÃµes de ação
+        // Verificar botões de ação
         const transactionBtn = document.getElementById('fab-transaction');
         const recorrenteBtn = document.getElementById('fab-recorrente');
         const voiceBtn = document.getElementById('fab-voice');
 
-        console.log('ðŸ”§ Verificando botÃµes de ação:');
+        console.log('🔧 Verificando botões de ação:');
         console.log('  - Nova Transação:', !!transactionBtn);
         console.log('  - Nova Recorrente:', !!recorrenteBtn);
         console.log('  - Voz:', !!voiceBtn);
 
-        // Verificar funçÃµes globais
-        console.log('ðŸ”§ Verificando funçÃµes globais:');
+        // Verificar funções globais
+        console.log('🔧 Verificando funções globais:');
         console.log('  - showAddTransactionModal:', typeof window.showAddTransactionModal === 'function');
         console.log('  - showAddRecorrenteModal:', typeof window.showAddRecorrenteModal === 'function');
         console.log('  - openVoiceModal:', typeof window.openVoiceModal === 'function');
@@ -80,20 +80,20 @@ export function renderFAB() {
     });
 
   } catch (error) {
-    console.error('âŒ Erro ao criar FAB corrigido:', error);
+    console.error('❌ Erro ao criar FAB corrigido:', error);
   }
 }
 
 // Função para renderizar bottom navigation
 export function renderBottomNav(activeRoute) {
-  console.log('ðŸ”„ Renderizando bottom navigation para:', activeRoute);
+  console.log('🔄 Renderizando bottom navigation para:', activeRoute);
   const bottomNav = document.getElementById('bottom-nav');
   if (!bottomNav) {
-    console.error('âŒ Elemento bottom-nav não encontrado');
+    console.error('❌ Elemento bottom-nav não encontrado');
     return;
   }
 
-  // Se não hÃ¡ botÃµes, monte o bottom-nav e só atualize o estado ativo após a montagem
+  // Se não há botões, monte o bottom-nav e só atualize o estado ativo após a montagem
   if (!bottomNav.querySelector('.nav-btn')) {
     import('@js/ui/BottomNav.js').then(({ BottomNav }) => {
       	  bottomNav.innerHTML = '';
@@ -104,11 +104,11 @@ export function renderBottomNav(activeRoute) {
         	if (activeButton) {
           activeButton.classList.add('active');
           bottomNav.dataset.activeRoute = activeRoute;
-          console.log('âœ… Bottom navigation montada e atualizada para:', activeRoute);
-          	// Forçar atualização inicial do badge de notificaçÃµes
+          console.log('✅ Bottom navigation montada e atualizada para:', activeRoute);
+          	// Forçar atualização inicial do badge de notificações
           	try { eventBus.emit('notifications:updated', window.appState?.notifications || []); } catch {}
         } else {
-          console.warn('âš ï¸ Botão para rota não encontrado (após montagem):', activeRoute);
+          console.warn('⚠️ Botão para rota não encontrado (após montagem):', activeRoute);
           // Fallback: força a montagem do BottomNav novamente
           bottomNav.innerHTML = '';
           import('@js/ui/BottomNav.js').then(({ BottomNav }) => {
@@ -117,9 +117,9 @@ export function renderBottomNav(activeRoute) {
             if (retryButton) {
               retryButton.classList.add('active');
               bottomNav.dataset.activeRoute = activeRoute;
-              console.log('âœ… Bottom navigation montada via fallback para:', activeRoute);
+              console.log('✅ Bottom navigation montada via fallback para:', activeRoute);
             } else {
-              console.error('âŒ Fallback falhou: botão ainda não encontrado para', activeRoute);
+              console.error('❌ Fallback falhou: botão ainda não encontrado para', activeRoute);
             }
           });
         }
@@ -137,9 +137,9 @@ export function renderBottomNav(activeRoute) {
   if (activeButton) {
     activeButton.classList.add('active');
     bottomNav.dataset.activeRoute = activeRoute;
-    console.log('âœ… Bottom navigation atualizada para:', activeRoute);
+    console.log('✅ Bottom navigation atualizada para:', activeRoute);
   } else {
-    console.warn('âš ï¸ Botão para rota não encontrado:', activeRoute);
+    console.warn('⚠️ Botão para rota não encontrado:', activeRoute);
   }
 }
 

@@ -25,7 +25,7 @@ export function calculateBudgetBalance(budgetId) {
       orcado: budget.valorTotal || 0
     };
   } catch (error) {
-    console.error('âŒ Erro ao calcular saldo do orçamento:', error);
+    console.error('❌ Erro ao calcular saldo do orçamento:', error);
     return { receitas: 0, despesas: 0, saldo: 0, orcado: 0 };
   }
 }
@@ -86,7 +86,7 @@ export function calculateCategoryTotals(budgetId, month = null) {
       .sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
 
   } catch (error) {
-    console.error('âŒ Erro ao calcular totais por categoria:', error);
+    console.error('❌ Erro ao calcular totais por categoria:', error);
     return [];
   }
 }
@@ -134,7 +134,7 @@ export function calculateMonthlyStats(budgetId, months = 6) {
     return stats.reverse(); // Ordenar cronologicamente
 
   } catch (error) {
-    console.error('âŒ Erro ao calcular estatísticas mensais:', error);
+    console.error('❌ Erro ao calcular estatísticas mensais:', error);
     return [];
   }
 }
@@ -164,12 +164,12 @@ export function calculateTrends(budgetId, months = 3) {
     };
 
   } catch (error) {
-    console.error('âŒ Erro ao calcular tendências:', error);
+    console.error('❌ Erro ao calcular tendências:', error);
     return { trend: 'estavel', percentage: 0 };
   }
 }
 
-// Função para calcular projeçÃµes
+// Função para calcular projeções
 export function calculateProjections(budgetId, months = 3) {
   try {
     const monthlyStats = calculateMonthlyStats(budgetId, months);
@@ -200,7 +200,7 @@ export function calculateProjections(budgetId, months = 3) {
     return projections;
 
   } catch (error) {
-    console.error('âŒ Erro ao calcular projeçÃµes:', error);
+    console.error('❌ Erro ao calcular projeções:', error);
     return null;
   }
 }

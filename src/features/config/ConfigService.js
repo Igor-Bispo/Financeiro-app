@@ -1,13 +1,13 @@
 // features/config/ConfigService.js
 
-// Função para configurar botÃµes do header
+// Função para configurar botões do header
 export function setupHeaderButtons() {
-  console.log('ðŸ”§ Configurando botÃµes do header...');
+  console.log('🔧 Configurando botões do header...');
 
   // Verificar se os elementos existem
   const voiceModal = document.getElementById('voice-modal');
 
-  console.log('ðŸ”§ Elementos encontrados:', {
+  console.log('🔧 Elementos encontrados:', {
     voiceModal: !!voiceModal
   });
 
@@ -17,9 +17,9 @@ export function setupHeaderButtons() {
   // A configuração do tema é feita apenas uma vez na inicialização do app
 }
 
-// Função para configurar botÃµes de categoria
+// Função para configurar botões de categoria
 export function setupCategoryButtons() {
-  console.log('ðŸ”§ Configurando botÃµes de categoria...');
+  console.log('🔧 Configurando botões de categoria...');
 
   // Botão de adicionar categoria
   const addCategoryBtn = document.getElementById('add-category-btn');
@@ -28,10 +28,10 @@ export function setupCategoryButtons() {
       if (window.showAddCategoryModal) {
         window.showAddCategoryModal();
       } else {
-        console.error('âŒ Função showAddCategoryModal não disponível');
+        console.error('❌ Função showAddCategoryModal não disponível');
       }
     };
-    console.log('âœ… Botão de adicionar categoria configurado');
+    console.log('✅ Botão de adicionar categoria configurado');
   }
 
   // Botão de exportar
@@ -41,10 +41,10 @@ export function setupCategoryButtons() {
       if (window.showExportOptions) {
         window.showExportOptions();
       } else {
-        console.error('âŒ Função showExportOptions não disponível');
+        console.error('❌ Função showExportOptions não disponível');
       }
     };
-    console.log('âœ… Botão de exportar configurado');
+    console.log('✅ Botão de exportar configurado');
   }
 
   // Botão de backup
@@ -54,16 +54,16 @@ export function setupCategoryButtons() {
       if (window.downloadBackup) {
         window.downloadBackup();
       } else {
-        console.error('âŒ Função downloadBackup não disponível');
+        console.error('❌ Função downloadBackup não disponível');
       }
     };
-    console.log('âœ… Botão de backup configurado');
+    console.log('✅ Botão de backup configurado');
   }
 }
 
-// Função para configurar botÃµes de transação
+// Função para configurar botões de transação
 export function setupTransactionButtons() {
-  console.log('ðŸ”§ Configurando botÃµes de transação...');
+  console.log('🔧 Configurando botões de transação...');
   // In tests or after environment teardown, document may be undefined
   if (typeof document === 'undefined') {
     return;
@@ -76,13 +76,13 @@ export function setupTransactionButtons() {
       if (window.showAddTransactionModal) {
         window.showAddTransactionModal();
       } else {
-        console.error('âŒ Função showAddTransactionModal não disponível');
+        console.error('❌ Função showAddTransactionModal não disponível');
       }
     };
-    console.log('âœ… Botão de adicionar transação configurado');
+    console.log('✅ Botão de adicionar transação configurado');
   }
 
-  // Botão de voz (abre o modal de voz focado em transaçÃµes)
+  // Botão de voz (abre o modal de voz focado em transações)
   const voiceBtn = document.getElementById('voice-btn');
   if (voiceBtn && !voiceBtn.dataset.bound) {
     voiceBtn.dataset.bound = '1';
@@ -99,53 +99,53 @@ export function setupTransactionButtons() {
           await mod.openVoiceModal('transaction');
           return;
         }
-        console.warn('âš ï¸ openVoiceModal não disponível');
+        console.warn('⚠️ openVoiceModal não disponível');
         if (window.Snackbar) { window.Snackbar({ message: 'Recurso de voz indisponível neste dispositivo', type: 'warning' }); }
       } catch (e) {
-        console.error('âŒ Falha ao iniciar voz:', e);
+        console.error('❌ Falha ao iniciar voz:', e);
         if (window.Snackbar) { window.Snackbar({ message: 'Não foi possível iniciar a captura de voz', type: 'error' }); }
       }
     };
-    console.log('âœ… Botão de voz configurado');
+    console.log('✅ Botão de voz configurado');
   }
 
-  // Botão de exportar transaçÃµes
+  // Botão de exportar transações
   const exportTransactionsBtn = document.getElementById('export-transactions-btn');
   if (exportTransactionsBtn) {
     exportTransactionsBtn.onclick = () => {
       if (window.exportToExcel) {
         window.exportToExcel();
       } else {
-        console.error('âŒ Função exportToExcel não disponível');
+        console.error('❌ Função exportToExcel não disponível');
       }
     };
-    console.log('âœ… Botão de exportar transaçÃµes configurado');
+    console.log('✅ Botão de exportar transações configurado');
   }
 }
 
-// Função para configurar botÃµes do dashboard
+// Função para configurar botões do dashboard
 export function setupDashboardButtons() {
-  console.log('ðŸ”§ Configurando botÃµes do dashboard...');
+  console.log('🔧 Configurando botões do dashboard...');
 
-  // Botão de adicionar transação rÃ¡pida
+  // Botão de adicionar transação rápida
   const quickAddBtn = document.getElementById('quick-add-btn');
   if (quickAddBtn) {
     quickAddBtn.onclick = () => {
       if (window.showAddTransactionModal) {
         window.showAddTransactionModal();
       } else {
-        console.error('âŒ Função showAddTransactionModal não disponível');
+        console.error('❌ Função showAddTransactionModal não disponível');
       }
     };
-    console.log('âœ… Botão de adicionar transação rÃ¡pida configurado');
+    console.log('✅ Botão de adicionar transação rápida configurado');
   }
 
-  // Botão de configuraçÃµes
+  // Botão de configurações
   const settingsBtn = document.getElementById('dashboard-settings-btn');
   if (settingsBtn) {
     settingsBtn.onclick = () => {
       window.location.hash = '#/settings';
     };
-    console.log('âœ… Botão de configuraçÃµes configurado');
+    console.log('✅ Botão de configurações configurado');
   }
 }

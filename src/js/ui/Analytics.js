@@ -1,8 +1,8 @@
 /**
- * Analytics.js - Módulo para anÃ¡lise de dados financeiros
+ * Analytics.js - Módulo para análise de dados financeiros
  *
- * Este módulo fornece funcionalidades para anÃ¡lise de dados financeiros,
- * incluindo grÃ¡ficos, estatísticas e relatórios.
+ * Este módulo fornece funcionalidades para análise de dados financeiros,
+ * incluindo gráficos, estatísticas e relatórios.
  */
 
 // Importar dependências
@@ -10,10 +10,10 @@ import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase.js';
 
 /**
- * Classe Analytics para anÃ¡lise de dados financeiros
+ * Classe Analytics para análise de dados financeiros
  */
 export class Analytics {
-  // Busca transaçÃµes do Firestore para um período; tenta createdAt range e faz fallback para budgetId puro quando necessÃ¡rio
+  // Busca transações do Firestore para um período; tenta createdAt range e faz fallback para budgetId puro quando necessário
   static async fetchTransactionsForPeriod(budgetId, startDate, endDate) {
     try {
       const transacoesRef = collection(db, 'transactions');
@@ -44,7 +44,7 @@ export class Analytics {
         return d && d >= startDate && d <= endDate;
       });
     } catch (err) {
-      console.error('Erro ao buscar transaçÃµes do período:', err);
+      console.error('Erro ao buscar transações do período:', err);
       return [];
     }
   }
@@ -82,7 +82,7 @@ export class Analytics {
    */
   static async getGastosPorCategoria(budgetId, startDate, endDate) {
     try {
-      console.log('ðŸ“Š Gerando relatório de gastos por categoria...');
+      console.log('📊 Gerando relatório de gastos por categoria...');
 
       // Validar parâmetros
       if (!budgetId) {
@@ -96,14 +96,14 @@ export class Analytics {
         endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       }
 
-      // Usar dados jÃ¡ carregados na aplicação se disponíveis
+      // Usar dados já carregados na aplicação se disponíveis
       let transacoes = [];
       let categorias = [];
 
       if (window.appState?.transactions && window.appState?.categories) {
-        console.log('ðŸ“Š Usando dados jÃ¡ carregados na aplicação');
+        console.log('📊 Usando dados já carregados na aplicação');
 
-        // Filtrar transaçÃµes do orçamento e período
+        // Filtrar transações do orçamento e período
         transacoes = window.appState.transactions.filter(t => {
           if (t.budgetId !== budgetId) return false;
           const d = Analytics.txToDate(t);
@@ -112,7 +112,7 @@ export class Analytics {
 
         // Filtrar categorias do orçamento
         categorias = window.appState.categories.filter(c => c.budgetId === budgetId);
-        // Fallback: se não houver transaçÃµes locais para o período, tentar buscar do Firestore
+        // Fallback: se não houver transações locais para o período, tentar buscar do Firestore
         if (!transacoes || transacoes.length === 0) {
           const fetched = await Analytics.fetchTransactionsForPeriod(budgetId, startDate, endDate);
           if (fetched.length > 0) {
@@ -120,9 +120,9 @@ export class Analytics {
           }
         }
       } else {
-        console.log('ðŸ“Š Buscando dados do Firestore...');
+        console.log('📊 Buscando dados do Firestore...');
 
-        // Buscar transaçÃµes no período (com fallback interno)
+        // Buscar transações no período (com fallback interno)
         transacoes = await Analytics.fetchTransactionsForPeriod(budgetId, startDate, endDate);
 
         // Buscar categorias
@@ -139,7 +139,7 @@ export class Analytics {
         }));
       }
 
-      // Agrupar transaçÃµes por categoria
+      // Agrupar transações por categoria
       const gastosPorCategoria = categorias.map(categoria => {
         const transacoesCategoria = transacoes.filter(t => t.categoriaId === categoria.id);
         const totalGasto = transacoesCategoria.reduce((sum, t) => sum + parseFloat(t.valor), 0);
@@ -148,7 +148,7 @@ export class Analytics {
           categoria,
           totalGasto,
           transacoes: transacoesCategoria,
-          percentual: 0 // SerÃ¡ calculado depois
+          percentual: 0 // Será calculado depois
         };
       });
 
@@ -161,10 +161,10 @@ export class Analytics {
       // Ordenar por valor (maior para menor)
       gastosPorCategoria.sort((a, b) => b.totalGasto - a.totalGasto);
 
-      console.log('âœ… Relatório gerado com sucesso:', gastosPorCategoria);
+      console.log('✅ Relatório gerado com sucesso:', gastosPorCategoria);
       return gastosPorCategoria;
     } catch (error) {
-      console.error('âŒ Erro ao gerar relatório de gastos por categoria:', error);
+      console.error('❌ Erro ao gerar relatório de gastos por categoria:', error);
       throw error;
     }
   }
@@ -172,19 +172,19 @@ export class Analytics {
   /**
    * Gera um relatório de evolução de saldo ao longo do tempo
    * @param {string} budgetId - ID do orçamento
-   * @param {number} meses - Número de meses para anÃ¡lise
+   * @param {number} meses - Número de meses para análise
    * @returns {Promise<Array>} - Array com dados de evolução de saldo
    */
   static async getEvolucaoSaldo(budgetId, meses = 6) {
     try {
-      console.log('ðŸ“Š Gerando relatório de evolução de saldo...');
+      console.log('📊 Gerando relatório de evolução de saldo...');
 
       // Validar parâmetros
       if (!budgetId) {
         throw new Error('ID do orçamento não fornecido');
       }
 
-      // Calcular período de anÃ¡lise
+      // Calcular período de análise
       const now = new Date();
       const periodos = [];
 
@@ -208,12 +208,12 @@ export class Analytics {
         });
       }
 
-      // Buscar transaçÃµes para cada período
+      // Buscar transações para cada período
       for (const periodo of periodos) {
         let transacoes = [];
 
         if (window.appState?.transactions) {
-          // Usar dados jÃ¡ carregados
+          // Usar dados já carregados
           transacoes = window.appState.transactions.filter(t => {
             if (t.budgetId !== budgetId) return false;
             const d = Analytics.txToDate(t);
@@ -256,10 +256,10 @@ export class Analytics {
         return b.mes - a.mes;
       });
 
-      console.log('âœ… Relatório de evolução de saldo gerado com sucesso:', periodos);
+      console.log('✅ Relatório de evolução de saldo gerado com sucesso:', periodos);
       return periodos;
     } catch (error) {
-      console.error('âŒ Erro ao gerar relatório de evolução de saldo:', error);
+      console.error('❌ Erro ao gerar relatório de evolução de saldo:', error);
       throw error;
     }
   }
@@ -267,13 +267,13 @@ export class Analytics {
   /**
    * Gera um relatório de previsão de gastos para os próximos meses
    * @param {string} budgetId - ID do orçamento
-   * @param {number} mesesHistorico - Número de meses para anÃ¡lise histórica
+   * @param {number} mesesHistorico - Número de meses para análise histórica
    * @param {number} mesesPrevisao - Número de meses para previsão
    * @returns {Promise<Array>} - Array com dados de previsão de gastos
    */
   static async getPrevisaoGastos(budgetId, mesesHistorico = 3, mesesPrevisao = 3) {
     try {
-      console.log('ðŸ“Š Gerando previsão de gastos...');
+      console.log('📊 Gerando previsão de gastos...');
 
       // Validar parâmetros
       if (!budgetId) {
@@ -312,22 +312,22 @@ export class Analytics {
         });
       }
 
-      console.log('âœ… Previsão de gastos gerada com sucesso:', previsao);
+      console.log('✅ Previsão de gastos gerada com sucesso:', previsao);
       return previsao;
     } catch (error) {
-      console.error('âŒ Erro ao gerar previsão de gastos:', error);
+      console.error('❌ Erro ao gerar previsão de gastos:', error);
       throw error;
     }
   }
 
   /**
-   * Renderiza um grÃ¡fico de gastos por categoria
-   * @param {string} elementId - ID do elemento HTML para renderizar o grÃ¡fico
+   * Renderiza um gráfico de gastos por categoria
+   * @param {string} elementId - ID do elemento HTML para renderizar o gráfico
    * @param {Array} dados - Dados de gastos por categoria
    */
   static renderizarGraficoCategorias(elementId, dados) {
     try {
-      console.log('ðŸ“Š Renderizando grÃ¡fico de categorias...');
+      console.log('📊 Renderizando gráfico de categorias...');
 
       const container = document.getElementById(elementId);
       if (!container) {
@@ -337,7 +337,7 @@ export class Analytics {
       // Limpar conteúdo anterior
       container.innerHTML = '';
 
-      // Verificar se hÃ¡ dados
+      // Verificar se há dados
       if (!dados || dados.length === 0) {
         container.innerHTML = `
           <div class="text-center py-4">
@@ -347,7 +347,7 @@ export class Analytics {
         return;
       }
 
-      // Criar grÃ¡fico de barras simples com HTML/CSS
+      // Criar gráfico de barras simples com HTML/CSS
       const html = `
         <div class="analytics-chart">
           <h3 class="text-lg font-medium mb-4">Gastos por Categoria</h3>
@@ -373,21 +373,21 @@ export class Analytics {
       `;
 
       container.innerHTML = html;
-      console.log('âœ… GrÃ¡fico renderizado com sucesso');
+      console.log('✅ Gráfico renderizado com sucesso');
     } catch (error) {
-      console.error('âŒ Erro ao renderizar grÃ¡fico de categorias:', error);
+      console.error('❌ Erro ao renderizar gráfico de categorias:', error);
       throw error;
     }
   }
 
   /**
-   * Renderiza um grÃ¡fico de evolução de saldo
-   * @param {string} elementId - ID do elemento HTML para renderizar o grÃ¡fico
+   * Renderiza um gráfico de evolução de saldo
+   * @param {string} elementId - ID do elemento HTML para renderizar o gráfico
    * @param {Array} dados - Dados de evolução de saldo
    */
   static renderizarGraficoEvolucao(elementId, dados) {
     try {
-      console.log('ðŸ“Š Renderizando grÃ¡fico de evolução...');
+      console.log('📊 Renderizando gráfico de evolução...');
 
       const container = document.getElementById(elementId);
       if (!container) {
@@ -397,7 +397,7 @@ export class Analytics {
       // Limpar conteúdo anterior
       container.innerHTML = '';
 
-      // Verificar se hÃ¡ dados
+      // Verificar se há dados
       if (!dados || dados.length === 0) {
         container.innerHTML = `
           <div class="text-center py-4">
@@ -407,12 +407,12 @@ export class Analytics {
         return;
       }
 
-      // Encontrar valores mÃ¡ximos para escala
+      // Encontrar valores máximos para escala
       const maxReceita = Math.max(...dados.map(d => d.receitas));
       const maxDespesa = Math.max(...dados.map(d => d.despesas));
       const maxValor = Math.max(maxReceita, maxDespesa) * 1.1; // 10% a mais para margem
 
-      // Criar grÃ¡fico de linhas simples com HTML/CSS
+      // Criar gráfico de linhas simples com HTML/CSS
       const html = `
         <div class="analytics-chart">
           <h3 class="text-lg font-medium mb-4">Evolução Financeira</h3>
@@ -429,7 +429,7 @@ export class Analytics {
               `).join('')}
             </div>
             
-            <!-- GrÃ¡fico de barras -->
+            <!-- Gráfico de barras -->
             <div class="absolute inset-0 flex items-end justify-between gap-1">
               ${dados.map((periodo, _index) => {
     const alturaReceita = Math.max((periodo.receitas / maxValor) * 100, 2);
@@ -481,9 +481,9 @@ export class Analytics {
       `;
 
       container.innerHTML = html;
-      console.log('âœ… GrÃ¡fico de evolução renderizado com sucesso');
+      console.log('✅ Gráfico de evolução renderizado com sucesso');
     } catch (error) {
-      console.error('âŒ Erro ao renderizar grÃ¡fico de evolução:', error);
+      console.error('❌ Erro ao renderizar gráfico de evolução:', error);
       throw error;
     }
   }
@@ -495,19 +495,19 @@ export class Analytics {
    */
   static async gerarRelatorioCompleto(budgetId, startDate, endDate) {
     try {
-      console.log('ðŸ“Š Gerando relatório completo...');
+      console.log('📊 Gerando relatório completo...');
 
       // Validar parâmetros
       if (!budgetId) {
         throw new Error('ID do orçamento não fornecido');
       }
 
-      // Verificar se o usuÃ¡rio estÃ¡ autenticado
+      // Verificar se o usuário está autenticado
       if (!window.appState?.currentUser) {
-        throw new Error('UsuÃ¡rio não autenticado');
+        throw new Error('Usuário não autenticado');
       }
 
-      console.log('ðŸ” Gerando relatório para orçamento:', budgetId);
+      console.log('🔍 Gerando relatório para orçamento:', budgetId);
 
       // Obter dados de diferentes fontes
       const [gastosPorCategoria, evolucaoSaldo, previsaoGastos] = await Promise.all([
@@ -516,7 +516,7 @@ export class Analytics {
         this.getPrevisaoGastos(budgetId, 3, 3)
       ]);
 
-      console.log('ðŸ“Š Dados obtidos:', {
+      console.log('📊 Dados obtidos:', {
         gastosPorCategoria: gastosPorCategoria.length,
         evolucaoSaldo: evolucaoSaldo.length,
         previsaoGastos: previsaoGastos.length
@@ -559,15 +559,15 @@ export class Analytics {
         }
       };
 
-      console.log('âœ… Relatório completo gerado com sucesso');
+      console.log('✅ Relatório completo gerado com sucesso');
       return relatorio;
     } catch (error) {
-      console.error('âŒ Erro ao gerar relatório completo:', error);
+      console.error('❌ Erro ao gerar relatório completo:', error);
       console.error('Stack trace:', error.stack);
       throw error;
     }
   }
 }
 
-// Adicionar Ã  janela global para uso em outros módulos
+// Adicionar à janela global para uso em outros módulos
 window.Analytics = Analytics;

@@ -21,10 +21,10 @@ export class BiometricAuth {
     );
   }
 
-  // Verificar se a autenticação biométrica estÃ¡ disponível
+  // Verificar se a autenticação biométrica está disponível
   async checkAvailability() {
     if (!this.isSupported) {
-      console.log('ðŸ”’ BiometricAuth: Web Authentication API não suportada');
+      console.log('🔒 BiometricAuth: Web Authentication API não suportada');
       return false;
     }
 
@@ -35,7 +35,7 @@ export class BiometricAuth {
       ]);
 
       this.isAvailable = userVerifying && conditionalMediation;
-      console.log('ðŸ”’ BiometricAuth: Disponibilidade verificada:', {
+      console.log('🔒 BiometricAuth: Disponibilidade verificada:', {
         userVerifying,
         conditionalMediation,
         isAvailable: this.isAvailable
@@ -44,7 +44,7 @@ export class BiometricAuth {
       return this.isAvailable;
     } catch (error) {
       console.error(
-        'ðŸ”’ BiometricAuth: Erro ao verificar disponibilidade:',
+        '🔒 BiometricAuth: Erro ao verificar disponibilidade:',
         error
       );
       return false;
@@ -58,13 +58,13 @@ export class BiometricAuth {
     }
 
     try {
-      console.log('ðŸ”’ BiometricAuth: Iniciando registro biométrico...');
+      console.log('🔒 BiometricAuth: Iniciando registro biométrico...');
 
       // Gerar challenge
       const challenge = new Uint8Array(32);
       window.crypto.getRandomValues(challenge);
 
-      // Criar opçÃµes de registro
+      // Criar opções de registro
       const publicKeyOptions = {
         challenge: challenge,
         rp: {
@@ -100,10 +100,10 @@ export class BiometricAuth {
       // Salvar no localStorage
       this.saveCredentials(userId, credential);
 
-      console.log('ðŸ”’ BiometricAuth: Registro biométrico concluído');
+      console.log('🔒 BiometricAuth: Registro biométrico concluído');
       return true;
     } catch (error) {
-      console.error('ðŸ”’ BiometricAuth: Erro no registro:', error);
+      console.error('🔒 BiometricAuth: Erro no registro:', error);
       throw error;
     }
   }
@@ -115,7 +115,7 @@ export class BiometricAuth {
     }
 
     try {
-      console.log('ðŸ”’ BiometricAuth: Iniciando autenticação biométrica...');
+      console.log('🔒 BiometricAuth: Iniciando autenticação biométrica...');
 
       // Carregar credenciais salvas
       const savedCredentials = this.loadCredentials();
@@ -127,7 +127,7 @@ export class BiometricAuth {
       const challenge = new Uint8Array(32);
       window.crypto.getRandomValues(challenge);
 
-      // OpçÃµes de autenticação
+      // Opções de autenticação
       const assertionOptions = {
         challenge: challenge,
         rpId: window.location.hostname,
@@ -147,14 +147,14 @@ export class BiometricAuth {
         publicKey: assertionOptions
       });
 
-      console.log('ðŸ”’ BiometricAuth: Autenticação biométrica bem-sucedida');
+      console.log('🔒 BiometricAuth: Autenticação biométrica bem-sucedida');
       return {
         success: true,
         userId: savedCredentials.userId,
         credential: assertion
       };
     } catch (error) {
-      console.error('ðŸ”’ BiometricAuth: Erro na autenticação:', error);
+      console.error('🔒 BiometricAuth: Erro na autenticação:', error);
       throw error;
     }
   }
@@ -177,16 +177,16 @@ export class BiometricAuth {
         JSON.stringify(credentialData)
       );
 
-      // Salvar também informaçÃµes do usuÃ¡rio para login automÃ¡tico
+      // Salvar também informações do usuário para login automático
       this.saveUserInfo(userId);
 
-      console.log('ðŸ”’ BiometricAuth: Credenciais salvas no localStorage');
+      console.log('🔒 BiometricAuth: Credenciais salvas no localStorage');
     } catch (error) {
-      console.error('ðŸ”’ BiometricAuth: Erro ao salvar credenciais:', error);
+      console.error('🔒 BiometricAuth: Erro ao salvar credenciais:', error);
     }
   }
 
-  // Salvar informaçÃµes do usuÃ¡rio
+  // Salvar informações do usuário
   saveUserInfo() {
     try {
       const currentUser = window.FirebaseAuth?.currentUser;
@@ -199,24 +199,24 @@ export class BiometricAuth {
           lastLogin: new Date().toISOString()
         };
         localStorage.setItem('biometric_user_info', JSON.stringify(userInfo));
-        console.log('ðŸ”’ BiometricAuth: InformaçÃµes do usuÃ¡rio salvas');
+        console.log('🔒 BiometricAuth: Informações do usuário salvas');
       }
     } catch (error) {
       console.error(
-        'ðŸ”’ BiometricAuth: Erro ao salvar informaçÃµes do usuÃ¡rio:',
+        '🔒 BiometricAuth: Erro ao salvar informações do usuário:',
         error
       );
     }
   }
 
-  // Carregar informaçÃµes do usuÃ¡rio
+  // Carregar informações do usuário
   loadUserInfo() {
     try {
       const saved = localStorage.getItem('biometric_user_info');
       return saved ? JSON.parse(saved) : null;
     } catch (error) {
       console.error(
-        'ðŸ”’ BiometricAuth: Erro ao carregar informaçÃµes do usuÃ¡rio:',
+        '🔒 BiometricAuth: Erro ao carregar informações do usuário:',
         error
       );
       return null;
@@ -242,12 +242,12 @@ export class BiometricAuth {
 
       return credentialData;
     } catch (error) {
-      console.error('ðŸ”’ BiometricAuth: Erro ao carregar credenciais:', error);
+      console.error('🔒 BiometricAuth: Erro ao carregar credenciais:', error);
       return null;
     }
   }
 
-  // Verificar se hÃ¡ credenciais salvas
+  // Verificar se há credenciais salvas
   hasSavedCredentials() {
     return localStorage.getItem('biometric_credentials') !== null;
   }
@@ -256,15 +256,15 @@ export class BiometricAuth {
   removeCredentials() {
     try {
       localStorage.removeItem('biometric_credentials');
-      console.log('ðŸ”’ BiometricAuth: Credenciais removidas');
+      console.log('🔒 BiometricAuth: Credenciais removidas');
       return true;
     } catch (error) {
-      console.error('ðŸ”’ BiometricAuth: Erro ao remover credenciais:', error);
+      console.error('🔒 BiometricAuth: Erro ao remover credenciais:', error);
       return false;
     }
   }
 
-  // Obter informaçÃµes do dispositivo
+  // Obter informações do dispositivo
   getDeviceInfo() {
     return {
       isSupported: this.isSupported,
@@ -305,11 +305,11 @@ window.showBiometricSetup = async function () {
 
     // Modal de configuração
     const modal = Modal({
-      title: 'ðŸ”’ Configurar Autenticação Biométrica',
+      title: '🔒 Configurar Autenticação Biométrica',
       content: `
         <div class="space-y-4">
           <div class="text-center">
-            <div class="text-6xl mb-4">ðŸ”</div>
+            <div class="text-6xl mb-4">🔐</div>
             <h3 class="text-lg font-semibold mb-2">Autenticação Biométrica</h3>
             <p class="text-gray-600 dark:text-gray-300">
               Configure impressão digital ou reconhecimento facial para acessar o app rapidamente.
@@ -317,18 +317,18 @@ window.showBiometricSetup = async function () {
           </div>
           
           <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-            <h4 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">ðŸ“± Como Funciona:</h4>
+            <h4 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">📱 Como Funciona:</h4>
             <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-              <li>â€¢ Use sua impressão digital ou face para fazer login</li>
-              <li>â€¢ Acesso rÃ¡pido e seguro ao aplicativo</li>
-              <li>â€¢ Funciona offline, sem necessidade de senha</li>
-              <li>â€¢ Dados armazenados localmente no seu dispositivo</li>
+              <li>• Use sua impressão digital ou face para fazer login</li>
+              <li>• Acesso rápido e seguro ao aplicativo</li>
+              <li>• Funciona offline, sem necessidade de senha</li>
+              <li>• Dados armazenados localmente no seu dispositivo</li>
             </ul>
           </div>
 
           <div class="flex flex-col gap-3">
             <button id="btn-setup-biometric" class="w-full bg-green-500 text-white py-3 rounded-lg font-semibold hover:bg-green-600 flex items-center justify-center gap-2">
-              <span>ðŸ”</span> Configurar Agora
+              <span>🔐</span> Configurar Agora
             </button>
             <button onclick="closeModal()" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">
               Cancelar
@@ -348,11 +348,11 @@ window.showBiometricSetup = async function () {
         setupBtn.addEventListener('click', async () => {
           try {
             setupBtn.disabled = true;
-            setupBtn.innerHTML = '<span>â³</span> Configurando...';
+            setupBtn.innerHTML = '<span>⏳</span> Configurando...';
 
             await window.biometricAuth.register(user.uid, user.email);
 
-            // Salvar informaçÃµes do usuÃ¡rio após registro bem-sucedido
+            // Salvar informações do usuário após registro bem-sucedido
             window.biometricAuth.saveUserInfo(user.uid);
 
             Snackbar({
@@ -370,7 +370,7 @@ window.showBiometricSetup = async function () {
             });
 
             setupBtn.disabled = false;
-            setupBtn.innerHTML = '<span>ðŸ”</span> Configurar Agora';
+            setupBtn.innerHTML = '<span>🔐</span> Configurar Agora';
           }
         });
       }
@@ -387,7 +387,7 @@ window.showBiometricSetup = async function () {
 // Função para autenticação biométrica
 window.authenticateWithBiometric = async function () {
   try {
-    console.log('ðŸ” Iniciando autenticação biométrica...');
+    console.log('🔐 Iniciando autenticação biométrica...');
 
     const isAvailable = await window.biometricAuth.checkAvailability();
 
@@ -402,7 +402,7 @@ window.authenticateWithBiometric = async function () {
     if (!window.biometricAuth.hasSavedCredentials()) {
       Snackbar({
         message:
-          'Configure a autenticação biométrica primeiro nas configuraçÃµes.',
+          'Configure a autenticação biométrica primeiro nas configurações.',
         type: 'info'
       });
       return false;
@@ -413,18 +413,18 @@ window.authenticateWithBiometric = async function () {
     const result = await window.biometricAuth.authenticate();
 
     if (result.success) {
-      console.log('ðŸ” Autenticação biométrica bem-sucedida, fazendo login...');
+      console.log('🔐 Autenticação biométrica bem-sucedida, fazendo login...');
 
-      // Carregar dados do usuÃ¡rio salvo
+      // Carregar dados do usuário salvo
       const savedCredentials = window.biometricAuth.loadCredentials();
       const userInfo = window.biometricAuth.loadUserInfo();
 
       if (savedCredentials && savedCredentials.userId && userInfo) {
         try {
-          // Verificar se jÃ¡ existe um usuÃ¡rio logado
+          // Verificar se já existe um usuário logado
           const currentUser = window.FirebaseAuth?.currentUser;
           if (currentUser && currentUser.uid === savedCredentials.userId) {
-            console.log('ðŸ” UsuÃ¡rio jÃ¡ estÃ¡ logado');
+            console.log('🔐 Usuário já está logado');
             Snackbar({
               message: 'Login biométrico realizado com sucesso!',
               type: 'success'
@@ -433,13 +433,13 @@ window.authenticateWithBiometric = async function () {
             return true;
           }
 
-          // Simular login bem-sucedido com as informaçÃµes salvas
+          // Simular login bem-sucedido com as informações salvas
           console.log(
-            'ðŸ” Fazendo login automÃ¡tico para usuÃ¡rio:',
+            '🔐 Fazendo login automático para usuário:',
             userInfo.email
           );
 
-          // Criar um objeto de usuÃ¡rio simulado
+          // Criar um objeto de usuário simulado
           const simulatedUser = {
             uid: userInfo.uid,
             email: userInfo.email,
@@ -484,7 +484,7 @@ window.authenticateWithBiometric = async function () {
         }
       } else {
         Snackbar({
-          message: 'Credenciais biométricas invÃ¡lidas ou incompletas.',
+          message: 'Credenciais biométricas inválidas ou incompletas.',
           type: 'error'
         });
         window.showLoading(false);
@@ -499,7 +499,7 @@ window.authenticateWithBiometric = async function () {
 
     let errorMessage = 'Erro na autenticação biométrica.';
     if (error.name === 'NotAllowedError') {
-      errorMessage = 'Autenticação biométrica cancelada pelo usuÃ¡rio.';
+      errorMessage = 'Autenticação biométrica cancelada pelo usuário.';
     } else if (error.name === 'SecurityError') {
       errorMessage = 'Erro de segurança na autenticação biométrica.';
     } else if (error.name === 'NotSupportedError') {
@@ -523,16 +523,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const isAvailable = await window.biometricAuth.checkAvailability();
     console.log(
-      'ðŸ”’ BiometricAuth: Inicialização concluída, disponível:',
+      '🔒 BiometricAuth: Inicialização concluída, disponível:',
       isAvailable
     );
 
-    // Se biometria estiver disponível e hÃ¡ credenciais salvas, mostrar botão
+    // Se biometria estiver disponível e há credenciais salvas, mostrar botão
     if (isAvailable && window.biometricAuth.hasSavedCredentials()) {
       const biometricBtn = document.getElementById('biometric-login-btn');
       if (biometricBtn) {
         biometricBtn.style.display = 'block';
-        biometricBtn.innerHTML = '<span>ðŸ”</span> Entrar com Biometria';
+        biometricBtn.innerHTML = '<span>🔐</span> Entrar com Biometria';
       }
     } else {
       // Ocultar botão se não disponível
@@ -542,6 +542,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
   } catch (error) {
-    console.error('ðŸ”’ BiometricAuth: Erro na inicialização:', error);
+    console.error('🔒 BiometricAuth: Erro na inicialização:', error);
   }
 });

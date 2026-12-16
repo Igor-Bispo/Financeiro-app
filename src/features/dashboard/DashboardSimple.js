@@ -179,7 +179,7 @@ export function renderDashboard(container) {
   var html = '';
   html += '<div class="tab-container">';
   html += '  <div class="tab-header">';
-  html += '    <h2 class="tab-title-highlight">ðŸ“Š Dashboard</h2>';
+  html += '    <h2 class="tab-title-highlight">📊 Dashboard</h2>';
   html += '    <div id="dash-period-indicator"></div>';
   html += '  </div>';
   html += '  <div class="tab-content">';
@@ -189,24 +189,24 @@ export function renderDashboard(container) {
   html += '      <div class="mb-8">';
   html += '        <div class="flex items-center gap-2 mb-4">';
   html += '          <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-green-500 rounded-full"></div>';
-  html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“ˆ Resumo Financeiro</h2>';
+  html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📈 Resumo Financeiro</h2>';
   html += '        </div>';
   html += '        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl shadow-xl p-6 md:p-8 text-white">';
   html += '          <div class="flex items-center justify-between mb-6">';
   html += '            <div><h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>';
-  html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' â€¢ ' + String(totalTransacoes) + ' transaçÃµes</p></div>';
+  html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' • ' + String(totalTransacoes) + ' transações</p></div>';
   html += '            <div class="text-right">';
   html += '              <div class="text-2xl md:text-3xl font-bold ' + (saldo >= 0 ? 'text-green-200' : 'text-red-200') + '">R$ ' + formatBR(saldo) + '</div>';
-  html += '              <p class="text-xs opacity-90">' + (saldo >= 0 ? 'âœ“ Saldo Positivo' : 'âš ï¸ Saldo Negativo') + '</p>';
+  html += '              <p class="text-xs opacity-90">' + (saldo >= 0 ? '✓ Saldo Positivo' : '⚠️ Saldo Negativo') + '</p>';
   html += '            </div>';
   html += '          </div>';
   html += '          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
   html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between">';
-  html += '              <div class="flex items-center gap-3"><span class="text-2xl">ðŸ’š</span><span class="text-sm opacity-90">Receitas</span></div>';
+  html += '              <div class="flex items-center gap-3"><span class="text-2xl">💚</span><span class="text-sm opacity-90">Receitas</span></div>';
   html += '              <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ' + formatBR(receitas) + '</div>';
   html += '            </div>';
   html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between">';
-  html += '              <div class="flex items-center gap-3"><span class="text-2xl">ðŸ’¸</span><span class="text-sm opacity-90">Despesas</span></div>';
+  html += '              <div class="flex items-center gap-3"><span class="text-2xl">💸</span><span class="text-sm opacity-90">Despesas</span></div>';
   html += '              <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ' + formatBR(despesas) + '</div>';
   html += '            </div>';
   html += '          </div>';
@@ -225,8 +225,8 @@ export function renderDashboard(container) {
   html += '              <span>Orçado: R$ ' + formatBR(orcado) + '</span>';
   html += '            </div>';
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
-  html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('âš ï¸ ' + totalAlertas + ' alerta(s)') : 'âœ… Tudo OK') + '</span>';
-  html += '              <span>' + (saldo >= 0 ? 'ðŸ“ˆ Meta alcançada' : 'ðŸ“‰ Revisar gastos') + '</span>';
+  html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('⚠️ ' + totalAlertas + ' alerta(s)') : '✅ Tudo OK') + '</span>';
+  html += '              <span>' + (saldo >= 0 ? '📈 Meta alcançada' : '📉 Revisar gastos') + '</span>';
   html += '            </div>';
   html += '          </div>';
   html += '        </div>';
@@ -267,17 +267,17 @@ export function renderDashboard(container) {
     html += '      <div class="mb-8">';
     html += '        <div class="flex items-center gap-2 mb-4">';
     html += '          <div class="w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-full"></div>';
-    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">â™»ï¸ Top Recorrentes</h2>';
+    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">♻️ Top Recorrentes</h2>';
     html += '        </div>';
     html += '        <div class="u-card p-4">';
     if (!topRec.length) {
-      html += '          <div class="empty-state">\n            <div class="empty-icon">â™»ï¸</div>\n            <div class="empty-text">Sem recorrentes neste período</div>\n            <div class="empty-description">Despesas recorrentes cadastradas aparecerão aqui</div>\n          </div>';
+      html += '          <div class="empty-state">\n            <div class="empty-icon">♻️</div>\n            <div class="empty-text">Sem recorrentes neste período</div>\n            <div class="empty-description">Despesas recorrentes cadastradas aparecerão aqui</div>\n          </div>';
     } else {
       for (var tr=0; tr<topRec.length; tr++) {
         var parcStr = '';
         try {
           if ((topRec[tr].parcelaAtual !== null && topRec[tr].parcelaAtual !== undefined) && (topRec[tr].parcelasTotal !== null && topRec[tr].parcelasTotal !== undefined)) {
-            parcStr = ' <span class="text-xs text-gray-500">â€¢ ' + String(topRec[tr].parcelaAtual) + '/' + String(topRec[tr].parcelasTotal) + '</span>';
+            parcStr = ' <span class="text-xs text-gray-500">• ' + String(topRec[tr].parcelaAtual) + '/' + String(topRec[tr].parcelasTotal) + '</span>';
           }
         } catch {}
         html += '          <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">';
@@ -335,21 +335,21 @@ export function renderDashboard(container) {
     html += '      <div class="mb-8">';
     html += '        <div class="flex items-center gap-2 mb-4">';
     html += '          <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>';
-    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“Š Categorias & Limites</h2>';
+    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📊 Categorias & Limites</h2>';
     html += '        </div>';
     html += '        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">';
 
     // Coluna 1: Top 5 Categorias
     html += '          <div class="u-card overflow-hidden">';
     html += '            <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">';
-    html += '              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">ðŸ† Top 5 Categorias</h3>';
+    html += '              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">🏆 Top 5 Categorias</h3>';
     html += '              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Categorias com maiores gastos</p>';
     html += '            </div>';
     html += '            <div class="p-4">';
     if (categoriasComGasto.length === 0) {
-      html += '              <div class="empty-state">\n                <div class="empty-icon">ðŸ“‚</div>\n                <div class="empty-text">Nenhuma categoria com gastos</div>\n                <div class="empty-description">Suas categorias com despesas aparecerão aqui</div>\n              </div>';
+      html += '              <div class="empty-state">\n                <div class="empty-icon">📂</div>\n                <div class="empty-text">Nenhuma categoria com gastos</div>\n                <div class="empty-description">Suas categorias com despesas aparecerão aqui</div>\n              </div>';
     } else {
-      var medalhas = ['ðŸ¥‡','ðŸ¥ˆ','ðŸ¥‰','4ï¸âƒ£','5ï¸âƒ£'];
+      var medalhas = ['🥇','🥈','🥉','4️⃣','5️⃣'];
       var top5 = categoriasComGasto.slice(0,5);
       for (var idx=0; idx<top5.length; idx++) {
         var catTop = top5[idx];
@@ -391,7 +391,7 @@ export function renderDashboard(container) {
     html += '            <div class="bg-gradient-to-r from-red-50 to-orange-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">';
     html += '              <div class="flex justify-between items-center">';
     html += '                <div>';
-    html += '                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">âš ï¸ Controle de Limites</h3>';
+    html += '                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">⚠️ Controle de Limites</h3>';
     html += '                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Categorias com limites definidos</p>';
     html += '                </div>';
     html += '                <button onclick="window.showAddCategoryModal && window.showAddCategoryModal()" class="u-btn u-btn--primary mobile-btn">+ Nova</button>';
@@ -401,7 +401,7 @@ export function renderDashboard(container) {
     var catsLimite = categoriasComLimite;
     if (!catsLimite.length) {
       html += '              <div class="text-center py-6">';
-      html += '                <div class="text-3xl mb-2">ðŸŽ¯</div>';
+      html += '                <div class="text-3xl mb-2">🎯</div>';
       html += '                <p class="text-gray-500 dark:text-gray-400 text-sm">Nenhuma categoria com limite definido</p>';
       html += '                <button onclick="window.showAddCategoryModal && window.showAddCategoryModal()" class="u-btn u-btn--outline mt-2">+ Definir primeiro limite</button>';
       html += '              </div>';
@@ -412,11 +412,11 @@ export function renderDashboard(container) {
         var limiteL = Number(catL.limite || 0);
         var porcentL = limiteL > 0 ? (catL.gasto / limiteL) * 100 : 0;
         var corBarraL = 'bg-green-500';
-        var icone = 'âœ…';
-        if (porcentL >= 100) { corBarraL = 'bg-red-500'; icone = 'ðŸš¨'; }
-        else if (porcentL >= 90) { corBarraL = 'bg-red-400'; icone = 'âš ï¸'; }
+        var icone = '✅';
+        if (porcentL >= 100) { corBarraL = 'bg-red-500'; icone = '🚨'; }
+        else if (porcentL >= 90) { corBarraL = 'bg-red-400'; icone = '⚠️'; }
         else if (porcentL >= 75) { corBarraL = 'bg-yellow-500'; icone = 'âš¡'; }
-        else if (porcentL >= 50) { corBarraL = 'bg-orange-500'; icone = 'ðŸ“Š'; }
+        else if (porcentL >= 50) { corBarraL = 'bg-orange-500'; icone = '📊'; }
         var ringCls = porcentL >= 90 ? ' ring-2 ring-red-200 dark:ring-red-800' : '';
         html += '              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700' + ringCls + ' mb-3">';
         html += '                <div class="flex items-center justify-between mb-2">';
@@ -458,16 +458,16 @@ export function renderDashboard(container) {
     html += '      <div class="mb-8">';
     html += '        <div class="flex items-center gap-2 mb-4">';
     html += '          <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-blue-500 rounded-full"></div>';
-    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ’³ Atividade Recente</h2>';
+    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">💳 Atividade Recente</h2>';
     html += '        </div>';
     html += '        <div class="u-card overflow-hidden">';
     html += '          <div class="p-4">';
     html += '            <div class="flex items-center justify-between mb-4">';
-    html += '              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Ãšltimas TransaçÃµes</div>';
+    html += '              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Últimas Transações</div>';
     html += '              <button onclick="window.showAddTransactionModal && window.showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">+ Nova Transação</button>';
     html += '            </div>';
     if (recent.length === 0) {
-      html += '            <div class="empty-state">\n              <div class="empty-icon">ðŸ§¾</div>\n              <div class="empty-text">Sem transaçÃµes neste período</div>\n              <div class="mt-2"><button class="u-btn u-btn--primary" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transação</button></div>\n            </div>';
+      html += '            <div class="empty-state">\n              <div class="empty-icon">🧾</div>\n              <div class="empty-text">Sem transações neste período</div>\n              <div class="mt-2"><button class="u-btn u-btn--primary" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transação</button></div>\n            </div>';
     } else {
       for (var r=0;r<recent.length;r++) {
         var rt = recent[r];
@@ -482,7 +482,7 @@ export function renderDashboard(container) {
           if (rt.recorrenteId && (rt.parcelaAtual || rt.parcelasTotal)) {
             var pa = (rt.parcelaAtual !== null && rt.parcelaAtual !== undefined) ? rt.parcelaAtual : '';
             var pt = (rt.parcelasTotal !== null && rt.parcelasTotal !== undefined) ? rt.parcelasTotal : '';
-            if (pa || pt) parcInfo = ' â€¢ ' + (pa || '?') + '/' + (pt || '?');
+            if (pa || pt) parcInfo = ' • ' + (pa || '?') + '/' + (pt || '?');
           }
         } catch {}
         html += '            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-xl mb-2">';
@@ -490,7 +490,7 @@ export function renderDashboard(container) {
         html += '                <div class="w-3 h-3 rounded-full" style="background-color: ' + (cat && cat.cor || '#6B7280') + '"></div>';
         html += '                <div class="min-w-0">';
         html += '                  <div class="font-medium text-gray-900 dark:text-gray-100 truncate">' + (rt.descricao || rt.description || 'Transação') + '</div>';
-        html += '                  <div class="text-xs text-gray-500 dark:text-gray-400">' + (cat && cat.nome || 'Sem categoria') + ' â€¢ ' + dStr + parcInfo + '</div>';
+        html += '                  <div class="text-xs text-gray-500 dark:text-gray-400">' + (cat && cat.nome || 'Sem categoria') + ' • ' + dStr + parcInfo + '</div>';
         html += '                </div>';
         html += '              </div>';
         html += '              <div class="font-bold ' + ((rt.tipo || 'despesa') === 'receita' ? 'text-green-600' : 'text-red-600') + '">' + sign + 'R$ ' + formatBR(amount) + '</div>';
@@ -513,7 +513,7 @@ export function renderDashboard(container) {
   } catch {}
   target.innerHTML = html;
 
-  // Mount or update period indicator (reutilizÃ¡vel)
+  // Mount or update period indicator (reutilizável)
   try { mountPeriodIndicator('#dash-period-indicator'); } catch {}
 
   // Modal seguro para categorias em alerta (>=70% do limite)
@@ -554,12 +554,12 @@ export function renderDashboard(container) {
           .filter(function(x){ return x.pct >= 70; })
           .sort(function(a,b){ return b.pct - a.pct; });
 
-        const headerNote = '<div class="mb-3 text-xs text-gray-600 dark:text-gray-300">Mostrando categorias com uso do limite â‰¥ 70% em ' + monthName + ' ' + year + '.</div>';
+        const headerNote = '<div class="mb-3 text-xs text-gray-600 dark:text-gray-300">Mostrando categorias com uso do limite ≥ 70% em ' + monthName + ' ' + year + '.</div>';
 
         let bodyHtml = headerNote;
         if (!catsData.length) {
           bodyHtml += '<div class="text-center py-6">\
-            <div class="text-3xl mb-2">âœ…</div>\
+            <div class="text-3xl mb-2">✅</div>\
             <div class="text-gray-700 dark:text-gray-200">Nenhuma categoria em alerta</div>\
           </div>';
         } else {

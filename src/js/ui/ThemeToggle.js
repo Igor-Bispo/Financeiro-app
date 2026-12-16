@@ -20,40 +20,40 @@ export function setupThemeToggle(buttonId = 'theme-toggle-btn') {
       e.preventDefault();
       e.stopPropagation();
 
-      console.log('ðŸ”§ Clique no botão de tema detectado');
-      console.log('ðŸ”§ Classes antes:', root.classList.toString());
+      console.log('🔧 Clique no botão de tema detectado');
+      console.log('🔧 Classes antes:', root.classList.toString());
 
       const isDarkNow = root.classList.toggle('dark');
       localStorage.setItem('theme', isDarkNow ? 'dark' : 'light');
 
-      console.log('ðŸ”§ Classes depois:', root.classList.toString());
-      console.log('ðŸ”§ isDarkNow:', isDarkNow);
-      console.log('ðŸ”§ localStorage theme:', localStorage.getItem('theme'));
+      console.log('🔧 Classes depois:', root.classList.toString());
+      console.log('🔧 isDarkNow:', isDarkNow);
+      console.log('🔧 localStorage theme:', localStorage.getItem('theme'));
 
       updateIcon();
 
       // Forçar atualização de todas as abas para sincronizar o tema
       forceThemeUpdate();
 
-      console.log('ðŸŽ¨ Tema alterado para:', isDarkNow ? 'dark' : 'light');
+      console.log('🎨 Tema alterado para:', isDarkNow ? 'dark' : 'light');
     });
 
-    console.log('âœ… Botão de tema configurado:', buttonId);
+    console.log('✅ Botão de tema configurado:', buttonId);
   } else {
-    console.warn('âš ï¸ Botão de tema não encontrado:', buttonId);
+    console.warn('⚠️ Botão de tema não encontrado:', buttonId);
   }
 
   function updateIcon() {
     const icon = document.getElementById('theme-icon');
-    console.log('ðŸ”§ updateIcon chamada, ícone encontrado:', !!icon);
-    console.log('ðŸ”§ root.classList.contains("dark"):', root.classList.contains('dark'));
+    console.log('🔧 updateIcon chamada, ícone encontrado:', !!icon);
+    console.log('🔧 root.classList.contains("dark"):', root.classList.contains('dark'));
 
     if (icon) {
-      const newIcon = root.classList.contains('dark') ? 'ðŸŒ™' : 'â˜€ï¸';
-      console.log('ðŸ”§ Novo ícone:', newIcon);
+      const newIcon = root.classList.contains('dark') ? '🌙' : '☀️';
+      console.log('🔧 Novo ícone:', newIcon);
       icon.textContent = newIcon;
     } else {
-      console.log('ðŸ”§ Elemento theme-icon não encontrado');
+      console.log('🔧 Elemento theme-icon não encontrado');
     }
   }
 
@@ -89,7 +89,7 @@ export function setupThemeToggle(buttonId = 'theme-toggle-btn') {
           if (window.renderDashboard) window.renderDashboard();
         }
         updateThemeElements();
-        console.log('âœ… Tema aplicado na aba atual');
+        console.log('✅ Tema aplicado na aba atual');
       });
     }, 200);
   }
@@ -144,6 +144,6 @@ export function setupThemeToggle(buttonId = 'theme-toggle-btn') {
       }
     });
 
-    console.log('ðŸŽ¨ Elementos de tema atualizados (isDark:', isDark, ')');
+    console.log('🎨 Elementos de tema atualizados (isDark:', isDark, ')');
   }
 }

@@ -2,8 +2,8 @@ import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 
 window.showAddCategoryModal = function (initialData = {}) {
-  console.log('ðŸ”§ showAddCategoryModal chamada com:', initialData);
-  console.log('ðŸ”§ window.Modal disponível:', !!window.Modal);
+  console.log('🔧 showAddCategoryModal chamada com:', initialData);
+  console.log('🔧 window.Modal disponível:', !!window.Modal);
 
   const isEdicao = !!initialData && Object.keys(initialData).length > 0;
 
@@ -80,7 +80,7 @@ window.showAddCategoryModal = function (initialData = {}) {
 
     // Adicionar o modal ao DOM
     document.body.appendChild(modal);
-    console.log('âœ… Modal de categoria adicionado ao DOM');
+    console.log('✅ Modal de categoria adicionado ao DOM');
 
     // Adicionar evento de submit
     const form = modal.querySelector('#category-form');
@@ -119,13 +119,13 @@ window.showAddCategoryModal = function (initialData = {}) {
         }} catch {}
       } catch (error) {
         console.error('Erro ao salvar categoria:', error);
-        if (error?.message !== 'Operação cancelada pelo usuÃ¡rio') {
+        if (error?.message !== 'Operação cancelada pelo usuário') {
           try { Snackbar.show('Erro ao salvar categoria', 'error'); } catch {}
         }
       }
     });
   } catch (error) {
-    console.error('âŒ Erro ao criar modal de categoria:', error);
+    console.error('❌ Erro ao criar modal de categoria:', error);
     if (window.Snackbar) {
       window.Snackbar.show('Erro ao abrir modal de categoria', 'error');
     } else {

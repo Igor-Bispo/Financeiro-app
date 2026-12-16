@@ -1,7 +1,7 @@
 // features/voice/VoiceService.js
 import { VoiceSystem } from '@js/ui/VoiceSystem.js';
 
-// FunçÃµes de voz (migradas do app.js)
+// Funções de voz (migradas do app.js)
 export function parseNumeroPorExtenso(palavra) {
   const mapa = {
     zero: 0, um: 1, uma: 1, dois: 2, duas: 2, três: 3, tres: 3, quatro: 4, cinco: 5,
@@ -35,7 +35,7 @@ export async function processTransactionVoice(transcript) {
   const words = texto.split(' ');
 
   if (words.length < 4) {
-    alert('Comando invÃ¡lido. Use: "descrição valor tipo categoria"');
+    alert('Comando inválido. Use: "descrição valor tipo categoria"');
     return;
   }
 
@@ -87,7 +87,7 @@ export async function processTransactionVoice(transcript) {
     return;
   }
 
-  // Exibir formulÃ¡rio real jÃ¡ preenchido para revisão
+  // Exibir formulário real já preenchido para revisão
   window.showAddTransactionModal({
     descricao,
     valor,
@@ -102,7 +102,7 @@ export async function processCategoryVoice(transcript) {
   const words = texto.split(' ');
 
   if (words.length < 3) {
-    alert('Comando invÃ¡lido. Use: "nome tipo limite"');
+    alert('Comando inválido. Use: "nome tipo limite"');
     return;
   }
 
@@ -146,7 +146,7 @@ export async function processCategoryVoice(transcript) {
   const cores = ['#4F46E5', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
   const cor = cores[Math.floor(Math.random() * cores.length)];
 
-  // Exibir formulÃ¡rio real jÃ¡ preenchido para revisão
+  // Exibir formulário real já preenchido para revisão
   window.showAddCategoryModal({
     nome,
     tipo,
@@ -175,14 +175,14 @@ export function getVoiceSystem() {
 
 // Função global para abrir modal de voz
 export function openVoiceModal(type = 'transaction') {
-  console.log('ðŸŽ¤ openVoiceModal chamado:', type);
+  console.log('🎤 openVoiceModal chamado:', type);
   const system = getVoiceSystem();
   return system.start(type);
 }
 
 // Função global para fechar modal de voz
 export function closeVoiceModal() {
-  console.log('ðŸŽ¤ closeVoiceModal chamado');
+  console.log('🎤 closeVoiceModal chamado');
   if (window.voiceSystem) {
     window.voiceSystem.stop();
   }
@@ -190,26 +190,26 @@ export function closeVoiceModal() {
 
 // Função global para iniciar reconhecimento de voz
 export function startVoiceRecognition(type = 'transaction') {
-  console.log('ðŸŽ¤ startVoiceRecognition chamado:', type);
+  console.log('🎤 startVoiceRecognition chamado:', type);
   const system = getVoiceSystem();
   return system.start(type);
 }
 
 // Função para processar comandos de voz (mantida para compatibilidade)
 export async function processVoiceCommand(transcript, type) {
-  console.log('ðŸŽ¤ processVoiceCommand chamado (compatibilidade):', transcript, type);
+  console.log('🎤 processVoiceCommand chamado (compatibilidade):', transcript, type);
 
   // Usar o novo sistema de voz se disponível
   if (window.voiceSystem) {
     try {
       await window.voiceSystem.processCommand(transcript, type);
     } catch (error) {
-      console.error('âŒ Erro no novo sistema de voz:', error);
+      console.error('❌ Erro no novo sistema de voz:', error);
       if (window.Snackbar) {
         window.Snackbar.show(`Erro ao processar comando: ${error.message}`, 'error');
       }
     }
   } else {
-    console.warn('âš ï¸ Sistema de voz não disponível');
+    console.warn('⚠️ Sistema de voz não disponível');
   }
 }

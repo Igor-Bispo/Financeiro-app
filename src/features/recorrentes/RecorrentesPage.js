@@ -9,7 +9,7 @@ export async function render(container) {
   // Header padrão das abas (sem seletor interativo de período)
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
-  header.innerHTML = '<h2 class="tab-title-highlight">â™»ï¸ Recorrentes</h2>';
+  header.innerHTML = '<h2 class="tab-title-highlight">♻️ Recorrentes</h2>';
   root.appendChild(header);
 
   // Card inicial com ação
@@ -18,14 +18,14 @@ export async function render(container) {
   content.innerHTML = `
     <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white">ðŸ” Gerenciar Recorrentes</h3>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white">🔁 Gerenciar Recorrentes</h3>
   <button onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()" class="u-btn u-btn--primary mobile-btn">
           âž• Nova Recorrente
         </button>
       </div>
       <div class="text-center py-8">
-        <div class="text-4xl mb-4">â™»ï¸</div>
-        <p class="text-gray-600 dark:text-gray-400">PÃ¡gina de recorrentes em desenvolvimento</p>
+        <div class="text-4xl mb-4">♻️</div>
+        <p class="text-gray-600 dark:text-gray-400">Página de recorrentes em desenvolvimento</p>
         <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando recorrentes...</p>
       </div>
     </div>
@@ -99,15 +99,15 @@ export async function renderRecorrentes() {
         valorPendenteMes += v;
       }
     }
-  // Observação: breakdown ativas/inativas foi removido do subtítulo para seguir o padrão das outras pÃ¡ginas.
+  // Observação: breakdown ativas/inativas foi removido do subtítulo para seguir o padrão das outras páginas.
     const ativasPeriodo = aplicadasMes + pendentesMes; // Ativas no mês (na janela): aplicadas + pendentes
 
-    // Habilitar modo compacto automÃ¡tico em telas pequenas
+    // Habilitar modo compacto automático em telas pequenas
     const compactClass = (typeof window !== 'undefined' && window.innerWidth <= 480) ? 'recorrentes-compact' : '';
     content.innerHTML = `
       <div class="tab-container ${compactClass}">
         <div class="tab-header flex items-center justify-between">
-          <h2 class="tab-title-highlight">â™»ï¸ Recorrentes</h2>
+          <h2 class="tab-title-highlight">♻️ Recorrentes</h2>
           <div id="rec-period-indicator"></div>
         </div>
         <div class="tab-content">
@@ -116,7 +116,7 @@ export async function renderRecorrentes() {
             <div class="mb-8">
               <div class="flex items-center gap-2 mb-4">
                 <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-green-500 rounded-full"></div>
-                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ’¡ Resumo</h2>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">💡 Resumo</h2>
               </div>
               <div class="bg-gradient-to-br from-purple-500 via-green-500 to-teal-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6 summary-card">
                 <div class="flex items-center justify-between mb-6">
@@ -138,19 +138,19 @@ export async function renderRecorrentes() {
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                    <div class="text-2xl mb-2">âœ…</div>
+                    <div class="text-2xl mb-2">✅</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${aplicadasMes}</div>
                     <div class="text-sm opacity-90">Aplicadas no mês</div>
                     <div class="text-xs opacity-90 mt-1">R$ ${valorAplicadoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                   </div>
                   <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                    <div class="text-2xl mb-2">â³</div>
+                    <div class="text-2xl mb-2">⏳</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${pendentesMes}</div>
                     <div class="text-sm opacity-90">Pendentes neste mês</div>
                     <div class="text-xs opacity-90 mt-1">R$ ${valorPendenteMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                   </div>
                   <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                    <div class="text-2xl mb-2">ðŸŸ¢</div>
+                    <div class="text-2xl mb-2">🟢</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${ativasPeriodo}</div>
                     <div class="text-sm opacity-90">Ativas neste mês</div>
                   </div>
@@ -160,7 +160,7 @@ export async function renderRecorrentes() {
             <div class="mb-8">
               <div class="flex items-center gap-2 mb-4">
                 <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-green-500 rounded-full"></div>
-                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AçÃµes & Filtros</h2>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">🔧 Ações & Filtros</h2>
               </div>
               <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-4 flex flex-col md:flex-row gap-3 md:gap-4 md:items-center md:justify-between">
                 <div class="text-sm text-gray-600 dark:text-gray-400">Período selecionado: <strong>${monthName}/${selYear}</strong></div>
@@ -176,7 +176,7 @@ export async function renderRecorrentes() {
             <div class="mb-8">
               <div class="flex items-center gap-2 mb-4">
                 <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
-                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“‹ Lista de Recorrentes</h2>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📋 Lista de Recorrentes</h2>
               </div>
               <div id="rec-list" class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-4"></div>
             </div>
@@ -230,13 +230,13 @@ export async function renderRecorrentes() {
     } catch {}
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">â™»ï¸</div><div class="empty-text">Nenhuma recorrente cadastrada</div><div class="empty-description">Crie sua primeira recorrente para automatizar lançamentos</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()">âž• Nova Recorrente</button></div></div>';
+      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">♻️</div><div class="empty-text">Nenhuma recorrente cadastrada</div><div class="empty-description">Crie sua primeira recorrente para automatizar lançamentos</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()">âž• Nova Recorrente</button></div></div>';
     } else {
       const ano = selYear; const mes = selMonth;
       const parts = items.map(it => {
         const st = calcularStatusRecorrente(it, transacoes, ano, mes);
         // Fora da janela do mês selecionado:
-        // - JÃ¡ passou da última parcela
+        // - Já passou da última parcela
         // - Ainda não chegou na primeira parcela (início futuro)
         if (st?.aposUltimaParcela || st?.antesDaPrimeiraParcela) {
           return null;
@@ -259,19 +259,19 @@ export async function renderRecorrentes() {
                 title=\"Editar\"
                 onclick=\"window.editRecorrente && window.editRecorrente('${it.id}')\"
                 aria-label=\"Editar recorrente\"
-              >âœï¸</button>
+              >✏️</button>
               <button
                 class=\"p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 hover:text-red-700\"
                 title=\"Apagar\"
                 onclick=\"window.deleteRecorrente && window.deleteRecorrente('${it.id}')\"
                 aria-label=\"Apagar recorrente\"
-              >ðŸ—‘ï¸</button>
+              >🗑️</button>
             </div>
           </div>
         `;
       });
       const finalHtml = parts.filter(Boolean).join('');
-      listEl.innerHTML = finalHtml || '<div class="empty-state"><div class="empty-icon">ðŸ—“ï¸</div><div class="empty-text">Nenhuma recorrente neste período</div><div class="empty-description">Altere o período ou crie uma recorrente vÃ¡lida para este mês</div></div>';
+      listEl.innerHTML = finalHtml || '<div class="empty-state"><div class="empty-icon">🗓️</div><div class="empty-text">Nenhuma recorrente neste período</div><div class="empty-description">Altere o período ou crie uma recorrente válida para este mês</div></div>';
     }
   } catch (e) {
     console.error('Erro ao renderizar recorrentes:', e);
@@ -308,7 +308,7 @@ if (typeof window !== 'undefined') {
       const userId = window.appState?.currentUser?.uid;
       const budgetId = window.appState?.currentBudget?.id;
       if (!userId || !budgetId) {
-        window.Snackbar ? window.Snackbar({ message: 'UsuÃ¡rio ou orçamento não encontrado', type: 'error' }) : alert('UsuÃ¡rio ou orçamento não encontrado');
+        window.Snackbar ? window.Snackbar({ message: 'Usuário ou orçamento não encontrado', type: 'error' }) : alert('Usuário ou orçamento não encontrado');
         return;
       }
       const agora = new Date();
@@ -367,7 +367,7 @@ if (typeof window !== 'undefined') {
   window.deleteRecorrente = async function(id) {
     const userId = window.appState?.currentUser?.uid;
     if (!userId) {
-      window.Snackbar ? window.Snackbar({ message: 'UsuÃ¡rio não autenticado', type: 'error' }) : alert('UsuÃ¡rio não autenticado');
+      window.Snackbar ? window.Snackbar({ message: 'Usuário não autenticado', type: 'error' }) : alert('Usuário não autenticado');
       return;
     }
     const ok = typeof window.confirm === 'function' ? window.confirm('Excluir esta recorrente?') : true;

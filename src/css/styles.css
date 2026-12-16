@@ -1,12 +1,12 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* === SISTEMA DE PADRONIZAÃ‡ÃƒO COMPLETA === */
+/* === SISTEMA DE PADRONIZAÇÃO COMPLETA === */
 
 /* === Mobile UI Kit: tokens e componentes === */
 :root {
-  /* Alturas e medidas de navegaÃ§Ã£o/fab */
+  /* Alturas e medidas de navegação/fab */
   --bottom-nav-height: 72px;
   --bottom-nav-radius: 20px;
   --fab-size: 56px;
@@ -58,7 +58,7 @@ body.mobile-ui {
 /* Reduce tap highlight on mobile */
 * { -webkit-tap-highlight-color: rgba(0,0,0,0.05); }
 
-/* Base tipografia e fonte padrÃ£o */
+/* Base tipografia e fonte padrão */
 html, body {
   font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
   line-height: 1.5;
@@ -71,7 +71,7 @@ html, body {
 h1, h2, h3 { font-weight: 700; line-height: 1.2; color: var(--text-primary); }
 small, .text-muted { color: var(--text-secondary); }
 
-/* ContÃªiner principal responsivo */
+/* Contêiner principal responsivo */
 .app-container {
   width: 100%;
   max-width: var(--container-max-width);
@@ -79,7 +79,7 @@ small, .text-muted { color: var(--text-secondary); }
   padding: var(--spacing-md);
 }
 
-/* CabeÃ§alho fixo com blur e safe-area */
+/* Cabeçalho fixo com blur e safe-area */
 .app-header {
   position: sticky;
   top: 0;
@@ -91,7 +91,7 @@ small, .text-muted { color: var(--text-secondary); }
 }
 .dark .app-header { background: rgba(17, 24, 39, 0.7); border-color: var(--border-dark); }
 
-/* Ãrea de conteÃºdo com espaÃ§o para a bottom-nav */
+/* Área de conteúdo com espaço para a bottom-nav */
 .content-area {
   padding: var(--spacing-md);
   padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 24px);
@@ -99,7 +99,7 @@ small, .text-muted { color: var(--text-secondary); }
   overflow-y: auto;
 }
 
-/* === Edge-to-edge em mobile com respeito Ã s safe areas === */
+/* === Edge-to-edge em mobile com respeito às safe areas === */
 @media (max-width: 480px) {
   body.mobile-ui .app-container {
     max-width: 100%;
@@ -122,7 +122,7 @@ small, .text-muted { color: var(--text-secondary); }
   }
 }
 
-/* === Modos compactos existentes (micro/nano) com bordas ainda mais prÃ³ximas === */
+/* === Modos compactos existentes (micro/nano) com bordas ainda mais próximas === */
 body.micro-mode .app-container,
 body.micro-mode .content-area {
   padding-left: max(env(safe-area-inset-left), 6px);
@@ -134,14 +134,14 @@ body.nano-mode .content-area {
   padding-right: max(env(safe-area-inset-right), var(--spacing-xs));
 }
 
-/* Ajustes de densidade para cartÃµes no edge/compact */
+/* Ajustes de densidade para cartões no edge/compact */
 @media (max-width: 480px) {
   body.mobile-ui .card { padding: var(--spacing-md); border-radius: var(--border-radius-lg); }
 }
 body.micro-mode .card { padding: var(--spacing-md); border-radius: var(--border-radius-md); }
 body.nano-mode .card { padding: var(--spacing-sm); border-radius: var(--border-radius-sm); }
 
-/* CartÃµes padrÃ£o */
+/* Cartões padrão */
 .card {
   background: var(--bg-primary);
   border-radius: var(--border-radius-xl);
@@ -151,7 +151,7 @@ body.nano-mode .card { padding: var(--spacing-sm); border-radius: var(--border-r
 }
 .dark .card { border-color: rgba(255,255,255,0.06); box-shadow: none; }
 
-/* BotÃµes padrÃ£o */
+/* Botões padrão */
 .btn { 
   display: inline-flex; align-items: center; justify-content: center;
   gap: 8px; height: 44px; padding: 0 16px; border-radius: 12px;
@@ -162,7 +162,7 @@ body.nano-mode .card { padding: var(--spacing-sm); border-radius: var(--border-r
 .btn-primary:hover { filter: brightness(0.96); }
 .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-light); }
 
-/* Inputs padrÃ£o */
+/* Inputs padrão */
 .input,
 input, select, textarea {
   height: 44px; border-radius: 12px; border: 1px solid var(--border-light);
@@ -203,7 +203,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 }
 .bottom-nav .nav-btn.active .tab-indicator { transform: scaleX(1); }
 
-/* FAB container e botÃ£o */
+/* FAB container e botão */
 .fab-container { position: fixed; right: 16px; bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 16px); z-index: 60; }
 .fab {
   width: var(--fab-size); height: var(--fab-size); border-radius: var(--fab-radius);
@@ -218,7 +218,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .empty-state .empty-icon { font-size: 28px; margin-bottom: 8px; }
 .empty-state .empty-text { font-weight: 600; }
 
-/* Tipografia responsiva bÃ¡sica */
+/* Tipografia responsiva básica */
 h1 { font-size: 1.375rem; }
 h2 { font-size: 1.125rem; }
 h3 { font-size: 1rem; }
@@ -238,10 +238,10 @@ h3 { font-size: 1rem; }
 /* Prefer reported color schemes for the UA (improves rendering in high contrast) */
 :root { color-scheme: light dark; }
 
-/* === VariÃ¡veis CSS para temas de cores === */
+/* === Variáveis CSS para temas de cores === */
 :root {
-  --primary-color: #3B82F6;    /* Azul padrÃ£o */
-  --primary-color-rgb: 59, 130, 246;  /* Azul padrÃ£o em RGB */
+  --primary-color: #3B82F6;    /* Azul padrão */
+  --primary-color-rgb: 59, 130, 246;  /* Azul padrão em RGB */
   --secondary-color: #1E40AF;  /* Azul escuro */
   --accent-color: #DBEAFE;     /* Azul claro */
   
@@ -253,7 +253,7 @@ h3 { font-size: 1rem; }
   
   /* === Cores de Texto === */
   --text-primary: #1F2937;     /* Cinza escuro */
-  --text-secondary: #6B7280;   /* Cinza mÃ©dio */
+  --text-secondary: #6B7280;   /* Cinza médio */
   --text-light: #9CA3AF;       /* Cinza claro */
   --text-white: #FFFFFF;       /* Branco */
   
@@ -317,13 +317,13 @@ h3 { font-size: 1rem; }
   --border-medium: #d1d5db;
   --border-dark: #9ca3af;
   
-  /* === SISTEMA DE COMPACTAÃ‡ÃƒO GLOBAL === */
+  /* === SISTEMA DE COMPACTAÇÃO GLOBAL === */
   
-  /* UtilitÃ¡rios semÃ¢nticos (opt-in) */
+  /* Utilitários semânticos (opt-in) */
 }
 
 /* === Ajustes de contraste no tema escuro (acessibilidade) === */
-/* Escopo: conteÃºdo das pÃ¡ginas (especialmente ConfiguraÃ§Ãµes) e rodapÃ© de abas */
+/* Escopo: conteúdo das páginas (especialmente Configurações) e rodapé de abas */
 .dark .bottom-nav-container {
   background: #111827 !important;
   border-top-color: #374151 !important;
@@ -361,7 +361,7 @@ h3 { font-size: 1rem; }
 .dark .tab-container textarea::placeholder,
 .dark .tab-container select::placeholder { color: #cbd5e1 !important; opacity: 0.8; }
 
-/* === UTILITÃRIOS SEMÃ‚NTICOS LIGADOS AOS TOKENS === */
+/* === UTILITÁRIOS SEMÂNTICOS LIGADOS AOS TOKENS === */
 .u-text-primary { color: var(--text-primary) !important; }
 .u-text-secondary { color: var(--text-secondary) !important; }
 .u-text-light { color: var(--text-light) !important; }
@@ -381,7 +381,7 @@ h3 { font-size: 1rem; }
 .u-ring-focus { box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), .2) !important; }
 *:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), .35); border-radius: 6px; }
 
-/* BotÃµes base padronizados (opt-in) */
+/* Botões base padronizados (opt-in) */
 .u-btn { 
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 10px 14px; border-radius: var(--border-radius-md);
@@ -408,7 +408,7 @@ h3 { font-size: 1rem; }
 .u-card__body { padding: 12px 16px; }
 .u-card__footer { padding: 12px 16px; border-top: 1px solid var(--border-light); }
 
-  /* CompactaÃ§Ã£o especÃ­fica para a aba de AnÃ¡lises em telas pequenas */
+  /* Compactação específica para a aba de Análises em telas pequenas */
   .analytics-compact .content-spacing {
     padding: var(--spacing-sm) !important;
   }
@@ -427,7 +427,7 @@ h3 { font-size: 1rem; }
     padding: 1rem !important;
   }
 
-  /* CompactaÃ§Ã£o especÃ­fica para a aba de Recorrentes em telas pequenas */
+  /* Compactação específica para a aba de Recorrentes em telas pequenas */
   .recorrentes-compact .content-spacing {
     padding: var(--spacing-sm) !important;
   }
@@ -439,7 +439,7 @@ h3 { font-size: 1rem; }
 
   /* Ajustes de densidade no modo compacto de Recorrentes */
   .recorrentes-compact .content-spacing .mb-8 {
-    margin-bottom: 1rem !important; /* reduzir espaÃ§amento vertical entre seÃ§Ãµes */
+    margin-bottom: 1rem !important; /* reduzir espaçamento vertical entre seções */
   }
   .recorrentes-compact #rec-list {
     padding: var(--spacing-sm) !important;
@@ -456,7 +456,7 @@ h3 { font-size: 1rem; }
   .recorrentes-compact .summary-card p { font-size: 0.75rem !important; }
   .recorrentes-compact .summary-value { font-size: 1.25rem !important; }
 
-/* Modo Compacto - ReduÃ§Ã£o geral de espaÃ§amentos */
+/* Modo Compacto - Redução geral de espaçamentos */
 .compact-mode {
   --spacing-xs: 2px;
   --spacing-sm: 4px;
@@ -707,7 +707,7 @@ h3 { font-size: 1rem; }
   border-radius: 3px;
 }
 
-/* Modo Micro-Compacto - CompactaÃ§Ã£o extrema */
+/* Modo Micro-Compacto - Compactação extrema */
 .micro-mode {
   --spacing-xs: 1px;
   --spacing-sm: 2px;
@@ -958,7 +958,7 @@ h3 { font-size: 1rem; }
   border-radius: 2px;
 }
 
-/* Modo Nano-Compacto - CompactaÃ§Ã£o mÃ¡xima */
+/* Modo Nano-Compacto - Compactação máxima */
 .nano-mode {
   --spacing-xs: 0px;
   --spacing-sm: 0px;
@@ -1366,7 +1366,7 @@ h3 { font-size: 1rem; }
   padding-right: 0.0625rem !important;
 }
 
-/* Estilos especÃ­ficos para elementos Tailwind */
+/* Estilos específicos para elementos Tailwind */
 .compact-mode .text-lg {
   font-size: 0.875rem !important;
 }
@@ -1427,7 +1427,7 @@ h3 { font-size: 1rem; }
   font-size: 1.125rem !important;
 }
 
-/* EspaÃ§amentos especÃ­ficos */
+/* Espaçamentos específicos */
 .compact-mode .space-y-2 > * + * {
   margin-top: 0.125rem !important;
 }
@@ -1476,7 +1476,7 @@ h3 { font-size: 1rem; }
   margin-top: 0.125rem !important;
 }
 
-/* Gaps especÃ­ficos */
+/* Gaps específicos */
 .compact-mode .gap-2 {
   gap: 0.125rem !important;
 }
@@ -1525,7 +1525,7 @@ h3 { font-size: 1rem; }
   gap: 0.125rem !important;
 }
 
-/* Padding especÃ­fico */
+/* Padding específico */
 .compact-mode .p-2 {
   padding: 0.125rem !important;
 }
@@ -1574,7 +1574,7 @@ h3 { font-size: 1rem; }
   padding: 0.125rem !important;
 }
 
-/* Margin especÃ­fico */
+/* Margin específico */
 .compact-mode .m-2 {
   margin: 0.125rem !important;
 }
@@ -1624,7 +1624,7 @@ h3 { font-size: 1rem; }
 }
 
 /* === FAB (Floating Action Button) - COMPLETAMENTE REFATORADO === */
-/* Estilos mÃ­nimos para evitar conflitos - FAB usa estilos inline */
+/* Estilos mínimos para evitar conflitos - FAB usa estilos inline */
 .fab-container {
   position: fixed !important;
   bottom: 120px !important;
@@ -1679,7 +1679,7 @@ h3 { font-size: 1rem; }
     line-height: 1 !important;
   }
 
-  /* === NavegaÃ§Ã£o por Swipe === */
+  /* === Navegação por Swipe === */
   .app-container {
     overflow-x: hidden;
     touch-action: pan-y;
@@ -1706,13 +1706,13 @@ h3 { font-size: 1rem; }
     opacity: 1;
   }
 
-  /* Melhorar navegaÃ§Ã£o por teclado */
+  /* Melhorar navegação por teclado */
   .nav-btn:focus {
     outline: 2px solid #4F46E5;
     outline-offset: 2px;
   }
 
-  /* AnimaÃ§Ãµes de transiÃ§Ã£o entre abas */
+  /* Animações de transição entre abas */
   .tab-container {
     transition: opacity 0.3s ease;
   }
@@ -1747,7 +1747,7 @@ h3 { font-size: 1rem; }
   --accent-color: #FEF3C7;
 }
 
-/* === PADRÃƒO DE TÃTULOS === */
+/* === PADRÃO DE TÍTULOS === */
 .tab-title-highlight {
   background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
   color: var(--text-white);
@@ -1778,7 +1778,7 @@ h3 { font-size: 1rem; }
   box-shadow: var(--shadow-md);
 }
 
-/* === PADRÃƒO DE ABAS === */
+/* === PADRÃO DE ABAS === */
 .tab-container {
   background: var(--bg-primary);
   border-radius: var(--border-radius-xl);
@@ -1865,7 +1865,7 @@ h3 { font-size: 1rem; }
   box-shadow: var(--shadow-lg);
 }
 
-/* Dark mode para as pÃ¡ginas */
+/* Dark mode para as páginas */
 .dark .dashboard-page,
 .dark .transactions-page,
 .dark .categories-page {
@@ -1921,7 +1921,7 @@ h3 { font-size: 1rem; }
   padding-right: var(--spacing-lg);
 }
 
-/* === PADRÃƒO DE BOTÃ•ES === */
+/* === PADRÃO DE BOTÕES === */
 .btn-primary {
   background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
   color: var(--text-white);
@@ -1983,7 +1983,7 @@ h3 { font-size: 1rem; }
   box-shadow: var(--shadow-sm);
 }
 
-/* Estados de foco visÃ­vel e desabilitado (acessibilidade) */
+/* Estados de foco visível e desabilitado (acessibilidade) */
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
 .btn-danger:focus-visible {
@@ -2002,7 +2002,7 @@ h3 { font-size: 1rem; }
   box-shadow: none !important;
 }
 
-/* UtilitÃ¡rios de tamanho/forma */
+/* Utilitários de tamanho/forma */
 .btn-block { width: 100%; }
 
 .btn-sm {
@@ -2024,8 +2024,8 @@ h3 { font-size: 1rem; }
   justify-content: center;
 }
 
-/* Tamanhos aplicados Ã s variantes */
-/* Variantes combinadas herdam de utilitÃ¡rios acima */
+/* Tamanhos aplicados às variantes */
+/* Variantes combinadas herdam de utilitários acima */
 
 /* Estado de loading simples */
 .btn-loading {
@@ -2051,7 +2051,7 @@ h3 { font-size: 1rem; }
   .btn-primary, .btn-secondary, .btn-danger, .mobile-btn { transition: none !important; }
 }
 
-/* === PADRÃƒO DE BOTÃ•ES DE PERIGO === */
+/* === PADRÃO DE BOTÕES DE PERIGO === */
 .btn-danger {
   background: linear-gradient(135deg, var(--danger-color) 0%, #B91C1C 100%);
   color: var(--text-white);
@@ -2072,7 +2072,7 @@ h3 { font-size: 1rem; }
   text-transform: uppercase;
 }
 
-/* === BOTÃ•ES OTIMIZADOS PARA MOBILE === */
+/* === BOTÕES OTIMIZADOS PARA MOBILE === */
 .mobile-btn {
   touch-action: manipulation !important;
   -webkit-tap-highlight-color: transparent !important;
@@ -2120,7 +2120,7 @@ h3 { font-size: 1rem; }
   box-shadow: var(--shadow-md);
 }
 
-/* === PADRÃƒO DE CARDS === */
+/* === PADRÃO DE CARDS === */
 .card-standard {
   background: var(--bg-card);
   border-radius: var(--border-radius-xl);
@@ -2141,7 +2141,7 @@ h3 { font-size: 1rem; }
   box-shadow: var(--shadow-md);
 }
 
-/* === PADRÃƒO DE FORMULÃRIOS === */
+/* === PADRÃO DE FORMULÁRIOS === */
 .form-group {
   margin-bottom: var(--spacing-lg);
 }
@@ -2176,7 +2176,7 @@ h3 { font-size: 1rem; }
   transform: translateY(-1px);
 }
 
-/* === PADRÃƒO DE NAVEGAÃ‡ÃƒO === */
+/* === PADRÃO DE NAVEGAÇÃO === */
 .nav-btn {
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
@@ -2202,7 +2202,7 @@ h3 { font-size: 1rem; }
   transform: scale(1.05);
 }
 
-/* === PADRÃƒO DE MODAIS === */
+/* === PADRÃO DE MODAIS === */
 .modal-content {
   background: var(--bg-primary);
   border-radius: var(--border-radius-xl);
@@ -2225,7 +2225,7 @@ h3 { font-size: 1rem; }
   letter-spacing: 0.05em;
 }
 
-/* === PADRÃƒO DE LISTAS === */
+/* === PADRÃO DE LISTAS === */
 .list-item {
   display: flex;
   justify-content: space-between;
@@ -2258,7 +2258,7 @@ h3 { font-size: 1rem; }
   margin-top: var(--spacing-xs);
 }
 
-/* === PADRÃƒO DE PROGRESS BARS === */
+/* === PADRÃO DE PROGRESS BARS === */
 .progress-bar {
   width: 100%;
   height: 12px;
@@ -2286,7 +2286,7 @@ h3 { font-size: 1rem; }
   background: linear-gradient(90deg, var(--danger-color) 0%, #B91C1C 100%);
 }
 
-/* === PADRÃƒO DE ÃCONES === */
+/* === PADRÃO DE ÍCONES === */
 .icon-standard {
   font-size: var(--font-size-lg);
   display: inline-flex;
@@ -2305,7 +2305,7 @@ h3 { font-size: 1rem; }
   height: 32px;
 }
 
-/* === PADRÃƒO DE ESPAÃ‡AMENTOS === */
+/* === PADRÃO DE ESPAÇAMENTOS === */
 .section-spacing {
   margin-bottom: var(--spacing-xl);
 }
@@ -2314,7 +2314,7 @@ h3 { font-size: 1rem; }
   padding: var(--spacing-lg);
 }
 
-/* === PADRÃƒO DE RESPONSIVIDADE === */
+/* === PADRÃO DE RESPONSIVIDADE === */
 @media (max-width: 768px) {
   .tab-title-highlight {
     font-size: var(--font-size-base);
@@ -2432,7 +2432,7 @@ h3 { font-size: 1rem; }
   }
 }
 
-/* === OTIMIZAÃ‡Ã•ES ESPECÃFICAS PARA MOBILE === */
+/* === OTIMIZAÇÕES ESPECÍFICAS PARA MOBILE === */
 @media (max-width: 480px) {
   /* Touch targets maiores para telas pequenas */
   button,
@@ -2458,7 +2458,7 @@ h3 { font-size: 1rem; }
     border-radius: 12px !important;
   }
 
-  /* Melhorar espaÃ§amento em cards */
+  /* Melhorar espaçamento em cards */
   .card-resumo {
     padding: 1rem !important;
     min-height: 140px !important;
@@ -2471,7 +2471,7 @@ h3 { font-size: 1rem; }
     gap: 0.75rem !important;
   }
 
-  /* Melhorar botÃµes de aÃ§Ã£o */
+  /* Melhorar botões de ação */
   .list-item button {
     min-width: 44px !important;
     min-height: 44px !important;
@@ -2486,7 +2486,7 @@ h3 { font-size: 1rem; }
     border-radius: 16px !important;
   }
 
-  /* Melhorar navegaÃ§Ã£o inferior */
+  /* Melhorar navegação inferior */
   .bottom-nav {
     padding: 0.25rem 0.125rem !important;
     gap: 0.125rem !important;
@@ -2523,14 +2523,14 @@ h3 { font-size: 1rem; }
     font-size: 24px !important;
   }
 
-  /* Melhorar tÃ­tulos */
+  /* Melhorar títulos */
   .tab-title-highlight {
     font-size: 0.875rem !important;
     padding: 0.5rem 1rem !important;
     min-height: 44px !important;
   }
 
-  /* Ajustar espaÃ§amentos gerais */
+  /* Ajustar espaçamentos gerais */
   .tab-container {
     padding: 1rem !important;
     margin-bottom: 1rem !important;
@@ -2547,7 +2547,7 @@ h3 { font-size: 1rem; }
     min-height: 80px !important;
   }
 
-  /* Ajustar botÃµes de aÃ§Ã£o */
+  /* Ajustar botões de ação */
   .btn-primary,
   .btn-secondary,
   .btn-danger {
@@ -2579,7 +2579,7 @@ h3 { font-size: 1rem; }
   }
 }
 
-/* === MELHORIAS PARA ORIENTAÃ‡ÃƒO LANDSCAPE NO MOBILE === */
+/* === MELHORIAS PARA ORIENTAÇÃO LANDSCAPE NO MOBILE === */
 @media (max-width: 768px) and (orientation: landscape) {
   .app-container {
     height: 100vh !important;
@@ -2587,7 +2587,7 @@ h3 { font-size: 1rem; }
 
   #app-content {
     height: calc(100vh - 120px) !important;
-    padding-bottom: 80px !important; /* Reduzido para dar espaÃ§o Ã  bottom nav fixa */
+    padding-bottom: 80px !important; /* Reduzido para dar espaço à bottom nav fixa */
   }
 
   .bottom-nav {
@@ -2655,13 +2655,13 @@ h3 { font-size: 1rem; }
     outline-offset: 2px !important;
   }
 
-  /* Melhorar seleÃ§Ã£o */
+  /* Melhorar seleção */
   ::selection {
     background: var(--primary-color) !important;
     color: white !important;
   }
 
-  /* Prevenir seleÃ§Ã£o indesejada */
+  /* Prevenir seleção indesejada */
   button,
   .btn,
   .nav-btn,
@@ -2673,9 +2673,9 @@ h3 { font-size: 1rem; }
   }
 
   /* Melhorar scroll: evitar smooth global que pode conflitar com rolagem natural */
-  /* Removido smooth global para permitir comportamento nativo por pÃ¡gina */
+  /* Removido smooth global para permitir comportamento nativo por página */
 
-  /* Melhorar animaÃ§Ãµes */
+  /* Melhorar animações */
   .transition-all {
     transition: all 0.2s ease !important;
   }
@@ -2698,12 +2698,12 @@ h3 { font-size: 1rem; }
 
 /* === MELHORIAS PARA PERFORMANCE NO MOBILE === */
 @media (max-width: 768px) {
-  /* Otimizar animaÃ§Ãµes */
+  /* Otimizar animações */
   .transform {
     will-change: transform !important;
   }
 
-  /* Melhorar renderizaÃ§Ã£o */
+  /* Melhorar renderização */
   .card-resumo,
   .card-standard,
   .list-item {
@@ -2736,7 +2736,7 @@ h3 { font-size: 1rem; }
   touch-action: manipulation;
 }
 
-/* === Ãrea de toque mÃ­nima para botÃµes === */
+/* === Área de toque mínima para botões === */
 button,
 .btn,
 .nav-btn,
@@ -2773,7 +2773,7 @@ textarea {
   appearance: none;
 }
 
-/* === BotÃµes de modal com melhor visibilidade === */
+/* === Botões de modal com melhor visibilidade === */
 .modal button {
   font-weight: 600 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
@@ -2792,7 +2792,7 @@ textarea {
   border: 2px solid #D1D5DB !important;
 }
 
-/* === Estilos especÃ­ficos para checkboxes e radio buttons === */
+/* === Estilos específicos para checkboxes e radio buttons === */
 input[type="checkbox"],
 input[type="radio"] {
   padding: 0;
@@ -2817,7 +2817,7 @@ input[type="radio"]:checked {
 }
 
 input[type="checkbox"]:checked::after {
-  content: "âœ“";
+  content: "✓";
   position: absolute;
   top: -2px;
   left: 1px;
@@ -2858,7 +2858,7 @@ textarea:focus {
   transform: translateY(-1px);
 }
 
-/* === Melhorias para formulÃ¡rios mobile === */
+/* === Melhorias para formulários mobile === */
 .form-group {
   margin-bottom: 1rem;
 }
@@ -2889,7 +2889,7 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-/* === Melhorias para botÃµes === */
+/* === Melhorias para botões === */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -2970,7 +2970,7 @@ textarea:focus {
   border-color: #f59e42;
 }
 
-/* === Melhorias para navegaÃ§Ã£o === */
+/* === Melhorias para navegação === */
 .bottom-nav-container {
   position: fixed !important;
   bottom: 0 !important;
@@ -3029,12 +3029,12 @@ textarea:focus {
 
 /* === Melhorias para app-content com bottom nav fixa === */
 #app-content {
-  padding-bottom: 100px; /* EspaÃ§o para bottom navigation fixa */
+  padding-bottom: 100px; /* Espaço para bottom navigation fixa */
   -ms-touch-action: pan-y; /* IE/Edge legacy */
   touch-action: pan-y; /* Permitir scroll vertical mas capturar swipe horizontal */
   -webkit-user-select: none; /* iOS Safari */
   -webkit-user-select: none; /* iOS Safari */
-  user-select: none; /* Prevenir seleÃ§Ã£o de texto durante swipe */
+  user-select: none; /* Prevenir seleção de texto durante swipe */
 }
 
 /* === Sistema de Swipe Navigation === */
@@ -3234,7 +3234,7 @@ textarea:focus {
   --option-selected-text: #ffffff;
 }
 
-/* Fundo da pÃ¡gina no tema escuro */
+/* Fundo da página no tema escuro */
 .dark body,
 .dark html {
   background-color: #111827 !important;
@@ -3315,7 +3315,7 @@ textarea:focus {
   outline-offset: 2px;
 }
 
-/* === Melhorias para seleÃ§Ã£o === */
+/* === Melhorias para seleção === */
 ::selection {
   background: var(--primary-color);
   color: white;
@@ -3354,7 +3354,7 @@ textarea:focus {
   100% { transform: rotate(360deg); }
 }
 
-/* === Melhorias para animaÃ§Ãµes === */
+/* === Melhorias para animações === */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
@@ -3389,13 +3389,13 @@ textarea:focus {
 .z-fab { z-index: 999; }
 .z-snackbar { z-index: 3000; }
 
-/* === Esconder FAB quando modal estÃ¡ ativo === */
+/* === Esconder FAB quando modal está ativo === */
 body:has(#app-modal) .fab,
 body:has(.modal) .fab {
   display: none !important;
 }
 
-/* === FAB FORÃ‡ADO A APARECER === */
+/* === FAB FORÇADO A APARECER === */
 .fab {
   position: fixed !important;
   bottom: 120px !important;
@@ -3452,7 +3452,7 @@ body:has(.modal) .fab {
   max-height: none !important;
 }
 
-/* === MODAL FORÃ‡ADO A APARECER === */
+/* === MODAL FORÇADO A APARECER === */
 .modal {
   position: fixed !important;
   top: 0 !important;
@@ -3486,7 +3486,7 @@ body:has(.modal) .fab {
   color: white !important;
 }
 
-/* === Melhorias para botÃµes de modal === */
+/* === Melhorias para botões de modal === */
 .modal-content button {
   font-weight: 600 !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
@@ -3507,7 +3507,7 @@ body:has(.modal) .fab {
 
 
 
-/* === Melhorias para formulÃ¡rios de modais === */
+/* === Melhorias para formulários de modais === */
 .modal-content input,
 .modal-content select,
 .modal-content textarea {
@@ -3550,7 +3550,7 @@ body:has(.modal) .fab {
   display: block !important;
 }
 
-/* Tema escuro para formulÃ¡rios de modais */
+/* Tema escuro para formulários de modais */
 .dark .modal-content input,
 .dark .modal-content select,
 .dark .modal-content textarea {
@@ -3603,7 +3603,7 @@ body:has(.modal) .fab {
   opacity: 1 !important;
 }
 
-/* Melhorar visibilidade dos botÃµes de rÃ¡dio e checkbox */
+/* Melhorar visibilidade dos botões de rádio e checkbox */
 .modal-content input[type="radio"],
 .modal-content input[type="checkbox"] {
   width: 18px !important;
@@ -3617,7 +3617,7 @@ body:has(.modal) .fab {
   accent-color: #60a5fa !important;
 }
 
-/* Melhorar visibilidade das opÃ§Ãµes do select */
+/* Melhorar visibilidade das opções do select */
 .modal-content select option {
   background-color: #ffffff !important;
   color: #1f2937 !important;
@@ -3641,7 +3641,7 @@ body:has(.modal) .fab {
   line-height: 1.5 !important;
 }
 
-/* Melhorar espaÃ§amento dos elementos do formulÃ¡rio */
+/* Melhorar espaçamento dos elementos do formulário */
 .modal-content .space-y-4 > * + * {
   margin-top: 16px !important;
 }
@@ -3654,7 +3654,7 @@ body:has(.modal) .fab {
   gap: 8px !important;
 }
 
-/* Melhorar visibilidade dos botÃµes do formulÃ¡rio */
+/* Melhorar visibilidade dos botões do formulário */
 .modal-content button[type="submit"] {
   background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
   color: #ffffff !important;
@@ -3698,7 +3698,7 @@ body:has(.modal) .fab {
   color: #f9fafb !important;
 }
 
-/* Melhorar visibilidade das informaÃ§Ãµes de valores */
+/* Melhorar visibilidade das informações de valores */
 #recorrente-valores-info {
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
@@ -3714,7 +3714,7 @@ body:has(.modal) .fab {
   color: #e5e7eb !important;
 }
 
-/* Melhorar visibilidade dos textos de opÃ§Ãµes */
+/* Melhorar visibilidade dos textos de opções */
 .modal-content span {
   font-weight: 500 !important;
   color: inherit !important;
@@ -3741,7 +3741,7 @@ body:has(.modal) .fab {
   color: #9ca3af !important;
 }
 
-/* === Melhorias especÃ­ficas para modal de recorrentes no tema escuro === */
+/* === Melhorias específicas para modal de recorrentes no tema escuro === */
 .dark .modal-content {
   background: #1f2937 !important;
   color: #f9fafb !important;
@@ -3755,7 +3755,7 @@ body:has(.modal) .fab {
   text-transform: none !important;
 }
 
-/* Melhorar visibilidade dos labels especÃ­ficos do modal de recorrentes - MAIS BRANCOS */
+/* Melhorar visibilidade dos labels específicos do modal de recorrentes - MAIS BRANCOS */
 .dark .modal-content .block.text-sm.font-medium {
   color: #ffffff !important;
   font-weight: 600 !important;
@@ -3774,7 +3774,7 @@ body:has(.modal) .fab {
   letter-spacing: 0.025em !important;
 }
 
-/* ForÃ§ar estilos para todos os labels - MAIS BRANCOS */
+/* Forçar estilos para todos os labels - MAIS BRANCOS */
 .dark .modal-content label {
   color: #ffffff !important;
   font-weight: 600 !important;
@@ -3784,7 +3784,7 @@ body:has(.modal) .fab {
   letter-spacing: 0.025em !important;
 }
 
-/* Melhorar visibilidade dos textos de opÃ§Ãµes de rÃ¡dio */
+/* Melhorar visibilidade dos textos de opções de rádio */
 .dark .modal-content .flex.items-center.gap-2 span {
   color: #f9fafb !important;
   font-weight: 500 !important;
@@ -3810,7 +3810,7 @@ body:has(.modal) .fab {
   font-size: 14px !important;
 }
 
-/* Melhorar visibilidade das informaÃ§Ãµes de valores */
+/* Melhorar visibilidade das informações de valores */
 .dark #recorrente-valores-info {
   background: #374151 !important;
   border: 2px solid #4b5563 !important;
@@ -3827,7 +3827,7 @@ body:has(.modal) .fab {
   text-transform: none !important;
 }
 
-/* ForÃ§ar visibilidade das opÃ§Ãµes do select no tema escuro - ULTRA REFORÃ‡ADO */
+/* Forçar visibilidade das opções do select no tema escuro - ULTRA REFORÇADO */
 .dark .modal-content select option {
   background-color: #374151 !important;
   color: #f9fafb !important;
@@ -3841,7 +3841,7 @@ body:has(.modal) .fab {
   text-transform: none !important;
 }
 
-/* OpÃ§Ãµes do select quando hover - ULTRA REFORÃ‡ADO */
+/* Opções do select quando hover - ULTRA REFORÇADO */
 .dark .modal-content select option:hover,
 .dark .modal-content select option:focus,
 .dark .modal-content select option:active {
@@ -3851,7 +3851,7 @@ body:has(.modal) .fab {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* OpÃ§Ã£o selecionada - ULTRA REFORÃ‡ADO */
+/* Opção selecionada - ULTRA REFORÇADO */
 .dark .modal-content select option:checked,
 .dark .modal-content select option:selected {
   background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
@@ -3860,7 +3860,7 @@ body:has(.modal) .fab {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Estilo especÃ­fico para o select de categoria - ULTRA REFORÃ‡ADO */
+/* Estilo específico para o select de categoria - ULTRA REFORÇADO */
 .dark .modal-content #rec-categoria {
   background-color: #374151 !important;
   border: 2px solid #4b5563 !important;
@@ -3898,7 +3898,7 @@ body:has(.modal) .fab {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* ForÃ§ar estilos para todos os selects no modal - ULTRA REFORÃ‡ADO */
+/* Forçar estilos para todos os selects no modal - ULTRA REFORÇADO */
 .dark .modal-content select,
 .dark .modal-content select option,
 .dark .modal-content select:focus,
@@ -3937,7 +3937,7 @@ body:has(.modal) .fab {
   text-transform: none !important;
 }
 
-/* Garantir que nenhum texto fique em maiÃºsculas */
+/* Garantir que nenhum texto fique em maiúsculas */
 .dark .modal-content * {
   text-transform: none !important;
 }
@@ -3965,7 +3965,7 @@ body:has(.modal) .fab {
   opacity: 1 !important;
 }
 
-/* Melhorar visibilidade dos placeholders especÃ­ficos */
+/* Melhorar visibilidade dos placeholders específicos */
 .dark .modal-content input[type="date"]::placeholder,
 .dark .modal-content input[type="number"]::placeholder {
   color: #d1d5db !important;
@@ -3973,7 +3973,7 @@ body:has(.modal) .fab {
   opacity: 1 !important;
 }
 
-/* Estilos especÃ­ficos para os campos de data e parcelas */
+/* Estilos específicos para os campos de data e parcelas */
 .dark .modal-content #rec-data {
   background-color: #374151 !important;
   border: 2px solid #4b5563 !important;
@@ -3988,7 +3988,7 @@ body:has(.modal) .fab {
   font-weight: 500 !important;
 }
 
-/* Melhorar visibilidade do Ã­cone de calendÃ¡rio no campo de data */
+/* Melhorar visibilidade do ícone de calendário no campo de data */
 .dark .modal-content input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(1) brightness(0.8);
   cursor: pointer;
@@ -3999,7 +3999,7 @@ body:has(.modal) .fab {
   filter: invert(1) brightness(0.8);
 }
 
-/* Melhorar visibilidade dos botÃµes de incremento/decremento no campo de nÃºmero */
+/* Melhorar visibilidade dos botões de incremento/decremento no campo de número */
 .dark .modal-content input[type="number"]::-webkit-inner-spin-button,
 .dark .modal-content input[type="number"]::-webkit-outer-spin-button {
   filter: invert(1) brightness(0.8);
@@ -4041,7 +4041,7 @@ body:has(.modal) .fab {
   font-weight: 600 !important;
 }
 
-/* Melhorar visibilidade dos botÃµes de login */
+/* Melhorar visibilidade dos botões de login */
 #btn-entrar,
 #biometric-login-btn {
   position: relative !important;
@@ -4087,7 +4087,7 @@ body:has(.modal) .fab {
   letter-spacing: 0.8px !important;
 }
 
-/* Garantir que o botÃ£o seja sempre visÃ­vel */
+/* Garantir que o botão seja sempre visível */
 #btn-entrar {
   background: linear-gradient(135deg, #3b82f6, #e0e7ff) !important;
   color: #ffffff !important;
@@ -4112,7 +4112,7 @@ body:has(.modal) .fab {
     inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
 }
 
-/* === Estilos especÃ­ficos para o modal de recorrentes === */
+/* === Estilos específicos para o modal de recorrentes === */
 
 /* Labels principais do modal */
 .modal-label {
@@ -4125,7 +4125,7 @@ body:has(.modal) .fab {
   letter-spacing: 0.025em !important;
 }
 
-/* Labels de rÃ¡dio */
+/* Labels de rádio */
 .radio-label {
   display: flex !important;
   align-items: center !important;
@@ -4154,7 +4154,7 @@ body:has(.modal) .fab {
   text-transform: none !important;
 }
 
-/* InformaÃ§Ãµes do modal */
+/* Informações do modal */
 .modal-info {
   color: #6b7280 !important;
   font-weight: 500 !important;
@@ -4204,7 +4204,7 @@ body:has(.modal) .fab {
   font-size: 12px !important;
 }
 
-/* Garantir que todos os labels do modal sejam visÃ­veis no tema escuro */
+/* Garantir que todos os labels do modal sejam visíveis no tema escuro */
 .dark .modal-content .modal-label,
 .dark .modal-content .radio-label,
 .dark .modal-content .radio-text,
@@ -4217,15 +4217,15 @@ body:has(.modal) .fab {
 }
 
 /* === ESTILOS DO DRAWER REMOVIDOS === */
-/* Drawer removido - funcionalidades movidas para as abas do rodapÃ© */
+/* Drawer removido - funcionalidades movidas para as abas do rodapé */
 
-/* Estilos do drawer removidos - funcionalidades movidas para as abas do rodapÃ© */
+/* Estilos do drawer removidos - funcionalidades movidas para as abas do rodapé */
 
 /* === MELHORAR MODAL DE VOZ === */
 
-/* Esconder botÃ£o de voz quando modal estiver aberto (removido - botÃ£o movido para FAB) */
+/* Esconder botão de voz quando modal estiver aberto (removido - botão movido para FAB) */
 
-/* === MELHORAR MODAL DE VOZ - VERSÃƒO SEGURA === */
+/* === MELHORAR MODAL DE VOZ - VERSÃO SEGURA === */
 
 /* Garantir que o modal de voz tenha fundo adequado quando aberto */
 #voice-modal[style*="pointer-events: auto"] {
@@ -4234,7 +4234,7 @@ body:has(.modal) .fab {
   backdrop-filter: blur(30px) !important;
 }
 
-/* Melhorar o conteÃºdo do modal de voz */
+/* Melhorar o conteúdo do modal de voz */
 #voice-modal .voice-content {
   background: rgba(255, 255, 255, 0.98) !important;
 }
@@ -4243,8 +4243,8 @@ body:has(.modal) .fab {
   background: rgba(31, 41, 55, 0.98) !important;
 }
 
-/* === CORREÃ‡ÃƒO DE OVERLAY - GARANTIR QUE ELEMENTOS FECHADOS NÃƒO INTERFIAM === */
-/* Garantir que modal fechado nÃ£o interfira com a tela principal */
+/* === CORREÇÃO DE OVERLAY - GARANTIR QUE ELEMENTOS FECHADOS NÃO INTERFIAM === */
+/* Garantir que modal fechado não interfira com a tela principal */
 #voice-modal[style*="display: none"] {
   pointer-events: none !important;
   z-index: -1 !important;
@@ -4255,18 +4255,18 @@ body:has(.modal) .fab {
   z-index: -1 !important;
 }
 
-/* Login e loading overlays nÃ£o devem capturar cliques quando ocultos */
+/* Login e loading overlays não devem capturar cliques quando ocultos */
 #loading-page[style*="display: none"],
 #login-page[style*="display: none"] {
   pointer-events: none !important;
 }
 
-/* Garantir que elementos com pointer-events: none nÃ£o interfiram */
+/* Garantir que elementos com pointer-events: none não interfiram */
 #voice-modal[style*="pointer-events: none"] {
   z-index: -1 !important;
 }
 
-/* === ANIMAÃ‡Ã•ES DO SNACKBAR === */
+/* === ANIMAÇÕES DO SNACKBAR === */
 .snackbar-show {
   opacity: 1 !important;
   transform: translateX(-50%) translateY(0) !important;
@@ -4277,8 +4277,8 @@ body:has(.modal) .fab {
   transform: translateX(-50%) translateY(1rem) !important;
 }
 
-/* === CORREÃ‡ÃƒO Z-INDEX SNACKBAR === */
-/* Garantir que o Snackbar sempre apareÃ§a acima de todos os elementos */
+/* === CORREÇÃO Z-INDEX SNACKBAR === */
+/* Garantir que o Snackbar sempre apareça acima de todos os elementos */
 [class*="snackbar"], 
 .snackbar-show, 
 .snackbar-hide {
@@ -4287,10 +4287,10 @@ body:has(.modal) .fab {
   bottom: 80px !important;
 }
 
-/* === SUPORTE A TEMAS PARA NOTIFICAÃ‡Ã•ES === */
-/* Estilos removidos - cores aplicadas via JavaScript inline para seguir tema dinÃ¢mico */
+/* === SUPORTE A TEMAS PARA NOTIFICAÇÕES === */
+/* Estilos removidos - cores aplicadas via JavaScript inline para seguir tema dinâmico */
 
-/* BotÃ£o de fechar nas notificaÃ§Ãµes */
+/* Botão de fechar nas notificações */
 .snackbar-close {
   opacity: 0.8 !important;
   transition: opacity 0.2s ease !important;
@@ -4300,13 +4300,13 @@ body:has(.modal) .fab {
   opacity: 1 !important;
 }
 
-/* Garantir que o footer nÃ£o interfira com notificaÃ§Ãµes */
+/* Garantir que o footer não interfira com notificações */
 footer {
   z-index: 1 !important;
   position: relative !important;
 }
 
-/* CorreÃ§Ã£o especÃ­fica para tela de login */
+/* Correção específica para tela de login */
 .login-container footer {
   z-index: 1 !important;
 }
@@ -4550,7 +4550,7 @@ footer {
 
 /* ===== BORDAS COLORIDAS - SETTINGS PAGE ===== */
 
-/* Bordas coloridas para seÃ§Ãµes seguindo as cores do sistema */
+/* Bordas coloridas para seções seguindo as cores do sistema */
 .section-title {
   font-size: 1.25rem;
   font-weight: 600;
@@ -4561,7 +4561,7 @@ footer {
   position: relative;
 }
 
-/* Bordas com cores do sistema - DiferenciaÃ§Ã£o de tÃ­tulos */
+/* Bordas com cores do sistema - Diferenciação de títulos */
 .green-border {
   border-left-color: #10B981;
   background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, transparent 100%);
@@ -4660,7 +4660,7 @@ footer {
   border-left-color: #8B5CF6;
 }
 
-/* ===== TEMA ESCURO - DIFERENCIAÃ‡ÃƒO DE TÃTULOS E ITENS ===== */
+/* ===== TEMA ESCURO - DIFERENCIAÇÃO DE TÍTULOS E ITENS ===== */
 /* Bordas coloridas no tema escuro - cores mais vibrantes */
 .dark .green-border {
   background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, transparent 100%);
@@ -4680,7 +4680,7 @@ footer {
   border-left-color: #F59E0B;
 }
 
-/* Itens de conteÃºdo no tema escuro */
+/* Itens de conteúdo no tema escuro */
 .dark .content-section > div:not(.section-title):not(h2) {
   border-left-color: #374151 !important;
 }
@@ -4694,8 +4694,8 @@ footer {
   background: #111827 !important;
 }
 
-/* ===== OTIMIZAÃ‡Ã•ES PARA ABA TRANSAÃ‡Ã•ES ===== */
-/* Remover bordas externas e otimizar espaÃ§amentos */
+/* ===== OTIMIZAÇÕES PARA ABA TRANSAÇÕES ===== */
+/* Remover bordas externas e otimizar espaçamentos */
 #transactions-list .list-item {
   border: none !important;
   border-radius: 0 !important;
@@ -4706,7 +4706,7 @@ footer {
   border-bottom: 1px solid #f3f4f6 !important;
 }
 
-/* Manter apenas a borda lateral colorida para diferenciaÃ§Ã£o */
+/* Manter apenas a borda lateral colorida para diferenciação */
 #transactions-list .list-item.border-l-green-500 {
   border-left: 3px solid #10B981 !important;
   padding-left: 0.75rem !important;
@@ -4726,7 +4726,7 @@ footer {
   margin-bottom: 0.5rem !important;
 }
 
-/* Tema escuro para transaÃ§Ãµes */
+/* Tema escuro para transações */
 .dark #transactions-list .list-item {
   border-bottom-color: #374151 !important;
 }
@@ -4744,8 +4744,8 @@ footer {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* ===== OTIMIZAÃ‡Ã•ES PARA ABA DASHBOARD ===== */
-/* Remover bordas externas e otimizar espaÃ§amentos */
+/* ===== OTIMIZAÇÕES PARA ABA DASHBOARD ===== */
+/* Remover bordas externas e otimizar espaçamentos */
 #dashboard-content .bg-gradient-to-r {
   border: none !important;
   margin-bottom: 1rem !important;
@@ -4764,7 +4764,7 @@ footer {
   gap: 0.75rem !important;
 }
 
-/* Seletor de mÃªs mais compacto */
+/* Seletor de mês mais compacto */
 #mes-selector {
   gap: 0.75rem !important;
 }
@@ -4782,10 +4782,10 @@ footer {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* ===== OTIMIZAÃ‡ÃƒO GERAL DE ESPAÃ‡AMENTOS INTERNOS ===== */
-/* Reduzir espaÃ§amentos internos para ganhar mais espaÃ§o */
+/* ===== OTIMIZAÇÃO GERAL DE ESPAÇAMENTOS INTERNOS ===== */
+/* Reduzir espaçamentos internos para ganhar mais espaço */
 
-/* 1. CONFIGURAÃ‡Ã•ES - EspaÃ§amentos internos otimizados */
+/* 1. CONFIGURAÇÕES - Espaçamentos internos otimizados */
 .content-section {
   margin-bottom: 0.75rem !important;
   padding-bottom: 0.5rem !important;
@@ -4817,13 +4817,13 @@ footer {
   line-height: 1.3 !important;
 }
 
-/* 2. TRANSAÃ‡Ã•ES - Lista mais compacta */
+/* 2. TRANSAÇÕES - Lista mais compacta */
 #transactions-list .list-item {
   padding: 0.5rem 0 !important;
   margin-bottom: 0.375rem !important;
 }
 
-/* CabeÃ§alho de agrupamento por dia */
+/* Cabeçalho de agrupamento por dia */
 .tx-day-group { margin-top: 0.25rem; }
 .tx-day-header {
   font-size: 0.75rem;
@@ -4885,7 +4885,7 @@ footer {
   padding: 0.5rem !important;
 }
 
-/* TÃ­tulos de seÃ§Ãµes do dashboard */
+/* Títulos de seções do dashboard */
 #dashboard-content h2 {
   font-size: 1.1rem !important;
   margin-bottom: 0.5rem !important;
@@ -4898,7 +4898,7 @@ footer {
   line-height: 1.2 !important;
 }
 
-/* 4. BOTÃ•ES DE AÃ‡ÃƒO - Mais compactos */
+/* 4. BOTÕES DE AÇÃO - Mais compactos */
 .btn-primary,
 .btn-secondary {
   padding: 0.5rem 0.75rem !important;
@@ -4906,7 +4906,7 @@ footer {
   line-height: 1.2 !important;
 }
 
-/* 5. CAMPOS DE FORMULÃRIO - Mais compactos */
+/* 5. CAMPOS DE FORMULÁRIO - Mais compactos */
 input[type="text"],
 input[type="email"],
 input[type="password"],
@@ -4917,7 +4917,7 @@ textarea {
   line-height: 1.3 !important;
 }
 
-/* 6. MOBILE - EspaÃ§amentos ainda menores */
+/* 6. MOBILE - Espaçamentos ainda menores */
 @media (max-width: 768px) {
   .content-spacing {
     padding: 0.75rem !important;
@@ -4951,7 +4951,7 @@ textarea {
     margin-bottom: 0.25rem !important;
   }
 
-  /* Evitar que o FAB sobreponha os Ãºltimos itens no mobile */
+  /* Evitar que o FAB sobreponha os últimos itens no mobile */
   #app-content {
     padding-bottom: 88px !important; /* altura aproximada do FAB + margem */
   }
@@ -4973,9 +4973,9 @@ textarea {
   }
 }
 
-/* ===== OTIMIZAÃ‡Ã•ES ESPECÃFICAS POR TIPO DE CONTEÃšDO ===== */
+/* ===== OTIMIZAÇÕES ESPECÍFICAS POR TIPO DE CONTEÚDO ===== */
 
-/* 7. LISTAS E ITENS - Melhor aproveitamento do espaÃ§o */
+/* 7. LISTAS E ITENS - Melhor aproveitamento do espaço */
 .list-item .flex {
   gap: 0.5rem !important;
 }
@@ -4990,7 +4990,7 @@ textarea {
   font-size: 0.9rem !important;
 }
 
-/* 8. CARDS E RESUMOS - InformaÃ§Ãµes mais densas */
+/* 8. CARDS E RESUMOS - Informações mais densas */
 .card-title {
   font-size: 1rem !important;
   line-height: 1.2 !important;
@@ -5003,7 +5003,7 @@ textarea {
   margin-bottom: 0.125rem !important;
 }
 
-/* 9. ESTATÃSTICAS E VALORES - Melhor hierarquia visual */
+/* 9. ESTATÍSTICAS E VALORES - Melhor hierarquia visual */
 .stat-value {
   font-size: 1.1rem !important;
   line-height: 1.1 !important;
@@ -5016,7 +5016,7 @@ textarea {
   opacity: 0.8 !important;
 }
 
-/* 10. FORMULÃRIOS E INPUTS - Mais compactos */
+/* 10. FORMULÁRIOS E INPUTS - Mais compactos */
 .form-group {
   margin-bottom: 0.75rem !important;
 }
@@ -5027,7 +5027,7 @@ textarea {
   margin-bottom: 0.25rem !important;
 }
 
-/* 11. MODAIS E POPUPS - EspaÃ§amento otimizado */
+/* 11. MODAIS E POPUPS - Espaçamento otimizado */
 .modal-content {
   padding: 1rem !important;
 }
@@ -5046,7 +5046,7 @@ textarea {
   margin-top: 0.75rem !important;
 }
 
-/* 12. NAVEGAÃ‡ÃƒO BOTTOM - Mais compacta */
+/* 12. NAVEGAÇÃO BOTTOM - Mais compacta */
 .bottom-nav {
   padding: 0.5rem 0 !important;
 }
@@ -5057,7 +5057,7 @@ textarea {
   line-height: 1.1 !important;
 }
 
-/* === CONFIG > OrÃ§amentos Compartilhados (layout responsivo) === */
+/* === CONFIG > Orçamentos Compartilhados (layout responsivo) === */
 .budgets-list { display: flex; flex-direction: column; gap: 0.5rem; }
 .budget-item { display: flex; align-items: stretch; justify-content: space-between; gap: 0.75rem; overflow: visible; }
 .budget-item-info { flex: 1 1 auto; min-width: 0; }
@@ -5123,7 +5123,7 @@ textarea {
 }
 
 /* ===== ELIMINAR APENAS BORDAS EXTERNAS - SETTINGS PAGE ===== */
-/* Remover APENAS as bordas externas das seÃ§Ãµes, manter separaÃ§Ãµes internas */
+/* Remover APENAS as bordas externas das seções, manter separações internas */
 .content-section {
   border: none !important;
   background: transparent !important;
@@ -5132,7 +5132,7 @@ textarea {
   padding: 0 !important;
 }
 
-/* REMOVER bordas internas para ganhar espaÃ§o no mobile */
+/* REMOVER bordas internas para ganhar espaço no mobile */
 .budget-card,
 .user-item,
 .invitation-item,
@@ -5173,8 +5173,8 @@ textarea {
   gap: 0.125rem !important;
 }
 
-/* ===== DIFERENCIAÃ‡ÃƒO DE ITENS APÃ“S TÃTULOS ===== */
-/* Itens de conteÃºdo com indentaÃ§Ã£o sutil */
+/* ===== DIFERENCIAÇÃO DE ITENS APÓS TÍTULOS ===== */
+/* Itens de conteúdo com indentação sutil */
 .content-section > .budget-card,
 .content-section > .user-item,
 .content-section > .invitation-item,
@@ -5228,7 +5228,7 @@ textarea {
   line-height: 1.2 !important;
 }
 
-/* Sem separadores entre seÃ§Ãµes (apenas bordas internas) */
+/* Sem separadores entre seções (apenas bordas internas) */
 .content-section:not(:last-child) {
   border-bottom: none !important;
   padding-bottom: 1.5rem !important;

@@ -2,15 +2,15 @@ import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
-  console.log('ðŸ”§ showAddTransactionModal chamada com:', initialData);
-  console.log('ðŸ”§ window.Modal disponível:', !!window.Modal);
-  console.log('ðŸ”§ window.appState.categories:', window.appState?.categories);
+  console.log('🔧 showAddTransactionModal chamada com:', initialData);
+  console.log('🔧 window.Modal disponível:', !!window.Modal);
+  console.log('🔧 window.appState.categories:', window.appState?.categories);
 
   // Edita apenas quando houver um id (ou sinalizador explícito). Prefills sem id = adicionar.
   const isEdicao = !!(initialData && (initialData.id || initialData._mode === 'edit'));
 
   try {
-    // Formata uma data para o formato aceito por <input type="date"> usando horÃ¡rio local
+    // Formata uma data para o formato aceito por <input type="date"> usando horário local
     const fmtLocalDateInput = (d) => {
       if (!(d instanceof Date) || isNaN(d.getTime())) return '';
       const y = d.getFullYear();
@@ -133,7 +133,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             name="descricao" 
             value="${initialData.descricao || ''}"
             class="u-input w-full"
-            placeholder="Ex: SalÃ¡rio, Aluguel, Compras..."
+            placeholder="Ex: Salário, Aluguel, Compras..."
             required
           />
         </div>
@@ -182,7 +182,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             ${renderCategoryOptionsForMonth(initialDateObj)}
           </select>
           <div id="categoria-info" class="mt-2 text-sm text-gray-600 dark:text-gray-400 hidden">
-            <!-- InformaçÃµes da categoria selecionada serão exibidas aqui -->
+            <!-- Informações da categoria selecionada serão exibidas aqui -->
           </div>
         </div>
         
@@ -222,7 +222,7 @@ window.showAddTransactionModal = function (initialData = {}) {
 
     // Adicionar o modal ao DOM
     document.body.appendChild(modal);
-    console.log('âœ… Modal de transação adicionado ao DOM');
+    console.log('✅ Modal de transação adicionado ao DOM');
 
     // Adicionar evento de submit
     const form = modal.querySelector('#transaction-form');
@@ -266,7 +266,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             }
           });
 
-          if (!proceed) return; // usuÃ¡rio cancelou
+          if (!proceed) return; // usuário cancelou
 
           // Remover modal antes de salvar
           modal.remove();
@@ -284,13 +284,13 @@ window.showAddTransactionModal = function (initialData = {}) {
         }
       } catch (error) {
         console.error('Erro ao salvar transação:', error);
-        if (error.message !== 'Operação cancelada pelo usuÃ¡rio') {
+        if (error.message !== 'Operação cancelada pelo usuário') {
           Snackbar.show('Erro ao salvar transação', 'error');
         }
       }
     });
 
-    // Adicionar evento para mostrar informaçÃµes da categoria selecionada (por mês selecionado)
+    // Adicionar evento para mostrar informações da categoria selecionada (por mês selecionado)
     const categoriaSelect = modal.querySelector('#categoriaId');
     const categoriaInfo = modal.querySelector('#categoria-info');
     const dataInput = modal.querySelector('#data');
@@ -313,13 +313,13 @@ window.showAddTransactionModal = function (initialData = {}) {
             statusText = 'Sem limite definido';
             statusClass = 'text-gray-500';
           } else if (disponivel < 0) {
-            statusText = `âš ï¸ Limite excedido em R$ ${Math.abs(disponivel).toFixed(2)}`;
+            statusText = `⚠️ Limite excedido em R$ ${Math.abs(disponivel).toFixed(2)}`;
             statusClass = 'text-red-600';
           } else if (disponivel < limite * 0.2) {
-            statusText = `âš ï¸ Quase no limite (${porcentagem.toFixed(1)}% usado)`;
+            statusText = `⚠️ Quase no limite (${porcentagem.toFixed(1)}% usado)`;
             statusClass = 'text-yellow-600';
           } else {
-            statusText = `âœ“ Dentro do limite (${porcentagem.toFixed(1)}% usado)`;
+            statusText = `✓ Dentro do limite (${porcentagem.toFixed(1)}% usado)`;
             statusClass = 'text-green-600';
           }
 
@@ -351,12 +351,12 @@ window.showAddTransactionModal = function (initialData = {}) {
       updateCategoriaInfo();
     });
 
-    // Mostrar informaçÃµes da categoria inicial se houver
+    // Mostrar informações da categoria inicial se houver
     if (initialData.categoriaId) {
       categoriaSelect.dispatchEvent(new Event('change'));
     }
   } catch (error) {
-    console.error('âŒ Erro ao criar modal de transação:', error);
+    console.error('❌ Erro ao criar modal de transação:', error);
     if (window.Snackbar) {
       window.Snackbar.show('Erro ao abrir modal de transação', 'error');
     } else {

@@ -6,7 +6,7 @@ import { setupCategoryButtons } from '../config/ConfigService.js';
 import { loadRecorrentes as loadRecorrentesService } from '../recorrentes/service.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 
-// (helper getTransactionYearMonth não é necessÃ¡rio aqui)
+// (helper getTransactionYearMonth não é necessário aqui)
 
 export async function render(container) {
   const root = document.createElement('div');
@@ -15,9 +15,9 @@ export async function render(container) {
   // Header com indicador de período
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
-  header.innerHTML = '<h2 class="tab-title-highlight">ðŸ“‚ Categorias</h2><div id="cat-period-indicator"></div>';
+  header.innerHTML = '<h2 class="tab-title-highlight">📂 Categorias</h2><div id="cat-period-indicator"></div>';
 
-  // O indicador de período serÃ¡ injetado na renderização principal (cat-period-indicator)
+  // O indicador de período será injetado na renderização principal (cat-period-indicator)
 
   root.appendChild(header);
 
@@ -27,28 +27,28 @@ export async function render(container) {
   content.innerHTML = `
     <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white">ðŸ“ Gerenciar Categorias</h3>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white">📁 Gerenciar Categorias</h3>
   <button onclick="window.showAddCategoryModal()" class="u-btn u-btn--primary mobile-btn">
           âž• Nova Categoria
         </button>
       </div>
       
       <div class="text-center py-8">
-        <div class="text-4xl mb-4">ðŸ“‚</div>
-        <p class="text-gray-600 dark:text-gray-400">PÃ¡gina de categorias em desenvolvimento</p>
+        <div class="text-4xl mb-4">📂</div>
+        <p class="text-gray-600 dark:text-gray-400">Página de categorias em desenvolvimento</p>
         <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando categorias...</p>
       </div>
     </div>
   `;
 
-  // Empty state quando não hÃ¡ categorias
+  // Empty state quando não há categorias
   try {
     const wrap = document.querySelector('.content-spacing');
     const hasAny = Array.isArray(window.appState?.categories) && window.appState.categories.length > 0;
     if (wrap && !hasAny) {
       const empty = document.createElement('div');
       empty.className = 'empty-state mt-2';
-      empty.innerHTML = '<div class="empty-icon">ðŸ“</div><div class="empty-text">Nenhuma categoria cadastrada</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick=\"window.showAddCategoryModal && window.showAddCategoryModal()\">Criar categoria</button></div>';
+      empty.innerHTML = '<div class="empty-icon">📁</div><div class="empty-text">Nenhuma categoria cadastrada</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick=\"window.showAddCategoryModal && window.showAddCategoryModal()\">Criar categoria</button></div>';
       wrap.appendChild(empty);
     }
   } catch {}
@@ -85,12 +85,12 @@ export async function renderCategories() {
   try {
     const now = Date.now();
     if (window.__lastCategoriesRender && (now - window.__lastCategoriesRender) < 300) {
-      console.log('â±ï¸ renderCategories chamado muito próximo do anterior, pulando...');
+      console.log('⏱️ renderCategories chamado muito próximo do anterior, pulando...');
       return;
     }
     window.__lastCategoriesRender = now;
   } catch {}
-  // Garantir dados necessÃ¡rios disponíveis
+  // Garantir dados necessários disponíveis
   await loadTransactions();
   await loadRecorrentes();
   const content = document.getElementById('app-content');
@@ -107,7 +107,7 @@ export async function renderCategories() {
 
   const categoriasComGastos = window.appState.categories
     .map(cat => {
-      // Filtrar transaçÃµes da categoria no mês atual (incluindo recorrentes aplicadas)
+      // Filtrar transações da categoria no mês atual (incluindo recorrentes aplicadas)
       const transacoesCategoria = window.appState.transactions.filter(t => {
         // Tratar Firestore Timestamp
         let transacaoData;
@@ -116,10 +116,10 @@ export async function renderCategories() {
           typeof t.createdAt === 'object' &&
           t.createdAt.seconds
         ) {
-          // Ã‰ um Firestore Timestamp
+          // É um Firestore Timestamp
           transacaoData = new Date(t.createdAt.seconds * 1000);
         } else {
-          // Ã‰ uma string ou outro formato
+          // É uma string ou outro formato
           transacaoData = new Date(t.createdAt);
         }
 
@@ -134,7 +134,7 @@ export async function renderCategories() {
         );
       });
 
-      // Calcular total gasto das transaçÃµes diretas
+      // Calcular total gasto das transações diretas
       const totalGastoTransacoes = transacoesCategoria.reduce(
         (sum, t) => sum + parseFloat(t.valor),
         0
@@ -160,7 +160,7 @@ export async function renderCategories() {
         }
       });
 
-      // Total geral (transaçÃµes + recorrentes)
+      // Total geral (transações + recorrentes)
       const totalGasto = totalGastoTransacoes + totalGastoRecorrentes;
 
       // Calcular limite (se existir)
@@ -225,18 +225,18 @@ export async function renderCategories() {
   content.innerHTML = `
     <div class="tab-container">
       <div class="tab-header">
-        <h2 class="tab-title-highlight">ðŸ“‚ Categorias</h2>
+        <h2 class="tab-title-highlight">📂 Categorias</h2>
         <div id="cat-period-indicator"></div>
       </div>
       <div class="tab-content">
         <div class="content-spacing">
           <!-- Indicador de período padronizado movido para o cabeçalho -->
           
-          <!-- ========== SEÇÃO 1: RESUMO ANALÃTICO ========== -->
+          <!-- ========== SEÇÃO 1: RESUMO ANALÍTICO ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“Š Visão Geral</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📊 Visão Geral</h2>
             </div>
             
             <div class="bg-gradient-to-br from-purple-500 via-pink-500 to-indigo-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6">
@@ -253,32 +253,32 @@ export async function renderCategories() {
                   <div class="text-2xl md:text-3xl font-bold ${categoriasEmAlerta > 0 ? 'text-red-200' : 'text-green-200'}">
                     ${categoriasEmAlerta}
                   </div>
-                  <p class="text-xs opacity-90">${categoriasEmAlerta > 0 ? 'âš ï¸ Alertas' : 'âœ… Sem Alertas'}</p>
+                  <p class="text-xs opacity-90">${categoriasEmAlerta > 0 ? '⚠️ Alertas' : '✅ Sem Alertas'}</p>
                 </div>
               </div>
               
               <!-- Grid de Métricas -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸ“‚</div>
+                  <div class="text-2xl mb-2">📂</div>
                   <div class="text-2xl md:text-3xl font-bold">${totalCategorias}</div>
                   <div class="text-sm opacity-90">Total</div>
                 </div>
                 
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸŽ¯</div>
+                  <div class="text-2xl mb-2">🎯</div>
                   <div class="text-2xl md:text-3xl font-bold text-blue-200">${categoriasComLimite}</div>
                   <div class="text-sm opacity-90">Com Limite</div>
                 </div>
                 
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸ’š</div>
+                  <div class="text-2xl mb-2">💚</div>
                   <div class="text-2xl md:text-3xl font-bold text-green-200">${categoriasReceita}</div>
                   <div class="text-sm opacity-90">Receitas</div>
                 </div>
                 
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">ðŸ’¸</div>
+                  <div class="text-2xl mb-2">💸</div>
                   <div class="text-2xl md:text-3xl font-bold text-red-200">${categoriasDespesa}</div>
                   <div class="text-sm opacity-90">Despesas</div>
                 </div>
@@ -324,11 +324,11 @@ export async function renderCategories() {
             </div>
           </div>
 
-          <!-- ========== SEÇÃO 2: AÇÃ•ES E FILTROS ========== -->
+          <!-- ========== SEÇÃO 2: AÇÕES E FILTROS ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AçÃµes & Filtros</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">🔧 Ações & Filtros</h2>
             </div>
             
             <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -338,10 +338,10 @@ export async function renderCategories() {
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Categorias</h3>
                   <div class="flex gap-2 flex-wrap">
                     <button onclick="window.migrarTransacoesAntigas()" class="u-btn u-btn--outline mobile-btn btn-sm">
-                      ðŸ”„ Migrar
+                      🔄 Migrar
           </button>
                     <button onclick="window.corrigirTipoCategoria()" class="u-btn u-btn--outline mobile-btn btn-sm">
-                      ðŸ”§ Corrigir
+                      🔧 Corrigir
           </button>
                     <button id="add-category-btn" class="u-btn u-btn--primary mobile-btn">
                       + Nova Categoria
@@ -356,11 +356,11 @@ export async function renderCategories() {
               <input 
                 type="text" 
                 id="category-search" 
-                    placeholder="ðŸ” Pesquisar por nome, tipo ou limite..." 
+                    placeholder="🔍 Pesquisar por nome, tipo ou limite..." 
                     class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <span class="text-gray-400 text-lg">ðŸ”</span>
+                    <span class="text-gray-400 text-lg">🔍</span>
               </div>
             </div>
             <div id="category-search-results" class="mt-2 text-sm text-gray-600 dark:text-gray-400 hidden">
@@ -374,17 +374,17 @@ export async function renderCategories() {
           <div class="mb-8" id="categories-grid">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“‹ Todas as Categorias</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📋 Todas as Categorias</h2>
               </div>
             
 ${categorias.length === 0 ? `
               <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="text-center py-12">
-                  <div class="text-6xl mb-4">ðŸ“‚</div>
+                  <div class="text-6xl mb-4">📂</div>
                   <div class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Nenhuma categoria encontrada</div>
                   <div class="text-gray-600 dark:text-gray-400 mb-4">Crie sua primeira categoria para organizar suas finanças</div>
                   <button onclick="window.showAddCategoryModal()" class="u-btn u-btn--primary mobile-btn w-full">
-                    ðŸ“‚ Criar Primeira Categoria
+                    📂 Criar Primeira Categoria
                   </button>
                   </div>
                   </div>
@@ -402,14 +402,14 @@ ${categorias.length === 0 ? `
                         <div class="flex items-center justify-between">
                           <div class="flex items-center gap-3">
                             <div class="w-12 h-12 rounded-full flex items-center justify-center text-2xl" style="background-color: ${cat.cor || '#4F46E5'}20; color: ${cat.cor || '#4F46E5'}">
-                              ${isReceita ? 'ðŸ’°' : 'ðŸ’¸'}
+                              ${isReceita ? '💰' : '💸'}
                     </div>
                             <div>
                               <h3 class="font-bold text-gray-900 dark:text-gray-100 truncate">${cat.nome}</h3>
                               <p class="text-sm text-gray-500 dark:text-gray-400">${isReceita ? 'Receita' : 'Despesa'}</p>
                             </div>
                           </div>
-                          ${excedeuLimite ? '<div class="text-2xl">ðŸš¨</div>' : temLimite && cat.porcentagem >= 90 ? '<div class="text-2xl">âš ï¸</div>' : ''}
+                          ${excedeuLimite ? '<div class="text-2xl">🚨</div>' : temLimite && cat.porcentagem >= 90 ? '<div class="text-2xl">⚠️</div>' : ''}
                         </div>
                   </div>
                       
@@ -441,14 +441,14 @@ ${categorias.length === 0 ? `
   cat.totalGasto > 0
     ? `
                                   <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                                    â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaçÃµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                                    ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                                    • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                                    ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                                   </div>
                                 `
     : ''
 }
                             <div class="text-xs text-gray-500 dark:text-gray-400">
-                              ${excedeuLimite ? `ðŸš¨ Excedeu em R$ ${Math.abs(cat.saldo).toFixed(2)}` : `Saldo: R$ ${cat.saldo.toFixed(2)}`}
+                              ${excedeuLimite ? `🚨 Excedeu em R$ ${Math.abs(cat.saldo).toFixed(2)}` : `Saldo: R$ ${cat.saldo.toFixed(2)}`}
                             </div>
                           </div>
                         ` : `
@@ -461,8 +461,8 @@ ${categorias.length === 0 ? `
   cat.totalGasto > 0
     ? `
                                   <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                                    â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaçÃµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                                    ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                                    • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                                    ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                                   </div>
                                 `
     : ''
@@ -473,15 +473,15 @@ ${categorias.length === 0 ? `
                         
                         <div class="flex flex-wrap justify-end gap-1 sm:gap-2 mt-4">
                           <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
-                            <span class="icon-standard">âœï¸</span>
+                            <span class="icon-standard">✏️</span>
                             <span class="hidden sm:inline">Editar</span>
                           </button>
                           <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="u-btn u-btn--danger mobile-btn">
-                            <span class="icon-standard">ðŸ—‘ï¸</span>
+                            <span class="icon-standard">🗑️</span>
                             <span class="hidden sm:inline">Excluir</span>
                           </button>
                           <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
-                            <span class="icon-standard">ðŸ“Š</span>
+                            <span class="icon-standard">📊</span>
                             <span class="hidden sm:inline">Histórico</span>
                           </button>
                         </div>
@@ -497,18 +497,18 @@ ${categorias.length === 0 ? `
     </div>
   `;
 
-  // Empty state quando não hÃ¡ categorias
+  // Empty state quando não há categorias
   try {
     const wrap = document.querySelector('.content-spacing');
     if (wrap && totalCategorias === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state mt-2';
-      empty.innerHTML = '<div class="empty-icon">ðŸ“</div><div class="empty-text">Nenhuma categoria cadastrada</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddCategoryModal && window.showAddCategoryModal()">Criar categoria</button></div>';
+      empty.innerHTML = '<div class="empty-icon">📁</div><div class="empty-text">Nenhuma categoria cadastrada</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddCategoryModal && window.showAddCategoryModal()">Criar categoria</button></div>';
       wrap.appendChild(empty);
     }
   } catch {}
 
-  // Configurar botÃµes da tela de categorias
+  // Configurar botões da tela de categorias
   setTimeout(() => {
     try { setupCategoryButtons(); } catch (e) { console.warn('setupCategoryButtons falhou:', e); }
     // Bind seguro para o botão de adicionar
@@ -549,7 +549,7 @@ ${categorias.length === 0 ? `
   // Remover renderBottomNav daqui - deve ser chamado apenas pelo router
   // renderBottomNav('/categories');
 
-  // Fallbacks globais para açÃµes da pÃ¡gina de categorias (evitar undefined)
+  // Fallbacks globais para ações da página de categorias (evitar undefined)
   try {
     if (typeof window.deleteCategoryWithConfirmation !== 'function') {
       window.deleteCategoryWithConfirmation = async function(categoryId, categoryName = 'categoria') {
@@ -627,7 +627,7 @@ ${categorias.length === 0 ? `
                   <div class=\"text-right font-medium ${color}\">${sign} R$ ${fmtCurrency(t.valor)}</div>
                 </div>`;
             })
-            .join('') || '<div class=\"text-sm text-gray-500\">Sem transaçÃµes neste período</div>';
+            .join('') || '<div class=\"text-sm text-gray-500\">Sem transações neste período</div>';
 
           const html = `<div class=\"max-h-96 overflow-auto\">${items}</div>`;
           eventBus.emit('modal:show', { title, content: html });
@@ -651,14 +651,14 @@ ${categorias.length === 0 ? `
   } catch {}
 }
 
-// Loader local de transaçÃµes: usa serviço legado se existir, senão mantém estado atual
+// Loader local de transações: usa serviço legado se existir, senão mantém estado atual
 async function loadTransactions() {
   try {
     if (typeof window.loadTransactions === 'function') {
       await window.loadTransactions();
       return;
     }
-    // Fallback: nada a fazer, assumimos que appState jÃ¡ tem transaçÃµes
+    // Fallback: nada a fazer, assumimos que appState já tem transações
   } catch (e) {
     console.warn('loadTransactions fallback falhou:', e);
   }
@@ -775,7 +775,7 @@ export function renderAllCategories() {
 
   const categoriasComGastos = window.appState.categories
     .map(cat => {
-      // Filtrar transaçÃµes da categoria no mês atual (incluindo recorrentes aplicadas)
+      // Filtrar transações da categoria no mês atual (incluindo recorrentes aplicadas)
       const transacoesCategoria = window.appState.transactions.filter(t => {
         // Tratar Firestore Timestamp
         let transacaoData;
@@ -784,10 +784,10 @@ export function renderAllCategories() {
           typeof t.createdAt === 'object' &&
           t.createdAt.seconds
         ) {
-          // Ã‰ um Firestore Timestamp
+          // É um Firestore Timestamp
           transacaoData = new Date(t.createdAt.seconds * 1000);
         } else {
-          // Ã‰ uma string ou outro formato
+          // É uma string ou outro formato
           transacaoData = new Date(t.createdAt);
         }
 
@@ -802,7 +802,7 @@ export function renderAllCategories() {
         );
       });
 
-      // Calcular total gasto das transaçÃµes diretas
+      // Calcular total gasto das transações diretas
       const totalGastoTransacoes = transacoesCategoria.reduce(
         (sum, t) => sum + parseFloat(t.valor),
         0
@@ -828,7 +828,7 @@ export function renderAllCategories() {
         }
       });
 
-      // Total geral (transaçÃµes + recorrentes)
+      // Total geral (transações + recorrentes)
       const totalGasto = totalGastoTransacoes + totalGastoRecorrentes;
 
       // Calcular limite (se existir)
@@ -889,8 +889,8 @@ export function renderAllCategories() {
   cat.totalGasto > 0
     ? `
                     <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                      â€¢ TransaçÃµes: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                      ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                      • Transações: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                      ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                     </div>
                   `
     : ''
@@ -922,8 +922,8 @@ export function renderAllCategories() {
   cat.totalGasto > 0
     ? `
                     <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                      â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaçÃµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                      ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                      • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                      ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                     </div>
                   `
     : ''
@@ -935,15 +935,15 @@ export function renderAllCategories() {
       
       <div class="flex flex-wrap justify-end gap-1 sm:gap-2 mt-4">
         <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
-          <span class="icon-standard">âœï¸</span>
+          <span class="icon-standard">✏️</span>
           <span class="hidden sm:inline">Editar</span>
         </button>
   <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="u-btn u-btn--danger mobile-btn">
-          <span class="icon-standard">ðŸ—‘ï¸</span>
+          <span class="icon-standard">🗑️</span>
           <span class="hidden sm:inline">Excluir</span>
         </button>
   <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
-          <span class="icon-standard">ðŸ“Š</span>
+          <span class="icon-standard">📊</span>
           <span class="hidden sm:inline">Histórico</span>
         </button>
       </div>
@@ -956,7 +956,7 @@ export function renderFilteredCategories(filteredCategories) {
   if (!filteredCategories.length) {
     return `
       <div class="col-span-full text-center py-8">
-        <div class="text-4xl mb-4">ðŸ”</div>
+        <div class="text-4xl mb-4">🔍</div>
         <div class="text-lg font-semibold text-gray-800 dark:text-white mb-2">Nenhuma categoria encontrada</div>
         <div class="text-gray-600 dark:text-gray-400">Tente usar termos diferentes na pesquisa</div>
       </div>
@@ -974,15 +974,15 @@ export function renderFilteredCategories(filteredCategories) {
       
       <div class="flex flex-wrap justify-end gap-1 sm:gap-2 mt-4">
         <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
-          <span class="icon-standard">âœï¸</span>
+          <span class="icon-standard">✏️</span>
           <span class="hidden sm:inline">Editar</span>
         </button>
   <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="u-btn u-btn--danger mobile-btn">
-          <span class="icon-standard">ðŸ—‘ï¸</span>
+          <span class="icon-standard">🗑️</span>
           <span class="hidden sm:inline">Excluir</span>
         </button>
   <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
-          <span class="icon-standard">ðŸ“Š</span>
+          <span class="icon-standard">📊</span>
           <span class="hidden sm:inline">Histórico</span>
         </button>
       </div>

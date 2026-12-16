@@ -3,18 +3,18 @@ import { eventBus } from '@core/events/eventBus.js';
 
 // Função para configurar toggle de tema
 export function setupThemeToggle() {
-  console.log('ðŸŽ¨ Configurando toggle de tema...');
+  console.log('🎨 Configurando toggle de tema...');
 
   const button = document.getElementById('theme-toggle-btn');
   if (!button) {
-    // Não hÃ¡ botão global; OK fora da aba ConfiguraçÃµes
+    // Não há botão global; OK fora da aba Configurações
     applyCurrentTheme();
     return;
   }
 
   // Marcar como configurado para evitar duplicação
   if (window.__themeToggleWired) {
-    console.log('â­ï¸ Toggle de tema jÃ¡ configurado');
+    console.log('⏭️ Toggle de tema já configurado');
     return;
   }
 
@@ -22,14 +22,14 @@ export function setupThemeToggle() {
 
   // Configurar evento de clique
   button.addEventListener('click', () => {
-    console.log('ðŸŽ¨ Toggle de tema clicado');
+    console.log('🎨 Toggle de tema clicado');
     toggleTheme();
   });
 
   // Aplicar tema inicial
   applyCurrentTheme();
 
-  console.log('âœ… Toggle de tema configurado');
+  console.log('✅ Toggle de tema configurado');
 }
 
 // Função para alternar tema
@@ -38,7 +38,7 @@ export function toggleTheme() {
     const currentTheme = localStorage.getItem('theme') || 'light';
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
 
-    console.log('ðŸŽ¨ Alternando tema:', { de: currentTheme, para: newTheme });
+    console.log('🎨 Alternando tema:', { de: currentTheme, para: newTheme });
 
     // Salvar no localStorage
     localStorage.setItem('theme', newTheme);
@@ -52,10 +52,10 @@ export function toggleTheme() {
     // Atualizar ícone do botão
     updateThemeButtonIcon(newTheme);
 
-    console.log('âœ… Tema alterado para:', newTheme);
+    console.log('✅ Tema alterado para:', newTheme);
 
   } catch (error) {
-    console.error('âŒ Erro ao alternar tema:', error);
+    console.error('❌ Erro ao alternar tema:', error);
   }
 }
 
@@ -78,10 +78,10 @@ export function applyTheme(theme) {
       .trim();
     document.body.classList.add(`theme-${theme}`);
 
-    console.log('âœ… Tema aplicado:', theme);
+    console.log('✅ Tema aplicado:', theme);
 
   } catch (error) {
-    console.error('âŒ Erro ao aplicar tema:', error);
+    console.error('❌ Erro ao aplicar tema:', error);
   }
 }
 
@@ -92,10 +92,10 @@ export function applyCurrentTheme() {
     applyTheme(savedTheme);
     updateThemeButtonIcon(savedTheme);
 
-    console.log('âœ… Tema atual aplicado:', savedTheme);
+    console.log('✅ Tema atual aplicado:', savedTheme);
 
   } catch (error) {
-    console.error('âŒ Erro ao aplicar tema atual:', error);
+    console.error('❌ Erro ao aplicar tema atual:', error);
   }
 }
 
@@ -107,12 +107,12 @@ function updateThemeButtonIcon(theme) {
 
     const icon = button.querySelector('.theme-icon');
     if (icon) {
-      icon.textContent = theme === 'dark' ? 'â˜€ï¸' : 'ðŸŒ™';
+      icon.textContent = theme === 'dark' ? '☀️' : '🌙';
       icon.setAttribute('title', theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
     }
 
   } catch (error) {
-    console.error('âŒ Erro ao atualizar ícone do tema:', error);
+    console.error('❌ Erro ao atualizar ícone do tema:', error);
   }
 }
 
@@ -123,14 +123,14 @@ export function applyCompactMode() {
 
     if (isCompact) {
       document.body.classList.add('compact-mode');
-      console.log('âœ… Modo compacto aplicado');
+      console.log('✅ Modo compacto aplicado');
     } else {
       document.body.classList.remove('compact-mode');
-      console.log('âœ… Modo normal aplicado');
+      console.log('✅ Modo normal aplicado');
     }
 
   } catch (error) {
-    console.error('âŒ Erro ao aplicar modo compacto:', error);
+    console.error('❌ Erro ao aplicar modo compacto:', error);
   }
 }
 
@@ -146,10 +146,10 @@ export function toggleCompactMode() {
     // Emitir evento
     eventBus.emit('compactMode:changed', newMode);
 
-    console.log('âœ… Modo compacto alterado para:', newMode);
+    console.log('✅ Modo compacto alterado para:', newMode);
 
   } catch (error) {
-    console.error('âŒ Erro ao alternar modo compacto:', error);
+    console.error('❌ Erro ao alternar modo compacto:', error);
   }
 }
 
@@ -163,13 +163,13 @@ export function getCurrentCompactMode() {
   return localStorage.getItem('compactMode') === 'true';
 }
 
-// Função para aplicar configuraçÃµes de tema
+// Função para aplicar configurações de tema
 export function applyThemeSettings() {
   try {
     applyCurrentTheme();
     applyCompactMode();
-    console.log('âœ… ConfiguraçÃµes de tema aplicadas');
+    console.log('✅ Configurações de tema aplicadas');
   } catch (error) {
-    console.error('âŒ Erro ao aplicar configuraçÃµes de tema:', error);
+    console.error('❌ Erro ao aplicar configurações de tema:', error);
   }
 }
