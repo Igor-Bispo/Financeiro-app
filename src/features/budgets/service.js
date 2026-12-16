@@ -209,3 +209,32 @@ export function setCurrentBudgetGlobal(budget) {
 
   return budget;
 }
+
+// Criar orçamento com nome: gera o ID (documento) e já devolve o orçamento
+// completo para entrar nele e compartilhar o ID.
+export async function createNamedBudget(user, nome) {
+  const name = String(nome || '').trim();
+  if (!name) throw new Error('Digite um nome para o orçamento.');
+  if (!user?.uid) throw new Error('Entre com sua conta Google para criar um orçamento.');
+  const data = {
+    nome: name,
+    descricao: '',
+    userId: user.uid,
+    criadoPor: user.uid,
+    tipo: 'pessoal',
+    usuariosPermitidos: [user.uid],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const id = await createBudget(data);
+  return { id, ...data, isOwner: true };
+}
+
+// Renomear orçamento (só o nome; dados e membros ficam como estão).
+export async function renameBudget(id, nome) {
+  const name = String(nome || '').trim();
+  if (!id) throw new Error('Selecione um orçamento para renomear.');
+  if (!name) throw new Error('Digite um nome para o orçamento.');
+  await updateBudget(id, { nome: name, updatedAt: new Date() });
+  return name;
+}

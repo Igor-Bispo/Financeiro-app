@@ -83,7 +83,7 @@ describe('confirmação bonita do Servo Finanças (sem confirm/alert nativos)', 
   it('Configurações nomeia sair da conta e sair do orçamento', () => {
     expect(settings).toContain("title: 'Sair da conta?'");
     expect(settings).toContain("confirmText: 'Sair da conta'");
-    expect(settings).toContain("confirmText: 'Sair do orçamento'");
+    expect(settings).toContain('confirmText: `Sair de "${budgetName(budget)}"`');
     expect(settings).not.toContain('showConfirmationModal({ onConfirm })');
   });
 
@@ -92,6 +92,6 @@ describe('confirmação bonita do Servo Finanças (sem confirm/alert nativos)', 
     expect(css).toContain('html[data-theme="dark"] .servo-confirm-card');
     expect(css).toContain('html[data-theme="light"] .servo-confirm-card');
     expect(css).toContain('.servo-confirm-btn--danger');
-    expect(sw).toContain('v6.5.0-20261216-login-headers-sw');
+    expect(sw).toContain('v6.6.0-20261216-orcamentos-nome-id');
   });
 });

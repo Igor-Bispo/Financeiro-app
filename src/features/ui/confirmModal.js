@@ -154,6 +154,53 @@ export function showMessageModal(options = {}) {
   });
 }
 
+/** Modal bonito com campo de texto (criar/renomear orçamento). Retorna o texto ou null. */
+export function showInputModal(options = {}) {
+  const cfg = options || {};
+  const title = cfg.title || 'Digite um nome';
+  const message = cfg.message || '';
+  const confirmText = cleanActionLabel(cfg.confirmText, 'Salvar');
+  const icon = cfg.icon || '✏️';
+  if (typeof document === 'undefined' || !document.body) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const overlay = buildModal({ title, message, confirmText, cancelText: 'Cancelar', danger: false, icon, single: false });
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'servo-input-field';
+    input.placeholder = cfg.placeholder || '';
+    input.value = cfg.initialValue || '';
+    input.maxLength = cfg.maxLength || 60;
+    input.setAttribute('aria-label', cfg.label || title);
+    const actions = overlay.querySelector('.servo-confirm-actions');
+    actions?.parentNode?.insertBefore(input, actions);
+    const previouslyFocused = document.activeElement;
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKey, true);
+      overlay.remove();
+      try { previouslyFocused?.focus?.(); } catch {}
+      resolve(value);
+    };
+    const submit = () => {
+      const value = input.value.trim();
+      if (!value) { input.focus(); input.classList.add('servo-input-field--error'); return; }
+      finish(value);
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); finish(null); }
+      if (event.key === 'Enter' && document.activeElement === input) { event.preventDefault(); submit(); }
+    };
+    overlay.addEventListener('click', (event) => { if (event.target === overlay) finish(null); });
+    overlay.querySelector('[data-servo-cancel]')?.addEventListener('click', () => finish(null));
+    overlay.querySelector('[data-servo-confirm-btn]')?.addEventListener('click', submit);
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(overlay);
+    try { input.focus(); input.select(); } catch {}
+  });
+}
+
 /** Atalho: confirma e retorna boolean (await servoConfirm({...})). */
 export const servoConfirm = showConfirmationModal;
 /** Atalho: aviso e retorna Promise (await servoAlert('...')). */
@@ -166,6 +213,7 @@ export function installConfirmModalGlobals() {
   window.showMessageModal = showMessageModal;
   window.servoConfirm = showConfirmationModal;
   window.servoAlert = showMessageModal;
+  window.showInputModal = showInputModal;
 }
 
 export default showConfirmationModal;

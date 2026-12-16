@@ -15,5 +15,5 @@ describe('padrão compacto em todas as abas', () => {
     expect(layer).toContain('.settings-card button');
     expect(layer).toContain('min-height:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.5.0-20261216-login-headers-sw'); });
+  it('cache novo', () => { expect(sw).toContain('v6.6.0-20261216-orcamentos-nome-id'); });
 });

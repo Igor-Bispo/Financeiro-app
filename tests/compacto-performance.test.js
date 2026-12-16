@@ -22,5 +22,5 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.5.0-20261216-login-headers-sw'); });
+  it('cache novo', () => { expect(sw).toContain('v6.6.0-20261216-orcamentos-nome-id'); });
 });

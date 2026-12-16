@@ -4,36 +4,221 @@
 import * as authService from '@features/auth/service.js';
 import { logout as authLogout } from '@features/auth/service.js';
 import { getThemePreference, getResolvedTheme, setThemePreference } from '@features/theme/ThemeService.js';
-import { showConfirmationModal } from '@features/ui/confirmModal.js';
+import { showConfirmationModal, showMessageModal, showInputModal } from '@features/ui/confirmModal.js';
 
-// Compartilhamento real (Fase 0): convidar, aceitar/recusar, entrar pelo
-// ID e sair. O serviço é importado sob demanda para não pesar a tela.
+// Orçamentos: lista com nome + ID, criar, trocar, renomear, sair e
+// compartilhar. Serviços importados sob demanda para não pesar a tela.
 function setupSharing() {
   const status = document.getElementById('sharing-status');
   const current = document.getElementById('sharing-current');
+  const listBox = document.getElementById('budgets-list');
   const user = window?.appState?.currentUser || null;
-  const budget = window?.appState?.currentBudget || null;
   const say = (msg) => { if (status) status.textContent = msg; };
-  if (current) {
-    current.textContent = budget
-      ? `Orçamento atual: ${budget.nome || 'Sem nome'}`
-      : 'Nenhum orçamento selecionado.';
-  }
   const loadSharing = () => import('../../features/budgets/sharing.js');
+  const loadBudgets = () => import('../../features/budgets/service.js');
+  const activeBudget = () => window?.appState?.currentBudget || null;
+  const budgetName = (b) => String(b?.nome || '').trim() || 'Orçamento sem nome';
+  const isOwner = (b) => !!user?.uid && (b?.userId === user.uid || b?.criadoPor === user.uid || b?.isOwner === true);
+  let budgets = Array.isArray(window?.appState?.budgets) ? [...window.appState.budgets] : [];
 
-  document.getElementById('sharing-copy-id')?.addEventListener('click', async () => {
+  const paintCurrent = () => {
+    const budget = activeBudget();
+    if (current) {
+      current.textContent = budget
+        ? `Você está em: ${budgetName(budget)} · ID: ${budget.id}`
+        : 'Nenhum orçamento selecionado.';
+    }
+    const leaveBtn = document.getElementById('sharing-leave');
+    if (leaveBtn) leaveBtn.textContent = budget ? `Sair de "${budgetName(budget)}"` : 'Sair do orçamento atual';
+    const copyBtn = document.getElementById('sharing-copy-id');
+    if (copyBtn) copyBtn.textContent = budget ? `Copiar ID de "${budgetName(budget)}"` : 'Copiar ID do orçamento atual';
+    const inviteBtn = document.getElementById('sharing-invite');
+    if (inviteBtn) inviteBtn.textContent = budget ? `Convidar para "${budgetName(budget)}"` : 'Convidar para o orçamento atual';
+  };
+
+  const copyId = async (budget) => {
     if (!budget?.id) return say('Selecione um orçamento primeiro.');
     try {
       await navigator.clipboard.writeText(budget.id);
-      say('ID copiado. Lembre: quem tem o ID entra no orçamento.');
-    } catch { say(`ID do orçamento: ${budget.id}`); }
+      say(`ID de "${budgetName(budget)}" copiado. Lembre: o ID funciona como senha — quem tem o ID entra.`);
+    } catch { say(`ID de "${budgetName(budget)}": ${budget.id}`); }
+  };
+
+  // Trocar de orçamento sem sair da conta: budget:changed recarrega
+  // transações/categorias/listeners e abre o Dashboard já no novo orçamento.
+  const switchTo = async (budget) => {
+    if (!budget?.id) return;
+    if (activeBudget()?.id === budget.id) { say(`Você já está em "${budgetName(budget)}".`); return; }
+    const { setCurrentBudgetGlobal } = await loadBudgets();
+    say(`Entrando em "${budgetName(budget)}"…`);
+    setCurrentBudgetGlobal(budget);
+  };
+
+  const leaveOne = async (budget) => {
+    if (!budget?.id) return;
+    if (isOwner(budget)) {
+      say(`Você é o dono de "${budgetName(budget)}": o dono não sai do próprio orçamento.`);
+      return;
+    }
+    const sair = await showConfirmationModal({
+      title: `Sair de "${budgetName(budget)}"?`,
+      message: `Você perde o acesso a "${budgetName(budget)}". Para voltar, precisará de um novo convite ou do ID deste orçamento. Os outros orçamentos continuam na sua conta.`,
+      confirmText: `Sair de "${budgetName(budget)}"`,
+      variant: 'danger',
+      icon: '🚪',
+    });
+    if (!sair) return;
+    const { leaveBudget } = await loadSharing();
+    await leaveBudget(budget, user);
+    const wasActive = activeBudget()?.id === budget.id;
+    budgets = budgets.filter((b) => b.id !== budget.id);
+    if (window.appState) window.appState.budgets = budgets;
+    paintList();
+    if (wasActive && budgets.length) {
+      say(`Você saiu de "${budgetName(budget)}". Entrando em "${budgetName(budgets[0])}"…`);
+      await switchTo(budgets[0]);
+    } else if (wasActive) {
+      if (window.appState) window.appState.currentBudget = null;
+      paintCurrent();
+      say(`Você saiu de "${budgetName(budget)}". Crie um novo orçamento ou entre pelo ID.`);
+    } else {
+      say(`Você saiu de "${budgetName(budget)}".`);
+    }
+  };
+
+  const renameOne = async (budget) => {
+    const nome = await showInputModal({
+      title: 'Renomear orçamento',
+      message: `Novo nome para "${budgetName(budget)}":`,
+      placeholder: 'Ex.: Casa, Empresa, Viagem',
+      initialValue: budgetName(budget),
+      confirmText: 'Salvar nome',
+      icon: '✏️',
+      label: 'Nome do orçamento',
+    });
+    if (!nome) return;
+    try {
+      const { renameBudget } = await loadBudgets();
+      await renameBudget(budget.id, nome);
+      budget.nome = nome;
+      const active = activeBudget();
+      if (active?.id === budget.id) active.nome = nome;
+      paintCurrent(); paintList();
+      say(`Orçamento renomeado para "${nome}".`);
+    } catch (e) { say(e.message || 'Não foi possível renomear o orçamento.'); }
+  };
+
+  function paintList() {
+    if (!listBox) return;
+    listBox.innerHTML = '';
+    if (!budgets.length) {
+      const empty = document.createElement('p');
+      empty.className = 'budgets-empty';
+      empty.textContent = user?.uid
+        ? 'Nenhum orçamento encontrado. Crie um novo ou entre pelo ID.'
+        : 'Entre com sua conta Google para ver seus orçamentos.';
+      listBox.appendChild(empty);
+      return;
+    }
+    const activeId = activeBudget()?.id;
+    budgets.forEach((budget) => {
+      const active = budget.id === activeId;
+      const row = document.createElement('div');
+      row.className = `budget-row${active ? ' budget-row--active' : ''}`;
+      row.dataset.budgetId = budget.id;
+
+      const head = document.createElement('div');
+      head.className = 'budget-row-head';
+      const name = document.createElement('strong');
+      name.className = 'budget-row-name';
+      name.textContent = budgetName(budget);
+      head.appendChild(name);
+      const badges = [];
+      if (active) badges.push('✅ Ativo');
+      badges.push(isOwner(budget) ? 'Dono' : 'Compartilhado');
+      badges.forEach((text) => {
+        const badge = document.createElement('span');
+        badge.className = 'budget-row-badge';
+        badge.textContent = text;
+        head.appendChild(badge);
+      });
+      row.appendChild(head);
+
+      const idLine = document.createElement('div');
+      idLine.className = 'budget-row-id';
+      idLine.textContent = `ID: ${budget.id}`;
+      row.appendChild(idLine);
+
+      const actions = document.createElement('div');
+      actions.className = 'budget-row-actions';
+      const addBtn = (label, fn, cls) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = label;
+        if (cls) btn.className = cls;
+        btn.addEventListener('click', () => { Promise.resolve(fn()).catch((e) => say(e.message || 'Algo não deu certo.')); });
+        actions.appendChild(btn);
+        return btn;
+      };
+      if (!active) addBtn(`Entrar em "${budgetName(budget)}"`, () => switchTo(budget), 'budget-row-use');
+      addBtn('Copiar ID', () => copyId(budget));
+      addBtn('Renomear', () => renameOne(budget));
+      if (!isOwner(budget)) addBtn(`Sair de "${budgetName(budget)}"`, () => leaveOne(budget), 'budget-row-leave');
+      row.appendChild(actions);
+      listBox.appendChild(row);
+    });
+  }
+
+  const refreshBudgets = async () => {
+    paintCurrent(); paintList();
+    if (!user?.uid) return;
+    try {
+      const { loadUserBudgets } = await loadBudgets();
+      budgets = await loadUserBudgets(user.uid);
+      paintCurrent(); paintList();
+    } catch (e) {
+      say(e.message || 'Não foi possível carregar seus orçamentos.');
+    }
+  };
+
+  document.getElementById('budget-create')?.addEventListener('click', async () => {
+    const nome = await showInputModal({
+      title: 'Novo orçamento',
+      message: 'Dê um nome ao orçamento. Ele ganha um ID próprio para compartilhar.',
+      placeholder: 'Ex.: Casa, Empresa, Viagem',
+      confirmText: 'Criar orçamento',
+      icon: '👛',
+      label: 'Nome do novo orçamento',
+    });
+    if (!nome) return;
+    try {
+      const { createNamedBudget } = await loadBudgets();
+      const created = await createNamedBudget(user, nome);
+      budgets = [created, ...budgets.filter((b) => b.id !== created.id)];
+      if (window.appState) window.appState.budgets = budgets;
+      paintList();
+      await showMessageModal({
+        title: `Orçamento "${created.nome}" criado`,
+        message: `ID: ${created.id}
+
+O ID funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.
+
+Você vai entrar nele agora.`,
+        buttonText: `Entrar em "${created.nome}"`,
+        icon: '✅',
+        variant: 'success',
+      });
+      await switchTo(created);
+    } catch (e) { say(e.message || 'Não foi possível criar o orçamento.'); }
   });
+
+  document.getElementById('sharing-copy-id')?.addEventListener('click', () => copyId(activeBudget()));
 
   document.getElementById('sharing-invite')?.addEventListener('click', async () => {
     try {
       const { inviteToBudget } = await loadSharing();
       const email = document.getElementById('share-email')?.value || '';
-      await inviteToBudget({ budget, user, email });
+      await inviteToBudget({ budget: activeBudget(), user, email });
       say('Convite enviado. A pessoa aceita em Configurações, na conta dela.');
     } catch (e) { say(e.message || 'Não foi possível enviar o convite.'); }
   });
@@ -43,24 +228,18 @@ function setupSharing() {
       const { enterBudgetById } = await loadSharing();
       const id = document.getElementById('sharing-enter-id')?.value || '';
       const entered = await enterBudgetById(id, user);
-      say(`Você entrou em "${entered.nome || 'orçamento'}". Recarregue para ver na lista.`);
+      budgets = [entered, ...budgets.filter((b) => b.id !== entered.id)];
+      if (window.appState) window.appState.budgets = budgets;
+      paintList();
+      say(`Você entrou em "${budgetName(entered)}".`);
+      await switchTo(entered);
     } catch (e) { say(e.message || 'Não foi possível entrar pelo ID.'); }
   });
 
-  document.getElementById('sharing-leave')?.addEventListener('click', async () => {
-    try {
-      const sair = await showConfirmationModal({
-        title: budget?.nome ? `Sair do orçamento "${budget.nome}"?` : 'Sair do orçamento atual?',
-        message: 'Você perde o acesso a este orçamento compartilhado. Para voltar, precisará de um novo convite ou do ID do orçamento.',
-        confirmText: 'Sair do orçamento',
-        variant: 'danger',
-        icon: '🚪',
-      });
-      if (!sair) return;
-      const { leaveBudget } = await loadSharing();
-      await leaveBudget(budget, user);
-      say('Você saiu do orçamento. Recarregue para atualizar a lista.');
-    } catch (e) { say(e.message || 'Não foi possível sair do orçamento.'); }
+  document.getElementById('sharing-leave')?.addEventListener('click', () => {
+    const budget = activeBudget();
+    if (!budget) return say('Selecione um orçamento primeiro.');
+    leaveOne(budget).catch((e) => say(e.message || 'Não foi possível sair do orçamento.'));
   });
 
   // Convites recebidos (aceitar/recusar)
@@ -78,8 +257,14 @@ function setupSharing() {
         const accept = document.createElement('button');
         accept.type = 'button'; accept.textContent = 'Aceitar';
         accept.addEventListener('click', async () => {
-          try { await acceptInvitation(inv.id, user); say('Convite aceito. Recarregue para ver o orçamento.'); row.remove(); }
-          catch (e) { say(e.message || 'Não foi possível aceitar o convite.'); }
+          try {
+            await acceptInvitation(inv.id, user);
+            row.remove();
+            await refreshBudgets();
+            const joined = budgets.find((b) => b.id === inv.budgetId);
+            say(`Convite aceito: "${inv.budgetName || 'orçamento'}".`);
+            if (joined) await switchTo(joined);
+          } catch (e) { say(e.message || 'Não foi possível aceitar o convite.'); }
         });
         const decline = document.createElement('button');
         decline.type = 'button'; decline.textContent = 'Recusar';
@@ -92,6 +277,8 @@ function setupSharing() {
       });
     }).catch((e) => { box.textContent = e.message || 'Não foi possível carregar os convites.'; });
   }
+
+  refreshBudgets();
 }
 
 export function renderSettings(container) {
@@ -129,9 +316,11 @@ export function renderSettings(container) {
       </div>
     </div>
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👥 Orçamentos e compartilhamento</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👥 Orçamentos</h2></div>
       <div class="u-card settings-card" id="sharing-section">
         <p id="sharing-current"></p>
+        <div id="budgets-list" aria-label="Seus orçamentos"></div>
+        <button id="budget-create" type="button">➕ Criar novo orçamento</button>
         <p>O ID do orçamento funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.</p>
         <button id="sharing-copy-id" type="button">Copiar ID do orçamento atual</button>
         <label>E-mail para convidar<input id="share-email" type="email" placeholder="email@exemplo.com" /></label>

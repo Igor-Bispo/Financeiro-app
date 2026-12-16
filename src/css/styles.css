@@ -7084,3 +7084,26 @@ html[data-theme="dark"] .servo-confirm-btn--cancel{background:rgba(56,189,248,.1
 html[data-theme="light"] .servo-confirm-card{background:linear-gradient(165deg,#ffffff,#eaf2ff);color:#0a2144}
 html[data-theme="light"] .servo-confirm-title{color:#07182e}
 html[data-theme="light"] .servo-confirm-message{color:#33517a}
+
+/* ORCAMENTOS NOME ID TROCA */
+.servo-input-field{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:0 0 16px;padding:12px 14px;
+  border-radius:14px;border:1.5px solid rgba(11,92,255,.45);background:#ffffff;color:#0a2144;font-size:16px;font-weight:650}
+.servo-input-field--error{border-color:#d81b45;outline:2px solid rgba(216,27,69,.35)}
+html[data-theme="dark"] .servo-input-field{background:rgba(6,18,38,.85);color:#eef6ff;border-color:rgba(56,189,248,.55)}
+#budgets-list{display:grid;gap:10px;margin:0 0 12px}
+.budget-row{border:1.5px solid rgba(11,92,255,.30);border-radius:16px;padding:12px;background:rgba(11,92,255,.05)}
+.budget-row--active{border-color:#19e68c;box-shadow:0 0 0 2px rgba(25,230,140,.35)}
+.budget-row-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.budget-row-name{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.budget-row-badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:rgba(25,230,140,.18);color:#087f4d;border:1px solid rgba(25,230,140,.55)}
+.budget-row-id{font-family:ui-monospace,Menlo,monospace;font-size:13px;margin-top:6px;overflow-wrap:anywhere;opacity:.85}
+.budget-row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.settings-card .budget-row-actions button{width:auto;flex:1 1 auto;min-height:46px;margin:0;padding:10px 12px;font-size:14px}
+.settings-card .budget-row-actions .budget-row-use{background:linear-gradient(120deg,#19e68c,#0b5cff)!important;color:#fff!important;border:0!important}
+.settings-card .budget-row-actions .budget-row-leave{color:#d81b45!important;border-color:#d81b45!important}
+.settings-card #budget-create{background:linear-gradient(120deg,#19e68c,#0b5cff)!important;color:#fff!important;border:0!important}
+html[data-theme="dark"] .budget-row{background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.40)}
+html[data-theme="dark"] .budget-row--active{border-color:#19e68c}
+html[data-theme="dark"] .budget-row-badge{color:#7dffc4}
+html[data-theme="dark"] .settings-card .budget-row-actions .budget-row-leave{color:#ff8fa5!important;border-color:#ff8fa5!important}
