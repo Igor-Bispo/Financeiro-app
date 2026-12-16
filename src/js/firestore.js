@@ -48,34 +48,6 @@ export async function buscarOrcamentoPorId(budgetId) {
   return null;
 }
 
-// Busca e-mails dos usuários a partir de uma lista de UIDs
-export async function buscarEmailsPorUids(uids) {
-  const { doc, getDoc } = await import('firebase/firestore');
-  const { db } = await import('./firebase.js');
-  const results = [];
-  for (const uid of uids) {
-    const ref = doc(db, 'users', uid);
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      results.push({ uid, ...snap.data() });
-    } else {
-      results.push({ uid });
-    }
-  }
-  return results;
-}
-
-// Busca o UID de um usuário pelo e-mail na coleção 'users'
-export async function buscarUidPorEmail(email) {
-  const { collection, getDocs, query, where } = await import(
-    'firebase/firestore'
-  );
-  const { db } = await import('./firebase.js');
-  const q = query(collection(db, 'users'), where('email', '==', email));
-  const snap = await getDocs(q);
-  if (!snap.empty) {
-    const docSnap = snap.docs[0];
-    return docSnap.id;
-  }
-  return null;
-}
+// Busca de perfil/e-mail de outra conta foi removida na Fase 0:
+// com a regra fechada, /users só é acessível pelo próprio dono.
+// Convites são por e-mail e o UID é associado no aceite.

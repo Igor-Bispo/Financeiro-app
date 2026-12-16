@@ -61,7 +61,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
             const snap = await getDocs(
               query(
                 ref,
-                where('userId', '==', user.uid),
+                where('budgetId', '==', budget.id),
                 where('recorrenteId', '==', recorrenteId)
               )
             );

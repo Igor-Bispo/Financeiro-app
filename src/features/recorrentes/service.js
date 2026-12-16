@@ -108,9 +108,8 @@ export async function getRecorrentesDoOrcamento(budgetId) {
   return recurrRepo.listByBudget(budgetId);
 }
 
-export async function getRecorrentesDoUsuario(userId) {
-  if (!userId) return [];
-  return recurrRepo.listByUser(userId);
+export async function getRecorrentesDoUsuario() {
+  throw new Error('Selecione um orçamento para carregar as recorrentes.');
 }
 
 export async function addRecorrente(userId, budgetId, dados) {
@@ -294,16 +293,16 @@ export async function loadRecorrentes() {
     const userId = window.appState?.currentUser?.uid;
     const budgetId = window.appState?.currentBudget?.id;
     if (!userId || !budgetId) return [];
-    let recorrentes = [];
-    try {
-      if (budgetId) recorrentes = await recurrRepo.listByBudget(budgetId);
-      if (!recorrentes || recorrentes.length === 0) recorrentes = await recurrRepo.listByUser(userId);
-    } catch {
-      recorrentes = await recurrRepo.listByUser(userId);
-    }
+    const recorrentes = await recurrRepo.listByBudget(budgetId);
     if (!window.appState) window.appState = {};
     window.appState.recorrentes = recorrentes;
+    window.appState.recorrentesError = null;
     return recorrentes;
-  } catch (error) { console.error('Erro ao carregar recorrentes:', error); return []; }
+  } catch (error) {
+    console.error('Erro ao carregar recorrentes:', error);
+    if (!window.appState) window.appState = {};
+    window.appState.recorrentesError = 'Não foi possível carregar as recorrentes. Confira seu acesso a este orçamento e tente de novo.';
+    throw error;
+  }
 }
 

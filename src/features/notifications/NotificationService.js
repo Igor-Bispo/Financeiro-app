@@ -395,28 +395,17 @@ export async function removeUserFromBudget(budgetId, userUid) {
   }
 }
 
-// Função auxiliar para buscar informações do usuário
+// Nome do remetente vem do login Google da própria conta. Não lemos
+// /users de outra pessoa: com a regra fechada isso seria negado.
 export async function getUserInfo(uid) {
-  try {
-    const { getDoc, doc } = await import('firebase/firestore');
-    const { db } = await import('@data/firebase/client.js');
-    const userDoc = await getDoc(doc(db, 'users', uid));
-
-    if (userDoc.exists()) {
-      return userDoc.data();
-    } else {
-      return {
-        displayName: 'Usuário desconhecido',
-        email: 'email@desconhecido.com'
-      };
-    }
-  } catch (error) {
-    console.error('Erro ao buscar informações do usuário:', error);
+  const currentUser = typeof window !== 'undefined' ? window.appState?.currentUser : null;
+  if (currentUser && currentUser.uid === uid) {
     return {
-      displayName: 'Erro ao carregar',
-      email: 'erro@carregar.com'
+      displayName: currentUser.displayName || currentUser.email || 'Usuário',
+      email: currentUser.email || ''
     };
   }
+  return { displayName: 'Usuário', email: '' };
 }
 
 // Envia uma notificação de teste para o DONO do orçamento

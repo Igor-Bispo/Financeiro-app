@@ -28,15 +28,9 @@ export async function getById(id) {
 }
 
 export async function list(filters = {}) {
+  if (!filters.budgetId) throw new Error('Selecione um orçamento para carregar as categorias.');
   const collRef = collection(db, COLL);
-  const clauses = [];
-  if (filters.budgetId) {
-    clauses.push(where('budgetId', '==', filters.budgetId));
-  }
-  if (filters.userId) {
-    clauses.push(where('userId', '==', filters.userId));
-  }
-  const q = clauses.length ? query(collRef, ...clauses) : query(collRef);
+  const q = query(collRef, where('budgetId', '==', filters.budgetId));
   const snap = await getDocs(q);
   const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   items.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
@@ -70,12 +64,12 @@ export async function remove(id) {
 }
 
 // Listener em tempo real para mudanças
-export function listenToChanges(budgetId, callback) {
+export function listenToChanges(budgetId, callback, onError) {
   const colRef = collection(db, COLL);
   const q = query(colRef, where('budgetId', '==', budgetId), orderBy('nome'));
 
   return onSnapshot(q, (snapshot) => {
     const categories = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
     callback(categories);
-  });
+  }, onError);
 }

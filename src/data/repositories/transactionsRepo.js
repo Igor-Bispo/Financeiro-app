@@ -38,12 +38,10 @@ function toDate(v) {
 }
 
 // List transactions with optional filters. Common usage: list({ budgetId })
-export async function list({ budgetId, userId } = {}) {
+export async function list({ budgetId } = {}) {
+  if (!budgetId) throw new Error('Selecione um orçamento para carregar as transações.');
   const colRef = collection(db, COL);
-  const clauses = [];
-  if (budgetId) clauses.push(where('budgetId', '==', budgetId));
-  if (userId) clauses.push(where('userId', '==', userId));
-  const q = clauses.length ? query(colRef, ...clauses) : query(colRef);
+  const q = query(colRef, where('budgetId', '==', budgetId));
   const snap = await getDocs(q);
   const items = snap.docs.map(mapDoc);
   // Sort by createdAt desc client-side to avoid index requirements
@@ -53,8 +51,8 @@ export async function list({ budgetId, userId } = {}) {
 
 // List by time period (inclusive). Filters client-side to avoid composite index requirements.
 // Params: { budgetId?, userId?, startDate: Date|string|number|Timestamp, endDate: Date|string|number|Timestamp }
-export async function listByPeriod({ budgetId, userId, startDate, endDate } = {}) {
-  const all = await list({ budgetId, userId });
+export async function listByPeriod({ budgetId, startDate, endDate } = {}) {
+  const all = await list({ budgetId });
   if (!startDate && !endDate) return all;
   const start = startDate ? toDate(startDate) : new Date(0);
   const end = endDate ? toDate(endDate) : new Date(8640000000000000); // Max Date
@@ -139,7 +137,7 @@ export async function createFromRecurring({ userId, budgetId, rec, createdDate, 
 // Listener em tempo real para mudanças
 // userId é aceito para compatibilidade, mas ignorado no listener realtime de orçamentos compartilhados
 // eslint-disable-next-line no-unused-vars
-export function listenToChanges({ budgetId, userId }, callback) {
+export function listenToChanges({ budgetId }, callback, onError) {
   const colRef = collection(db, COL);
   const clauses = [];
   if (budgetId) clauses.push(where('budgetId', '==', budgetId));
@@ -147,12 +145,13 @@ export function listenToChanges({ budgetId, userId }, callback) {
   // Em orçamentos compartilhados, queremos ouvir mudanças de todos os usuários do mesmo orçamento.
   // O filtro por usuário fica para consultas pontuais (ex.: histórico pessoal), não para realtime.
   // Sem orderBy para evitar necessidade de índices compostos; ordenar no cliente
-  const q = clauses.length ? query(colRef, ...clauses) : query(colRef);
+  if (!budgetId) throw new Error('Selecione um orçamento para acompanhar as transações.');
+  const q = query(colRef, ...clauses);
 
   return onSnapshot(q, (snapshot) => {
     const transactions = snapshot.docs
       .map(mapDoc)
       .sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt));
     callback(transactions);
-  });
+  }, onError);
 }

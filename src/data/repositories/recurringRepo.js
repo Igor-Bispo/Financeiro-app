@@ -10,12 +10,6 @@ export async function listByBudget(budgetId) {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
-// Fallback: lista todas as recorrentes do usuário (independente de orçamento)
-export async function listByUser(userId) {
-  const q = query(collection(db, COL), where('userId', '==', userId));
-  const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-}
 
 export function create(data) {
   return addDoc(collection(db, COL), data);

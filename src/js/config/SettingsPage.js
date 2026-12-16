@@ -4,6 +4,86 @@
 import * as authService from '@features/auth/service.js';
 import { logout as authLogout } from '@features/auth/service.js';
 
+// Compartilhamento real (Fase 0): convidar, aceitar/recusar, entrar pelo
+// ID e sair. O serviço é importado sob demanda para não pesar a tela.
+function setupSharing() {
+  const status = document.getElementById('sharing-status');
+  const current = document.getElementById('sharing-current');
+  const user = window?.appState?.currentUser || null;
+  const budget = window?.appState?.currentBudget || null;
+  const say = (msg) => { if (status) status.textContent = msg; };
+  if (current) {
+    current.textContent = budget
+      ? `Orçamento atual: ${budget.nome || 'Sem nome'}`
+      : 'Nenhum orçamento selecionado.';
+  }
+  const loadSharing = () => import('../../features/budgets/sharing.js');
+
+  document.getElementById('sharing-copy-id')?.addEventListener('click', async () => {
+    if (!budget?.id) return say('Selecione um orçamento primeiro.');
+    try {
+      await navigator.clipboard.writeText(budget.id);
+      say('ID copiado. Lembre: quem tem o ID entra no orçamento.');
+    } catch { say(`ID do orçamento: ${budget.id}`); }
+  });
+
+  document.getElementById('sharing-invite')?.addEventListener('click', async () => {
+    try {
+      const { inviteToBudget } = await loadSharing();
+      const email = document.getElementById('share-email')?.value || '';
+      await inviteToBudget({ budget, user, email });
+      say('Convite enviado. A pessoa aceita em Configurações, na conta dela.');
+    } catch (e) { say(e.message || 'Não foi possível enviar o convite.'); }
+  });
+
+  document.getElementById('sharing-enter')?.addEventListener('click', async () => {
+    try {
+      const { enterBudgetById } = await loadSharing();
+      const id = document.getElementById('sharing-enter-id')?.value || '';
+      const entered = await enterBudgetById(id, user);
+      say(`Você entrou em "${entered.nome || 'orçamento'}". Recarregue para ver na lista.`);
+    } catch (e) { say(e.message || 'Não foi possível entrar pelo ID.'); }
+  });
+
+  document.getElementById('sharing-leave')?.addEventListener('click', async () => {
+    try {
+      const { leaveBudget } = await loadSharing();
+      await leaveBudget(budget, user);
+      say('Você saiu do orçamento. Recarregue para atualizar a lista.');
+    } catch (e) { say(e.message || 'Não foi possível sair do orçamento.'); }
+  });
+
+  // Convites recebidos (aceitar/recusar)
+  const box = document.getElementById('sharing-invitations');
+  if (box && user?.uid) {
+    loadSharing().then(async ({ listReceivedInvitations, acceptInvitation, declineInvitation }) => {
+      const invitations = await listReceivedInvitations(user);
+      if (!invitations.length) { box.textContent = 'Nenhum convite pendente para você.'; return; }
+      box.innerHTML = '';
+      invitations.forEach((inv) => {
+        const row = document.createElement('div');
+        row.style.display = 'flex'; row.style.gap = '8px'; row.style.alignItems = 'center';
+        const label = document.createElement('span');
+        label.textContent = `Convite para "${inv.budgetName || 'orçamento'}"`;
+        const accept = document.createElement('button');
+        accept.type = 'button'; accept.textContent = 'Aceitar';
+        accept.addEventListener('click', async () => {
+          try { await acceptInvitation(inv.id, user); say('Convite aceito. Recarregue para ver o orçamento.'); row.remove(); }
+          catch (e) { say(e.message || 'Não foi possível aceitar o convite.'); }
+        });
+        const decline = document.createElement('button');
+        decline.type = 'button'; decline.textContent = 'Recusar';
+        decline.addEventListener('click', async () => {
+          try { await declineInvitation(inv.id, user); say('Convite recusado.'); row.remove(); }
+          catch (e) { say(e.message || 'Não foi possível recusar o convite.'); }
+        });
+        row.append(label, accept, decline);
+        box.appendChild(row);
+      });
+    }).catch((e) => { box.textContent = e.message || 'Não foi possível carregar os convites.'; });
+  }
+}
+
 export function renderSettings(container) {
   const root = container || document.getElementById('app-root') || document.body;
   let el = document.getElementById('settings-root');
@@ -36,7 +116,24 @@ export function renderSettings(container) {
                 <button onclick="document.documentElement.classList.toggle('dark')">Tema escuro/claro</button>
         <button onclick="alert('Biometria: ative em Entrar com Biometria na tela de login')">Biometria</button>
         <button onclick="alert('Servo Tech Controle Financeiro v4.2.0')">Sobre o app</button>
-        <button onclick="alert('Orçamentos e compartilhamento: use o seletor de orçamento no topo do painel')">Orçamentos e compartilhamento</button>
+      </div>
+
+      <div id="sharing-section" style="margin-top:22px;display:grid;gap:8px">
+        <h3>Orçamentos e compartilhamento</h3>
+        <p id="sharing-current" style="margin:0"></p>
+        <p style="margin:0">O ID do orçamento funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.</p>
+        <button id="sharing-copy-id" type="button">Copiar ID do orçamento atual</button>
+        <label>E-mail para convidar
+          <input id="share-email" type="email" placeholder="email@exemplo.com" style="display:block;width:100%" />
+        </label>
+        <button id="sharing-invite" type="button">Convidar para o orçamento atual</button>
+        <div id="sharing-invitations"></div>
+        <label>Entrar em orçamento pelo ID
+          <input id="sharing-enter-id" type="text" placeholder="Cole o ID recebido" style="display:block;width:100%" />
+        </label>
+        <button id="sharing-enter" type="button">Entrar pelo ID</button>
+        <button id="sharing-leave" type="button">Sair do orçamento atual</button>
+        <p id="sharing-status" role="status" style="margin:0"></p>
       </div>
       <div id="budgets-actions" style="margin-top:12px">
         <!-- Buttons rendered for budgets; tests query by classes -->
@@ -45,6 +142,8 @@ export function renderSettings(container) {
       </div>
     </div>
   `;
+
+  try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
 
   const notifEl = document.getElementById('notif-toasts-enabled');
   const load = () => { try { return localStorage.getItem('notif_toasts_enabled') === 'true'; } catch { return false; } };

@@ -2,6 +2,7 @@
 import * as transactionsRepo from '@data/repositories/transactionsRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
+import { mensagemErroAcesso } from '@core/errors/accessError.js';
 
 // Store local para transações
 export const transactionsStore = createStore({
@@ -18,23 +19,8 @@ export async function loadTransactions(budgetId, userId) {
   try {
     transactionsStore.setState({ loading: true, error: null });
     // Carregar por orçamento; não filtrar por usuário para incluir dados compartilhados
-    const filters = { budgetId };
-    let transactions = await transactionsRepo.list(filters);
-    // Fallback legado: se vazio, tentar por usuário e filtrar itens sem budgetId (dados antigos)
-    try {
-      if ((!transactions || transactions.length === 0) && typeof window !== 'undefined') {
-        const userIdEff = userId || window.appState?.currentUser?.uid;
-        const budgets = window.appState?.budgets || [];
-        const isMultiBudget = Array.isArray(budgets) && budgets.length > 1;
-        if (userIdEff) {
-          const all = await transactionsRepo.list({ userId: userIdEff });
-          // Em multi-orçamentos, não exibir itens sem budgetId para evitar vazamento
-          transactions = isMultiBudget
-            ? (all || []).filter(t => t.budgetId === budgetId)
-            : (all || []).filter(t => !t.budgetId || t.budgetId === budgetId);
-        }
-      }
-    } catch {}
+    if (!budgetId) throw new Error('Selecione um orçamento para carregar as transações.');
+    const transactions = await transactionsRepo.list({ budgetId });
     transactionsStore.setState({ transactions, loading: false });
     // Atualizar estado global legado para compatibilidade imediata com UI
     try {
@@ -45,7 +31,7 @@ export async function loadTransactions(budgetId, userId) {
     } catch {}
     return transactions;
   } catch (error) {
-    transactionsStore.setState({ error: error.message, loading: false });
+    transactionsStore.setState({ error: mensagemErroAcesso(error, 'carregar as transações'), loading: false });
     throw error;
   }
 }
@@ -55,9 +41,12 @@ export function startTransactionsListener(budgetId, userId) {
   const key = `${budgetId}-${userId}`;
   if (listeners.has(key)) return; // Já está ativo
 
-  const unsubscribe = transactionsRepo.listenToChanges({ budgetId, userId }, (transactions) => {
-    transactionsStore.setState({ transactions });
+  const unsubscribe = transactionsRepo.listenToChanges({ budgetId }, (transactions) => {
+    transactionsStore.setState({ transactions, error: null });
     eventBus.emit('transactions:updated', { budgetId, transactions });
+  }, (error) => {
+    transactionsStore.setState({ error: mensagemErroAcesso(error, 'carregar as transações') });
+    eventBus.emit('error:transaction', error);
   });
 
   listeners.set(key, unsubscribe);

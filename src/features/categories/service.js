@@ -1,6 +1,7 @@
 import * as categoriesRepo from '@data/repositories/categoriesRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
+import { mensagemErroAcesso } from '@core/errors/accessError.js';
 
 // Store local para categorias
 export const categoriesStore = createStore({
@@ -16,22 +17,8 @@ let listeners = new Map();
 export async function loadCategories(budgetId) {
   try {
     categoriesStore.setState({ loading: true, error: null });
-    let categories = await categoriesRepo.list({ budgetId });
-    // Fallback legado: algumas categorias antigas podem não ter budgetId
-    try {
-      if ((!categories || categories.length === 0) && typeof window !== 'undefined') {
-        const userId = window.appState?.currentUser?.uid;
-        const budgets = window.appState?.budgets || [];
-        const isMultiBudget = Array.isArray(budgets) && budgets.length > 1;
-        if (userId) {
-          const all = await categoriesRepo.list({ userId });
-          // Em multi-orçamentos, não exibir itens sem budgetId para evitar vazamento
-          categories = isMultiBudget
-            ? (all || []).filter(c => c.budgetId === budgetId)
-            : (all || []).filter(c => !c.budgetId || c.budgetId === budgetId);
-        }
-      }
-    } catch {}
+    if (!budgetId) throw new Error('Selecione um orçamento para carregar as categorias.');
+    const categories = await categoriesRepo.list({ budgetId });
     categoriesStore.setState({ categories, loading: false });
     // Atualizar estado global legado
     try {
@@ -42,7 +29,7 @@ export async function loadCategories(budgetId) {
     } catch {}
     return categories;
   } catch (error) {
-    categoriesStore.setState({ error: error.message, loading: false });
+    categoriesStore.setState({ error: mensagemErroAcesso(error, 'carregar as categorias'), loading: false });
     throw error;
   }
 }
@@ -54,8 +41,11 @@ export function startCategoriesListener(budgetId) {
   }
 
   const unsubscribe = categoriesRepo.listenToChanges(budgetId, (categories) => {
-    categoriesStore.setState({ categories });
+    categoriesStore.setState({ categories, error: null });
     eventBus.emit('categories:updated', { budgetId, categories });
+  }, (error) => {
+    categoriesStore.setState({ error: mensagemErroAcesso(error, 'carregar as categorias') });
+    eventBus.emit('error:category', error);
   });
 
   listeners.set(budgetId, unsubscribe);

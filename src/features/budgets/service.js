@@ -1,6 +1,7 @@
 import * as budgetsRepo from '@data/repositories/budgetsRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
+import { mensagemErroAcesso } from '@core/errors/accessError.js';
 
 // Store local para orçamentos
 export const budgetsStore = createStore({
@@ -52,7 +53,7 @@ export async function loadUserBudgets(userId) {
 
     return combined;
   } catch (error) {
-    budgetsStore.setState({ error: error.message, loading: false });
+    budgetsStore.setState({ budgets: [], error: mensagemErroAcesso(error, 'carregar seus orçamentos'), loading: false });
     throw error;
   }
 }
@@ -73,8 +74,11 @@ export function startBudgetsListener(userId) {
   if (listeners.has(userId)) return;
 
   const unsubscribe = budgetsRepo.listenToChanges(userId, (budgets) => {
-    budgetsStore.setState({ budgets });
+    budgetsStore.setState({ budgets, error: null });
     eventBus.emit('budgets:updated', { budgets });
+  }, (error) => {
+    budgetsStore.setState({ error: mensagemErroAcesso(error, 'carregar seus orçamentos') });
+    eventBus.emit('error:budget', error);
   });
 
   listeners.set(userId, unsubscribe);
@@ -137,7 +141,8 @@ export function stopAllListeners() {
 // Função para selecionar orçamento padrão (primeiro da lista ou criar um novo)
 export async function selectDefaultBudget(userId) {
   try {
-    // Carregar orçamentos do usuário
+    // Só cria orçamento padrão quando a consulta termina com sucesso e
+    // retorna vazia. Erro de acesso/conexão propaga e nunca vira criação.
     const budgets = await loadUserBudgets(userId);
 
     if (budgets && budgets.length > 0) {

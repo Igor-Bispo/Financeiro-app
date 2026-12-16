@@ -8,6 +8,7 @@
 // Importar dependências
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase.js';
+import { erroAcesso } from '@core/errors/accessError.js';
 
 /**
  * Classe Analytics para análise de dados financeiros
@@ -31,8 +32,8 @@ export class Analytics {
           return items;
         }
       } catch (e) {
-        // Ignorar erro e tentar fallback amplo
-        console.warn('Fallback to broad query (createdAt range unsupported or empty):', e?.message || e);
+        if (e?.code === 'permission-denied') throw e;
+        console.warn('Consulta por período indisponível; usando consulta do orçamento:', e?.message || e);
       }
 
       // Fallback: buscar por budgetId e filtrar por data efetiva no cliente
@@ -45,7 +46,7 @@ export class Analytics {
       });
     } catch (err) {
       console.error('Erro ao buscar transações do período:', err);
-      return [];
+      throw erroAcesso(err, 'carregar as análises deste orçamento');
     }
   }
   // Helper: resolve a transaction's effective date consistently (prefers explicit date fields)

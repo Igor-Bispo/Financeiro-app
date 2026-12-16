@@ -27,6 +27,7 @@ import {
   setDoc,
   or,
   arrayUnion,
+  arrayRemove,
   getDoc,
   orderBy,
   limit,
@@ -36,6 +37,7 @@ import {
   endAt
 } from 'firebase/firestore';
 import { loginWithGoogle } from './auth.js';
+import { mensagemErroAcesso } from '@core/errors/accessError.js';
 
 // Tornar Modal disponível globalmente para utilitários que usam window.Modal
 if (typeof window !== 'undefined') {
@@ -3869,6 +3871,9 @@ async function listenCurrentBudget(budgetId) {
         }
       }, 100);
     }
+  }, error => {
+    window.appState.budgetError = mensagemErroAcesso(error, 'acompanhar este orçamento');
+    window.Snackbar?.({ message: window.appState.budgetError, type: 'error' });
   });
 }
 
@@ -3965,6 +3970,8 @@ async function listenTransactions(budgetId) {
     },
     error => {
       console.error('❌ Erro no listener de transacoes:', error);
+      window.appState.transacoesError = mensagemErroAcesso(error, 'acompanhar as transações');
+      window.Snackbar?.({ message: window.appState.transacoesError, type: 'error' });
     }
   );
 }
@@ -4032,6 +4039,8 @@ async function listenCategories(budgetId) {
     },
     error => {
       console.error('❌ Erro no listener de categorias:', error);
+      window.appState.categoriasError = mensagemErroAcesso(error, 'acompanhar as categorias');
+      window.Snackbar?.({ message: window.appState.categoriasError, type: 'error' });
     }
   );
 }
@@ -4111,6 +4120,8 @@ async function listenRecorrentes(budgetId) {
     },
     error => {
       console.error('❌ Erro no listener de recorrentes:', error);
+      window.appState.recorrentesError = mensagemErroAcesso(error, 'acompanhar as recorrentes');
+      window.Snackbar?.({ message: window.appState.recorrentesError, type: 'error' });
     }
   );
 }
@@ -4660,12 +4671,9 @@ window.inviteUserToBudget = async function (emailArg) {
   }
 
   try {
-    // Buscar usuário por email (se existir)
-    console.log('🔍 Buscando usuário por email:', email);
-    const userQuery = query(collection(db, 'users'), where('email', '==', email));
-    const userSnapshot = await getDocs(userQuery);
-    const userDoc = !userSnapshot.empty ? userSnapshot.docs[0] : null;
-    const invitedUserId = userDoc ? userDoc.id : null;
+    // Convite é por e-mail; o UID é associado no aceite. Não buscamos
+    // em /users: com a regra fechada, ler perfil de outra conta é negado.
+    const invitedUserId = null;
 
     // Impedir auto-convite (por UID ou email)
     if (invitedUserId === window.appState.currentUser.uid || emailLower === (window.appState.currentUser.email || '').toLowerCase()) {
@@ -4684,44 +4692,24 @@ window.inviteUserToBudget = async function (emailArg) {
       return;
     }
 
-    // Verificar se já existe um convite pendente (por UID ou por email)
-    console.log('🔍 Verificando convites existentes para:', { budgetId: currentBudget.id, invitedUserId, email });
-    let exists = false;
-    if (invitedUserId) {
-      const q1 = query(
-        collection(db, 'budgetInvitations'),
-        where('budgetId', '==', currentBudget.id),
-        where('invitedUserId', '==', invitedUserId)
-      );
-      const s1 = await getDocs(q1);
-      exists = s1.docs.some(d => !isInvitationClosed(d.data().status));
-    }
+    // Duplicado: lista pendente do orçamento + convites enviados por mim.
+    // Consultas só por e-mail/budgetId seriam negadas pela regra fechada.
+    let exists = Array.isArray(currentBudget.convitesEmailsLower)
+      && currentBudget.convitesEmailsLower.includes(emailLower);
     if (!exists) {
-      // Buscar convites por email (case-insensitive) usando invitedUserEmailLower
-      const q2Lower = query(
+      const qSent = query(
         collection(db, 'budgetInvitations'),
-        where('invitedUserEmailLower', '==', emailLower)
+        where('invitedByUserId', '==', window.appState.currentUser.uid),
+        where('budgetId', '==', currentBudget.id)
       );
-      const s2Lower = await getDocs(q2Lower);
-      exists = s2Lower.docs.some(d => {
+      const sSent = await getDocs(qSent);
+      exists = sSent.docs.some(d => {
         const data = d.data();
-        return data.budgetId === currentBudget.id && !isInvitationClosed(data.status);
+        const invitedLower = (data.invitedUserEmailLower || data.invitedUserEmail || '').toLowerCase();
+        return invitedLower === emailLower && !isInvitationClosed(data.status);
       });
-      if (!exists) {
-        // Compatibilidade: convites antigos que nao possuem invitedUserEmailLower
-        const q2Exact = query(
-          collection(db, 'budgetInvitations'),
-          where('invitedUserEmail', '==', email)
-        );
-        const s2Exact = await getDocs(q2Exact);
-        exists = s2Exact.docs.some(d => {
-          const data = d.data();
-          return data.budgetId === currentBudget.id && !isInvitationClosed(data.status);
-        });
-      }
     }
     if (exists) {
-      console.log('❌ Convite já existe para este usuário/email');
       window.Snackbar?.({ message: 'Convite já enviado para este usuário', type: 'info' });
       return;
     }
@@ -4744,6 +4732,19 @@ window.inviteUserToBudget = async function (emailArg) {
     const docRef = await addDoc(collection(db, 'budgetInvitations'), invitationData);
     console.log('✅ Convite criado com ID:', docRef.id);
 
+    // A regra de aceite se autoriza por estas listas no orçamento.
+    await updateDoc(doc(db, 'budgets', currentBudget.id), {
+      convidadosPendentes: arrayUnion(emailLower),
+      convitesEmailsLower: arrayUnion(emailLower),
+      updatedAt: serverTimestamp()
+    });
+    if (Array.isArray(currentBudget.convitesEmailsLower)
+        && !currentBudget.convitesEmailsLower.includes(emailLower)) {
+      currentBudget.convitesEmailsLower.push(emailLower);
+    } else if (!Array.isArray(currentBudget.convitesEmailsLower)) {
+      currentBudget.convitesEmailsLower = [emailLower];
+    }
+
     closeModal();
 
     if (window.Snackbar) {
@@ -4757,7 +4758,7 @@ window.inviteUserToBudget = async function (emailArg) {
     console.error('❌ Erro ao enviar convite:', error);
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'Erro ao enviar convite: ' + error.message,
+        message: mensagemErroAcesso(error, 'enviar o convite'),
         type: 'error'
       });
     }
@@ -4831,9 +4832,11 @@ window.acceptBudgetInvitation = async function (invitationId) {
       } catch {}
     }
 
-    // Adicionar usuário ao orçamento (sempre garante acesso)
+    // Adicionar somente a si mesmo e sair das listas de pendentes.
     await updateDoc(budgetRef, {
       usuariosPermitidos: arrayUnion(window.appState.currentUser.uid),
+      convidadosPendentes: arrayRemove(window.appState.currentUser.uid),
+      convitesEmailsLower: arrayRemove((window.appState.currentUser.email || '').toLowerCase()),
       updatedAt: serverTimestamp()
     });
     console.log('✅ Usuário adicionado ao orçamento');
@@ -4872,7 +4875,7 @@ window.acceptBudgetInvitation = async function (invitationId) {
     console.error('❌ Erro ao aceitar convite:', error);
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'Erro ao aceitar convite: ' + error.message,
+        message: mensagemErroAcesso(error, 'aceitar o convite'),
         type: 'error'
       });
     }
@@ -4923,6 +4926,14 @@ window.declineBudgetInvitation = async function (invitationId) {
       return;
     }
 
+    try {
+      await updateDoc(doc(db, 'budgets', invitationData.budgetId), {
+        convidadosPendentes: arrayRemove(window.appState.currentUser.uid),
+        convitesEmailsLower: arrayRemove((window.appState.currentUser.email || '').toLowerCase()),
+        updatedAt: serverTimestamp()
+      });
+    } catch {}
+
     // Atualizar status do convite para recusado
     await updateDoc(invitationRef, {
       status: 'declined',
@@ -4946,7 +4957,7 @@ window.declineBudgetInvitation = async function (invitationId) {
     console.error('❌ Erro ao recusar convite:', error);
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'Erro ao recusar convite: ' + error.message,
+        message: mensagemErroAcesso(error, 'recusar o convite'),
         type: 'error'
       });
     }
@@ -4997,9 +5008,8 @@ window.loadBudgetInvitations = async function () {
     // Tentar por UID e por email (usuário pode não existir em /users ainda)
     const qByUid = query(collection(db, 'budgetInvitations'), where('invitedUserId', '==', user.uid));
     const qByEmailLower = query(collection(db, 'budgetInvitations'), where('invitedUserEmailLower', '==', (user.email || '').toLowerCase()));
-    const qByEmailExact = query(collection(db, 'budgetInvitations'), where('invitedUserEmail', '==', user.email || ''));
-    console.log('📝 Executando queries de convites (uid, emailLower e emailExact)...');
-    const [snapUid, snapEmailLower, snapEmailExact] = await Promise.all([getDocs(qByUid), getDocs(qByEmailLower), getDocs(qByEmailExact)]);
+    console.log('📝 Executando queries de convites (uid e emailLower)...');
+    const [snapUid, snapEmailLower] = await Promise.all([getDocs(qByUid), getDocs(qByEmailLower)]);
     // Combinar resultados iºnicos
     const combineDocs = (arrs) => {
       const map = new Map();
@@ -5010,7 +5020,7 @@ window.loadBudgetInvitations = async function () {
       }
       return Array.from(map.values());
     };
-    const combinedDocs = combineDocs([snapUid.docs, snapEmailLower.docs, snapEmailExact.docs]);
+    const combinedDocs = combineDocs([snapUid.docs, snapEmailLower.docs]);
     const invitationsSnapshot = { docs: combinedDocs, size: combinedDocs.length };
     invitationsSnapshot.size = invitationsSnapshot.docs.length;
     console.log('📝 Total de convites encontrados:', invitationsSnapshot.size);
@@ -5054,7 +5064,8 @@ window.loadBudgetInvitations = async function () {
     return invitations;
   } catch (error) {
     console.error('❌ Erro ao carregar convites:', error);
-    return [];
+    window.Snackbar?.({ message: mensagemErroAcesso(error, 'carregar seus convites'), type: 'error' });
+    throw error;
   }
 };
 
@@ -5084,7 +5095,8 @@ window.loadSentBudgetInvitations = async function () {
     return items;
   } catch (err) {
     console.error('❌ Erro ao carregar convites enviados:', err);
-    return [];
+    window.Snackbar?.({ message: mensagemErroAcesso(err, 'carregar os convites enviados'), type: 'error' });
+    throw err;
   }
 };
 

@@ -6,8 +6,15 @@ import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/fire
 
 const COLL = 'budgetInvitations';
 
-export async function listByBudget(budgetId) {
-  const q = query(collection(db, COLL), where('budgetId', '==', budgetId));
+// A regra fechada só permite listar convites enviados pela própria conta
+// (ou recebidos por ela). Consultar só por budgetId seria negado.
+export async function listSentByBudget(budgetId, invitedByUserId) {
+  if (!budgetId || !invitedByUserId) return [];
+  const q = query(
+    collection(db, COLL),
+    where('invitedByUserId', '==', invitedByUserId),
+    where('budgetId', '==', budgetId)
+  );
   const snap = await getDocs(q);
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }

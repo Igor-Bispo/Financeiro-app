@@ -25,10 +25,9 @@ export async function getById(id) {
 }
 
 export async function list(filters = {}) {
+  if (!filters.userId) throw new Error('Entre com sua conta Google para carregar os orçamentos.');
   const collRef = collection(db, COLL);
-  const clauses = [];
-  if (filters.userId) clauses.push(where('userId', '==', filters.userId));
-  const q = clauses.length ? query(collRef, ...clauses) : collRef;
+  const q = query(collRef, where('userId', '==', filters.userId));
   const snap = await getDocs(q);
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
@@ -63,7 +62,7 @@ export async function remove(id) {
 }
 
 // Listener em tempo real para mudanças
-export function listenToChanges(userId, callback) {
+export function listenToChanges(userId, callback, onError) {
   const colRef = collection(db, COLL);
   // Sem orderBy; ordenar no cliente para evitar índices
   const q = query(colRef, where('userId', '==', userId));
@@ -74,7 +73,7 @@ export function listenToChanges(userId, callback) {
       .map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt));
     callback(budgets);
-  });
+  }, onError);
 }
 
 // Adiciona um usuário ao orçamento (array usuariosPermitidos)

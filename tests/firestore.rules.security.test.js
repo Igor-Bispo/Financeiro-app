@@ -1,12 +1,9 @@
 // @vitest-environment node
-// Node-only test: ensure global setup skips DOM mocks
 process.env.SKIP_JSDOM_GLOBAL_SETUP = '1';
-import { describe, it, beforeAll, afterAll } from 'vitest';
+import { describe, it, beforeAll, afterAll, beforeEach } from 'vitest';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
 
-// Expect FIRESTORE_EMULATOR_HOST=localhost:8080 (or similar) to be set when running emulator.
-// If not present, skip suite gracefully to avoid failing normal test runs.
 const EMULATOR_AVAILABLE = !!process.env.FIRESTORE_EMULATOR_HOST;
 if (!EMULATOR_AVAILABLE) {
   describe.skip('Firestore security rules (skipped - FIRESTORE_EMULATOR_HOST not set)', () => {
@@ -15,45 +12,196 @@ if (!EMULATOR_AVAILABLE) {
 }
 
 let testEnv;
+const ctx = (uid, email = `${uid}@example.com`) =>
+  testEnv.authenticatedContext(uid, { email, email_verified: true }).firestore();
+
+async function seed() {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await db.collection('budgets').doc('b1').set({
+      nome: 'Casa', userId: 'owner', criadoPor: 'owner',
+      usuariosPermitidos: ['owner', 'member'],
+      convidadosPendentes: ['invitee@example.com', 'decline@example.com'],
+      convitesEmailsLower: ['invitee@example.com', 'decline@example.com']
+    });
+    await db.collection('budgets').doc('b2').set({
+      nome: 'Outro', userId: 'other', criadoPor: 'other', usuariosPermitidos: ['other']
+    });
+    await db.collection('transactions').doc('tx1').set({ budgetId: 'b1', userId: 'member', valor: 10 });
+    await db.collection('transactions').doc('legacy1').set({ userId: 'owner', valor: 20 });
+    await db.collection('categories').doc('cat1').set({ budgetId: 'b1', userId: 'owner', nome: 'Mercado' });
+    await db.collection('recorrentes').doc('rec1').set({ budgetId: 'b1', userId: 'owner', descricao: 'Aluguel' });
+    await db.collection('budgetInvitations').doc('inv1').set({
+      budgetId: 'b1', invitedUserId: null, invitedUserEmail: 'Invitee@Example.com',
+      invitedUserEmailLower: 'invitee@example.com', invitedByUserId: 'owner', status: 'pending'
+    });
+    await db.collection('budgetInvitations').doc('inv2').set({
+      budgetId: 'b1', invitedUserId: 'decline', invitedUserEmailLower: 'decline@example.com',
+      invitedByUserId: 'member', status: 'pending'
+    });
+    await db.collection('notifications').doc('n1').set({
+      budgetId: 'b1', senderUid: 'member', recipientUid: 'owner', message: 'Oi'
+    });
+    await db.collection('users').doc('owner').set({ email: 'owner@example.com', displayName: 'Owner' });
+    await db.collection('logAplicacoes').doc('log1').set({ userId: 'owner', mesAno: '2026-12' });
+  });
+}
 
 if (EMULATOR_AVAILABLE) {
-  describe('Firestore security rules', () => {
+  describe('Firestore Fase 0 closed rules', () => {
     beforeAll(async () => {
+      // Com `firebase emulators:exec`, o emulador já carrega firestore.rules
+      // do firebase.json. FIRESTORE_RULES_PRELOADED=1 evita recarregar via
+      // endpoint :securityRules (que falha com "http2 exception" neste ambiente).
+      const firestore = { host: '127.0.0.1', port: 8080 };
+      if (process.env.FIRESTORE_RULES_PRELOADED !== '1') {
+        firestore.rules = readFileSync('firestore.rules', 'utf8');
+      }
       testEnv = await initializeTestEnvironment({
-        projectId: 'demo-test-project',
-        firestore: { rules: readFileSync('firestore.rules', 'utf8') }
+        projectId: 'demo-financeiro-fase0',
+        firestore
       });
     });
+    beforeEach(async () => {
+      // clearFirestore usa endpoint HTTP do emulador; neste ambiente ele
+      // responde 500 "http2 exception". Re-semear sobrescreve os docs fixos.
+      try { await testEnv.clearFirestore(); } catch { /* segue com re-seed */ }
+      await seed();
+    });
+    afterAll(async () => { await testEnv?.cleanup(); });
 
-    afterAll(async () => {
-      await testEnv.cleanup();
+    it('owner and member can read budget data; stranger cannot list or read transactions', async () => {
+      await assertSucceeds(ctx('owner').collection('budgets').doc('b1').get());
+      await assertSucceeds(ctx('member').collection('transactions').where('budgetId', '==', 'b1').get());
+      await assertSucceeds(ctx('member').collection('categories').where('budgetId', '==', 'b1').get());
+      await assertSucceeds(ctx('member').collection('recorrentes').where('budgetId', '==', 'b1').get());
+      await assertFails(ctx('stranger').collection('budgets').get());
+      await assertFails(ctx('stranger').collection('transactions').where('budgetId', '==', 'b1').get());
+      await assertFails(ctx('stranger').collection('transactions').doc('tx1').get());
     });
 
-    it('notification: recipient can read, others cannot', async () => {
-      const recipient = testEnv.authenticatedContext('user_rec');
-      const other = testEnv.authenticatedContext('user_other');
-      const notifsDb = recipient.firestore();
-      const docRef = notifsDb.collection('notifications').doc('n1');
-      await docRef.set({ recipientUid: 'user_rec', senderUid: 'user_sender', message: 'Oi' });
-      await assertSucceeds(recipient.firestore().collection('notifications').doc('n1').get());
-      await assertFails(other.firestore().collection('notifications').doc('n1').get());
+    it('exact budget list queries used by app succeed for owner/member', async () => {
+      await assertSucceeds(ctx('owner').collection('budgets').where('userId', '==', 'owner').get());
+      await assertSucceeds(ctx('member').collection('budgets').where('usuariosPermitidos', 'array-contains', 'member').get());
     });
 
-    it('notification: sender can create only if senderUid == auth.uid', async () => {
-      const sender = testEnv.authenticatedContext('sender1');
-      const db = sender.firestore();
-      await assertSucceeds(db.collection('notifications').add({ recipientUid: 'user_rec', senderUid: 'sender1', message: 'x' }));
-      await assertFails(db.collection('notifications').add({ recipientUid: 'user_rec', senderUid: 'other', message: 'x' }));
+    it('entry by ID: can get that budget and add only self', async () => {
+      const db = ctx('joiner');
+      await assertSucceeds(db.collection('budgets').doc('b1').get());
+      await assertFails(db.collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'joiner'], updatedAt: new Date()
+      }));
+      await assertFails(db.collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'member', 'joiner', 'extra'], updatedAt: new Date()
+      }));
+      await assertFails(db.collection('budgets').doc('b1').update({ nome: 'Invadido' }));
+      await assertSucceeds(db.collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'member', 'joiner'], updatedAt: new Date()
+      }));
+      await assertSucceeds(db.collection('transactions').where('budgetId', '==', 'b1').get());
     });
 
-    it('notification: non-recipient cannot delete', async () => {
-      const recipient = testEnv.authenticatedContext('user_del');
-      const other = testEnv.authenticatedContext('user_x');
-      const dbRec = recipient.firestore();
-      const ref = dbRec.collection('notifications').doc('del1');
-      await ref.set({ recipientUid: 'user_del', senderUid: 'senderZ', message: 'hey' });
-      await assertFails(other.firestore().collection('notifications').doc('del1').delete());
-      await assertSucceeds(recipient.firestore().collection('notifications').doc('del1').delete());
+    it('pending invitee accepts by adding only self and leaving pending lists', async () => {
+      const db = ctx('invitee');
+      await assertSucceeds(db.collection('budgetInvitations').where('invitedUserEmailLower', '==', 'invitee@example.com').get());
+      await assertSucceeds(db.collection('budgetInvitations').doc('inv1').update({
+        invitedUserId: 'invitee', updatedAt: new Date()
+      }));
+      await assertSucceeds(db.collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'member', 'invitee'],
+        convidadosPendentes: ['decline@example.com'],
+        convitesEmailsLower: ['decline@example.com'],
+        updatedAt: new Date()
+      }));
+      await assertSucceeds(db.collection('budgetInvitations').doc('inv1').update({
+        status: 'accepted', acceptedAt: new Date(), updatedAt: new Date()
+      }));
+    });
+
+    it('pending invitee can decline by removing only self from pending lists', async () => {
+      const db = ctx('decline');
+      await assertSucceeds(db.collection('budgets').doc('b1').update({
+        convidadosPendentes: ['invitee@example.com'],
+        convitesEmailsLower: ['invitee@example.com'],
+        updatedAt: new Date()
+      }));
+      await assertSucceeds(db.collection('budgetInvitations').doc('inv2').update({
+        status: 'declined', declinedAt: new Date(), updatedAt: new Date()
+      }));
+    });
+
+    it('exact invitation queries: sent and received succeed, unscoped duplicate query fails', async () => {
+      await assertSucceeds(ctx('owner').collection('budgetInvitations')
+        .where('invitedByUserId', '==', 'owner').where('budgetId', '==', 'b1').get());
+      await assertSucceeds(ctx('owner').collection('budgetInvitations')
+        .where('invitedByUserId', '==', 'owner').get());
+      await assertSucceeds(ctx('decline').collection('budgetInvitations')
+        .where('invitedUserId', '==', 'decline').get());
+      await assertFails(ctx('owner').collection('budgetInvitations')
+        .where('invitedUserEmailLower', '==', 'invitee@example.com').get());
+      await assertFails(ctx('owner').collection('budgetInvitations')
+        .where('budgetId', '==', 'b1').get());
+    });
+
+    it('member can invite and write pending email list; stranger cannot invite', async () => {
+      await assertSucceeds(ctx('member').collection('budgetInvitations').add({
+        budgetId: 'b1', invitedUserId: null, invitedUserEmailLower: 'new@example.com',
+        invitedByUserId: 'member', status: 'pending'
+      }));
+      await assertSucceeds(ctx('member').collection('budgets').doc('b1').update({
+        convidadosPendentes: ['invitee@example.com', 'decline@example.com', 'new@example.com'],
+        convitesEmailsLower: ['invitee@example.com', 'decline@example.com', 'new@example.com'],
+        updatedAt: new Date()
+      }));
+      await assertFails(ctx('stranger').collection('budgetInvitations').add({
+        budgetId: 'b1', invitedUserEmailLower: 'x@example.com',
+        invitedByUserId: 'stranger', status: 'pending'
+      }));
+    });
+
+    it('notifications only between members and only recipient reads', async () => {
+      await assertSucceeds(ctx('member').collection('notifications').add({
+        budgetId: 'b1', senderUid: 'member', recipientUid: 'owner', message: 'Novo lançamento'
+      }));
+      await assertFails(ctx('stranger').collection('notifications').add({
+        budgetId: 'b1', senderUid: 'stranger', recipientUid: 'owner', message: 'Oi'
+      }));
+      await assertFails(ctx('member').collection('notifications').add({
+        budgetId: 'b1', senderUid: 'member', recipientUid: 'stranger', message: 'Oi'
+      }));
+      await assertSucceeds(ctx('owner').collection('notifications').where('recipientUid', '==', 'owner').get());
+      await assertFails(ctx('member').collection('notifications').doc('n1').get());
+    });
+
+    it('legacy document without budgetId: owner gets it, stranger does not, userId list query is denied', async () => {
+      await assertSucceeds(ctx('owner').collection('transactions').doc('legacy1').get());
+      await assertFails(ctx('stranger').collection('transactions').doc('legacy1').get());
+      await assertFails(ctx('owner').collection('transactions').where('userId', '==', 'owner').get());
+    });
+
+    it('member can leave; non-owner cannot remove another member', async () => {
+      await assertFails(ctx('member').collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['member'], updatedAt: new Date()
+      }));
+      await assertSucceeds(ctx('member').collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner'], updatedAt: new Date()
+      }));
+    });
+
+    it('users profile is owner-only', async () => {
+      await assertSucceeds(ctx('owner').collection('users').doc('owner').get());
+      await assertFails(ctx('member').collection('users').doc('owner').get());
+      await assertFails(ctx('member').collection('users').where('email', '==', 'owner@example.com').get());
+    });
+
+    it('logAplicacoes split by operation and owner-only', async () => {
+      await assertSucceeds(ctx('owner').collection('logAplicacoes').add({ userId: 'owner', mesAno: '2026-12' }));
+      await assertFails(ctx('owner').collection('logAplicacoes').add({ userId: 'member', mesAno: '2026-12' }));
+      await assertSucceeds(ctx('owner').collection('logAplicacoes').where('userId', '==', 'owner').get());
+      await assertSucceeds(ctx('owner').collection('logAplicacoes').doc('log1').update({ userId: 'owner', valor: 1 }));
+      await assertFails(ctx('member').collection('logAplicacoes').doc('log1').get());
+      await assertFails(ctx('member').collection('logAplicacoes').doc('log1').delete());
+      await assertSucceeds(ctx('owner').collection('logAplicacoes').doc('log1').delete());
     });
   });
 }
