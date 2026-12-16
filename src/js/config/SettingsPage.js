@@ -94,7 +94,20 @@ export function renderSettings(container) {
   }
 
   el.innerHTML = `
-    <div class="settings-simple">
+    <style>
+.settings-simple{background:#f6f8fb;color:#10233f;min-height:100%;padding:18px 14px 96px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+.settings-simple h2{font-size:26px;margin:0 0 18px;color:#0b2a5b}.settings-simple h3{font-size:20px;margin:0;color:#0b2a5b}
+.settings-simple button{display:block;width:100%;min-height:52px;margin:10px 0;padding:13px 16px;border:2px solid #0b5ed7;border-radius:14px;background:#0b5ed7;color:#fff;font-size:17px;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(11,94,215,.22);-webkit-tap-highlight-color:transparent}
+.settings-simple button:active{transform:scale(.99);background:#0849a8}
+.settings-simple #btn-logout,.settings-simple #sharing-leave{background:#fff;color:#b42318;border-color:#b42318;box-shadow:none}
+.settings-simple #btn-changelog,.settings-simple #btn-open-notifications{background:#fff;color:#0b5ed7;box-shadow:none}
+.settings-simple input[type=email],.settings-simple input[type=text]{width:100%;min-height:52px;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:2px solid #9db8d8;border-radius:14px;background:#fff;color:#10233f;font-size:17px}
+.settings-simple label{font-size:16px;font-weight:650;color:#243b5a}
+.settings-simple p{font-size:16px;line-height:1.45;color:#334155}
+#sharing-section{background:#fff;border:1px solid #d7e3f2;border-radius:18px;padding:18px 14px;margin-top:24px!important}
+#sharing-status{min-height:24px;font-weight:700;color:#0b5ed7}
+</style>
+<div class="settings-simple">
       <h2>Configurações</h2>
       <label style="display:block;margin:8px 0;">
         <input id="notif-toasts-enabled" type="checkbox" /> Mostrar notificações do sistema
