@@ -5483,7 +5483,6 @@ textarea {
   .period-indicator__year {
     font-size: var(--font-size-base);
   }
-}
 /* === Forced Colors Mode (modern replacement for -ms-high-contrast) === */
 @media (forced-colors: active) {
   /* Let the UA apply high-contrast palette by default */
@@ -5511,3 +5510,12 @@ textarea {
   /* Focus visibility */
   :focus { outline: 2px solid Highlight !important; outline-offset: 2px; }
 }
+
+/* === Visual Servotech 2026 === */
+body{background:linear-gradient(180deg,#06122e 0,#0a1f4d 220px,#eef3ff 221px,#eef3ff 100%)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.card,.rounded-xl,.rounded-2xl{border-radius:20px!important;box-shadow:0 10px 30px rgba(6,18,46,.12)!important;border:1px solid rgba(255,255,255,.7)}
+button{border-radius:14px!important;transition:transform .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.97)}
+h1,h2{letter-spacing:-.02em}
+input,select{border-radius:14px!important;padding:14px!important}
+::-webkit-scrollbar{display:none}
