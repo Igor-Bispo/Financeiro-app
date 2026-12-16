@@ -22,8 +22,7 @@ describe('Snackbar enhancements', () => {
   });
 
   afterEach(() => {
-    try { Snackbar.closeCurrent?.(); } catch {}
-    try { Snackbar.clearQueue?.(); } catch {}
+    try { Snackbar.clearAll?.(); } catch {}
     document.body.innerHTML = '';
   });
 
@@ -55,5 +54,24 @@ describe('Snackbar enhancements', () => {
   expect(el.style.right).toBe('16px');
   expect(el.style.left).toBe('');
   expect(el.style.transform).toBe('none');
+  });
+
+  it('clearAll apaga aviso atual e fila: nada aparece atrasado depois', async () => {
+    Snackbar.show('Sua sessão Google não está ativa neste aparelho', 'warning', 5000);
+    Snackbar.show('Aviso pendente na fila', 'warning', 5000);
+    await waitFor(() => document.querySelector('[data-snackbar="1"]'));
+    // Fechar o atual agenda a remoção; o clearAll precisa vencer esse
+    // timeout velho e a fila, sem apagar o aviso seguinte.
+    Snackbar.closeCurrent();
+    Snackbar.clearAll();
+    expect(document.querySelectorAll('[data-snackbar="1"]').length).toBe(0);
+
+    Snackbar.show('Desbloqueado com biometria. Bem-vindo de volta!', 'success', 5000);
+    await delay(120);
+    const visible = [...document.querySelectorAll('[data-snackbar="1"]')];
+    expect(visible.length).toBe(1);
+    expect(visible[0].textContent).toContain('Desbloqueado com biometria');
+    expect(document.body.textContent).not.toContain('sessão Google não está ativa');
+    expect(document.body.textContent).not.toContain('Aviso pendente na fila');
   });
 });

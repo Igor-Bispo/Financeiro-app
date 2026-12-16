@@ -45,6 +45,54 @@ function installWebAuthn({ available = true } = {}) {
   return { create, get };
 }
 
+// Cenário do clique no botão de biometria, com a sessão ainda restaurando
+// (readyUser) ou sem sessão de verdade (readyUser nulo).
+async function loadBiometricClickScenario({ readyUser }) {
+  vi.resetModules();
+  const snackbarMock = vi.fn();
+  snackbarMock.clearAll = vi.fn();
+  snackbarMock.clearQueue = vi.fn();
+  snackbarMock.closeCurrent = vi.fn();
+  const authMock = {
+    currentUser: null,
+    authStateReady: vi.fn(async () => { authMock.currentUser = readyUser; }),
+  };
+  vi.doMock('@app/bootstrap.js', () => ({ activateRealtimeAfterLogin: vi.fn(async () => {}) }));
+  vi.doMock('@app/routes.js', () => ({ renderPage: vi.fn(async () => {}) }));
+  vi.doMock('@data/firebase/client.js', () => ({ auth: authMock }));
+  vi.doMock('../src/js/auth.js', () => ({
+    loginWithGoogle: vi.fn(async () => user),
+    processRedirectLogin: vi.fn(async () => null),
+    isEmbeddedIOSBrowser: () => false,
+  }));
+  vi.doMock('../src/js/ui/Snackbar.js', () => ({ Snackbar: snackbarMock }));
+  document.body.innerHTML = `
+    <div id="login-page"></div><div id="app-content"></div>
+    <button id="biometric-login-btn"><span class="btn-login-text"></span></button>
+    <p id="biometric-login-hint"></p><button id="btn-entrar"></button>`;
+  installWebAuthn();
+  const bio = await import('../src/js/biometric-auth.js');
+  await bio.registerBiometric(user);
+  const authService = await import('../src/features/auth/AuthService.js');
+  authService.setupLoginButton();
+  const cleanup = () => {
+    vi.doUnmock('@app/bootstrap.js');
+    vi.doUnmock('@app/routes.js');
+    vi.doUnmock('@data/firebase/client.js');
+    vi.doUnmock('../src/js/auth.js');
+    vi.doUnmock('../src/js/ui/Snackbar.js');
+  };
+  return { authService, snackbarMock, authMock, cleanup };
+}
+
+async function waitForSnackbarCall(snackbarMock) {
+  for (let i = 0; i < 100; i += 1) {
+    if (snackbarMock.mock.calls.length > 0) return;
+    await new Promise((resolve) => { setTimeout(resolve, 10); });
+  }
+  throw new Error('Snackbar não foi chamado');
+}
+
 describe('biometria: desbloqueio local após login Google', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -142,8 +190,114 @@ describe('biometria: desbloqueio local após login Google', () => {
     expect(bio).not.toContain('biometricLoginSuccess');
   });
 
+  it('trava após 1 minuto de inatividade; toque/rolagem reiniciam a contagem', async () => {
+    vi.resetModules();
+    const mockUser = { uid: 'uid-igor', email: 'igor@exemplo.com' };
+    vi.doMock('@app/bootstrap.js', () => ({ activateRealtimeAfterLogin: vi.fn(async () => {}) }));
+    vi.doMock('@data/firebase/client.js', () => ({ auth: { currentUser: mockUser } }));
+    vi.doMock('../src/js/auth.js', () => ({
+      loginWithGoogle: vi.fn(async () => mockUser),
+      processRedirectLogin: vi.fn(async () => null),
+      isEmbeddedIOSBrowser: () => false,
+    }));
+    vi.doMock('../src/js/ui/Snackbar.js', () => ({ Snackbar: vi.fn() }));
+    document.body.innerHTML = `
+      <div id="login-page"></div><div id="app-content"></div>
+      <button id="biometric-login-btn"><span class="btn-login-text"></span></button>
+      <p id="biometric-login-hint"></p><button id="btn-entrar"></button>`;
+    installWebAuthn();
+    const bio = await import('../src/js/biometric-auth.js');
+    await bio.registerBiometric(mockUser);
+    const authService = await import('../src/features/auth/AuthService.js');
+    expect(authService.BIOMETRIC_IDLE_LOCK_MS).toBe(60 * 1000);
+
+    vi.useFakeTimers();
+    try {
+      authService.setupLoginButton();
+      authService.markBiometricUnlocked(mockUser.uid);
+      authService.toggleLoginPage(false);
+      const loginPage = document.getElementById('login-page');
+
+      // 59s sem tocar: ainda aberto. Toque reinicia a contagem.
+      await vi.advanceTimersByTimeAsync(59 * 1000);
+      expect(loginPage.style.display).toBe('none');
+      document.dispatchEvent(new window.Event('pointerdown'));
+      await vi.advanceTimersByTimeAsync(59 * 1000);
+      expect(loginPage.style.display).toBe('none');
+      // Rolagem também reinicia.
+      document.dispatchEvent(new window.Event('scroll'));
+      await vi.advanceTimersByTimeAsync(59 * 1000);
+      expect(loginPage.style.display).toBe('none');
+      // 1 minuto parado: trava pedindo biometria, sem deslogar.
+      await vi.advanceTimersByTimeAsync(2 * 1000);
+      expect(loginPage.style.display).toBe('flex');
+      expect(authService.isBiometricLocked(mockUser)).toBe(true);
+
+      // Sair e voltar depois de 1 minuto: trava de novo.
+      authService.markBiometricUnlocked(mockUser.uid);
+      authService.toggleLoginPage(false);
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new window.Event('visibilitychange'));
+      await vi.advanceTimersByTimeAsync(61 * 1000);
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new window.Event('visibilitychange'));
+      expect(loginPage.style.display).toBe('flex');
+
+      // Sem biometria ativada, inatividade não trava.
+      bio.removeBiometricConfig();
+      authService.markBiometricUnlocked(mockUser.uid);
+      authService.toggleLoginPage(false);
+      await vi.advanceTimersByTimeAsync(2 * 60 * 1000);
+      expect(loginPage.style.display).toBe('none');
+    } finally {
+      vi.useRealTimers();
+      vi.doUnmock('@app/bootstrap.js');
+      vi.doUnmock('@data/firebase/client.js');
+      vi.doUnmock('../src/js/auth.js');
+      vi.doUnmock('../src/js/ui/Snackbar.js');
+    }
+  });
+
+  it('Configurações → Segurança mostra a trava de 1 minuto', () => {
+    const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
+    expect(settings).toContain('trava após <strong>1 minuto</strong> sem usar');
+    expect(settings).toContain('Trava após 1 minuto sem usar o app');
+    expect(settings).toContain('Qualquer toque ou rolagem reinicia a contagem');
+  });
+
+  it('sessão ainda restaurando no clique: desbloqueia sem aviso de "sem sessão"', async () => {
+    const { authService, snackbarMock, cleanup } = await loadBiometricClickScenario({ readyUser: user });
+    try {
+      document.getElementById('biometric-login-btn').click();
+      await waitForSnackbarCall(snackbarMock);
+      const messages = snackbarMock.mock.calls.map(([arg]) => arg?.message || '');
+      expect(messages.some((m) => m.includes('sessão Google não está ativa'))).toBe(false);
+      expect(messages.some((m) => m.includes('Desbloqueado com biometria'))).toBe(true);
+      // Ao desbloquear, avisos pendentes são limpos uma única vez.
+      expect(snackbarMock.clearAll).toHaveBeenCalledTimes(1);
+      authService.markBiometricUnlocked(user.uid);
+      expect(snackbarMock.clearAll).toHaveBeenCalledTimes(1);
+      expect(document.getElementById('login-page').style.display).toBe('none');
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('sem sessão de verdade no clique: a mensagem de "sem sessão" continua', async () => {
+    const { snackbarMock, cleanup } = await loadBiometricClickScenario({ readyUser: null });
+    try {
+      document.getElementById('biometric-login-btn').click();
+      await waitForSnackbarCall(snackbarMock);
+      const messages = snackbarMock.mock.calls.map(([arg]) => arg?.message || '');
+      expect(messages.some((m) => m.includes('sessão Google não está ativa'))).toBe(true);
+      expect(snackbarMock.clearAll).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+    }
+  });
+
   it('cache novo da biometria', () => {
     const sw = fs.readFileSync('public/service-worker.js', 'utf8');
-    expect(sw).toContain('v6.7.0-20261216-biometria');
+    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
   });
 });

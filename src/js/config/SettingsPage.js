@@ -307,7 +307,7 @@ function setupBiometricSettings() {
       enableBtn.textContent = '🔐 Biometria ativada neste aparelho';
       enableBtn.disabled = true;
       disableBtn.style.display = '';
-      say(`Ativa para ${config.email || 'sua conta'}. Ao abrir o app de novo, ele pede Face ID/digital para desbloquear. O login continua sendo o Google.`);
+      say(`Ativa para ${config.email || 'sua conta'}. Trava após 1 minuto sem usar o app e pede Face ID/digital para continuar, sem deslogar do Google. Qualquer toque ou rolagem reinicia a contagem.`);
     } else if (config) {
       enableBtn.textContent = '🔐 Ativar biometria para esta conta';
       disableBtn.style.display = '';
@@ -315,7 +315,7 @@ function setupBiometricSettings() {
     } else {
       enableBtn.textContent = '🔐 Ativar biometria (Face ID/digital)';
       disableBtn.style.display = 'none';
-      say('Desligada. Ative para o app pedir Face ID/digital ao abrir de novo neste aparelho. O login continua sendo o Google.');
+      say('Desligada. Ative para o app travar após 1 minuto sem usar e pedir Face ID/digital para continuar. O login continua sendo o Google.');
     }
   };
 
@@ -326,7 +326,11 @@ function setupBiometricSettings() {
     try {
       const bio = await import('../biometric-auth.js');
       await bio.registerBiometric(user);
-      say('Biometria ativada. Feche e abra o app: ele vai pedir Face ID/digital para desbloquear.');
+      try {
+        const { markBiometricUnlocked } = await import('../../features/auth/AuthService.js');
+        markBiometricUnlocked(user.uid);
+      } catch {}
+      say('Biometria ativada. Após 1 minuto sem tocar no app, ele trava e pede Face ID/digital para continuar.');
     } catch (e) {
       const bio = await import('../biometric-auth.js').catch(() => null);
       say(bio ? bio.biometricErrorMessagePT(e) : 'Não foi possível ativar a biometria. Tente de novo.');
@@ -337,7 +341,7 @@ function setupBiometricSettings() {
   disableBtn.addEventListener('click', async () => {
     const desligar = await showConfirmationModal({
       title: 'Desativar biometria?',
-      message: 'O app deixa de pedir Face ID/digital ao abrir neste aparelho. Você continua entrando com Google normalmente.',
+      message: 'O app deixa de travar após 1 minuto sem usar neste aparelho. Você continua entrando com Google normalmente.',
       confirmText: 'Desativar biometria',
       variant: 'danger',
       icon: '🔓',
@@ -383,8 +387,9 @@ export function renderSettings(container) {
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔔 Notificações</h2></div>
       <div class="u-card settings-card">
         <label class="settings-check"><input id="notif-toasts-enabled" type="checkbox" /> Mostrar notificações do sistema</label>
-        <button id="notif-test-btn">Testar notificação</button>
-        <button id="notif-perm-btn">Pedir permissão</button>
+        <p id="notif-perm-status" role="status"></p>
+        <button id="notif-perm-btn" type="button">🔔 Ativar notificações neste aparelho</button>
+        <button id="notif-test-btn" type="button">Testar notificação</button>
         <button id="btn-open-notifications">Abrir feed de Notificações</button>
       </div>
     </div>
@@ -418,7 +423,7 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔐 Segurança</h2></div>
       <div class="u-card settings-card" id="biometric-section">
-        <p>Biometria (Face ID/digital) é a trava deste aparelho: depois de entrar com Google, o app pede biometria para desbloquear ao abrir de novo. Ela não substitui o login com Google.</p>
+        <p>Biometria (Face ID/digital) é a trava deste aparelho: com ela ativada, o app trava após <strong>1 minuto</strong> sem usar e pede Face ID/digital para continuar, sem deslogar do Google. Qualquer toque ou rolagem reinicia a contagem. Ela não substitui o login com Google.</p>
         <button id="biometric-enable" type="button">🔐 Ativar biometria (Face ID/digital)</button>
         <button id="biometric-disable" type="button" style="display:none">Desativar biometria</button>
         <p id="biometric-status" role="status"></p>
@@ -473,21 +478,73 @@ export function renderSettings(container) {
     });
   }
 
-  const testBtn = document.getElementById('notif-test-btn');
-  if (testBtn) testBtn.addEventListener('click', async () => {
-    try {
-      if (window.__notifCtl?.showTestNotification) return window.__notifCtl.showTestNotification();
-      if ('Notification' in window && Notification.permission === 'granted') return new Notification('Servo Finanças', { body: 'Notificação de teste funcionando.' });
-      if (typeof window.Snackbar === 'function') window.Snackbar({ message: 'Ative a permissão de notificações para testar.', type: 'info' });
-    } catch {}
-  });
+  // Notificações do sistema: estado claro e pedido de verdade.
+  // No iPhone, site aberto no Safari não recebe notificação do sistema:
+  // só o app adicionado à Tela de Início (iOS 16.4+) pode pedir permissão.
+  const permStatus = document.getElementById('notif-perm-status');
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '');
+  const isInstalledApp = () => {
+    try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch { return false; }
+  };
+  const notifState = () => {
+    if (!('Notification' in window)) return isIOS && !isInstalledApp() ? 'ios-not-installed' : 'unsupported';
+    return Notification.permission; // granted | denied | default
+  };
+  const paintPerm = () => {
+    const st = notifState();
+    const msgs = {
+      granted: '✅ Permissão concedida neste aparelho. Toque em "Testar notificação" para conferir.',
+      denied: isIOS
+        ? '⛔ Permissão negada neste aparelho. Para liberar: Ajustes do iPhone → Notificações → Servo Finanças → Permitir notificações. Depois volte aqui.'
+        : '⛔ Permissão negada neste aparelho. Libere nas configurações do navegador para este site e volte aqui.',
+      default: '🔔 Permissão ainda não pedida neste aparelho. Toque em "Ativar notificações neste aparelho" e aceite.',
+      'ios-not-installed': '📱 No iPhone, notificação do sistema só funciona com o app na Tela de Início: no Safari, toque em Compartilhar → "Adicionar à Tela de Início", abra o Servo Finanças pelo ícone e ative aqui dentro. Enquanto isso, os avisos dentro do app e o contador no menu funcionam normalmente.',
+      unsupported: 'Este navegador não oferece notificações do sistema. Os avisos dentro do app e o contador no menu funcionam normalmente.',
+    };
+    if (permStatus) permStatus.textContent = msgs[st] || msgs.unsupported;
+    const permBtnEl = document.getElementById('notif-perm-btn');
+    if (permBtnEl) permBtnEl.textContent = st === 'granted' ? '✅ Notificações ativadas neste aparelho' : '🔔 Ativar notificações neste aparelho';
+    return st;
+  };
+  const sayNotif = (message) => {
+    if (permStatus) permStatus.textContent = message;
+    try { if (typeof window.Snackbar === 'function') window.Snackbar({ message, type: 'info' }); } catch {}
+  };
+  paintPerm();
 
   const permBtn = document.getElementById('notif-perm-btn');
   if (permBtn) permBtn.addEventListener('click', async () => {
+    const st = notifState();
+    if (st === 'granted') { paintPerm(); return sayNotif('✅ Permissão já concedida neste aparelho. Toque em "Testar notificação".'); }
+    if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') { paintPerm(); return; }
     try {
-      const r = 'Notification' in window ? await Notification.requestPermission() : 'unsupported';
-      if (typeof window.Snackbar === 'function') window.Snackbar({ message: r === 'granted' ? 'Permissão concedida.' : 'Permissão não concedida neste aparelho.', type: 'info' });
-    } catch {}
+      const r = await Notification.requestPermission();
+      paintPerm();
+      if (r === 'granted') sayNotif('✅ Permissão concedida. Toque em "Testar notificação" para conferir.');
+      else if (r === 'denied') paintPerm();
+      else sayNotif('Permissão não foi aceita agora. Toque de novo em "Ativar notificações neste aparelho" e aceite.');
+    } catch { paintPerm(); }
+  });
+
+  const testBtn = document.getElementById('notif-test-btn');
+  if (testBtn) testBtn.addEventListener('click', async () => {
+    const st = notifState();
+    if (st !== 'granted') {
+      paintPerm();
+      if (st === 'default') sayNotif('Primeiro toque em "Ativar notificações neste aparelho" e aceite a permissão. Depois teste.');
+      return;
+    }
+    try {
+      const reg = await navigator.serviceWorker?.ready;
+      if (reg?.showNotification) {
+        await reg.showNotification('Servo Finanças', { body: 'Notificação de teste funcionando neste aparelho.', icon: '/icon-192.png' });
+      } else {
+        new Notification('Servo Finanças', { body: 'Notificação de teste funcionando neste aparelho.' });
+      }
+      sayNotif('✅ Notificação de teste enviada. Se não apareceu, confira se o modo Não Perturbe/Foco está desligado.');
+    } catch {
+      sayNotif('Não consegui disparar a notificação agora. Confira a permissão acima e tente de novo.');
+    }
   });
 
   // Logout button behavior for tests

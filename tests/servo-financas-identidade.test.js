@@ -50,7 +50,7 @@ describe('identidade Servo Finanças', () => {
   });
 
   it('cache novo sem pré-cache de arquivo inexistente', () => {
-    expect(sw).toContain('v6.7.0-20261216-biometria');
+    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
     expect(sw).toContain("'/icon-192.png'");
     expect(sw).toContain("'/icon-512.png'");
     expect(sw).toContain("'/favicon.ico'");

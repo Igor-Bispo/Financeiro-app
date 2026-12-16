@@ -16,11 +16,81 @@ import { Snackbar } from '../../js/ui/Snackbar.js';
 // sendo o Google; a biometria só desbloqueia a sessão já existente aqui.
 let unlockedUid = null;
 let googleLoginInFlight = false;
+let lastAuthStateUid = undefined;
 let hiddenAt = null;
-const RELOCK_AFTER_MS = 60 * 1000;
+let idleTimer = null;
+let lastActivityAt = null;
+// Igor Bispo aprovou: 1 minuto sem tocar no app trava e pede
+// Face ID/digital de novo, sem deslogar do Google.
+export const BIOMETRIC_IDLE_LOCK_MS = 60 * 1000;
+const RELOCK_AFTER_MS = BIOMETRIC_IDLE_LOCK_MS;
+
+function clearIdleTimer() {
+  if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+}
+
+function lockBiometricNow() {
+  const user = currentUser();
+  clearIdleTimer();
+  if (!user?.uid || !isBiometricEnabledFor(user.uid)) return false;
+  unlockedUid = null;
+  toggleLoginPage(true);
+  refreshBiometricButton().catch(() => {});
+  return true;
+}
+
+function scheduleIdleLock() {
+  clearIdleTimer();
+  const user = currentUser();
+  if (!user?.uid || unlockedUid !== user.uid || !isBiometricEnabledFor(user.uid)) return;
+  if (!lastActivityAt) lastActivityAt = Date.now();
+  const remaining = BIOMETRIC_IDLE_LOCK_MS - (Date.now() - lastActivityAt);
+  if (remaining <= 0) { lockBiometricNow(); return; }
+  idleTimer = setTimeout(() => {
+    idleTimer = null;
+    // Conferir o relógio de verdade: timer pode atrasar em segundo plano.
+    if (lastActivityAt && Date.now() - lastActivityAt >= BIOMETRIC_IDLE_LOCK_MS) {
+      lockBiometricNow();
+    } else {
+      scheduleIdleLock();
+    }
+  }, remaining);
+}
+
+// Qualquer toque/rolagem/tecla reinicia a contagem de 1 minuto.
+// Na tela travada não conta: só desbloqueia com Face ID/digital ou Google.
+export function noteBiometricActivity() {
+  const user = currentUser();
+  if (!user?.uid || unlockedUid !== user.uid || !isBiometricEnabledFor(user.uid)) return;
+  lastActivityAt = Date.now();
+  scheduleIdleLock();
+}
+
+// Ao entrar/desbloquear, nenhum aviso da tela de login pode aparecer
+// atrasado no Dashboard (ex.: "sessão Google não está ativa" depois de
+// já ter entrado). Limpa o aviso atual E a fila pendente do Snackbar.
+function clearPendingNotices() {
+  try {
+    if (typeof Snackbar.clearAll === 'function') Snackbar.clearAll();
+    else {
+      Snackbar.clearQueue?.();
+      Snackbar.closeCurrent?.();
+    }
+  } catch {}
+}
 
 export function markBiometricUnlocked(uid) {
+  const previousUid = unlockedUid;
   unlockedUid = uid || null;
+  if (unlockedUid) {
+    // Só na transição para dentro: repetir a chamada já desbloqueado
+    // não apaga avisos legítimos que surgiram depois da entrada.
+    if (previousUid !== unlockedUid) clearPendingNotices();
+    lastActivityAt = Date.now();
+    scheduleIdleLock();
+  } else {
+    clearIdleTimer();
+  }
 }
 
 export function isBiometricLocked(user) {
@@ -30,6 +100,32 @@ export function isBiometricLocked(user) {
 
 function currentUser() {
   return auth?.currentUser || window?.appState?.currentUser || null;
+}
+
+// No clique, a sessão pode ainda estar restaurando (currentUser nulo por
+// instantes) e o Dashboard abrir logo depois: aguardar o estado inicial
+// do Firebase antes de concluir "sem sessão" evita a mensagem errada.
+async function resolveCurrentUser() {
+  const user = currentUser();
+  if (user?.uid) return user;
+  try {
+    if (typeof auth?.authStateReady === 'function') {
+      await Promise.race([
+        auth.authStateReady(),
+        new Promise((resolve) => { setTimeout(resolve, 3000); }),
+      ]);
+    }
+  } catch {}
+  return currentUser();
+}
+
+// Ele já entrou? Desbloqueado, ou sessão presente sem trava biométrica
+// (Dashboard abre), ou a tela já está marcada como autenticada.
+function hasEnteredApp(user = currentUser()) {
+  if (!user?.uid) return false;
+  if (unlockedUid === user.uid) return true;
+  if (!isBiometricLocked(user)) return true;
+  try { return document.body?.classList?.contains('app-authenticated') === true; } catch { return false; }
 }
 
 // Texto do botão/hint sempre diz a verdade do estado atual: nada de botão
@@ -74,8 +170,10 @@ async function handleBiometricClick() {
   if (btn?.dataset.busy === '1') return;
   if (btn) { btn.dataset.busy = '1'; btn.disabled = true; }
   try {
-    const user = currentUser();
+    const user = await resolveCurrentUser();
     await authenticateBiometric(user);
+    // markBiometricUnlocked limpa avisos pendentes antes do sucesso:
+    // nenhum aviso da tela de login aparece atrasado no Dashboard.
     markBiometricUnlocked(user.uid);
     toggleLoginPage(false);
     Snackbar({ message: 'Desbloqueado com biometria. Bem-vindo de volta!', type: 'success' });
@@ -87,8 +185,28 @@ async function handleBiometricClick() {
       try { window.location.hash = '#/dashboard'; } catch {}
     }
   } catch (error) {
+    // Reconferir o estado AGORA: se ele já entrou enquanto o clique era
+    // processado, o erro ficou velho — limpar e não mostrar nada.
+    const userNow = currentUser();
+    if (hasEnteredApp(userNow)) {
+      clearPendingNotices();
+      refreshBiometricButton().catch(() => {});
+      return;
+    }
+    if (error?.code === 'biometria-sem-sessao' && userNow?.uid) {
+      // A sessão chegou durante o clique, mas a tela segue travada:
+      // dizer a verdade e pedir um novo toque, nunca "sem sessão".
+      Snackbar({
+        message: 'Sessão encontrada neste aparelho. Toque de novo para desbloquear com Face ID/digital.',
+        type: 'info',
+        duration: 6000,
+      });
+      refreshBiometricButton().catch(() => {});
+      return;
+    }
     // Sempre responde: não configurada, sem sessão, outra conta, cancelada
-    // ou navegador sem suporte — nunca "não acontece nada".
+    // ou navegador sem suporte — nunca "não acontece nada". A mensagem de
+    // "sem sessão" só chega aqui sem sessão de verdade e sem ter entrado.
     Snackbar({ message: biometricErrorMessagePT(error), type: 'warning', duration: 9000 });
     refreshBiometricButton().catch(() => {});
   } finally {
@@ -105,25 +223,36 @@ function setupBiometricButton() {
   refreshBiometricButton().catch(() => {});
 }
 
-// Voltar do segundo plano depois de um tempo: trava de novo.
+// Trava por inatividade: 1 minuto sem tocar no app (tela aberta ou
+// saindo e voltando depois desse tempo) pede Face ID/digital de novo,
+// sem deslogar do Google. Toque, rolagem, tecla ou digitação reiniciam.
 function setupBiometricRelock() {
   if (document.documentElement.dataset.biometricRelock === '1') return;
   document.documentElement.dataset.biometricRelock = '1';
+  const activity = () => noteBiometricActivity();
+  ['pointerdown', 'touchstart', 'wheel', 'keydown', 'input'].forEach((eventName) => {
+    document.addEventListener(eventName, activity, { passive: true, capture: true });
+  });
+  // Rolagem acontece em contêineres internos também: capture pega todos.
+  document.addEventListener('scroll', activity, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       hiddenAt = Date.now();
       return;
     }
-    if (document.visibilityState === 'visible' && hiddenAt && Date.now() - hiddenAt >= RELOCK_AFTER_MS) {
-      const user = currentUser();
-      if (user?.uid && isBiometricEnabledFor(user.uid)) {
-        unlockedUid = null;
-        toggleLoginPage(true);
-        refreshBiometricButton().catch(() => {});
+    if (document.visibilityState === 'visible') {
+      const awayMs = hiddenAt ? Date.now() - hiddenAt : 0;
+      const idleMs = lastActivityAt ? Date.now() - lastActivityAt : 0;
+      if (awayMs >= RELOCK_AFTER_MS || idleMs >= BIOMETRIC_IDLE_LOCK_MS) {
+        lockBiometricNow();
+      } else {
+        // Voltou antes de 1 minuto: continua a contagem de onde estava.
+        scheduleIdleLock();
       }
     }
     hiddenAt = null;
   });
+  scheduleIdleLock();
 }
 
 // Função para configurar botão de login
@@ -225,9 +354,15 @@ export function checkAuthState() {
       let isFirstCall = true;
       auth.onAuthStateChanged((user) => {
         window.appState = window.appState || {};
+        const previousAuthUid = lastAuthStateUid;
+        lastAuthStateUid = user?.uid || null;
         if (user) {
           console.log('✅ Usuário autenticado:', user.email);
           window.appState.currentUser = user;
+          // Sessão apareceu (restaurada, Google ou troca de conta):
+          // aviso pendente de "sem sessão" ficou velho — limpar a fila
+          // antes de abrir o Dashboard ou a tela de desbloqueio.
+          if (previousAuthUid !== user.uid) clearPendingNotices();
           if (googleLoginInFlight) markBiometricUnlocked(user.uid);
           // Sessão restaurada com biometria ativa: fica na tela de
           // desbloqueio até o Face ID/digital confirmar.
@@ -236,7 +371,7 @@ export function checkAuthState() {
           if (isFirstCall) { isFirstCall = false; resolve(true); }
         } else {
           console.log('❌ Usuário não autenticado');
-          unlockedUid = null;
+          markBiometricUnlocked(null);
           window.appState.currentUser = null;
           if (typeof window.stopAllListeners === 'function') {
             window.stopAllListeners();
@@ -261,7 +396,7 @@ export function checkAuthState() {
 // Função para fazer logout
 export async function logout() {
   try {
-    unlockedUid = null;
+    markBiometricUnlocked(null);
     await auth.signOut();
     console.log('✅ Logout realizado com sucesso');
   } catch (error) {

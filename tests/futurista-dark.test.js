@@ -19,6 +19,6 @@ describe('redesign futurista dark', () => {
     expect(html).toContain('content="#040b1a"');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v6.7.0-20261216-biometria');
+    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
   });
 });

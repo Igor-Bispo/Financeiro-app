@@ -16,6 +16,7 @@ class SnackbarSystem {
     this.hoverPause = true;
     this._currentTimeout = null;
     this._currentEl = null;
+    this._generation = 0; // invalida timeouts de avisos já limpos
     this._restoreFocusEl = null;
     try {
       this.reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)')?.matches;
@@ -418,10 +419,15 @@ class SnackbarSystem {
     snackbar.classList.add('snackbar-hide');
 
     const delay = this.reducedMotion ? 50 : 300;
+    const generation = this._generation || 0;
     setTimeout(() => {
       if (snackbar.parentNode) {
         snackbar.parentNode.removeChild(snackbar);
       }
+      // Aviso já limpo (clearAll) ou substituído por outro: este timeout
+      // velho não pode apagar o estado nem disparar a fila do aviso novo.
+      if (generation !== (this._generation || 0)) return;
+      if (this._currentEl && this._currentEl !== snackbar) return;
       this.clearDismissTimer();
       this._currentEl = null;
       this.isShowing = false;
@@ -497,6 +503,25 @@ class SnackbarSystem {
     this.queue = [];
   }
 
+  // Limpar tudo na hora: aviso atual, fila pendente e timers. Usado ao
+  // entrar/desbloquear para nenhum aviso da tela anterior aparecer
+  // atrasado na tela seguinte.
+  clearAll() {
+    this._generation = (this._generation || 0) + 1;
+    this.queue = [];
+    this.clearDismissTimer();
+    this.isShowing = false;
+    this._currentEl = null;
+    this._restoreFocusEl = null;
+    this._lastShownSig = null;
+    try { this._lastShownMap?.clear?.(); } catch {}
+    try {
+      document.querySelectorAll('[data-snackbar="1"]').forEach((el) => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+    } catch {}
+  }
+
   // Métricas para testes/observabilidade local
   getStats() {
     try {
@@ -553,6 +578,7 @@ Snackbar.configure = (opts = {}) => {
   if (typeof opts.cooldownMs === 'number') snackbarInstance.cooldownMs = Math.max(0, opts.cooldownMs | 0);
   // Reset interno para garantir estado consistente (útil em testes e reconfiguração)
   try {
+    snackbarInstance._generation = (snackbarInstance._generation || 0) + 1;
     snackbarInstance.clearDismissTimer();
     snackbarInstance.isShowing = false;
     snackbarInstance._currentEl = null;
@@ -568,6 +594,7 @@ Snackbar.configure = (opts = {}) => {
 // Utilidades públicas adicionais
 Snackbar.clearQueue = () => { snackbarInstance.clearQueue(); };
 Snackbar.closeCurrent = () => { snackbarInstance.closeCurrent(); };
+Snackbar.clearAll = () => { snackbarInstance.clearAll(); };
 // Test helpers (somente para testes)
 Snackbar.__getStatsForTest = () => snackbarInstance.getStats();
 Snackbar.__resetStatsForTest = () => snackbarInstance.resetStats();
@@ -591,7 +618,7 @@ function __bindEventBusListeners() {
       try { Snackbar.configure(opts || {}); } catch {}
     });
     eventBus.on('snackbar:clear', () => {
-      try { snackbarInstance.clearQueue(); snackbarInstance.closeCurrent(); } catch {}
+      try { snackbarInstance.clearAll(); } catch {}
     });
     eventBus.on('snackbar:dismiss', () => {
       try { snackbarInstance.closeCurrent(); } catch {}
@@ -634,6 +661,7 @@ try {
 // Métodos utilitários
 Snackbar.close = () => snackbarInstance.closeCurrent();
 Snackbar.clearQueue = () => snackbarInstance.clearQueue();
+Snackbar.clearAll = () => snackbarInstance.clearAll();
 
 // Tornar disponível globalmente
 if (typeof window !== 'undefined') {

@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.7.0-20261216-biometria');
+    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
   });
 });

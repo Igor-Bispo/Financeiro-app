@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.7.0-20261216-biometria");
+    expect(sw).toContain("v6.10.0-20261216-notificacoes-biometria-aviso");
   });
 });

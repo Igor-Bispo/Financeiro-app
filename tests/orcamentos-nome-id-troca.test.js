@@ -58,6 +58,6 @@ describe('orçamentos com nome, ID e troca', () => {
   it('visual da lista nos dois temas e cache novo', () => {
     expect(css).toContain('.budget-row--active');
     expect(css).toContain('html[data-theme="dark"] .budget-row');
-    expect(sw).toContain('v6.7.0-20261216-biometria');
+    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
   });
 });
