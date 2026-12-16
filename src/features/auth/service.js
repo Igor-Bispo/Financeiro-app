@@ -2,8 +2,6 @@
 // Fluxos de autenticação (orquestra repositórios e emite eventos/stores)
 import { auth, authReady } from '@data/firebase/client.js';
 import {
-  signInWithPopup, signInWithRedirect,
-  GoogleAuthProvider,
   onAuthStateChanged,
   signOut
 } from 'firebase/auth';
@@ -52,23 +50,21 @@ export function waitForAuth() {
 }
 
 
-// Login com Google
+// Login com Google: delega para o fluxo único de src/js/auth.js
+// (popup direto no clique, plano B por redirecionamento, diagnóstico PT).
 export async function loginWithGoogle() {
   try {
     authStore.setState({ loading: true, error: null });
-    const provider = new GoogleAuthProvider();
-    try { await authReady; } catch {}
-    let result; try { result = await signInWithPopup(auth, provider); } catch(e) { const { shouldFallbackToRedirect } = await import('../../js/auth.js'); if (shouldFallbackToRedirect(e && e.code)) { await signInWithRedirect(auth, provider); return null; } throw e; }
-
-    // Salvar perfil do usuário
-    try {
-      await ensureUserProfile(result.user);
-    } catch {}
-
-    authStore.setState({ user: result.user, loading: false });
-    eventBus.emit('auth:login', result.user);
-
-    return result.user;
+    const { loginWithGoogle: login } = await import('../../js/auth.js');
+    const user = await login();
+    if (user) {
+      await ensureUserProfile(user).catch(() => {});
+      authStore.setState({ user, loading: false });
+      eventBus.emit('auth:login', user);
+    } else {
+      authStore.setState({ loading: false });
+    }
+    return user;
   } catch (error) {
     authStore.setState({ error: error.message, loading: false });
     eventBus.emit('auth:error', error);

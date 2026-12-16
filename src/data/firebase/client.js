@@ -6,10 +6,25 @@ import { initializeAuth, getAuth, browserLocalPersistence, browserPopupRedirectR
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics } from 'firebase/analytics';
 
+// authDomain PRECISA ser o mesmo domínio onde o app está aberto.
+// App em *.web.app com authDomain em *.firebaseapp.com: o Safari/iPhone
+// (ITP/particionamento de armazenamento) bloqueia o iframe/retorno do
+// Firebase Auth e o login volta para a tela inicial sem entrar.
+// O Firebase Hosting serve /__/auth/handler nos dois domínios do projeto,
+// então usamos o próprio hostname quando ele é um domínio do projeto.
+export function resolveAuthDomain(hostname) {
+  const host = String(hostname || '').toLowerCase();
+  if (host === 'controle-financeiro-b98ec.web.app' || host === 'controle-financeiro-b98ec.firebaseapp.com') {
+    return host;
+  }
+  return 'controle-financeiro-b98ec.web.app';
+}
+const currentHostname = typeof window !== 'undefined' && window.location ? window.location.hostname : '';
+
 // Config via env; se não houver, usar os valores atuais do projeto para compatibilidade
 const firebaseConfig = {
   apiKey: import.meta?.env?.VITE_FIREBASE_API_KEY || 'AIzaSyCbBmmxn4Qj4CU6ymfG4MY5VGqCPSo13HY',
-  authDomain: import.meta?.env?.VITE_FIREBASE_AUTH_DOMAIN || 'controle-financeiro-b98ec.firebaseapp.com',
+  authDomain: import.meta?.env?.VITE_FIREBASE_AUTH_DOMAIN || resolveAuthDomain(currentHostname),
   projectId: import.meta?.env?.VITE_FIREBASE_PROJECT_ID || 'controle-financeiro-b98ec',
   storageBucket: import.meta?.env?.VITE_FIREBASE_STORAGE_BUCKET || 'controle-financeiro-b98ec.firebasestorage.app',
   messagingSenderId: import.meta?.env?.VITE_FIREBASE_MESSAGING_SENDER_ID || '418109336597',

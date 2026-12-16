@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.2.0-20261216-login-loop');
+    expect(sw).toContain('v6.3.0-20261216-login-mesmo-dominio');
   });
 });

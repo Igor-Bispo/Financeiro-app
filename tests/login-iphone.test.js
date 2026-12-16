@@ -24,12 +24,29 @@ const authService = fs.readFileSync('src/features/auth/AuthService.js', 'utf8');
 describe('login Google confiável no iPhone', () => {
   beforeEach(() => { popup.mockReset(); redirect.mockReset(); redirectResult.mockReset(); snackbar.mockReset(); resetRedirectLoginCache(); try { sessionStorage.clear(); } catch {} });
 
-  it('auth/internal-error do popup continua por redirecionamento, sem erro cru', async () => {
-    popup.mockRejectedValue(Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }));
+  it('auth/internal-error tenta o popup de novo e entra, sem erro cru', async () => {
+    popup.mockRejectedValueOnce(Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }));
+    popup.mockResolvedValueOnce({ user: { uid: 'u9' } });
+    await expect(loginWithGoogle()).resolves.toEqual({ uid: 'u9' });
+    expect(popup).toHaveBeenCalledTimes(2);
+    expect(redirect).not.toHaveBeenCalled();
+    expect(snackbar).not.toHaveBeenCalled();
+  });
+
+  it('popup bloqueado continua por redirecionamento (mesmo domínio)', async () => {
+    popup.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/popup-blocked' }));
     redirect.mockResolvedValue(undefined);
     await expect(loginWithGoogle()).resolves.toBeNull();
     expect(redirect).toHaveBeenCalledTimes(1);
-    expect(snackbar).not.toHaveBeenCalled();
+  });
+
+  it('internal-error repetido mostra português com código de diagnóstico', async () => {
+    popup.mockRejectedValue(Object.assign(new Error('x'), { code: 'auth/internal-error' }));
+    await expect(loginWithGoogle()).rejects.toBeTruthy();
+    const arg = snackbar.mock.calls[0][0];
+    expect(arg.message).toContain('não concluiu a entrada');
+    expect(arg.message).toContain('código: auth/internal-error');
+    expect(arg.action.label).toBe('Tentar de novo');
   });
 
   it('popup que funciona entra direto, sem redirecionar', async () => {
@@ -43,7 +60,7 @@ describe('login Google confiável no iPhone', () => {
     await expect(loginWithGoogle()).rejects.toBeTruthy();
     const arg = snackbar.mock.calls[0][0];
     expect(arg.message).toContain('Muitas tentativas');
-    expect(arg.message).not.toContain('Firebase');
+    expect(arg.message).toContain('código: auth/too-many-requests');
     expect(arg.action.label).toBe('Tentar de novo');
   });
 
@@ -54,20 +71,38 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('códigos de plano B e mensagens em português', () => {
-    expect(shouldFallbackToRedirect('auth/internal-error')).toBe(true);
+    expect(shouldFallbackToRedirect('auth/internal-error')).toBe(false);
     expect(shouldFallbackToRedirect('auth/popup-blocked')).toBe(true);
     expect(shouldFallbackToRedirect('auth/too-many-requests')).toBe(false);
-    expect(loginErrorMessagePT('auth/internal-error')).not.toContain('auth/');
+    expect(loginErrorMessagePT('auth/internal-error')).toContain('código: auth/internal-error');
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.2.0-20261216-login-loop');
+    expect(sw).toContain('v6.3.0-20261216-login-mesmo-dominio');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {
     const firebaseJson = fs.readFileSync('firebase.json', 'utf8');
     expect(firebaseJson).toContain('frame-src');
     expect(firebaseJson).toContain('https://controle-financeiro-b98ec.firebaseapp.com');
+    expect(firebaseJson).toContain('https://controle-financeiro-b98ec.web.app');
+  });
+
+  it('authDomain é o mesmo domínio do app (Safari bloqueia domínio diferente)', () => {
+    const client = fs.readFileSync('src/data/firebase/client.js', 'utf8');
+    expect(client).toContain('resolveAuthDomain');
+    expect(client).toContain("host === 'controle-financeiro-b98ec.web.app'");
+    expect(client).not.toContain("|| 'controle-financeiro-b98ec.firebaseapp.com'");
+  });
+
+  it('regra /__/auth/** vem antes de ** e sem DENY (iframe do Auth)', () => {
+    const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+    const headers = cfg.hosting.headers;
+    expect(headers[0].source).toBe('/__/auth/**');
+    const authHeaders = JSON.stringify(headers[0].headers);
+    expect(authHeaders).toContain('frame-ancestors');
+    expect(authHeaders).not.toContain('DENY');
+    expect(authHeaders).not.toContain("'none'");
   });
 
   it('getRedirectResult é chamado uma única vez por carregamento', async () => {

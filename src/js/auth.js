@@ -2,16 +2,17 @@ import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectRes
 import { auth, authReady } from './firebase.js';
 import { Snackbar } from './ui/Snackbar.js';
 
-// Erros em que o popup não funciona (comum no iPhone/navegador embutido):
-// nesses casos o login continua por redirecionamento, sem mostrar erro cru.
+// Estratégia de login (iPhone/navegador embutido):
+// 1) Popup chamado DIRETO no clique, sem await antes (o Safari só abre
+//    janela a partir do gesto do usuário; esperar antes quebra o popup).
+// 2) Se o popup não for suportado/bloqueado, continua por redirecionamento
+//    — agora com authDomain no mesmo domínio do app, o retorno conclui.
+// 3) auth/internal-error: tenta o popup mais uma vez; se falhar de novo,
+//    mostra o código do erro em português para diagnóstico, sem loop cego.
 const REDIRECT_FALLBACK_CODES = new Set([
-  'auth/internal-error',
   'auth/popup-blocked',
-  'auth/popup-closed-by-user',
-  'auth/cancelled-popup-request',
   'auth/operation-not-supported-in-this-environment',
   'auth/web-storage-unsupported',
-  'auth/network-request-failed',
 ]);
 
 export function shouldFallbackToRedirect(code) {
@@ -19,20 +20,31 @@ export function shouldFallbackToRedirect(code) {
 }
 
 export function loginErrorMessagePT(code) {
-  switch (String(code || '')) {
+  const c = String(code || '');
+  let base;
+  switch (c) {
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
     case 'auth/user-cancelled':
-      return 'Login cancelado. Toque em “Entrar com Google” para tentar de novo.';
+      base = 'Login cancelado. Toque em “Entrar com Google” para tentar de novo.';
+      break;
     case 'auth/network-request-failed':
-      return 'Sem conexão para entrar. Confira a internet e tente de novo.';
+      base = 'Sem conexão para entrar. Confira a internet e tente de novo.';
+      break;
     case 'auth/too-many-requests':
-      return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.';
+      base = 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.';
+      break;
     case 'auth/unauthorized-domain':
-      return 'Este endereço ainda não está autorizado para login. Avise o suporte.';
+      base = 'Este endereço ainda não está autorizado para login no Firebase. Avise o suporte.';
+      break;
+    case 'auth/internal-error':
+      base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, abra o link no Safari.';
+      break;
     default:
-      return 'Não foi possível entrar agora. Toque em “Tentar de novo”.';
+      base = 'Não foi possível entrar agora. Toque em “Tentar de novo”.';
   }
+  // Diagnóstico visível: código do erro junto da mensagem em português.
+  return c ? `${base} (código: ${c})` : base;
 }
 
 // Marcador de que saímos para o Google por redirecionamento. Se voltarmos
@@ -49,21 +61,39 @@ function wasRedirectPending() {
   try { return sessionStorage.getItem(REDIRECT_MARKER) === '1'; } catch { return false; }
 }
 
+function showLoginError(error) {
+  try { console.error('[login] falha:', error && error.code, error); } catch {}
+  Snackbar({
+    message: loginErrorMessagePT(error && error.code),
+    type: 'error',
+    duration: 12000,
+    action: { label: 'Tentar de novo', onClick: () => { loginWithGoogle().catch(() => {}); } },
+  });
+}
+
 let loginInFlight = null;
 
-export async function loginWithGoogle() {
+export function loginWithGoogle() {
   if (loginInFlight) return loginInFlight;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  // Popup imediato, ainda dentro do gesto do clique (sem await antes).
+  const firstAttempt = signInWithPopup(auth, provider);
   loginInFlight = (async () => {
     try {
-      try { await authReady; } catch {}
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
       try {
-        const result = await signInWithPopup(auth, provider);
+        const result = await firstAttempt;
         clearRedirectPending();
         return result.user;
       } catch (e) {
-        if (shouldFallbackToRedirect(e && e.code)) {
+        const code = e && e.code;
+        if (code === 'auth/internal-error') {
+          // Segunda chance do popup antes de desistir.
+          const retry = await signInWithPopup(auth, provider);
+          clearRedirectPending();
+          return retry.user;
+        }
+        if (shouldFallbackToRedirect(code)) {
           markRedirectPending();
           await signInWithRedirect(auth, provider);
           return null;
@@ -71,12 +101,7 @@ export async function loginWithGoogle() {
         throw e;
       }
     } catch (error) {
-      Snackbar({
-        message: loginErrorMessagePT(error && error.code),
-        type: 'error',
-        duration: 8000,
-        action: { label: 'Tentar de novo', onClick: () => { loginWithGoogle().catch(() => {}); } },
-      });
+      showLoginError(error);
       throw error;
     } finally {
       loginInFlight = null;
@@ -105,21 +130,16 @@ export function processRedirectLogin() {
       if (pending) {
         clearRedirectPending();
         Snackbar({
-          message: 'O Google confirmou, mas o navegador não concluiu a entrada. Toque em “Tentar de novo”.',
+          message: 'O Google confirmou, mas o navegador não concluiu a entrada (código: retorno-sem-usuario). Toque em “Tentar de novo” ou abra o link no Safari.',
           type: 'error',
-          duration: 10000,
+          duration: 12000,
           action: { label: 'Tentar de novo', onClick: () => { loginWithGoogle().catch(() => {}); } },
         });
       }
       return null;
     } catch (error) {
       clearRedirectPending();
-      Snackbar({
-        message: loginErrorMessagePT(error && error.code),
-        type: 'error',
-        duration: 8000,
-        action: { label: 'Tentar de novo', onClick: () => { loginWithGoogle().catch(() => {}); } },
-      });
+      showLoginError(error);
       return null;
     }
   })();
