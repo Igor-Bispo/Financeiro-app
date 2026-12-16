@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.6.0-20261216-orcamentos-nome-id');
+    expect(sw).toContain('v6.7.0-20261216-biometria');
   });
 });

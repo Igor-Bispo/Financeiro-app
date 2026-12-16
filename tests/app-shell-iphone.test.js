@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.6.0-20261216-orcamentos-nome-id");
+    expect(sw).toContain("v6.7.0-20261216-biometria");
   });
 });

@@ -2,6 +2,129 @@
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
 import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser } from '../../js/auth.js';
+import {
+  authenticateBiometric,
+  biometricErrorMessagePT,
+  biometricSupport,
+  isBiometricEnabledFor,
+  loadBiometricConfig,
+} from '../../js/biometric-auth.js';
+import { Snackbar } from '../../js/ui/Snackbar.js';
+
+// Trava biométrica local: quem ativou em Configurações → Segurança precisa
+// de Face ID/digital para abrir o app neste aparelho. O login continua
+// sendo o Google; a biometria só desbloqueia a sessão já existente aqui.
+let unlockedUid = null;
+let googleLoginInFlight = false;
+let hiddenAt = null;
+const RELOCK_AFTER_MS = 60 * 1000;
+
+export function markBiometricUnlocked(uid) {
+  unlockedUid = uid || null;
+}
+
+export function isBiometricLocked(user) {
+  if (!user?.uid) return false;
+  return isBiometricEnabledFor(user.uid) && unlockedUid !== user.uid;
+}
+
+function currentUser() {
+  return auth?.currentUser || window?.appState?.currentUser || null;
+}
+
+// Texto do botão/hint sempre diz a verdade do estado atual: nada de botão
+// morto ou prometendo login que a biometria sozinha não faz.
+export async function refreshBiometricButton() {
+  const btn = document.getElementById('biometric-login-btn');
+  const hint = document.getElementById('biometric-login-hint');
+  if (!btn) return;
+  btn.classList.remove('hidden');
+  btn.style.display = '';
+  const user = currentUser();
+  const config = loadBiometricConfig();
+  let label = 'Desbloquear com biometria';
+  let text = '';
+  if (!config) {
+    label = 'Entrar com Biometria';
+    text = 'Primeiro entre com Google. Depois ative o Face ID/digital em Configurações → Segurança.';
+  } else if (!user?.uid) {
+    text = 'Biometria ativada neste aparelho. Entre com Google uma vez para ela voltar a desbloquear o app.';
+  } else if (config.uid !== user.uid) {
+    text = 'A biometria deste aparelho é de outra conta. Ative de novo em Configurações → Segurança.';
+  } else if (isBiometricLocked(user)) {
+    text = `Sessão de ${config.email || 'sua conta'} neste aparelho. Toque para desbloquear com Face ID/digital.`;
+  } else {
+    text = 'Biometria ativa neste aparelho para desbloquear o app.';
+  }
+  const labelEl = btn.querySelector('.btn-login-text');
+  if (labelEl) labelEl.textContent = label;
+  if (hint) hint.textContent = text;
+  // Se o navegador nem oferece biometria, avisar já na tela (o clique
+  // também responde com a mesma orientação).
+  try {
+    const support = await biometricSupport();
+    if (!support.supported && hint) {
+      hint.textContent = 'Este navegador não oferece Face ID/digital para o app. Abra no Safari e ative em Configurações → Segurança.';
+    }
+  } catch {}
+}
+
+async function handleBiometricClick() {
+  const btn = document.getElementById('biometric-login-btn');
+  if (btn?.dataset.busy === '1') return;
+  if (btn) { btn.dataset.busy = '1'; btn.disabled = true; }
+  try {
+    const user = currentUser();
+    await authenticateBiometric(user);
+    markBiometricUnlocked(user.uid);
+    toggleLoginPage(false);
+    Snackbar({ message: 'Desbloqueado com biometria. Bem-vindo de volta!', type: 'success' });
+    try {
+      const { renderPage } = await import('@app/routes.js');
+      window.location.hash = '#/dashboard';
+      await renderPage('/dashboard');
+    } catch {
+      try { window.location.hash = '#/dashboard'; } catch {}
+    }
+  } catch (error) {
+    // Sempre responde: não configurada, sem sessão, outra conta, cancelada
+    // ou navegador sem suporte — nunca "não acontece nada".
+    Snackbar({ message: biometricErrorMessagePT(error), type: 'warning', duration: 9000 });
+    refreshBiometricButton().catch(() => {});
+  } finally {
+    if (btn) { btn.dataset.busy = ''; btn.disabled = false; }
+  }
+}
+
+function setupBiometricButton() {
+  const btn = document.getElementById('biometric-login-btn');
+  if (!btn || btn.dataset.bound === '1') return;
+  btn.dataset.bound = '1';
+  btn.style.pointerEvents = 'auto';
+  btn.addEventListener('click', () => { handleBiometricClick().catch(() => {}); });
+  refreshBiometricButton().catch(() => {});
+}
+
+// Voltar do segundo plano depois de um tempo: trava de novo.
+function setupBiometricRelock() {
+  if (document.documentElement.dataset.biometricRelock === '1') return;
+  document.documentElement.dataset.biometricRelock = '1';
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now();
+      return;
+    }
+    if (document.visibilityState === 'visible' && hiddenAt && Date.now() - hiddenAt >= RELOCK_AFTER_MS) {
+      const user = currentUser();
+      if (user?.uid && isBiometricEnabledFor(user.uid)) {
+        unlockedUid = null;
+        toggleLoginPage(true);
+        refreshBiometricButton().catch(() => {});
+      }
+    }
+    hiddenAt = null;
+  });
+}
 
 // Função para configurar botão de login
 export function setupLoginButton() {
@@ -13,6 +136,8 @@ export function setupLoginButton() {
       if (hint) hint.classList.remove('hidden');
     }
   } catch {}
+  setupBiometricButton();
+  setupBiometricRelock();
   const loginBtn = document.getElementById('btn-entrar');
   if (loginBtn) {
     // Evitar múltiplos binds
@@ -27,6 +152,7 @@ export function setupLoginButton() {
 
     loginBtn.addEventListener('click', async () => {
       console.log('🔐 Clique no botão de login detectado');
+      googleLoginInFlight = true;
       try {
         // Mostrar loading se a função estiver disponível
         if (typeof window.showLoading === 'function') {
@@ -34,15 +160,16 @@ export function setupLoginButton() {
         }
         const user = await loginWithGoogle();
         if (user) {
+          // Entrar com Google já desbloqueia: não pedir biometria em seguida.
+          markBiometricUnlocked(user.uid);
           // Garantir documento do usuário no Firestore
           try {
             const { ensureUserProfile } = await import('./service.js');
             await ensureUserProfile(user);
           } catch {}
+          window.appState = window.appState || {};
           window.appState.currentUser = user;
-          // toggleLoginPage está definida no próprio arquivo
           toggleLoginPage(false);
-          // setupNavigation(); // Removido: função não existe
 
           // Carregar dados e listeners via bootstrap moderno
           try {
@@ -66,10 +193,11 @@ export function setupLoginButton() {
         }
       } catch (error) {
         console.error('Erro no login:', error);
-        // Esconder loading se a função estiver disponível
         if (typeof window.showLoading === 'function') {
           window.showLoading(false);
         }
+      } finally {
+        googleLoginInFlight = false;
       }
     });
   }
@@ -86,6 +214,8 @@ export function checkAuthState() {
     let redirectUser = null;
     try { redirectUser = await processRedirectLogin(); } catch {}
     if (redirectUser) {
+      // Retorno do Google também desbloqueia.
+      markBiometricUnlocked(redirectUser.uid);
       window.appState = window.appState || {};
       window.appState.currentUser = redirectUser;
       toggleLoginPage(false);
@@ -98,10 +228,15 @@ export function checkAuthState() {
         if (user) {
           console.log('✅ Usuário autenticado:', user.email);
           window.appState.currentUser = user;
-          toggleLoginPage(false);
+          if (googleLoginInFlight) markBiometricUnlocked(user.uid);
+          // Sessão restaurada com biometria ativa: fica na tela de
+          // desbloqueio até o Face ID/digital confirmar.
+          toggleLoginPage(isBiometricLocked(user));
+          refreshBiometricButton().catch(() => {});
           if (isFirstCall) { isFirstCall = false; resolve(true); }
         } else {
           console.log('❌ Usuário não autenticado');
+          unlockedUid = null;
           window.appState.currentUser = null;
           if (typeof window.stopAllListeners === 'function') {
             window.stopAllListeners();
@@ -114,6 +249,7 @@ export function checkAuthState() {
             window.appState.notifications = [];
           }
           toggleLoginPage(true);
+          refreshBiometricButton().catch(() => {});
           if (isFirstCall) { isFirstCall = false; resolve(false); }
         }
       });
@@ -125,6 +261,7 @@ export function checkAuthState() {
 // Função para fazer logout
 export async function logout() {
   try {
+    unlockedUid = null;
     await auth.signOut();
     console.log('✅ Logout realizado com sucesso');
   } catch (error) {
@@ -151,4 +288,5 @@ export function toggleLoginPage(show) {
       appContent.style.display = 'block';
     }
   }
+  if (show) refreshBiometricButton().catch(() => {});
 }

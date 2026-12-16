@@ -1,547 +1,232 @@
-// Autenticação Biométrica para Mobile
-// Usa Web Authentication API para fingerprint/facial recognition
+// Biometria (Face ID / digital) do Servo Finanças — desbloqueio LOCAL.
+//
+// Como funciona de verdade:
+// - O login continua sendo o Google (Firebase Auth). A biometria NÃO cria
+//   sessão nova nem substitui o Google: ela é uma trava local do aparelho.
+// - Depois de entrar com Google, o usuário ativa em Configurações →
+//   Segurança. Isso registra uma credencial WebAuthn da plataforma
+//   (passkey do Face ID/digital) ligada à conta e a este domínio.
+// - Ao abrir o app de novo (ou voltar depois de um tempo em segundo
+//   plano), com a sessão Google ainda válida neste aparelho, o app pede
+//   Face ID/digital para desbloquear a tela.
+// - Se a sessão Google acabou (saiu da conta, expirou, outro aparelho),
+//   a biometria sozinha não entra: é preciso entrar com Google uma vez.
+//
+// Antes desta versão o botão era fachada: este módulo nunca era importado
+// pelo app (nenhum clique era ligado), o rawId era salvo vazio
+// (Array.from(ArrayBuffer)) e o "login" simulava um usuário sem verificar
+// nada no Firebase. Nada disso existe mais aqui.
 
-import { Snackbar } from './ui/Snackbar.js';
-import { Modal } from './ui/Modal.js';
+export const BIOMETRIC_STORAGE_KEY = 'servo-biometric-v1';
+const LEGACY_KEYS = ['biometric_credentials', 'biometric_user_info'];
 
-export class BiometricAuth {
-  constructor() {
-    this.isSupported = this.checkSupport();
-    this.isAvailable = false;
-    this.credentials = null;
-  }
-
-  // Verificar se o dispositivo suporta autenticação biométrica
-  checkSupport() {
-    return (
-      window.PublicKeyCredential &&
-      window.PublicKeyCredential
-        .isUserVerifyingPlatformAuthenticatorAvailable &&
-      window.PublicKeyCredential.isConditionalMediationAvailable
-    );
-  }
-
-  // Verificar se a autenticação biométrica está disponível
-  async checkAvailability() {
-    if (!this.isSupported) {
-      console.log('🔒 BiometricAuth: Web Authentication API não suportada');
-      return false;
-    }
-
-    try {
-      const [userVerifying, conditionalMediation] = await Promise.all([
-        window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(),
-        window.PublicKeyCredential.isConditionalMediationAvailable()
-      ]);
-
-      this.isAvailable = userVerifying && conditionalMediation;
-      console.log('🔒 BiometricAuth: Disponibilidade verificada:', {
-        userVerifying,
-        conditionalMediation,
-        isAvailable: this.isAvailable
-      });
-
-      return this.isAvailable;
-    } catch (error) {
-      console.error(
-        '🔒 BiometricAuth: Erro ao verificar disponibilidade:',
-        error
-      );
-      return false;
-    }
-  }
-
-  // Registrar credenciais biométricas
-  async register(userId, userName) {
-    if (!this.isAvailable) {
-      throw new Error('Autenticação biométrica não disponível');
-    }
-
-    try {
-      console.log('🔒 BiometricAuth: Iniciando registro biométrico...');
-
-      // Gerar challenge
-      const challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-
-      // Criar opções de registro
-      const publicKeyOptions = {
-        challenge: challenge,
-        rp: {
-          name: 'Servo Finanças',
-          id: window.location.hostname
-        },
-        user: {
-          id: new Uint8Array(16),
-          name: userName,
-          displayName: userName
-        },
-        pubKeyCredParams: [
-          {
-            type: 'public-key',
-            alg: -7 // ES256
-          }
-        ],
-        authenticatorSelection: {
-          authenticatorAttachment: 'platform',
-          userVerification: 'required'
-        },
-        timeout: 60000,
-        attestation: 'direct'
-      };
-
-      // Registrar credencial
-      const credential = await navigator.credentials.create({
-        publicKey: publicKeyOptions
-      });
-
-      this.credentials = credential;
-
-      // Salvar no localStorage
-      this.saveCredentials(userId, credential);
-
-      console.log('🔒 BiometricAuth: Registro biométrico concluído');
-      return true;
-    } catch (error) {
-      console.error('🔒 BiometricAuth: Erro no registro:', error);
-      throw error;
-    }
-  }
-
-  // Autenticar usando biométrica
-  async authenticate() {
-    if (!this.isAvailable) {
-      throw new Error('Autenticação biométrica não disponível');
-    }
-
-    try {
-      console.log('🔒 BiometricAuth: Iniciando autenticação biométrica...');
-
-      // Carregar credenciais salvas
-      const savedCredentials = this.loadCredentials();
-      if (!savedCredentials) {
-        throw new Error('Nenhuma credencial biométrica registrada');
-      }
-
-      // Gerar challenge
-      const challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-
-      // Opções de autenticação
-      const assertionOptions = {
-        challenge: challenge,
-        rpId: window.location.hostname,
-        allowCredentials: [
-          {
-            type: 'public-key',
-            id: savedCredentials.rawId,
-            transports: ['internal']
-          }
-        ],
-        userVerification: 'required',
-        timeout: 60000
-      };
-
-      // Autenticar
-      const assertion = await navigator.credentials.get({
-        publicKey: assertionOptions
-      });
-
-      console.log('🔒 BiometricAuth: Autenticação biométrica bem-sucedida');
-      return {
-        success: true,
-        userId: savedCredentials.userId,
-        credential: assertion
-      };
-    } catch (error) {
-      console.error('🔒 BiometricAuth: Erro na autenticação:', error);
-      throw error;
-    }
-  }
-
-  // Salvar credenciais no localStorage
-  saveCredentials(userId, credential) {
-    try {
-      const credentialData = {
-        userId: userId,
-        rawId: Array.from(credential.rawId),
-        type: credential.type,
-        response: {
-          clientDataJSON: Array.from(credential.response.clientDataJSON),
-          attestationObject: Array.from(credential.response.attestationObject)
-        }
-      };
-
-      localStorage.setItem(
-        'biometric_credentials',
-        JSON.stringify(credentialData)
-      );
-
-      // Salvar também informações do usuário para login automático
-      this.saveUserInfo(userId);
-
-      console.log('🔒 BiometricAuth: Credenciais salvas no localStorage');
-    } catch (error) {
-      console.error('🔒 BiometricAuth: Erro ao salvar credenciais:', error);
-    }
-  }
-
-  // Salvar informações do usuário
-  saveUserInfo() {
-    try {
-      const currentUser = window.FirebaseAuth?.currentUser;
-      if (currentUser) {
-        const userInfo = {
-          uid: currentUser.uid,
-          email: currentUser.email,
-          displayName: currentUser.displayName,
-          photoURL: currentUser.photoURL,
-          lastLogin: new Date().toISOString()
-        };
-        localStorage.setItem('biometric_user_info', JSON.stringify(userInfo));
-        console.log('🔒 BiometricAuth: Informações do usuário salvas');
-      }
-    } catch (error) {
-      console.error(
-        '🔒 BiometricAuth: Erro ao salvar informações do usuário:',
-        error
-      );
-    }
-  }
-
-  // Carregar informações do usuário
-  loadUserInfo() {
-    try {
-      const saved = localStorage.getItem('biometric_user_info');
-      return saved ? JSON.parse(saved) : null;
-    } catch (error) {
-      console.error(
-        '🔒 BiometricAuth: Erro ao carregar informações do usuário:',
-        error
-      );
-      return null;
-    }
-  }
-
-  // Carregar credenciais do localStorage
-  loadCredentials() {
-    try {
-      const saved = localStorage.getItem('biometric_credentials');
-      if (!saved) {return null;}
-
-      const credentialData = JSON.parse(saved);
-
-      // Converter arrays de volta para Uint8Array
-      credentialData.rawId = new Uint8Array(credentialData.rawId);
-      credentialData.response.clientDataJSON = new Uint8Array(
-        credentialData.response.clientDataJSON
-      );
-      credentialData.response.attestationObject = new Uint8Array(
-        credentialData.response.attestationObject
-      );
-
-      return credentialData;
-    } catch (error) {
-      console.error('🔒 BiometricAuth: Erro ao carregar credenciais:', error);
-      return null;
-    }
-  }
-
-  // Verificar se há credenciais salvas
-  hasSavedCredentials() {
-    return localStorage.getItem('biometric_credentials') !== null;
-  }
-
-  // Remover credenciais salvas
-  removeCredentials() {
-    try {
-      localStorage.removeItem('biometric_credentials');
-      console.log('🔒 BiometricAuth: Credenciais removidas');
-      return true;
-    } catch (error) {
-      console.error('🔒 BiometricAuth: Erro ao remover credenciais:', error);
-      return false;
-    }
-  }
-
-  // Obter informações do dispositivo
-  getDeviceInfo() {
-    return {
-      isSupported: this.isSupported,
-      isAvailable: this.isAvailable,
-      hasCredentials: this.hasSavedCredentials(),
-      userAgent: navigator.userAgent,
-      platform: navigator.platform
-    };
-  }
+function storage() {
+  try { return window.localStorage; } catch { return null; }
 }
 
-// Instância global
-window.biometricAuth = new BiometricAuth();
+export function bufferToBase64Url(buffer) {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  let binary = '';
+  bytes.forEach((b) => { binary += String.fromCharCode(b); });
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
 
-// Função para mostrar modal de configuração biométrica
-window.showBiometricSetup = async function () {
-  try {
-    // Verificar disponibilidade
-    const isAvailable = await window.biometricAuth.checkAvailability();
+export function base64UrlToBuffer(value) {
+  const base64 = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
 
-    if (!isAvailable) {
-      Snackbar({
-        message: 'Autenticação biométrica não disponível neste dispositivo.',
-        type: 'warning'
-      });
-      return;
-    }
-
-    const user = window.FirebaseAuth?.currentUser;
-    if (!user) {
-      Snackbar({
-        message:
-          'Você precisa estar logado para configurar autenticação biométrica.',
-        type: 'error'
-      });
-      return;
-    }
-
-    // Modal de configuração
-    const modal = Modal({
-      title: '🔒 Configurar Autenticação Biométrica',
-      content: `
-        <div class="space-y-4">
-          <div class="text-center">
-            <div class="text-6xl mb-4">🔐</div>
-            <h3 class="text-lg font-semibold mb-2">Autenticação Biométrica</h3>
-            <p class="text-gray-600 dark:text-gray-300">
-              Configure impressão digital ou reconhecimento facial para acessar o app rapidamente.
-            </p>
-          </div>
-          
-          <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-            <h4 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">📱 Como Funciona:</h4>
-            <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-              <li>• Use sua impressão digital ou face para fazer login</li>
-              <li>• Acesso rápido e seguro ao aplicativo</li>
-              <li>• Funciona offline, sem necessidade de senha</li>
-              <li>• Dados armazenados localmente no seu dispositivo</li>
-            </ul>
-          </div>
-
-          <div class="flex flex-col gap-3">
-            <button id="btn-setup-biometric" class="w-full bg-green-500 text-white py-3 rounded-lg font-semibold hover:bg-green-600 flex items-center justify-center gap-2">
-              <span>🔐</span> Configurar Agora
-            </button>
-            <button onclick="closeModal()" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">
-              Cancelar
-            </button>
-          </div>
-        </div>
-      `,
-      onClose: () => modal.remove()
-    });
-
-    document.body.appendChild(modal);
-
-    // Event listener para configuração
-    setTimeout(() => {
-      const setupBtn = document.getElementById('btn-setup-biometric');
-      if (setupBtn) {
-        setupBtn.addEventListener('click', async () => {
-          try {
-            setupBtn.disabled = true;
-            setupBtn.innerHTML = '<span>⏳</span> Configurando...';
-
-            await window.biometricAuth.register(user.uid, user.email);
-
-            // Salvar informações do usuário após registro bem-sucedido
-            window.biometricAuth.saveUserInfo(user.uid);
-
-            Snackbar({
-              message: 'Autenticação biométrica configurada com sucesso!',
-              type: 'success'
-            });
-
-            modal.remove();
-          } catch (error) {
-            console.error('Erro na configuração biométrica:', error);
-            Snackbar({
-              message:
-                'Erro ao configurar autenticação biométrica: ' + error.message,
-              type: 'error'
-            });
-
-            setupBtn.disabled = false;
-            setupBtn.innerHTML = '<span>🔐</span> Configurar Agora';
-          }
-        });
-      }
-    }, 100);
-  } catch (error) {
-    console.error('Erro ao mostrar configuração biométrica:', error);
-    Snackbar({
-      message: 'Erro ao abrir configuração biométrica: ' + error.message,
-      type: 'error'
-    });
+// O navegador/aparelho tem biometria de plataforma utilizável aqui?
+// Não exigir conditional mediation (era o que escondia o botão no iPhone):
+// basta WebAuthn + autenticador da plataforma com verificação do usuário.
+export async function biometricSupport(env = {}) {
+  const win = env.window || (typeof window !== 'undefined' ? window : null);
+  const nav = env.navigator || (typeof navigator !== 'undefined' ? navigator : null);
+  if (!win || !nav || !win.PublicKeyCredential || !nav.credentials
+      || typeof nav.credentials.create !== 'function'
+      || typeof nav.credentials.get !== 'function') {
+    return { supported: false, reason: 'sem-webauthn' };
   }
-};
-
-// Função para autenticação biométrica
-window.authenticateWithBiometric = async function () {
+  if (win.isSecureContext === false) return { supported: false, reason: 'sem-https' };
   try {
-    console.log('🔐 Iniciando autenticação biométrica...');
-
-    const isAvailable = await window.biometricAuth.checkAvailability();
-
-    if (!isAvailable) {
-      Snackbar({
-        message: 'Autenticação biométrica não disponível neste dispositivo.',
-        type: 'warning'
-      });
-      return false;
+    if (typeof win.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+      const available = await win.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      if (!available) return { supported: false, reason: 'sem-biometria-aparelho' };
     }
-
-    if (!window.biometricAuth.hasSavedCredentials()) {
-      Snackbar({
-        message:
-          'Configure a autenticação biométrica primeiro nas configurações.',
-        type: 'info'
-      });
-      return false;
-    }
-
-    window.showLoading(true);
-
-    const result = await window.biometricAuth.authenticate();
-
-    if (result.success) {
-      console.log('🔐 Autenticação biométrica bem-sucedida, fazendo login...');
-
-      // Carregar dados do usuário salvo
-      const savedCredentials = window.biometricAuth.loadCredentials();
-      const userInfo = window.biometricAuth.loadUserInfo();
-
-      if (savedCredentials && savedCredentials.userId && userInfo) {
-        try {
-          // Verificar se já existe um usuário logado
-          const currentUser = window.FirebaseAuth?.currentUser;
-          if (currentUser && currentUser.uid === savedCredentials.userId) {
-            console.log('🔐 Usuário já está logado');
-            Snackbar({
-              message: 'Login biométrico realizado com sucesso!',
-              type: 'success'
-            });
-            window.showLoading(false);
-            return true;
-          }
-
-          // Simular login bem-sucedido com as informações salvas
-          console.log(
-            '🔐 Fazendo login automático para usuário:',
-            userInfo.email
-          );
-
-          // Criar um objeto de usuário simulado
-          const simulatedUser = {
-            uid: userInfo.uid,
-            email: userInfo.email,
-            displayName: userInfo.displayName,
-            photoURL: userInfo.photoURL,
-            isAnonymous: false,
-            providerData: [
-              {
-                providerId: 'google.com',
-                uid: userInfo.uid,
-                displayName: userInfo.displayName,
-                email: userInfo.email,
-                photoURL: userInfo.photoURL
-              }
-            ]
-          };
-
-          // Disparar evento de login bem-sucedido
-          const loginEvent = new CustomEvent('biometricLoginSuccess', {
-            detail: {
-              user: simulatedUser,
-              userId: savedCredentials.userId
-            }
-          });
-          document.dispatchEvent(loginEvent);
-
-          Snackbar({
-            message: 'Login biométrico realizado com sucesso!',
-            type: 'success'
-          });
-
-          window.showLoading(false);
-          return true;
-        } catch (loginError) {
-          console.error('Erro ao fazer login:', loginError);
-          Snackbar({
-            message: 'Erro ao fazer login. Tente novamente.',
-            type: 'error'
-          });
-          window.showLoading(false);
-          return false;
-        }
-      } else {
-        Snackbar({
-          message: 'Credenciais biométricas inválidas ou incompletas.',
-          type: 'error'
-        });
-        window.showLoading(false);
-        return false;
-      }
-    }
-
-    window.showLoading(false);
-    return false;
-  } catch (error) {
-    console.error('Erro na autenticação biométrica:', error);
-
-    let errorMessage = 'Erro na autenticação biométrica.';
-    if (error.name === 'NotAllowedError') {
-      errorMessage = 'Autenticação biométrica cancelada pelo usuário.';
-    } else if (error.name === 'SecurityError') {
-      errorMessage = 'Erro de segurança na autenticação biométrica.';
-    } else if (error.name === 'NotSupportedError') {
-      errorMessage = 'Autenticação biométrica não suportada.';
-    } else if (error.message) {
-      errorMessage = error.message;
-    }
-
-    Snackbar({
-      message: errorMessage,
-      type: 'error'
-    });
-
-    window.showLoading(false);
-    return false;
+  } catch {
+    return { supported: false, reason: 'erro-ao-verificar' };
   }
-};
+  return { supported: true, reason: 'ok' };
+}
 
-// Inicializar verificação de disponibilidade
-document.addEventListener('DOMContentLoaded', async () => {
+export function loadBiometricConfig() {
   try {
-    const isAvailable = await window.biometricAuth.checkAvailability();
-    console.log(
-      '🔒 BiometricAuth: Inicialização concluída, disponível:',
-      isAvailable
-    );
+    const raw = storage()?.getItem(BIOMETRIC_STORAGE_KEY);
+    if (!raw) return null;
+    const config = JSON.parse(raw);
+    if (!config || config.enabled !== true || !config.uid || !config.credentialId) return null;
+    return config;
+  } catch { return null; }
+}
 
-    // Se biometria estiver disponível e há credenciais salvas, mostrar botão
-    if (isAvailable && window.biometricAuth.hasSavedCredentials()) {
-      const biometricBtn = document.getElementById('biometric-login-btn');
-      if (biometricBtn) {
-        biometricBtn.style.display = 'block';
-        biometricBtn.innerHTML = '<span>🔐</span> Entrar com Biometria';
-      }
-    } else {
-      // Ocultar botão se não disponível
-      const biometricBtn = document.getElementById('biometric-login-btn');
-      if (biometricBtn) {
-        biometricBtn.style.display = 'none';
-      }
-    }
-  } catch (error) {
-    console.error('🔒 BiometricAuth: Erro na inicialização:', error);
+export function isBiometricEnabledFor(uid) {
+  const config = loadBiometricConfig();
+  return !!config && !!uid && config.uid === uid;
+}
+
+export function removeBiometricConfig() {
+  try {
+    storage()?.removeItem(BIOMETRIC_STORAGE_KEY);
+    LEGACY_KEYS.forEach((key) => { try { storage()?.removeItem(key); } catch {} });
+  } catch {}
+}
+
+function randomChallenge() {
+  const challenge = new Uint8Array(32);
+  window.crypto.getRandomValues(challenge);
+  return challenge;
+}
+
+function biometricError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+export function biometricErrorMessagePT(error) {
+  const name = error?.name || '';
+  const code = error?.code || '';
+  if (code === 'biometria-nao-configurada') {
+    return 'A biometria ainda não foi ativada neste aparelho. Entre com Google e ative em Configurações → Segurança → Ativar biometria.';
   }
-});
+  if (code === 'biometria-sem-sessao') {
+    return 'Sua sessão Google não está ativa neste aparelho, então a biometria sozinha não entra. Entre com Google uma vez; depois o Face ID/digital desbloqueia o app.';
+  }
+  if (code === 'biometria-outra-conta') {
+    return 'A biometria deste aparelho foi ativada para outra conta. Entre com Google e ative de novo em Configurações → Segurança.';
+  }
+  if (code === 'biometria-nao-suportada') {
+    return 'Este navegador não oferece Face ID/digital para o app. Abra o Servo Finanças no Safari e ative em Configurações → Segurança.';
+  }
+  if (name === 'NotAllowedError' || name === 'AbortError') {
+    return 'Biometria cancelada ou não reconhecida. Toque de novo ou entre com Google.';
+  }
+  if (name === 'InvalidStateError') {
+    return 'Esta biometria já está registrada neste aparelho. Desative e ative de novo em Configurações → Segurança.';
+  }
+  if (name === 'NotSupportedError' || name === 'SecurityError') {
+    return 'Este navegador não permitiu usar a biometria aqui. Abra o Servo Finanças no Safari e tente de novo.';
+  }
+  return error?.message || 'Não foi possível usar a biometria agora. Entre com Google.';
+}
+
+// Ativar: exige usuário Google logado. Registra a credencial da plataforma
+// (Face ID/digital) e guarda só o ID da credencial + conta, neste aparelho.
+export async function registerBiometric(user) {
+  if (!user?.uid) {
+    throw biometricError('biometria-sem-sessao', biometricErrorMessagePT({ code: 'biometria-sem-sessao' }));
+  }
+  const support = await biometricSupport();
+  if (!support.supported) {
+    throw biometricError('biometria-nao-suportada', biometricErrorMessagePT({ code: 'biometria-nao-suportada' }));
+  }
+  const existing = loadBiometricConfig();
+  const credential = await navigator.credentials.create({
+    publicKey: {
+      challenge: randomChallenge(),
+      rp: { name: 'Servo Finanças', id: window.location.hostname },
+      user: {
+        id: new TextEncoder().encode(String(user.uid).slice(0, 64)),
+        name: user.email || user.uid,
+        displayName: user.displayName || user.email || 'Servo Finanças',
+      },
+      pubKeyCredParams: [
+        { type: 'public-key', alg: -7 }, // ES256
+        { type: 'public-key', alg: -257 }, // RS256
+      ],
+      authenticatorSelection: {
+        authenticatorAttachment: 'platform',
+        residentKey: 'preferred',
+        userVerification: 'required',
+      },
+      excludeCredentials: existing?.credentialId
+        ? [{ type: 'public-key', id: base64UrlToBuffer(existing.credentialId), transports: ['internal'] }]
+        : [],
+      timeout: 60000,
+      attestation: 'none',
+    },
+  });
+  if (!credential?.rawId) throw biometricError('biometria-falhou', 'O aparelho não concluiu o cadastro da biometria. Tente de novo.');
+  const config = {
+    version: 1,
+    enabled: true,
+    uid: user.uid,
+    email: user.email || null,
+    displayName: user.displayName || null,
+    credentialId: bufferToBase64Url(credential.rawId),
+    rpId: window.location.hostname,
+    createdAt: new Date().toISOString(),
+  };
+  storage()?.setItem(BIOMETRIC_STORAGE_KEY, JSON.stringify(config));
+  LEGACY_KEYS.forEach((key) => { try { storage()?.removeItem(key); } catch {} });
+  return config;
+}
+
+// Desbloquear: pede Face ID/digital e confere a resposta do autenticador
+// (credencial certa, desafio certo, origem certa e verificação do usuário
+// feita). Só desbloqueia a sessão Google que já existe neste aparelho.
+export async function authenticateBiometric(user) {
+  const config = loadBiometricConfig();
+  if (!config) {
+    throw biometricError('biometria-nao-configurada', biometricErrorMessagePT({ code: 'biometria-nao-configurada' }));
+  }
+  if (!user?.uid) {
+    throw biometricError('biometria-sem-sessao', biometricErrorMessagePT({ code: 'biometria-sem-sessao' }));
+  }
+  if (config.uid !== user.uid) {
+    throw biometricError('biometria-outra-conta', biometricErrorMessagePT({ code: 'biometria-outra-conta' }));
+  }
+  const support = await biometricSupport();
+  if (!support.supported) {
+    throw biometricError('biometria-nao-suportada', biometricErrorMessagePT({ code: 'biometria-nao-suportada' }));
+  }
+  const challenge = randomChallenge();
+  const assertion = await navigator.credentials.get({
+    publicKey: {
+      challenge,
+      rpId: window.location.hostname,
+      allowCredentials: [{
+        type: 'public-key',
+        id: base64UrlToBuffer(config.credentialId),
+        transports: ['internal'],
+      }],
+      userVerification: 'required',
+      timeout: 60000,
+    },
+  });
+  if (!assertion?.response) throw biometricError('biometria-falhou', 'O aparelho não concluiu a biometria. Tente de novo ou entre com Google.');
+  if (bufferToBase64Url(assertion.rawId) !== config.credentialId) {
+    throw biometricError('biometria-falhou', 'A biometria respondida não é a cadastrada neste aparelho. Entre com Google.');
+  }
+  let clientData = null;
+  try {
+    clientData = JSON.parse(new TextDecoder().decode(assertion.response.clientDataJSON));
+  } catch { /* tratado abaixo */ }
+  if (!clientData || clientData.type !== 'webauthn.get'
+      || clientData.challenge !== bufferToBase64Url(challenge)
+      || clientData.origin !== window.location.origin) {
+    throw biometricError('biometria-falhou', 'A resposta da biometria não conferiu. Entre com Google.');
+  }
+  const authData = new Uint8Array(assertion.response.authenticatorData || []);
+  const flags = authData.length > 32 ? authData[32] : 0;
+  const userPresent = (flags & 0x01) !== 0;
+  const userVerified = (flags & 0x04) !== 0;
+  if (!userPresent || !userVerified) {
+    throw biometricError('biometria-falhou', 'O aparelho não confirmou o Face ID/digital. Tente de novo ou entre com Google.');
+  }
+  return { success: true, uid: user.uid };
+}

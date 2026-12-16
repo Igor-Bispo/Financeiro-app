@@ -281,6 +281,79 @@ Você vai entrar nele agora.`,
   refreshBudgets();
 }
 
+// Segurança: biometria (Face ID/digital) como trava local deste aparelho.
+// O login continua sendo o Google; a biometria desbloqueia a sessão que
+// já existe aqui ao abrir o app de novo.
+function setupBiometricSettings() {
+  const status = document.getElementById('biometric-status');
+  const enableBtn = document.getElementById('biometric-enable');
+  const disableBtn = document.getElementById('biometric-disable');
+  if (!status || !enableBtn || !disableBtn) return;
+  const user = window?.appState?.currentUser || null;
+  const say = (msg) => { status.textContent = msg; };
+
+  const paint = async () => {
+    const bio = await import('../biometric-auth.js');
+    const config = bio.loadBiometricConfig();
+    const support = await bio.biometricSupport();
+    if (!support.supported) {
+      enableBtn.disabled = true;
+      disableBtn.style.display = config ? '' : 'none';
+      say('Este navegador não oferece Face ID/digital para o app. Abra o Servo Finanças no Safari para ativar a biometria.');
+      return;
+    }
+    enableBtn.disabled = false;
+    if (config && user?.uid && config.uid === user.uid) {
+      enableBtn.textContent = '🔐 Biometria ativada neste aparelho';
+      enableBtn.disabled = true;
+      disableBtn.style.display = '';
+      say(`Ativa para ${config.email || 'sua conta'}. Ao abrir o app de novo, ele pede Face ID/digital para desbloquear. O login continua sendo o Google.`);
+    } else if (config) {
+      enableBtn.textContent = '🔐 Ativar biometria para esta conta';
+      disableBtn.style.display = '';
+      say('A biometria deste aparelho foi ativada para outra conta. Ative para esta conta para trocar.');
+    } else {
+      enableBtn.textContent = '🔐 Ativar biometria (Face ID/digital)';
+      disableBtn.style.display = 'none';
+      say('Desligada. Ative para o app pedir Face ID/digital ao abrir de novo neste aparelho. O login continua sendo o Google.');
+    }
+  };
+
+  enableBtn.addEventListener('click', async () => {
+    if (!user?.uid) { say('Entre com sua conta Google primeiro para ativar a biometria.'); return; }
+    enableBtn.disabled = true;
+    say('Confirme com Face ID/digital para ativar…');
+    try {
+      const bio = await import('../biometric-auth.js');
+      await bio.registerBiometric(user);
+      say('Biometria ativada. Feche e abra o app: ele vai pedir Face ID/digital para desbloquear.');
+    } catch (e) {
+      const bio = await import('../biometric-auth.js').catch(() => null);
+      say(bio ? bio.biometricErrorMessagePT(e) : 'Não foi possível ativar a biometria. Tente de novo.');
+    }
+    paint().catch(() => {});
+  });
+
+  disableBtn.addEventListener('click', async () => {
+    const desligar = await showConfirmationModal({
+      title: 'Desativar biometria?',
+      message: 'O app deixa de pedir Face ID/digital ao abrir neste aparelho. Você continua entrando com Google normalmente.',
+      confirmText: 'Desativar biometria',
+      variant: 'danger',
+      icon: '🔓',
+    });
+    if (!desligar) return;
+    try {
+      const bio = await import('../biometric-auth.js');
+      bio.removeBiometricConfig();
+      say('Biometria desativada neste aparelho.');
+    } catch { say('Não foi possível desativar agora. Tente de novo.'); }
+    paint().catch(() => {});
+  });
+
+  paint().catch(() => say('Não foi possível verificar a biometria agora.'));
+}
+
 export function renderSettings(container) {
   const root = container || document.getElementById('app-root') || document.body;
   let el = document.getElementById('settings-root');
@@ -343,6 +416,15 @@ export function renderSettings(container) {
       </div>
     </div>
     <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔐 Segurança</h2></div>
+      <div class="u-card settings-card" id="biometric-section">
+        <p>Biometria (Face ID/digital) é a trava deste aparelho: depois de entrar com Google, o app pede biometria para desbloquear ao abrir de novo. Ela não substitui o login com Google.</p>
+        <button id="biometric-enable" type="button">🔐 Ativar biometria (Face ID/digital)</button>
+        <button id="biometric-disable" type="button" style="display:none">Desativar biometria</button>
+        <p id="biometric-status" role="status"></p>
+      </div>
+    </div>
+    <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👤 Conta</h2></div>
       <div class="u-card settings-card"><button id="btn-logout">Sair da conta</button></div>
     </div>
@@ -376,6 +458,7 @@ export function renderSettings(container) {
   } catch {}
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
+  try { setupBiometricSettings(); } catch { /* seção de segurança é complementar */ }
 
   const notifEl = document.getElementById('notif-toasts-enabled');
   const load = () => { try { return localStorage.getItem('notif_toasts_enabled') === 'true'; } catch { return false; } };

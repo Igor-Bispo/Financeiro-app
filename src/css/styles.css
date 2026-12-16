@@ -7107,3 +7107,11 @@ html[data-theme="dark"] .budget-row{background:rgba(56,189,248,.08);border-color
 html[data-theme="dark"] .budget-row--active{border-color:#19e68c}
 html[data-theme="dark"] .budget-row-badge{color:#7dffc4}
 html[data-theme="dark"] .settings-card .budget-row-actions .budget-row-leave{color:#ff8fa5!important;border-color:#ff8fa5!important}
+
+/* BIOMETRIA SERVO FINANÇAS: desbloqueio local com Face ID/digital */
+#biometric-login-hint{margin:2px 4px 0;line-height:1.45}
+#login-page #biometric-login-btn:disabled{opacity:.65}
+.settings-card #biometric-enable{background:linear-gradient(120deg,#19e68c,#0b5cff)!important;color:#fff!important;border:0!important}
+.settings-card #biometric-enable:disabled{opacity:.75}
+.settings-card #biometric-disable{color:#d81b45!important;border-color:#d81b45!important}
+html[data-theme="dark"] .settings-card #biometric-disable{color:#ff8fa5!important;border-color:#ff8fa5!important}

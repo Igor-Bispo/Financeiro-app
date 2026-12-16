@@ -65,6 +65,6 @@ describe('SettingsPage buttons visibility', () => {
 
     await renderSettings();
     expect(document.querySelectorAll('.delete-button').length).toBe(0);
-    expect(document.body.textContent).not.toMatch(/Tema escuro|Biometria/);
+    expect(document.body.textContent).not.toMatch(/Tema escuro/); expect(document.querySelector('#biometric-enable')).toBeTruthy();
   });
 });

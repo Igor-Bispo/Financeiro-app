@@ -22,5 +22,5 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.6.0-20261216-orcamentos-nome-id'); });
+  it('cache novo', () => { expect(sw).toContain('v6.7.0-20261216-biometria'); });
 });
