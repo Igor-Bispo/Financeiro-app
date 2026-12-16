@@ -87,66 +87,14 @@ export function renderFAB() {
   }
 }
 
-// Função para renderizar bottom navigation
-const BOTTOM_TABS = [
-  ['/dashboard','📊','Dash'],['/transactions','💸','Trans'],['/categories','📂','Cat'],
-  ['/analytics','📈','Anál.'],['/recorrentes','♻️','Rec'],['/notifications','🔔','Notif'],
-  ['/settings','⚙️','Conf']
-];
-function ensureBottomNavContainer() {
-  let bottomNav = document.getElementById('bottom-nav');
-  if (!bottomNav) {
-    bottomNav = document.createElement('div');
-    bottomNav.id = 'bottom-nav';
-    bottomNav.className = 'bottom-nav-container';
-  }
-  // Fora de .app-container/#app-content: nenhum overflow/transform de tela
-  // pode prender ou cortar a barra fixa no iOS.
-  // Sempre último item do body (flex column): rodapé no fim do fluxo,
-  // mesmo se FAB/snackbar/banner foram anexados depois dele.
-  document.body.appendChild(bottomNav);
-  bottomNav.classList.remove('hidden');
-  bottomNav.style.removeProperty('display');
-  bottomNav.style.removeProperty('visibility');
-  bottomNav.style.removeProperty('opacity');
-  bottomNav.style.removeProperty('transform');
-  return bottomNav;
-}
-function fallbackBottomNav(activeRoute) {
-  const nav = document.createElement('nav');
-  nav.className = 'bottom-nav';
-  BOTTOM_TABS.forEach(([route, icon, label]) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'nav-btn' + (route === activeRoute ? ' active' : '');
-    btn.dataset.route = route;
-    btn.setAttribute('aria-label', route === '/settings' ? 'Configurações' : label);
-    btn.innerHTML = `<span>${icon}</span><span>${label}</span>`;
-    btn.addEventListener('click', () => { window.location.hash = route; });
-    nav.appendChild(btn);
-  });
-  return nav;
-}
+// Menu inferior estático no index.html: aqui só marca a aba ativa.
+// Nunca recria a barra por import dinâmico (causa das falhas no iPhone).
 export function renderBottomNav(activeRoute) {
-  const bottomNav = ensureBottomNavContainer();
-  const buttons = bottomNav.querySelectorAll('.nav-btn');
-  const complete = buttons.length === BOTTOM_TABS.length &&
-    BOTTOM_TABS.every(([route]) => bottomNav.querySelector(`[data-route="${route}"]`));
-  if (!complete) {
-    import('@js/ui/BottomNav.js').then(({ BottomNav }) => {
-      bottomNav.innerHTML = '';
-      bottomNav.appendChild(BottomNav(activeRoute));
-      bottomNav.dataset.activeRoute = activeRoute;
-      try { eventBus.emit('notifications:updated', window.appState?.notifications || []); } catch {}
-    }).catch(() => {
-      bottomNav.innerHTML = '';
-      bottomNav.appendChild(fallbackBottomNav(activeRoute));
-      bottomNav.dataset.activeRoute = activeRoute;
-    });
-    return;
-  }
-  buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.route === activeRoute));
-  bottomNav.dataset.activeRoute = activeRoute;
+  document.querySelectorAll('#static-bottom-nav a').forEach((a) => {
+    a.classList.toggle('active', a.dataset.route === activeRoute);
+  });
+  const old = document.getElementById('bottom-nav');
+  if (old) old.remove();
 }
 
 // Função para mostrar loading

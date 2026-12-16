@@ -67,6 +67,16 @@
   <link rel="dns-prefetch" href="https://www.gstatic.com" />
   <link rel="dns-prefetch" href="https://www.googleapis.com" />
   <!-- Scripts pesados removidos; bibliotecas serão carregadas sob demanda pelo BackupService -->
+  <!-- Menu inferior estático: visível mesmo se o JS principal/cache falhar -->
+  <style id="static-menu-critical">
+    #bottom-nav{display:none!important}
+    #static-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border-top:1px solid #d7e3f2;box-shadow:0 -4px 18px rgba(7,26,61,.12);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    #static-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;color:#334155;text-decoration:none;font-size:10px;font-weight:650;line-height:1.1;border-radius:12px;-webkit-tap-highlight-color:transparent}
+    #static-bottom-nav a span:first-child{font-size:20px;line-height:1}
+    #static-bottom-nav a.active{background:#e3edff;color:#0b2a5b}
+    #app-content{padding-bottom:176px!important}
+    #fab-container{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+  </style>
   <!-- App Principal -->
   <script type="module" src="./app/entry.js"></script>
   
@@ -241,8 +251,6 @@
       <!-- FAB Container -->
       <div id="fab-container" class="fab-container"></div>
 
-      <!-- Bottom Navigation -->
-      <div id="bottom-nav" class="bottom-nav-container"></div>
 
       
 
@@ -252,5 +260,18 @@
       <!-- Removido: Modal de Voz estático que causava bug de exibição automática -->
       
     </div>
+    <!-- Menu inferior no HTML: não depende de JS dinâmico nem CSS externo -->
+    <nav id="static-bottom-nav" aria-label="Menu principal">
+      <a href="#/dashboard" data-route="/dashboard" aria-label="Dashboard"><span>📊</span><span>Dash</span></a>
+      <a href="#/transactions" data-route="/transactions" aria-label="Transações"><span>💸</span><span>Trans</span></a>
+      <a href="#/categories" data-route="/categories" aria-label="Categorias"><span>📂</span><span>Cat</span></a>
+      <a href="#/analytics" data-route="/analytics" aria-label="Análises"><span>📈</span><span>Anál.</span></a>
+      <a href="#/recorrentes" data-route="/recorrentes" aria-label="Recorrentes"><span>♻️</span><span>Rec</span></a>
+      <a href="#/notifications" data-route="/notifications" aria-label="Notificações"><span>🔔</span><span>Notif</span></a>
+      <a href="#/settings" data-route="/settings" aria-label="Configurações"><span>⚙️</span><span>Conf</span></a>
+    </nav>
+    <script>
+      (function(){var links=document.querySelectorAll('#static-bottom-nav a');function mark(){var h=(location.hash||'#/dashboard').replace('#','');links.forEach(function(a){a.classList.toggle('active',a.getAttribute('data-route')===h);});}window.addEventListener('hashchange',mark);mark();})();
+    </script>
   </body>
 </html>

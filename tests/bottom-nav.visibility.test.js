@@ -1,16 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { renderBottomNav } from '../src/features/ui/UIService.js';
-
-describe('barra inferior sempre visível', () => {
-  beforeEach(() => { document.body.innerHTML = '<div class="app-container"><div id="bottom-nav" class="bottom-nav-container" style="display:none;transform:translateY(100%)"></div></div>'; });
-  it('move para o body, limpa esconderijo e monta 7 abas com Configurações', async () => {
+describe('menu estático: renderBottomNav só marca ativa e remove antiga', () => {
+  beforeEach(() => { document.body.innerHTML = '<div id="bottom-nav"></div><nav id="static-bottom-nav"><a href="#/dashboard" data-route="/dashboard">Dash</a><a href="#/settings" data-route="/settings">Conf</a></nav>'; });
+  it('marca Configurações e remove barra antiga', () => {
     renderBottomNav('/settings');
-    await vi.waitFor(() => expect(document.querySelectorAll('#bottom-nav .nav-btn')).toHaveLength(7));
-    const nav = document.getElementById('bottom-nav');
-    expect(nav.parentElement).toBe(document.body);
-    expect(nav.style.display).toBe('');
-    expect(nav.style.transform).toBe('');
-    expect(nav.querySelector('[data-route="/settings"]')).toBeTruthy();
-    expect(nav.querySelector('[data-route="/settings"]').classList.contains('active')).toBe(true);
+    expect(document.getElementById('bottom-nav')).toBeNull();
+    expect(document.querySelector('[data-route="/settings"]').classList.contains('active')).toBe(true);
   });
 });

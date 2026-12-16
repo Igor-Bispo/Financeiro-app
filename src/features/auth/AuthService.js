@@ -128,7 +128,7 @@ export function toggleLoginPage(show) {
   const appContent = document.getElementById('app-content');
 
   document.body.classList.toggle('app-authenticated', !show);
-  ['bottom-nav', 'fab-container'].forEach((id) => {
+  ['static-bottom-nav', 'fab-container'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.style.display = show ? 'none' : '';
   });
