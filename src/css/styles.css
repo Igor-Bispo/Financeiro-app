@@ -5975,3 +5975,196 @@ button:active{transform:scale(.98)}
 #static-bottom-nav a.active{background:linear-gradient(135deg,#dff3ff,#d9ffe9)!important;color:var(--st-navy)!important}
 *{animation-duration:.01ms!important;transition-duration:.15s!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============================================================
+   REDESIGN FUTURISTA DE VERDADE — 2026-12-16 (2ª rodada)
+   Igor Bispo: "o design praticamente não mudou".
+   Tema escuro azul-marinho profundo, vidro, neon verde/azul.
+   Camada final: vence todas as camadas claras anteriores.
+   ============================================================ */
+:root{
+  --st-bg:#040b1a;--st-surface:rgba(13,30,58,.82);--st-surface-2:rgba(18,40,76,.75);
+  --st-text:#eef5ff;--st-muted:#a9bcd6;--st-border:rgba(56,189,248,.28);
+  --st-navy:#06162e;--st-navy-2:#0a2a52;--st-blue:#38bdf8;--st-neon:#19e68c;
+  --st-green:#19e68c;--st-red:#fb7185;--st-red-soft:rgba(251,113,133,.16);
+  --st-blue-soft:rgba(56,189,248,.16);
+  --st-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(56,189,248,.10),0 0 24px rgba(25,230,140,.06);
+  color-scheme:dark;
+}
+html{background:#040b1a!important}
+body{
+  background:
+    radial-gradient(560px 380px at 85% -60px,rgba(25,230,140,.20),transparent 62%),
+    radial-gradient(640px 460px at -120px 12%,rgba(11,92,255,.34),transparent 64%),
+    radial-gradient(520px 420px at 110% 78%,rgba(56,189,248,.16),transparent 62%),
+    linear-gradient(180deg,#071630 0,#040b1a 42%,#030814 100%)!important;
+  color:var(--st-text)!important;
+}
+.app-container,#app-content,.content-area,main{background:transparent!important;color:var(--st-text)!important}
+h1,h2,h3,h4{color:#f4f9ff!important;letter-spacing:-.01em}
+p,span,div,li,td,th,label{color:inherit}
+.text-gray-900,.text-gray-800,.text-gray-700,.text-slate-900,.text-slate-800,
+.dark\:text-white,.dark\:text-gray-100,.dark\:text-gray-200{color:#f2f7ff!important}
+.text-gray-600,.text-gray-500,.text-gray-400,.text-slate-600,.text-slate-500,
+.dark\:text-gray-300,.dark\:text-gray-400,.dark\:text-gray-500{color:#a9bcd6!important}
+.text-blue-500,.text-blue-600,.text-blue-700{color:#38bdf8!important}
+.text-green-500,.text-green-600,.text-emerald-600,.text-emerald-700{color:#19e68c!important}
+.text-red-500,.text-red-600,.text-red-700{color:#fb7185!important}
+.text-yellow-600,.text-yellow-700{color:#fbbf24!important}
+.text-purple-600,.text-indigo-600{color:#a5b4fc!important}
+
+/* Cards de vidro com borda neon suave */
+.card,.u-card,.card-standard,.settings-card,.analytics-card,.list-item,.empty-state,
+.bg-white,.bg-white\/95,.bg-white\/98,.dark\:bg-gray-800,.dark\:bg-gray-900,
+.dark\:bg-gray-800\/95,.dark\:bg-gray-800\/98,.dark\:bg-gray-700{
+  background:linear-gradient(160deg,rgba(23,48,92,.88),rgba(9,22,46,.92))!important;
+  color:var(--st-text)!important;
+  border:1px solid rgba(56,189,248,.30)!important;
+  border-radius:20px!important;
+  box-shadow:var(--st-shadow)!important;
+  backdrop-filter:blur(10px);
+}
+.bg-gray-50,.bg-gray-100,.dark\:bg-gray-700\/50{background:rgba(18,40,76,.72)!important;color:var(--st-text)!important}
+.bg-gray-200{background:rgba(56,189,248,.22)!important}
+.bg-blue-50,.bg-blue-100{background:rgba(56,189,248,.16)!important;color:#bae6fd!important}
+.bg-green-50,.bg-green-100{background:rgba(25,230,140,.15)!important;color:#86efac!important}
+.bg-red-50,.bg-red-100{background:rgba(251,113,133,.16)!important;color:#fda4af!important}
+.bg-yellow-50{background:rgba(251,191,36,.15)!important;color:#fde68a!important}
+.border,.border-gray-100,.border-gray-200,.border-gray-300,
+.dark\:border-gray-700,.dark\:border-gray-800{border-color:rgba(56,189,248,.28)!important}
+.divide-gray-200>:not([hidden])~:not([hidden]){border-color:rgba(56,189,248,.20)!important}
+
+/* Cabeçalho de aba: faixa neon */
+.tab-header{background:transparent!important;box-shadow:none!important}
+.tab-title-highlight{
+  background:linear-gradient(120deg,#0a2a52,#0b5cff 55%,#00a86b)!important;
+  color:#fff!important;border:1px solid rgba(25,230,140,.55)!important;border-radius:18px!important;
+  box-shadow:0 12px 30px rgba(11,92,255,.38),0 0 22px rgba(25,230,140,.25)!important;
+  text-shadow:0 0 16px rgba(25,230,140,.65)!important;
+}
+.settings-section-head h2,.notifications-page .content-spacing h2{color:#f4f9ff!important}
+.settings-section-bar,.notifications-page .w-1.h-6{
+  background:linear-gradient(180deg,#38bdf8,#19e68c)!important;
+  box-shadow:0 0 12px rgba(25,230,140,.7)!important}
+
+/* Resumo / gradientes: painel holográfico */
+.bg-gradient-to-br,.bg-gradient-to-r,.bg-gradient-to-b,.analytics-summary{
+  background:linear-gradient(135deg,#0a2a52 0,#0b5cff 58%,#00a86b 130%)!important;
+  color:#fff!important;border:1px solid rgba(25,230,140,.45)!important;
+  box-shadow:0 16px 38px rgba(11,92,255,.42),0 0 26px rgba(25,230,140,.20)!important}
+.bg-gradient-to-r.from-purple-50,.bg-gradient-to-r.from-green-50,.bg-gradient-to-r.from-red-50,
+.bg-gradient-to-r.from-blue-50,.bg-gradient-to-r.from-indigo-50{
+  background:rgba(18,40,76,.78)!important;color:var(--st-text)!important;
+  border:1px solid rgba(56,189,248,.28)!important}
+[class*="bg-white/15"],[class*="bg-white/10"],[class*="bg-white/20"]{
+  background:rgba(255,255,255,.14)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.18)!important}
+
+/* Seletor de mês */
+.period-indicator{background:rgba(13,30,58,.85)!important;border:1px solid rgba(56,189,248,.32)!important;
+  border-radius:16px!important;box-shadow:var(--st-shadow)!important;color:#f2f7ff!important}
+.period-indicator__btn,.period-indicator button{
+  background:rgba(56,189,248,.16)!important;color:#7dd3fc!important;
+  border:1px solid rgba(56,189,248,.40)!important;border-radius:12px!important}
+.period-indicator__current{color:#f2f7ff!important;font-weight:800!important}
+
+/* Botões */
+.btn-primary,.u-btn--primary,.settings-card #sharing-invite,.settings-card #sharing-enter{
+  background:linear-gradient(120deg,#00a86b,#19e68c 55%,#38bdf8)!important;color:#03240f!important;
+  border:0!important;box-shadow:0 10px 26px rgba(25,230,140,.38)!important;font-weight:800!important}
+.btn-secondary,.u-btn--outline,.settings-card button,.settings-simple button{
+  background:rgba(18,40,76,.80)!important;color:#bae6fd!important;
+  border:1.5px solid rgba(56,189,248,.55)!important;box-shadow:none!important}
+.u-btn--ghost{background:transparent!important;color:#7dd3fc!important;border:1.5px solid transparent!important}
+.settings-card #btn-logout,.settings-card #sharing-leave{
+  background:rgba(251,113,133,.12)!important;color:#fda4af!important;border-color:rgba(251,113,133,.65)!important}
+.bg-green-500,.bg-emerald-500{background:linear-gradient(120deg,#00a86b,#19e68c)!important;color:#03240f!important}
+.bg-red-500{background:linear-gradient(120deg,#e11d48,#fb7185)!important;color:#fff!important}
+.bg-blue-500,.bg-blue-600{background:linear-gradient(120deg,#0b5cff,#38bdf8)!important;color:#fff!important}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,a:focus-visible{outline:3px solid rgba(25,230,140,.65)!important;outline-offset:2px}
+
+/* Campos escuros legíveis */
+input,select,textarea,.input,.u-input{
+  background:rgba(6,18,40,.92)!important;color:#f2f7ff!important;
+  border:1.5px solid rgba(56,189,248,.48)!important;border-radius:14px!important}
+input::placeholder,textarea::placeholder{color:#7d93b5!important;opacity:1}
+label,.form-label,.settings-card label{color:#cfe2fb!important}
+.settings-card p,.settings-simple p{color:#a9bcd6!important}
+#sharing-status{color:#38bdf8!important}
+#sharing-invitations{color:#a9bcd6!important}
+input[type="checkbox"],input[type="radio"]{accent-color:#19e68c}
+
+/* Listas e números */
+.list-item-title{color:#f2f7ff!important}
+.list-item-subtitle{color:#a9bcd6!important}
+[class*="valor"],[class*="amount"],[class*="saldo"],.list-item-amount{
+  font-variant-numeric:tabular-nums;font-weight:800}
+.empty-state{border:1.5px dashed rgba(56,189,248,.45)!important;color:#a9bcd6!important}
+.empty-state .empty-text,.empty-description{color:#a9bcd6!important}
+[role="alert"],.error,.alert-error{background:rgba(251,113,133,.16)!important;color:#fda4af!important;
+  border:1px solid rgba(251,113,133,.55)!important}
+progress{accent-color:#19e68c}
+canvas{filter:saturate(1.15) brightness(1.08)}
+
+/* Topo, modais, snackbar */
+.app-header,header{background:rgba(6,18,40,.92)!important;color:#f2f7ff!important;
+  border-bottom:1px solid rgba(56,189,248,.30)!important;backdrop-filter:blur(12px)!important}
+.modal-content,.drawer,.voice-content{
+  background:linear-gradient(165deg,#10294f,#071630)!important;color:#f2f7ff!important;
+  border:1px solid rgba(56,189,248,.40)!important;border-radius:22px!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 28px rgba(56,189,248,.18)!important}
+.snackbar,#snackbar{background:linear-gradient(120deg,#0a2a52,#0b5cff)!important;color:#fff!important;
+  border:1px solid rgba(25,230,140,.5)!important;box-shadow:0 14px 34px rgba(11,92,255,.45)!important}
+#update-banner{background:linear-gradient(120deg,#0a2a52,#00a86b)!important;color:#fff!important;
+  border:1px solid rgba(25,230,140,.55)!important}
+
+/* FAB neon */
+.fab,#fab-container button{
+  background:linear-gradient(135deg,#19e68c,#38bdf8)!important;color:#03240f!important;
+  border:0!important;border-radius:50%!important;
+  box-shadow:0 12px 30px rgba(25,230,140,.5),0 0 24px rgba(56,189,248,.45)!important}
+
+/* Menu inferior de vidro escuro */
+#static-bottom-nav,.bottom-nav,.bottom-nav-container{
+  background:rgba(5,15,34,.94)!important;
+  border-top:1px solid rgba(25,230,140,.45)!important;
+  box-shadow:0 -12px 34px rgba(0,0,0,.55),0 0 22px rgba(25,230,140,.14)!important;
+  backdrop-filter:blur(16px)!important}
+#static-bottom-nav a,.bottom-nav .nav-btn{color:#8fb0d8!important;background:transparent!important}
+#static-bottom-nav a.active,.bottom-nav .nav-btn.active{
+  background:linear-gradient(135deg,rgba(11,92,255,.55),rgba(25,230,140,.45))!important;
+  color:#fff!important;box-shadow:inset 0 0 0 1px rgba(25,230,140,.6),0 0 16px rgba(25,230,140,.35)!important}
+.bottom-nav .tab-indicator{background:#19e68c!important;box-shadow:0 0 10px rgba(25,230,140,.8)}
+
+/* Login e carregamento futuristas */
+#login-page,#loading-page{
+  background:
+    radial-gradient(520px 360px at 85% 0,rgba(25,230,140,.28),transparent 62%),
+    radial-gradient(620px 480px at 0 90%,rgba(11,92,255,.42),transparent 64%),
+    linear-gradient(180deg,#071630,#030814)!important}
+#login-page .u-card,#login-page .login-card{
+  background:linear-gradient(165deg,rgba(23,48,92,.92),rgba(7,20,44,.96))!important;
+  color:#f2f7ff!important;border:1px solid rgba(25,230,140,.45)!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 34px rgba(25,230,140,.20)!important}
+#login-page h1,#login-page h2,#login-page h3,#login-page p,#login-page span,#login-page div{
+  color:#f2f7ff!important;text-shadow:none!important}
+#login-page #btn-entrar,#login-page .btn-login-google{
+  background:#fff!important;color:#0b2a5b!important;border:0!important;
+  box-shadow:0 12px 28px rgba(255,255,255,.18)!important}
+#login-page #btn-entrar *,#login-page .btn-login-google *{color:#0b2a5b!important}
+#login-page #biometric-login-btn{
+  background:rgba(56,189,248,.14)!important;color:#7dd3fc!important;
+  border:1.5px solid rgba(56,189,248,.65)!important}
+#login-page #biometric-login-btn *{color:#7dd3fc!important}
+#loading-page p{color:#bae6fd!important}
+#loading-page .animate-spin{border-color:rgba(56,189,248,.30)!important;border-bottom-color:#19e68c!important}
+
+/* Notificações no tema */
+.notifications-page .header-unread-badge{background:#fb7185!important;color:#fff!important}
+.notifications-page .u-card{padding:0!important;overflow:hidden!important}
+
+/* Rolagem lisa, animações curtas */
+#app-content{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+button,a,.card,.u-card,.list-item{transition:transform .14s ease,filter .14s ease,box-shadow .14s ease!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
