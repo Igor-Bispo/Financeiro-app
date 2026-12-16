@@ -1,4 +1,4 @@
-﻿import {
+import {
   deleteDespesaRecorrente,
   updateDespesaRecorrente
 } from '../recorrentes.js';
@@ -326,8 +326,6 @@ export function renderRecorrentes() {
         return false;
       }
 
-      return transacaoData.getFullYear() === anoAtual &&
-      
       return transacaoData.getFullYear() === anoAtual && 
              transacaoData.getMonth() + 1 === mesAtual;
     })
