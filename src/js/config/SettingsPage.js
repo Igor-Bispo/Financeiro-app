@@ -94,66 +94,54 @@ export function renderSettings(container) {
   }
 
   el.innerHTML = `
-    <style>
-.settings-simple{background:#f6f8fb;color:#10233f;min-height:100%;padding:18px 14px 96px;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-.settings-simple h2{font-size:26px;margin:0 0 18px;color:#0b2a5b}.settings-simple h3{font-size:20px;margin:0;color:#0b2a5b}
-.settings-simple button{display:block;width:100%;min-height:52px;margin:10px 0;padding:13px 16px;border:2px solid #0b5ed7;border-radius:14px;background:#0b5ed7;color:#fff;font-size:17px;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(11,94,215,.22);-webkit-tap-highlight-color:transparent}
-.settings-simple button:active{transform:scale(.99);background:#0849a8}
-.settings-simple #btn-logout,.settings-simple #sharing-leave{background:#fff;color:#b42318;border-color:#b42318;box-shadow:none}
-.settings-simple #btn-changelog,.settings-simple #btn-open-notifications{background:#fff;color:#0b5ed7;box-shadow:none}
-.settings-simple input[type=email],.settings-simple input[type=text]{width:100%;min-height:52px;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:2px solid #9db8d8;border-radius:14px;background:#fff;color:#10233f;font-size:17px}
-.settings-simple label{font-size:16px;font-weight:650;color:#243b5a}
-.settings-simple p{font-size:16px;line-height:1.45;color:#334155}
-#sharing-section{background:#fff;border:1px solid #d7e3f2;border-radius:18px;padding:18px 14px;margin-top:24px!important}
-#sharing-status{min-height:24px;font-weight:700;color:#0b5ed7}
-</style>
-<div class="settings-simple">
-      <h2>Configurações</h2>
-      <label style="display:block;margin:8px 0;">
-        <input id="notif-toasts-enabled" type="checkbox" /> Mostrar notificações do sistema
-      </label>
-      <div style="margin-top:12px">
+<div class="tab-container settings-page">
+  <div class="tab-header"><h2 class="tab-title-highlight">⚙️ Configurações</h2></div>
+  <div class="tab-content"><div class="content-spacing">
+    <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔔 Notificações</h2></div>
+      <div class="u-card settings-card">
+        <label class="settings-check"><input id="notif-toasts-enabled" type="checkbox" /> Mostrar notificações do sistema</label>
         <button id="notif-test-btn">Testar notificação</button>
         <button id="notif-perm-btn">Pedir permissão</button>
-      </div>
-
-      <div style="margin-top:18px">
-        <button id="btn-logout">Sair da conta</button>
-        <button id="btn-changelog">O que mudou</button>
         <button id="btn-open-notifications">Abrir feed de Notificações</button>
       </div>
-
-            <div style="margin-top:18px;display:grid;gap:8px">
-        <button onclick="window.showExportOptions&&window.showExportOptions()">Backup e exportar</button>
-        <button onclick="location.reload(true)">Atualizar aplicativo</button>
-                <button onclick="document.documentElement.classList.toggle('dark')">Tema escuro/claro</button>
-        <button onclick="alert('Biometria: ative em Entrar com Biometria na tela de login')">Biometria</button>
-        <button onclick="alert('Servo Tech Controle Financeiro v4.2.0')">Sobre o app</button>
-      </div>
-
-      <div id="sharing-section" style="margin-top:22px;display:grid;gap:8px">
-        <h3>Orçamentos e compartilhamento</h3>
-        <p id="sharing-current" style="margin:0"></p>
-        <p style="margin:0">O ID do orçamento funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.</p>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👥 Orçamentos e compartilhamento</h2></div>
+      <div class="u-card settings-card" id="sharing-section">
+        <p id="sharing-current"></p>
+        <p>O ID do orçamento funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.</p>
         <button id="sharing-copy-id" type="button">Copiar ID do orçamento atual</button>
-        <label>E-mail para convidar
-          <input id="share-email" type="email" placeholder="email@exemplo.com" style="display:block;width:100%" />
-        </label>
+        <label>E-mail para convidar<input id="share-email" type="email" placeholder="email@exemplo.com" /></label>
         <button id="sharing-invite" type="button">Convidar para o orçamento atual</button>
         <div id="sharing-invitations"></div>
-        <label>Entrar em orçamento pelo ID
-          <input id="sharing-enter-id" type="text" placeholder="Cole o ID recebido" style="display:block;width:100%" />
-        </label>
+        <label>Entrar em orçamento pelo ID<input id="sharing-enter-id" type="text" placeholder="Cole o ID recebido" /></label>
         <button id="sharing-enter" type="button">Entrar pelo ID</button>
         <button id="sharing-leave" type="button">Sair do orçamento atual</button>
-        <p id="sharing-status" role="status" style="margin:0"></p>
-      </div>
-      <div id="budgets-actions" style="margin-top:12px">
-        <!-- Buttons rendered for budgets; tests query by classes -->
-        <div class="leave-button" style="display:none"><button>Sair</button></div>
-        <div class="delete-button" style="display:none"><button class="delete-text">Excluir</button></div>
+        <p id="sharing-status" role="status"></p>
       </div>
     </div>
+    <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
+      <div class="u-card settings-card">
+        <button onclick="window.showExportOptions&&window.showExportOptions()">Backup e exportar</button>
+        <button onclick="location.reload(true)">Atualizar aplicativo</button>
+        <button onclick="document.documentElement.classList.toggle('dark')">Tema escuro/claro</button>
+        <button onclick="alert('Biometria: ative em Entrar com Biometria na tela de login')">Biometria</button>
+        <button id="btn-changelog">O que mudou</button>
+        <button onclick="alert('Servo Tech Controle Financeiro v4.2.0')">Sobre o app</button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👤 Conta</h2></div>
+      <div class="u-card settings-card"><button id="btn-logout">Sair da conta</button></div>
+    </div>
+    <div id="budgets-actions">
+      <div class="leave-button" style="display:none"><button>Sair</button></div>
+      <div class="delete-button" style="display:none"><button class="delete-text">Excluir</button></div>
+    </div>
+  </div></div>
+</div>
   `;
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }

@@ -317,7 +317,6 @@ export async function renderNotifications() {
                   <div class="empty-icon">📬</div>
                   <div class="empty-text">Inbox vazia</div>
                   <div class="empty-description">Você não tem notificações no momento</div>
-                  <div class="empty-description">Você não tem notificações no momento</div>
                   <p class="text-xs opacity-90">Período: <span class="font-semibold">${monthName} / ${selYear}</span></p>
           <div class="mt-2"><button onclick="window.renderNotifications()" class="u-btn u-btn--primary mobile-btn">🔄 Atualizar</button></div>
                 </div>
@@ -328,7 +327,7 @@ export async function renderNotifications() {
   const archivedSectionHtml = archived.length ? renderSection('📦 Arquivadas', groupedArchived) : '';
 
   content.innerHTML = `
-    <div class="tab-container">
+    <div class="tab-container notifications-page">
       <div class="tab-header flex items-center justify-between">
   <h2 class="tab-title-highlight flex items-center gap-2">🔔 Notificações ${unreadBadge}</h2>
         <div id="notif-period-indicator"></div>
@@ -363,12 +362,10 @@ export async function renderNotifications() {
                   <div class="text-2xl mb-2">📬</div>
                   <div class="text-2xl md:text-3xl font-bold text-yellow-200">${notificacoesNaoLidas}</div>
                   <div class="text-sm opacity-90">Não lidas</div>
-                  <div class="text-sm opacity-90">Não lidas</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">✓</div>
                   <div class="text-2xl md:text-3xl font-bold text-green-200">${notificacoesLidas}</div>
-                  <div class="text-sm opacity-90">Lidas</div>
                   <div class="text-sm opacity-90">Lidas</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">

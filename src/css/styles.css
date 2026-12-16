@@ -5898,3 +5898,67 @@ body.app-authenticated #bottom-nav.bottom-nav-container{display:block!important;
   padding-bottom:32px!important}
 .modal-content,.modal>div,.voice-content,.drawer{
   padding-bottom:max(32px,env(safe-area-inset-bottom,0px))!important}
+
+/* ============================================================
+   PADRONIZAÇÃO CONFIGURAÇÕES + NOTIFICAÇÕES (16/12)
+   Mesmo padrão das outras abas: faixa azul-marinho de título,
+   seções com barra + título, cards brancos, largura total.
+   ============================================================ */
+.settings-page,.notifications-page,.analytics-page{width:100%!important;max-width:100%!important;min-width:0!important}
+.settings-page .tab-header,.notifications-page .tab-header,.analytics-page .tab-header{
+  display:block!important;margin:0 0 14px!important;padding:0!important}
+.settings-page .tab-title-highlight,.notifications-page .tab-title-highlight,.analytics-page .tab-title-highlight{
+  display:flex!important;width:100%!important;max-width:100%!important;min-height:52px!important;
+  align-items:center!important;justify-content:center!important;gap:8px!important;
+  background:linear-gradient(135deg,var(--st-navy),var(--st-navy-2) 62%,#0d4aa8)!important;
+  color:#fff!important;border:0!important;border-radius:16px!important;box-shadow:var(--st-shadow)!important;
+  font-size:19px!important;font-weight:800!important;letter-spacing:.04em!important;text-transform:uppercase!important;
+  padding:12px 14px!important;box-sizing:border-box!important;transform:none!important}
+.notifications-page #notif-period-indicator{margin-top:10px}
+.settings-section,.analytics-section,.notifications-page .mb-8{margin:0 0 18px!important}
+.settings-section-head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.settings-section-bar{width:4px;height:24px;border-radius:999px;background:linear-gradient(180deg,var(--st-blue),var(--st-green));flex:0 0 auto}
+.settings-section-head h2{font-size:20px!important;margin:0!important;color:var(--st-navy-2)!important}
+.notifications-page .content-spacing h2{font-size:20px!important}
+.settings-card{padding:14px!important;margin:0!important}
+.settings-card p{font-size:15px;line-height:1.45;color:var(--st-muted);margin:0 0 10px}
+.settings-card label{display:block;font-size:15px;font-weight:650;color:#243b5a;margin:10px 0 0}
+.settings-card input[type="email"],.settings-card input[type="text"]{margin-top:6px}
+.settings-check{display:flex!important;align-items:center;gap:10px;margin:0 0 6px!important;min-height:48px}
+.settings-card button{display:block;width:100%;min-height:52px;margin:8px 0 0;padding:12px 14px;
+  border:2px solid #b9cbe2;border-radius:14px;background:#fff;color:var(--st-navy-2);
+  font-size:16px;font-weight:700;text-align:center;cursor:pointer;box-shadow:none}
+.settings-card button:active{transform:scale(.99)}
+.settings-card #sharing-invite,.settings-card #sharing-enter{background:var(--st-green)!important;color:#fff!important;border-color:var(--st-green)!important}
+.settings-card #btn-logout,.settings-card #sharing-leave{background:#fff!important;color:var(--st-red)!important;border-color:var(--st-red)!important}
+#sharing-status{min-height:22px;font-weight:700;color:var(--st-blue)!important;margin-top:10px}
+#sharing-invitations{font-size:15px;color:var(--st-muted);margin:10px 0 0}
+#sharing-invitations button{width:auto;display:inline-block;min-height:48px;margin:6px 6px 0 0;padding:10px 16px}
+/* Notificações: sem gradientes roxo/rosa/verde fora do padrão */
+.notifications-page .bg-gradient-to-br,.notifications-page .bg-gradient-to-r,.notifications-page .bg-gradient-to-b{
+  background:linear-gradient(135deg,var(--st-navy),var(--st-navy-2) 62%,#0d4aa8)!important}
+.notifications-page .w-1.h-6{background:linear-gradient(180deg,var(--st-blue),var(--st-green))!important}
+.notifications-page .u-card{padding:0!important;margin:0 0 12px!important;overflow:hidden!important}
+.notifications-page .empty-state{border:0!important;box-shadow:none!important}
+.notifications-page .header-unread-badge{background:#fff!important;color:var(--st-red)!important}
+.notifications-page button{min-height:48px}
+
+/* Análises no mesmo padrão: resumo azul-marinho como o Dashboard */
+.analytics-summary{background:linear-gradient(135deg,var(--st-navy),var(--st-navy-2) 62%,#0d4aa8)!important;
+  color:#fff!important;border-radius:var(--st-radius)!important;box-shadow:var(--st-shadow)!important;
+  padding:18px!important;width:100%!important;box-sizing:border-box!important}
+.analytics-summary h3{color:#fff!important;font-size:20px!important;margin:0!important}
+.analytics-summary p{color:#fff!important;opacity:.9;font-size:14px;margin:4px 0 0}
+.analytics-summary-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.analytics-summary-saldo{text-align:right;display:flex;flex-direction:column;gap:2px}
+.analytics-summary-saldo strong{font-size:24px;color:#fff}
+.analytics-summary-saldo span{font-size:12px;opacity:.9;color:#fff}
+.analytics-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.analytics-summary-grid>div{background:rgba(255,255,255,.14);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.analytics-summary-grid span{font-size:13px;opacity:.9;color:#fff}
+.analytics-summary-grid strong{font-size:19px}
+.analytics-pos{color:#86efac!important}.analytics-neg{color:#fca5a5!important}
+.analytics-card{padding:14px!important;margin:0!important}
+.analytics-actions{display:flex;gap:8px;margin-top:4px}
+.analytics-actions button{flex:1;min-height:52px}
+@media(max-width:380px){.analytics-summary-grid{grid-template-columns:1fr}}

@@ -103,14 +103,14 @@ export async function renderResumoMensal(holder) {
   const fmtVar = (v) => (v === null || v === undefined ? 'sem base' : `${v > 0 ? '+' : ''}${v.toFixed(0)}%`);
   const coresSituacao = { saudavel: '#16a34a', atencao: '#d97706', critica: '#dc2626', 'sem-dados': '#64748b' };
   const rotulosSituacao = { saudavel: 'Saudável', atencao: 'Atenção', critica: 'Crítica', 'sem-dados': 'Sem dados' };
-  const card = (titulo, corpo) => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-top:12px;box-sizing:border-box;max-width:100%"><h3 style="margin:0 0 8px;font-size:16px;color:#0f2a5c">${titulo}</h3>${corpo}</div>`;
+  const card = (titulo, corpo) => `<div class="analytics-section"><div class="settings-section-head"><div class="settings-section-bar"></div><h2>${titulo}</h2></div><div class="u-card analytics-card">${corpo}</div></div>`;
   const linha = (rotulo, valorHtml) => `<div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0"><span style="opacity:.8">${rotulo}</span><strong style="text-align:right">${valorHtml}</strong></div>`;
   const nomeMes = new Date(ano, mes - 1, 1)
     .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
   const secao = document.createElement('section');
   secao.id = 'analytics-resumo';
-  secao.style.cssText = 'width:100%;box-sizing:border-box;padding:16px;';
+  secao.className = 'tab-container analytics-page';
   const barras = a.categoriasAnalise.slice(0, 8).map((c) => `
     <div style="margin:10px 0">
       <div style="display:flex;justify-content:space-between;font-size:14px">
@@ -123,12 +123,18 @@ export async function renderResumoMensal(holder) {
     </div>`).join('');
 
   secao.innerHTML = `
-    <h2 style="margin:0 0 4px;font-size:20px">Análises</h2>
-    <p style="margin:0 0 16px;opacity:.75;text-transform:capitalize">${escapar(nomeMes)} · ${r.quantidade} lançamento(s)</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
-      <div><div style="font-size:12px;opacity:.75">Receitas</div><strong style="color:#16a34a">${formatarReais(r.receitas)}</strong></div>
-      <div><div style="font-size:12px;opacity:.75">Despesas</div><strong style="color:#dc2626">${formatarReais(r.despesas)}</strong></div>
-      <div><div style="font-size:12px;opacity:.75">Saldo</div><strong>${formatarReais(r.saldo)}</strong></div>
+    <div class="tab-header"><h2 class="tab-title-highlight">📈 Análises</h2></div>
+    <div class="tab-content"><div class="content-spacing">
+    <div class="analytics-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📊 Resumo do mês</h2></div>
+      <div class="analytics-summary">
+        <div class="analytics-summary-head"><div><h3>Visão Geral</h3><p style="text-transform:capitalize">${escapar(nomeMes)} · ${r.quantidade} lançamento(s)</p></div>
+        <div class="analytics-summary-saldo"><strong>${formatarReais(r.saldo)}</strong><span>${r.saldo >= 0 ? '✓ Saldo Positivo' : '⚠️ Saldo Negativo'}</span></div></div>
+        <div class="analytics-summary-grid">
+          <div><span>💚 Receitas</span><strong class="analytics-pos">${formatarReais(r.receitas)}</strong></div>
+          <div><span>💸 Despesas</span><strong class="analytics-neg">${formatarReais(r.despesas)}</strong></div>
+        </div>
+      </div>
     </div>
     ${card('Diagnóstico do mês', `
       <p style="margin:0 0 8px"><strong style="color:${coresSituacao[a.situacao]};font-size:17px">${rotulosSituacao[a.situacao]}</strong></p>
@@ -166,10 +172,10 @@ export async function renderResumoMensal(holder) {
       ${card('Alertas inteligentes', a.alertas.map((al) => `<p style="margin:6px 0;font-size:14px;border-left:4px solid ${al.nivel === 'critico' ? '#dc2626' : al.nivel === 'atencao' ? '#d97706' : al.nivel === 'ok' ? '#16a34a' : '#2563eb'};padding-left:10px">${escapar(al.texto)}</p>`).join(''))}
       ${card('Recomendações práticas', `<ol style="margin:0;padding-left:20px;font-size:14px">${a.recomendacoes.map((rec) => `<li style="margin:6px 0">${escapar(rec)}</li>`).join('')}</ol>`)}
       `}
-    <div style="display:flex;gap:8px;margin-top:20px">
-      <button id="analytics-exportar-csv" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px">Exportar relatório</button>
-      <button id="analytics-imprimir" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0f2a5c;color:#fff;font-size:15px">Imprimir / PDF</button>
-    </div>`;
+    <div class="analytics-actions">
+      <button id="analytics-exportar-csv" class="u-btn u-btn--primary">Exportar relatório</button>
+      <button id="analytics-imprimir" class="u-btn u-btn--outline">Imprimir / PDF</button>
+    </div></div></div>`;
   holder.appendChild(secao);
 
   secao.querySelector('#analytics-exportar-csv')?.addEventListener('click', () => {
