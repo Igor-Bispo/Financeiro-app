@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.1.0-20261216-login-iphone');
+    expect(sw).toContain('v6.2.0-20261216-login-loop');
   });
 });

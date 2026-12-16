@@ -2,7 +2,7 @@
 // Inicialização central do Firebase (env ou fallback)
 
 import { initializeApp } from 'firebase/app';
-import { getAuth, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { initializeAuth, getAuth, browserLocalPersistence, browserPopupRedirectResolver } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics } from 'firebase/analytics';
 
@@ -21,19 +21,23 @@ const app = initializeApp(firebaseConfig);
 try {
   console.info('[Firebase] Connected project:', firebaseConfig.projectId);
 } catch {}
-const auth = getAuth(app);
+// Persistência local e resolvedor popup/redirect já na inicialização.
+// Antes era getAuth() + setPersistence() depois, com listeners e login
+// correndo contra a troca de persistência no iPhone (loop de login).
+let auth;
+try {
+  auth = initializeAuth(app, {
+    persistence: browserLocalPersistence,
+    popupRedirectResolver: browserPopupRedirectResolver,
+  });
+} catch {
+  auth = getAuth(app);
+}
 const db = getFirestore(app);
 let analytics = null;
 try { analytics = getAnalytics(app); } catch { /* analytics pode não estar disponível */ }
 
-// Garanta que a persistência esteja configurada antes de qualquer listener de auth
-const authReady = setPersistence(auth, browserLocalPersistence)
-  .then(() => {
-    try { console.info('[Firebase] Auth persistence set to local'); } catch {}
-  })
-  .catch(err => {
-    console.error('Firebase Auth persistence error:', err);
-  });
+const authReady = Promise.resolve();
 
 export { app, auth, db, analytics, authReady };
 export default app;

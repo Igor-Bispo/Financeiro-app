@@ -2,7 +2,7 @@
 // Fluxos de autenticação (orquestra repositórios e emite eventos/stores)
 import { auth, authReady } from '@data/firebase/client.js';
 import {
-  signInWithPopup, signInWithRedirect, getRedirectResult,
+  signInWithPopup, signInWithRedirect,
   GoogleAuthProvider,
   onAuthStateChanged,
   signOut
@@ -39,13 +39,18 @@ export function waitForAuth() {
       unsubscribe();
     });
     let unsubscribe;
-    authReady
-      .then(() => { unsubscribe = start(); })
-      .catch(() => { unsubscribe = start(); });
+    (async () => {
+      try { await authReady; } catch {}
+      // Concluir retorno do redirecionamento antes de decidir deslogado.
+      try {
+        const { processRedirectLogin } = await import('../../js/auth.js');
+        await processRedirectLogin();
+      } catch {}
+      unsubscribe = start();
+    })();
   });
 }
 
-getRedirectResult(auth).then(r=>{ if(r&&r.user){ authStore.setState({user:r.user,loading:false}); eventBus.emit("auth:login",r.user);} }).catch(()=>{});
 
 // Login com Google
 export async function loginWithGoogle() {

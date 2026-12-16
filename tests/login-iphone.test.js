@@ -15,14 +15,14 @@ vi.mock('../src/js/firebase.js', () => ({ auth: {}, authReady: Promise.resolve()
 const snackbar = vi.fn();
 vi.mock('../src/js/ui/Snackbar.js', () => ({ Snackbar: (...a) => snackbar(...a) }));
 
-const { loginWithGoogle, processRedirectLogin, shouldFallbackToRedirect, loginErrorMessagePT } =
+const { loginWithGoogle, processRedirectLogin, resetRedirectLoginCache, shouldFallbackToRedirect, loginErrorMessagePT } =
   await import('../src/js/auth.js');
 
 const sw = fs.readFileSync('public/service-worker.js', 'utf8');
 const authService = fs.readFileSync('src/features/auth/AuthService.js', 'utf8');
 
 describe('login Google confiável no iPhone', () => {
-  beforeEach(() => { popup.mockReset(); redirect.mockReset(); redirectResult.mockReset(); snackbar.mockReset(); });
+  beforeEach(() => { popup.mockReset(); redirect.mockReset(); redirectResult.mockReset(); snackbar.mockReset(); resetRedirectLoginCache(); try { sessionStorage.clear(); } catch {} });
 
   it('auth/internal-error do popup continua por redirecionamento, sem erro cru', async () => {
     popup.mockRejectedValue(Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }));
@@ -61,6 +61,39 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.1.0-20261216-login-iphone');
+    expect(sw).toContain('v6.2.0-20261216-login-loop');
+  });
+
+  it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {
+    const firebaseJson = fs.readFileSync('firebase.json', 'utf8');
+    expect(firebaseJson).toContain('frame-src');
+    expect(firebaseJson).toContain('https://controle-financeiro-b98ec.firebaseapp.com');
+  });
+
+  it('getRedirectResult é chamado uma única vez por carregamento', async () => {
+    redirectResult.mockResolvedValue({ user: { uid: 'u3' } });
+    await processRedirectLogin();
+    await processRedirectLogin();
+    expect(redirectResult).toHaveBeenCalledTimes(1);
+    const service = fs.readFileSync('src/features/auth/service.js', 'utf8');
+    expect(service).not.toContain('getRedirectResult(auth)');
+  });
+
+  it('voltou do Google sem usuário: mensagem clara, sem loop silencioso', async () => {
+    sessionStorage.setItem('servo-login-redirect-pending', '1');
+    redirectResult.mockResolvedValue(null);
+    await expect(processRedirectLogin()).resolves.toBeNull();
+    expect(snackbar).toHaveBeenCalled();
+    expect(snackbar.mock.calls[0][0].message).toContain('não concluiu a entrada');
+  });
+
+  it('persistência nasce na inicialização e retorno é aguardado antes do veredito', () => {
+    const client = fs.readFileSync('src/data/firebase/client.js', 'utf8');
+    expect(client).toContain('initializeAuth');
+    expect(client).toContain('browserPopupRedirectResolver');
+    expect(client).not.toContain('setPersistence(auth');
+    expect(authService).toContain('await processRedirectLogin()');
+    const service = fs.readFileSync('src/features/auth/service.js', 'utf8');
+    expect(service).toContain('await processRedirectLogin()');
   });
 });

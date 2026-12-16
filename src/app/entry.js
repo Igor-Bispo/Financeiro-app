@@ -110,6 +110,8 @@ if (import.meta.env && import.meta.env.PROD && 'serviceWorker' in navigator) {
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           try {
             if (sessionStorage.getItem('sw-shell-reloaded')) return;
+            // Não recarregar no meio do retorno do login com Google.
+            if (sessionStorage.getItem('servo-login-redirect-pending')) return;
             sessionStorage.setItem('sw-shell-reloaded','1');
           } catch {}
           window.location.reload();

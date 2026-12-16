@@ -68,50 +68,50 @@ export function setupLoginButton() {
 }
 
 // Função para verificar autenticação
+let checkAuthStatePromise = null;
 export function checkAuthState() {
-  // Retorno do login por redirecionamento (plano B do iPhone).
-  processRedirectLogin().catch(() => {});
-  return new Promise((resolve) => {
-    let isFirstCall = true;
-
-    // Manter listener permanente para detectar mudanças de autenticação
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        console.log('✅ Usuário autenticado:', user.email);
-        window.appState.currentUser = user;
-        toggleLoginPage(false);
-
-        if (isFirstCall) {
-          isFirstCall = false;
-          resolve(true);
+  if (checkAuthStatePromise) return checkAuthStatePromise;
+  checkAuthStatePromise = (async () => {
+    // Primeiro concluir o retorno do login por redirecionamento.
+    // Antes o listener decidia "não logado" e mostrava o login enquanto
+    // o retorno ainda estava sendo processado: loop de login no iPhone.
+    let redirectUser = null;
+    try { redirectUser = await processRedirectLogin(); } catch {}
+    if (redirectUser) {
+      window.appState = window.appState || {};
+      window.appState.currentUser = redirectUser;
+      toggleLoginPage(false);
+      try { window.location.hash = '#/dashboard'; } catch {}
+    }
+    return new Promise((resolve) => {
+      let isFirstCall = true;
+      auth.onAuthStateChanged((user) => {
+        window.appState = window.appState || {};
+        if (user) {
+          console.log('✅ Usuário autenticado:', user.email);
+          window.appState.currentUser = user;
+          toggleLoginPage(false);
+          if (isFirstCall) { isFirstCall = false; resolve(true); }
+        } else {
+          console.log('❌ Usuário não autenticado');
+          window.appState.currentUser = null;
+          if (typeof window.stopAllListeners === 'function') {
+            window.stopAllListeners();
+          }
+          if (window.appState) {
+            window.appState.currentBudget = null;
+            window.appState.transactions = [];
+            window.appState.categories = [];
+            window.appState.recorrentes = [];
+            window.appState.notifications = [];
+          }
+          toggleLoginPage(true);
+          if (isFirstCall) { isFirstCall = false; resolve(false); }
         }
-      } else {
-        console.log('❌ Usuário não autenticado');
-        window.appState.currentUser = null;
-
-        // Parar todos os listeners quando usuário faz logout
-        if (typeof window.stopAllListeners === 'function') {
-          window.stopAllListeners();
-        }
-
-        // Limpar estado da aplicação
-        if (window.appState) {
-          window.appState.currentBudget = null;
-          window.appState.transactions = [];
-          window.appState.categories = [];
-          window.appState.recorrentes = [];
-          window.appState.notifications = [];
-        }
-
-        toggleLoginPage(true);
-
-        if (isFirstCall) {
-          isFirstCall = false;
-          resolve(false);
-        }
-      }
+      });
     });
-  });
+  })();
+  return checkAuthStatePromise;
 }
 
 // Função para fazer logout
