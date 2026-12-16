@@ -80,7 +80,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 if (import.meta.env && import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('/service-worker.js');
+      const registration = await navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' });
+      try { await registration.update(); } catch {}
       logger.info('Service Worker registrado:', registration.scope);
 
       // Banner persistente para atualização
