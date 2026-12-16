@@ -35,7 +35,7 @@ export async function render(container) {
       
       <div class="text-center py-8">
         <div class="text-4xl mb-4">📂</div>
-        <p class="text-gray-600 dark:text-gray-400">Página de categorias em desenvolvimento</p>
+        <p class="text-gray-600 dark:text-gray-400">Carregando suas categorias…</p>
         <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando categorias...</p>
       </div>
     </div>

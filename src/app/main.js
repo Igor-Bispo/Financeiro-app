@@ -37,13 +37,9 @@ export async function bootstrap() {
       // Sincronizar período com ?ym no hash
       try {
         const utils = await import('@core/utils/globalUtils.js');
-        const fromHash = utils.parseYmFromHash();
+        // Período inicial é o mês atual; ym antigo no link não manda.
         const cur = utils.getSelectedPeriod();
-        if (fromHash && (fromHash.year !== cur.year || fromHash.month !== cur.month)) {
-          utils.setSelectedPeriod(fromHash.year, fromHash.month);
-        } else if (!fromHash) {
-          utils.ensureHashHasYm(cur.year, cur.month);
-        }
+        utils.ensureHashHasYm(cur.year, cur.month);
       } catch {}
       // Se ainda dentro da janela de proteção e tentando ir para recorrentes, volte para dashboard
       const now = (typeof window !== 'undefined' && window.performance && typeof window.performance.now === 'function') ? window.performance.now() : Date.now();

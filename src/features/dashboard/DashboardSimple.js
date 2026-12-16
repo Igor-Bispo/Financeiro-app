@@ -1,6 +1,7 @@
 // Minimal, safe dashboard that calculates and renders summary using plain strings
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
+import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -37,10 +38,10 @@ export function renderDashboard(container) {
   }
 
   // Resolve selected period
-  var now = new Date();
   if (!window.appState) window.appState = {};
-  var year = (window.appState && window.appState.selectedYear) || now.getFullYear();
-  var month = (window.appState && window.appState.selectedMonth) || (now.getMonth() + 1);
+  var sel = getSelectedPeriod();
+  var year = sel.year;
+  var month = sel.month;
   var monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var monthName = monthNames[Math.max(0, Math.min(11, month - 1))] || '';
   var ymKey = String(year) + '-' + String(month).padStart(2, '0');
@@ -197,7 +198,7 @@ export function renderDashboard(container) {
   html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' • ' + String(totalTransacoes) + ' transações</p></div>';
   html += '            <div class="text-right">';
   html += '              <div class="text-2xl md:text-3xl font-bold ' + (saldo >= 0 ? 'text-green-200' : 'text-red-200') + '">R$ ' + formatBR(saldo) + '</div>';
-  html += '              <p class="text-xs opacity-90">' + (saldo >= 0 ? '✓ Saldo Positivo' : '⚠️ Saldo Negativo') + '</p>';
+  html += '              <p class="text-xs opacity-90">' + (saldo > 0 ? '✓ Saldo Positivo' : saldo < 0 ? '⚠️ Saldo Negativo' : 'Saldo zerado no período') + '</p>';
   html += '            </div>';
   html += '          </div>';
   html += '          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
@@ -225,8 +226,8 @@ export function renderDashboard(container) {
   html += '              <span>Orçado: R$ ' + formatBR(orcado) + '</span>';
   html += '            </div>';
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
-  html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('⚠️ ' + totalAlertas + ' alerta(s)') : '✅ Tudo OK') + '</span>';
-  html += '              <span>' + (saldo >= 0 ? '📈 Meta alcançada' : '📉 Revisar gastos') + '</span>';
+  html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('⚠️ ' + totalAlertas + ' alerta(s)') : 'Sem alertas de limite') + '</span>';
+  html += '              <span>' + (totalTransacoes === 0 ? 'Sem lançamentos no período' : saldo >= 0 ? '📈 Saldo do período positivo' : '📉 Revisar gastos') + '</span>';
   html += '            </div>';
   html += '          </div>';
   html += '        </div>';

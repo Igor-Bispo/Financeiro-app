@@ -240,28 +240,15 @@ export const globalState = {
 
 // Funções de compatibilidade para substituir window.*
 export function getSelectedPeriod() {
+  // Fonte única: período escolhido nesta sessão; inicial é o mês atual.
+  // Não ler mês salvo/hash antigos: eles traziam mês velho (ex.: Outubro)
+  // enquanto o resumo mostrava o mês atual (Dezembro).
   try {
-    if (typeof window !== 'undefined' && window.appState && window.appState.selectedYear && window.appState.selectedMonth) {
-      return { year: window.appState.selectedYear, month: window.appState.selectedMonth };
-    }
+    const y = window.appState?.selectedYear, m = window.appState?.selectedMonth;
+    if (y && m >= 1 && m <= 12) return { year: y, month: m };
   } catch {}
-  // Fallback: localStorage persisted ym
-  try {
-    const saved = (typeof localStorage !== 'undefined') ? localStorage.getItem('selectedYM') : null;
-    if (saved) {
-      const m = String(saved).match(/^(\d{4})-(\d{2})$/);
-      if (m) {
-        const y = parseInt(m[1], 10);
-        const mo = parseInt(m[2], 10);
-        if (y > 1900 && mo >= 1 && mo <= 12) return { year: y, month: mo };
-      }
-    }
-  } catch {}
-  // Fallback: internal globalState (defaults to now)
-  return {
-    year: globalState.selectedYear,
-    month: globalState.selectedMonth
-  };
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1 };
 }
 
 export function setSelectedPeriod(year, month) {

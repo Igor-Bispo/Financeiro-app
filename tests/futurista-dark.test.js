@@ -19,6 +19,6 @@ describe('redesign futurista dark', () => {
     expect(html).toContain('content="#040b1a"');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v4.8.0-20261216-futurista-dark');
+    expect(sw).toContain('v4.8.1-20261216-futurista-legibilidade');
   });
 });

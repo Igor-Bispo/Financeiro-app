@@ -58,8 +58,9 @@ export function mountPeriodIndicator(placeholderEl) {
     const period = { month: meses[Math.max(0, Math.min(11, (month || 1) - 1))] || String(month), year };
 
     const onChange = (direction) => {
-      let y = year;
-      let m = month;
+      const cur = getSelectedPeriod();
+      let y = cur.year;
+      let m = cur.month;
       if (direction === 'prev') { m -= 1; if (m < 1) { m = 12; y -= 1; } }
       else if (direction === 'next') { m += 1; if (m > 12) { m = 1; y += 1; } }
       setSelectedPeriod(y, m);
@@ -70,13 +71,8 @@ export function mountPeriodIndicator(placeholderEl) {
       } catch {}
     };
 
-    // Atualiza se já existir; senão cria
-    if (placeholder.firstChild && placeholder.firstChild.classList && placeholder.firstChild.classList.contains('period-indicator')) {
-      updatePeriodIndicator(placeholder.firstChild, period);
-    } else {
-      const ind = createPeriodIndicator(period, onChange);
-      placeholder.innerHTML = '';
-      placeholder.appendChild(ind);
-    }
+    const ind = createPeriodIndicator(period, onChange);
+    placeholder.innerHTML = '';
+    placeholder.appendChild(ind);
   } catch {}
 }
