@@ -116,7 +116,7 @@ export async function exportToExcel() {
 
     // TransaÃ§Ãµes
     const transacoes = window.appState.transactions.map(t => ({
-      DescriÃ§Ã£o: t.descricao,
+      'Descrição': t.descricao,
       Valor: t.valor,
       Tipo: t.tipo,
       Categoria: window.appState.categories.find(c => c.id === t.categoriaId)?.nome || '',
@@ -136,7 +136,7 @@ export async function exportToExcel() {
     // OrÃ§amentos
     const orcamentos = window.appState.budgets.map(b => ({
       Nome: b.nome,
-      DescriÃ§Ã£o: b.descricao,
+      'Descrição': b.descricao,
       ID: b.id
     }));
     window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(orcamentos), 'OrÃ§amentos');
