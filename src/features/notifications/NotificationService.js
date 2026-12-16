@@ -1,30 +1,30 @@
-﻿// features/notifications/NotificationService.js
+// features/notifications/NotificationService.js
 import { eventBus } from '@core/events/eventBus.js';
 
-// FunÃ§Ã£o para enviar notificaÃ§Ã£o de nova transaÃ§Ã£o
+// Função para enviar notificação de nova transação
 export async function sendTransactionNotification(budgetId, senderUid, transactionData) {
   try {
-    // Buscar informaÃ§Ãµes do orÃ§amento via repo
+    // Buscar informaçÃµes do orçamento via repo
     const { serverTimestamp } = await import('firebase/firestore');
     const { getById: getBudgetById } = await import('@data/repositories/budgetsRepo.js');
     const budgetData = await getBudgetById(budgetId);
 
     if (!budgetData) {
-      console.log('OrÃ§amento nÃ£o encontrado para notificaÃ§Ã£o');
+      console.log('Orçamento não encontrado para notificação');
       return;
     }
 
-    // Verificar se Ã© um orÃ§amento compartilhado
+    // Verificar se é um orçamento compartilhado
     if (!budgetData.usuariosPermitidos || budgetData.usuariosPermitidos.length === 0) {
-      console.log('OrÃ§amento nÃ£o compartilhado, nÃ£o enviando notificaÃ§Ã£o');
+      console.log('Orçamento não compartilhado, não enviando notificação');
       return;
     }
 
-    // Buscar informaÃ§Ãµes do usuÃ¡rio que adicionou a transaÃ§Ã£o
+    // Buscar informaçÃµes do usuÃ¡rio que adicionou a transação
     const senderInfo = await getUserInfo(senderUid);
     const senderName = senderInfo?.displayName || senderInfo?.email || 'UsuÃ¡rio';
 
-    // Buscar categoria da transaÃ§Ã£o
+    // Buscar categoria da transação
     let categoriaNome = 'Sem categoria';
     let categoriaTipo = null;
     let categoriaLimite = null;
@@ -38,10 +38,10 @@ export async function sendTransactionNotification(budgetId, senderUid, transacti
       }
     }
 
-    // Preparar dados da notificaÃ§Ã£o
+    // Preparar dados da notificação
     const notificationData = {
       budgetId,
-      budgetName: budgetData.nome || 'OrÃ§amento',
+      budgetName: budgetData.nome || 'Orçamento',
       senderUid,
       senderName,
       transactionId: transactionData.id,
@@ -59,7 +59,7 @@ export async function sendTransactionNotification(budgetId, senderUid, transacti
       type: 'new_transaction'
     };
 
-    // Enviar notificaÃ§Ã£o para todos os usuÃ¡rios do orÃ§amento
+    // Enviar notificação para todos os usuÃ¡rios do orçamento
     const rawRecipients = [...(budgetData.usuariosPermitidos || [])];
     if (budgetData.criadoPor && !rawRecipients.includes(budgetData.criadoPor)) {
       rawRecipients.push(budgetData.criadoPor);
@@ -70,20 +70,20 @@ export async function sendTransactionNotification(budgetId, senderUid, transacti
     const notificationPromises = recipients.map(async (recipientUid) => {
       try {
         await createNotification({ ...notificationData, recipientUid });
-        console.log(`ðŸ“§ NotificaÃ§Ã£o enviada para usuÃ¡rio: ${recipientUid}`);
+        console.log(`ðŸ“§ Notificação enviada para usuÃ¡rio: ${recipientUid}`);
       } catch (error) {
-        console.error(`Erro ao enviar notificaÃ§Ã£o para ${recipientUid}:`, error);
+        console.error(`Erro ao enviar notificação para ${recipientUid}:`, error);
       }
     });
 
     await Promise.all(notificationPromises);
-    console.log('âœ… NotificaÃ§Ãµes enviadas com sucesso');
+    console.log('âœ… NotificaçÃµes enviadas com sucesso');
   } catch (error) {
-    console.error('Erro ao enviar notificaÃ§Ãµes:', error);
+    console.error('Erro ao enviar notificaçÃµes:', error);
   }
 }
 
-// FunÃ§Ã£o para enviar notificaÃ§Ã£o de exclusÃ£o de transaÃ§Ã£o
+// Função para enviar notificação de exclusão de transação
 export async function sendTransactionDeletedNotification(budgetId, senderUid, transactionData) {
   try {
     const { serverTimestamp } = await import('firebase/firestore');
@@ -91,21 +91,21 @@ export async function sendTransactionDeletedNotification(budgetId, senderUid, tr
     const budgetData = await getBudgetById(budgetId);
 
     if (!budgetData) {
-      console.log('OrÃ§amento nÃ£o encontrado para notificaÃ§Ã£o de exclusÃ£o');
+      console.log('Orçamento não encontrado para notificação de exclusão');
       return;
     }
 
-    // Verificar se Ã© um orÃ§amento compartilhado
+    // Verificar se é um orçamento compartilhado
     if (!budgetData.usuariosPermitidos || budgetData.usuariosPermitidos.length === 0) {
-      console.log('OrÃ§amento nÃ£o compartilhado, nÃ£o enviando notificaÃ§Ã£o de exclusÃ£o');
+      console.log('Orçamento não compartilhado, não enviando notificação de exclusão');
       return;
     }
 
-    // Buscar informaÃ§Ãµes do usuÃ¡rio que excluiu a transaÃ§Ã£o
+    // Buscar informaçÃµes do usuÃ¡rio que excluiu a transação
     const senderInfo = await getUserInfo(senderUid);
     const senderName = senderInfo?.displayName || senderInfo?.email || 'UsuÃ¡rio';
 
-    // Buscar categoria da transaÃ§Ã£o
+    // Buscar categoria da transação
     let categoriaNome = 'Sem categoria';
     let categoriaTipo = null;
     let categoriaLimite = null;
@@ -119,10 +119,10 @@ export async function sendTransactionDeletedNotification(budgetId, senderUid, tr
       }
     }
 
-    // Preparar dados da notificaÃ§Ã£o
+    // Preparar dados da notificação
     const notificationData = {
       budgetId,
-      budgetName: budgetData.nome || 'OrÃ§amento',
+      budgetName: budgetData.nome || 'Orçamento',
       senderUid,
       senderName,
       transactionId: transactionData?.id,
@@ -137,7 +137,7 @@ export async function sendTransactionDeletedNotification(budgetId, senderUid, tr
       type: 'deleted_transaction'
     };
 
-    // Enviar notificaÃ§Ã£o para todos os usuÃ¡rios do orÃ§amento
+    // Enviar notificação para todos os usuÃ¡rios do orçamento
     const rawRecipients = [...(budgetData.usuariosPermitidos || [])];
     if (budgetData.criadoPor && !rawRecipients.includes(budgetData.criadoPor)) {
       rawRecipients.push(budgetData.criadoPor);
@@ -148,20 +148,20 @@ export async function sendTransactionDeletedNotification(budgetId, senderUid, tr
     const notificationPromises = recipients.map(async (recipientUid) => {
       try {
         await createNotification({ ...notificationData, recipientUid });
-        console.log(`ðŸ“§ NotificaÃ§Ã£o de exclusÃ£o enviada para usuÃ¡rio: ${recipientUid}`);
+        console.log(`ðŸ“§ Notificação de exclusão enviada para usuÃ¡rio: ${recipientUid}`);
       } catch (error) {
-        console.error(`Erro ao enviar notificaÃ§Ã£o de exclusÃ£o para ${recipientUid}:`, error);
+        console.error(`Erro ao enviar notificação de exclusão para ${recipientUid}:`, error);
       }
     });
 
     await Promise.all(notificationPromises);
-    console.log('âœ… NotificaÃ§Ãµes de exclusÃ£o enviadas com sucesso');
+    console.log('âœ… NotificaçÃµes de exclusão enviadas com sucesso');
   } catch (error) {
-    console.error('Erro ao enviar notificaÃ§Ãµes de exclusÃ£o:', error);
+    console.error('Erro ao enviar notificaçÃµes de exclusão:', error);
   }
 }
 
-// FunÃ§Ã£o para enviar notificaÃ§Ã£o de atualizaÃ§Ã£o de transaÃ§Ã£o
+// Função para enviar notificação de atualização de transação
 export async function sendTransactionUpdatedNotification(budgetId, senderUid, transactionData) {
   try {
     const { serverTimestamp } = await import('firebase/firestore');
@@ -195,7 +195,7 @@ export async function sendTransactionUpdatedNotification(budgetId, senderUid, tr
       } catch {}
     }
 
-    // Normaliza conjunto de mudanÃ§as se vier do caller
+    // Normaliza conjunto de mudanças se vier do caller
     const changes = {};
     const cs = transactionData?.changeSet || {};
     if (cs.valor && (cs.valor.from !== cs.valor.to)) {
@@ -213,7 +213,7 @@ export async function sendTransactionUpdatedNotification(budgetId, senderUid, tr
 
     const notificationData = {
       budgetId,
-      budgetName: budgetData.nome || 'OrÃ§amento',
+      budgetName: budgetData.nome || 'Orçamento',
       senderUid,
       senderName,
       transactionId: transactionData?.id,
@@ -246,17 +246,17 @@ export async function sendTransactionUpdatedNotification(budgetId, senderUid, tr
     await Promise.all(recipients.map(async (recipientUid) => {
       try {
         await createNotification({ ...notificationData, recipientUid });
-        console.log(`ðŸ“§ NotificaÃ§Ã£o de atualizaÃ§Ã£o enviada para usuÃ¡rio: ${recipientUid}`);
+        console.log(`ðŸ“§ Notificação de atualização enviada para usuÃ¡rio: ${recipientUid}`);
       } catch (err) {
-        console.error(`Erro ao enviar notificaÃ§Ã£o de atualizaÃ§Ã£o para ${recipientUid}:`, err);
+        console.error(`Erro ao enviar notificação de atualização para ${recipientUid}:`, err);
       }
     }));
   } catch (error) {
-    console.error('Erro ao enviar notificaÃ§Ãµes de atualizaÃ§Ã£o:', error);
+    console.error('Erro ao enviar notificaçÃµes de atualização:', error);
   }
 }
 
-// FunÃ§Ã£o genÃ©rica para notificar mudanÃ§as de categoria
+// Função genérica para notificar mudanças de categoria
 export async function sendCategoryChangeNotification(budgetId, senderUid, categoryData, changeType, prevData = null) {
   try {
     const { serverTimestamp } = await import('firebase/firestore');
@@ -285,7 +285,7 @@ export async function sendCategoryChangeNotification(budgetId, senderUid, catego
 
     const notificationData = {
       budgetId,
-      budgetName: budgetData.nome || 'OrÃ§amento',
+      budgetName: budgetData.nome || 'Orçamento',
       senderUid,
       senderName,
       categoryId: categoryData?.id,
@@ -313,17 +313,17 @@ export async function sendCategoryChangeNotification(budgetId, senderUid, catego
     await Promise.all(recipients.map(async (recipientUid) => {
       try {
         await createNotification({ ...notificationData, recipientUid });
-        console.log(`ðŸ“§ NotificaÃ§Ã£o de categoria (${changeType}) enviada para usuÃ¡rio: ${recipientUid}`);
+        console.log(`ðŸ“§ Notificação de categoria (${changeType}) enviada para usuÃ¡rio: ${recipientUid}`);
       } catch (err) {
-        console.error(`Erro ao enviar notificaÃ§Ã£o de categoria para ${recipientUid}:`, err);
+        console.error(`Erro ao enviar notificação de categoria para ${recipientUid}:`, err);
       }
     }));
   } catch (error) {
-    console.error('Erro ao enviar notificaÃ§Ãµes de categoria:', error);
+    console.error('Erro ao enviar notificaçÃµes de categoria:', error);
   }
 }
 
-// FunÃ§Ã£o para sair de um orÃ§amento compartilhado
+// Função para sair de um orçamento compartilhado
 export async function leaveSharedBudget(budgetId) {
   try {
     const { updateDoc, doc, arrayRemove } = await import('firebase/firestore');
@@ -331,7 +331,7 @@ export async function leaveSharedBudget(budgetId) {
     const user = window.appState.currentUser;
 
     if (!user) {
-      console.error('UsuÃ¡rio nÃ£o autenticado');
+      console.error('UsuÃ¡rio não autenticado');
       return;
     }
 
@@ -340,26 +340,26 @@ export async function leaveSharedBudget(budgetId) {
       usuariosPermitidos: arrayRemove(user.uid)
     });
 
-    console.log('âœ… UsuÃ¡rio removido do orÃ§amento compartilhado');
+    console.log('âœ… UsuÃ¡rio removido do orçamento compartilhado');
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… SaÃ­da do orÃ§amento realizada com sucesso',
+        message: 'âœ… Saída do orçamento realizada com sucesso',
         type: 'success'
       });
     }
   } catch (error) {
-    console.error('Erro ao sair do orÃ§amento:', error);
+    console.error('Erro ao sair do orçamento:', error);
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âŒ Erro ao sair do orÃ§amento',
+        message: 'âŒ Erro ao sair do orçamento',
         type: 'error'
       });
     }
   }
 }
 
-// FunÃ§Ã£o para remover usuÃ¡rio de um orÃ§amento compartilhado
+// Função para remover usuÃ¡rio de um orçamento compartilhado
 export async function removeUserFromBudget(budgetId, userUid) {
   try {
     const { updateDoc, doc, arrayRemove } = await import('firebase/firestore');
@@ -367,7 +367,7 @@ export async function removeUserFromBudget(budgetId, userUid) {
     const currentUser = window.appState.currentUser;
 
     if (!currentUser) {
-      console.error('UsuÃ¡rio nÃ£o autenticado');
+      console.error('UsuÃ¡rio não autenticado');
       return;
     }
 
@@ -376,7 +376,7 @@ export async function removeUserFromBudget(budgetId, userUid) {
       usuariosPermitidos: arrayRemove(userUid)
     });
 
-    console.log('âœ… UsuÃ¡rio removido do orÃ§amento compartilhado');
+    console.log('âœ… UsuÃ¡rio removido do orçamento compartilhado');
 
     if (window.Snackbar) {
       window.Snackbar({
@@ -395,7 +395,7 @@ export async function removeUserFromBudget(budgetId, userUid) {
   }
 }
 
-// FunÃ§Ã£o auxiliar para buscar informaÃ§Ãµes do usuÃ¡rio
+// Função auxiliar para buscar informaçÃµes do usuÃ¡rio
 export async function getUserInfo(uid) {
   try {
     const { getDoc, doc } = await import('firebase/firestore');
@@ -411,7 +411,7 @@ export async function getUserInfo(uid) {
       };
     }
   } catch (error) {
-    console.error('Erro ao buscar informaÃ§Ãµes do usuÃ¡rio:', error);
+    console.error('Erro ao buscar informaçÃµes do usuÃ¡rio:', error);
     return {
       displayName: 'Erro ao carregar',
       email: 'erro@carregar.com'
@@ -419,7 +419,7 @@ export async function getUserInfo(uid) {
   }
 }
 
-// Envia uma notificaÃ§Ã£o de teste para o DONO do orÃ§amento
+// Envia uma notificação de teste para o DONO do orçamento
 export async function sendTestNotificationToOwner(budgetId, senderUid) {
   try {
     const { serverTimestamp } = await import('firebase/firestore');
@@ -428,43 +428,43 @@ export async function sendTestNotificationToOwner(budgetId, senderUid) {
 
     const budget = await getBudgetById(budgetId);
     if (!budget) {
-      throw new Error('OrÃ§amento nÃ£o encontrado');
+      throw new Error('Orçamento não encontrado');
     }
     const ownerUid = budget.criadoPor || budget.userId;
     if (!ownerUid) {
-      throw new Error('Dono do orÃ§amento nÃ£o encontrado');
+      throw new Error('Dono do orçamento não encontrado');
     }
 
     const senderInfo = await getUserInfo(senderUid);
     const senderName = senderInfo?.displayName || senderInfo?.email || 'UsuÃ¡rio';
 
     if (ownerUid === senderUid) {
-      // Evitar enviar para si prÃ³prio, manter padrÃ£o das outras funÃ§Ãµes
-      try { (window.Snackbar && window.Snackbar.info) ? window.Snackbar.info('VocÃª Ã© o dono deste orÃ§amento', 2500) : eventBus.emit('snackbar:show', { message: 'VocÃª Ã© o dono deste orÃ§amento', type: 'info', duration: 2500 }); } catch {}
+      // Evitar enviar para si próprio, manter padrão das outras funçÃµes
+      try { (window.Snackbar && window.Snackbar.info) ? window.Snackbar.info('Você é o dono deste orçamento', 2500) : eventBus.emit('snackbar:show', { message: 'Você é o dono deste orçamento', type: 'info', duration: 2500 }); } catch {}
       return;
     }
 
     const payload = {
       type: 'test_notification',
       budgetId,
-      budgetName: budget.nome || 'OrÃ§amento',
+      budgetName: budget.nome || 'Orçamento',
       senderUid,
       senderName,
-      message: 'Mensagem de teste enviada para o dono do orÃ§amento',
+      message: 'Mensagem de teste enviada para o dono do orçamento',
       createdAt: serverTimestamp(),
       read: false,
       recipientUid: ownerUid,
     };
 
     await createNotification(payload);
-    try { (window.Snackbar && window.Snackbar.success) ? window.Snackbar.success('NotificaÃ§Ã£o de teste enviada ao dono', 2500) : eventBus.emit('snackbar:show', { message: 'NotificaÃ§Ã£o de teste enviada ao dono', type: 'success', duration: 2500 }); } catch {}
+    try { (window.Snackbar && window.Snackbar.success) ? window.Snackbar.success('Notificação de teste enviada ao dono', 2500) : eventBus.emit('snackbar:show', { message: 'Notificação de teste enviada ao dono', type: 'success', duration: 2500 }); } catch {}
   } catch (error) {
-    console.error('Erro ao enviar notificaÃ§Ã£o de teste (dono):', error);
+    console.error('Erro ao enviar notificação de teste (dono):', error);
     try { (window.Snackbar && window.Snackbar.error) ? window.Snackbar.error('Erro ao enviar teste para dono', 2500) : eventBus.emit('snackbar:show', { message: 'Erro ao enviar teste para dono', type: 'error', duration: 2500 }); } catch {}
   }
 }
 
-// Envia uma notificaÃ§Ã£o de teste para TODOS os usuÃ¡rios compartilhados (exclui remetente)
+// Envia uma notificação de teste para TODOS os usuÃ¡rios compartilhados (exclui remetente)
 export async function sendTestNotificationToShared(budgetId, senderUid) {
   try {
     const { serverTimestamp } = await import('firebase/firestore');
@@ -473,7 +473,7 @@ export async function sendTestNotificationToShared(budgetId, senderUid) {
 
     const budget = await getBudgetById(budgetId);
     if (!budget) {
-      throw new Error('OrÃ§amento nÃ£o encontrado');
+      throw new Error('Orçamento não encontrado');
     }
     const shared = Array.isArray(budget.usuariosPermitidos) ? budget.usuariosPermitidos.slice() : [];
     // Garantir unicidade e remover vazios
@@ -489,7 +489,7 @@ export async function sendTestNotificationToShared(budgetId, senderUid) {
     await Promise.all(recipients.map((recipientUid) => createNotification({
       type: 'test_notification',
       budgetId,
-      budgetName: budget.nome || 'OrÃ§amento',
+      budgetName: budget.nome || 'Orçamento',
       senderUid,
       senderName,
       message: 'Mensagem de teste enviada para usuÃ¡rios compartilhados',
@@ -497,9 +497,9 @@ export async function sendTestNotificationToShared(budgetId, senderUid) {
       read: false,
       recipientUid,
     })));
-    try { (window.Snackbar && window.Snackbar.success) ? window.Snackbar.success('NotificaÃ§Ã£o de teste enviada aos compartilhados', 2500) : eventBus.emit('snackbar:show', { message: 'NotificaÃ§Ã£o de teste enviada aos compartilhados', type: 'success', duration: 2500 }); } catch {}
+    try { (window.Snackbar && window.Snackbar.success) ? window.Snackbar.success('Notificação de teste enviada aos compartilhados', 2500) : eventBus.emit('snackbar:show', { message: 'Notificação de teste enviada aos compartilhados', type: 'success', duration: 2500 }); } catch {}
   } catch (error) {
-    console.error('Erro ao enviar notificaÃ§Ã£o de teste (compartilhados):', error);
+    console.error('Erro ao enviar notificação de teste (compartilhados):', error);
     try { (window.Snackbar && window.Snackbar.error) ? window.Snackbar.error('Erro ao enviar teste para compartilhados', 2500) : eventBus.emit('snackbar:show', { message: 'Erro ao enviar teste para compartilhados', type: 'error', duration: 2500 }); } catch {}
   }
 }

@@ -1,10 +1,10 @@
-﻿// features/voice/VoiceService.js
+// features/voice/VoiceService.js
 import { VoiceSystem } from '@js/ui/VoiceSystem.js';
 
-// FunÃ§Ãµes de voz (migradas do app.js)
+// FunçÃµes de voz (migradas do app.js)
 export function parseNumeroPorExtenso(palavra) {
   const mapa = {
-    zero: 0, um: 1, uma: 1, dois: 2, duas: 2, trÃªs: 3, tres: 3, quatro: 4, cinco: 5,
+    zero: 0, um: 1, uma: 1, dois: 2, duas: 2, três: 3, tres: 3, quatro: 4, cinco: 5,
     seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13,
     quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18,
     dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60,
@@ -29,17 +29,17 @@ export function parseNumeroPorExtenso(palavra) {
   return NaN;
 }
 
-// Processar comando de voz para transaÃ§Ã£o
+// Processar comando de voz para transação
 export async function processTransactionVoice(transcript) {
   const texto = transcript.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
   const words = texto.split(' ');
 
   if (words.length < 4) {
-    alert('Comando invÃ¡lido. Use: "descriÃ§Ã£o valor tipo categoria"');
+    alert('Comando invÃ¡lido. Use: "descrição valor tipo categoria"');
     return;
   }
 
-  // Extrair valor (nÃºmero ou por extenso)
+  // Extrair valor (número ou por extenso)
   let valorIndex = words.findIndex(word => !isNaN(parseFloat(word)));
   let valor = NaN;
   if (valorIndex !== -1) {
@@ -56,14 +56,14 @@ export async function processTransactionVoice(transcript) {
   }
 
   if (isNaN(valor)) {
-    alert('Valor nÃ£o encontrado no comando (diga um nÃºmero, ex: "cem", "duzentos", "mil" ou "100")');
+    alert('Valor não encontrado no comando (diga um número, ex: "cem", "duzentos", "mil" ou "100")');
     return;
   }
 
   // Extrair tipo (receita/despesa)
   const tipoIndex = words.findIndex(word => /^(receita|receitas|despesa|despesas)$/.test(word));
   if (tipoIndex === -1) {
-    alert('Tipo nÃ£o encontrado (receita ou despesa)');
+    alert('Tipo não encontrado (receita ou despesa)');
     return;
   }
 
@@ -71,9 +71,9 @@ export async function processTransactionVoice(transcript) {
   if (/^receita/.test(tipo)) tipo = 'receita';
   if (/^despesa/.test(tipo)) tipo = 'despesa';
 
-  // Extrair categoria (Ãºltima palavra)
+  // Extrair categoria (última palavra)
   const categoriaNome = words[words.length - 1];
-  // Extrair descriÃ§Ã£o (tudo antes do valor)
+  // Extrair descrição (tudo antes do valor)
   const descricao = words.slice(0, valorIndex).join(' ');
 
   // Encontrar categoria no banco (normalizando)
@@ -83,11 +83,11 @@ export async function processTransactionVoice(transcript) {
   );
 
   if (!categoria) {
-    alert(`Categoria "${categoriaNome}" nÃ£o encontrada. Crie a categoria primeiro.`);
+    alert(`Categoria "${categoriaNome}" não encontrada. Crie a categoria primeiro.`);
     return;
   }
 
-  // Exibir formulÃ¡rio real jÃ¡ preenchido para revisÃ£o
+  // Exibir formulÃ¡rio real jÃ¡ preenchido para revisão
   window.showAddTransactionModal({
     descricao,
     valor,
@@ -109,12 +109,12 @@ export async function processCategoryVoice(transcript) {
   // Extrair tipo (receita/despesa)
   const tipoIndex = words.findIndex(word => ['receita', 'despesa'].includes(word));
   if (tipoIndex === -1) {
-    alert('Tipo nÃ£o encontrado (receita ou despesa)');
+    alert('Tipo não encontrado (receita ou despesa)');
     return;
   }
   const tipo = words[tipoIndex];
 
-  // Extrair limite (nÃºmero ou por extenso)
+  // Extrair limite (número ou por extenso)
   let limiteIndex = words.findIndex(word => !isNaN(parseFloat(word)));
   let limite = NaN;
   if (limiteIndex !== -1) {
@@ -131,22 +131,22 @@ export async function processCategoryVoice(transcript) {
   }
 
   if (isNaN(limite)) {
-    alert('Limite nÃ£o encontrado (diga um nÃºmero, ex: "cem", "duzentos", "mil" ou "100")');
+    alert('Limite não encontrado (diga um número, ex: "cem", "duzentos", "mil" ou "100")');
     return;
   }
 
   // Extrair nome (tudo antes do tipo)
   const nome = words.slice(0, tipoIndex).join(' ');
   if (!nome) {
-    alert('Nome da categoria nÃ£o encontrado');
+    alert('Nome da categoria não encontrado');
     return;
   }
 
-  // Gerar cor aleatÃ³ria
+  // Gerar cor aleatória
   const cores = ['#4F46E5', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
   const cor = cores[Math.floor(Math.random() * cores.length)];
 
-  // Exibir formulÃ¡rio real jÃ¡ preenchido para revisÃ£o
+  // Exibir formulÃ¡rio real jÃ¡ preenchido para revisão
   window.showAddCategoryModal({
     nome,
     tipo,
@@ -155,7 +155,7 @@ export async function processCategoryVoice(transcript) {
   });
 }
 
-// FunÃ§Ã£o para normalizar texto
+// Função para normalizar texto
 export function normalizarTexto(str) {
   return str
     .normalize('NFD')
@@ -165,7 +165,7 @@ export function normalizarTexto(str) {
     .trim();
 }
 
-// FunÃ§Ã£o para obter instÃ¢ncia do sistema de voz
+// Função para obter instância do sistema de voz
 export function getVoiceSystem() {
   if (!window.voiceSystem) {
     window.voiceSystem = new VoiceSystem();
@@ -173,14 +173,14 @@ export function getVoiceSystem() {
   return window.voiceSystem;
 }
 
-// FunÃ§Ã£o global para abrir modal de voz
+// Função global para abrir modal de voz
 export function openVoiceModal(type = 'transaction') {
   console.log('ðŸŽ¤ openVoiceModal chamado:', type);
   const system = getVoiceSystem();
   return system.start(type);
 }
 
-// FunÃ§Ã£o global para fechar modal de voz
+// Função global para fechar modal de voz
 export function closeVoiceModal() {
   console.log('ðŸŽ¤ closeVoiceModal chamado');
   if (window.voiceSystem) {
@@ -188,18 +188,18 @@ export function closeVoiceModal() {
   }
 }
 
-// FunÃ§Ã£o global para iniciar reconhecimento de voz
+// Função global para iniciar reconhecimento de voz
 export function startVoiceRecognition(type = 'transaction') {
   console.log('ðŸŽ¤ startVoiceRecognition chamado:', type);
   const system = getVoiceSystem();
   return system.start(type);
 }
 
-// FunÃ§Ã£o para processar comandos de voz (mantida para compatibilidade)
+// Função para processar comandos de voz (mantida para compatibilidade)
 export async function processVoiceCommand(transcript, type) {
   console.log('ðŸŽ¤ processVoiceCommand chamado (compatibilidade):', transcript, type);
 
-  // Usar o novo sistema de voz se disponÃ­vel
+  // Usar o novo sistema de voz se disponível
   if (window.voiceSystem) {
     try {
       await window.voiceSystem.processCommand(transcript, type);
@@ -210,6 +210,6 @@ export async function processVoiceCommand(transcript, type) {
       }
     }
   } else {
-    console.warn('âš ï¸ Sistema de voz nÃ£o disponÃ­vel');
+    console.warn('âš ï¸ Sistema de voz não disponível');
   }
 }

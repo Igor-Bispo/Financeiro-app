@@ -1,12 +1,12 @@
-﻿import { Modal } from './ui/Modal.js';
+import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
   console.log('ðŸ”§ showAddTransactionModal chamada com:', initialData);
-  console.log('ðŸ”§ window.Modal disponÃ­vel:', !!window.Modal);
+  console.log('ðŸ”§ window.Modal disponível:', !!window.Modal);
   console.log('ðŸ”§ window.appState.categories:', window.appState?.categories);
 
-  // Edita apenas quando houver um id (ou sinalizador explÃ­cito). Prefills sem id = adicionar.
+  // Edita apenas quando houver um id (ou sinalizador explícito). Prefills sem id = adicionar.
   const isEdicao = !!(initialData && (initialData.id || initialData._mode === 'edit'));
 
   try {
@@ -113,19 +113,19 @@ window.showAddTransactionModal = function (initialData = {}) {
           const limite = cat.limite ? parseFloat(cat.limite) : 0;
           const gastoMes = computeMonthlySpent(cat.id, targetDate);
           const disponivel = limite - gastoMes;
-          const disponivelText = limite > 0 ? ` (R$ ${disponivel.toFixed(2)} disponÃ­vel)` : '';
+          const disponivelText = limite > 0 ? ` (R$ ${disponivel.toFixed(2)} disponível)` : '';
           return `<option value="${cat.id}" ${sel === cat.id ? 'selected' : ''}>${cat.nome}${disponivelText}</option>`;
         })
       ].join('');
     };
 
     const modal = Modal({
-      title: isEdicao ? 'Editar TransaÃ§Ã£o' : 'Nova TransaÃ§Ã£o',
+      title: isEdicao ? 'Editar Transação' : 'Nova Transação',
       content: `
       <form id="transaction-form" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            DescriÃ§Ã£o
+            Descrição
           </label>
           <input 
             type="text" 
@@ -182,7 +182,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             ${renderCategoryOptionsForMonth(initialDateObj)}
           </select>
           <div id="categoria-info" class="mt-2 text-sm text-gray-600 dark:text-gray-400 hidden">
-            <!-- InformaÃ§Ãµes da categoria selecionada serÃ£o exibidas aqui -->
+            <!-- InformaçÃµes da categoria selecionada serão exibidas aqui -->
           </div>
         </div>
         
@@ -222,7 +222,7 @@ window.showAddTransactionModal = function (initialData = {}) {
 
     // Adicionar o modal ao DOM
     document.body.appendChild(modal);
-    console.log('âœ… Modal de transaÃ§Ã£o adicionado ao DOM');
+    console.log('âœ… Modal de transação adicionado ao DOM');
 
     // Adicionar evento de submit
     const form = modal.querySelector('#transaction-form');
@@ -240,20 +240,20 @@ window.showAddTransactionModal = function (initialData = {}) {
 
       try {
         if (isEdicao) {
-          // Usar serviÃ§o moderno diretamente para atualizar
+          // Usar serviço moderno diretamente para atualizar
           const { updateTransactionWithNotifications } = await import('@features/transactions/service.js');
           await updateTransactionWithNotifications(initialData.id, transactionData);
-          // Fechar modal e atualizar UI (quando disponÃ­vel)
+          // Fechar modal e atualizar UI (quando disponível)
           modal.remove();
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();
           }
         } else {
-          // ConfirmaÃ§Ã£o + inclusÃ£o desacopladas de app.js
+          // Confirmação + inclusão desacopladas de app.js
           const proceed = await new Promise((resolve) => {
             if (typeof window.showConfirmationModal === 'function') {
               window.showConfirmationModal({
-                title: 'Adicionar TransaÃ§Ã£o',
+                title: 'Adicionar Transação',
                 message: `Tem certeza que deseja adicionar "${transactionData.descricao}" no valor de R$ ${Number(transactionData.valor||0).toFixed(2)}?`,
                 confirmText: 'Sim, adicionar',
                 confirmColor: 'bg-green-500 hover:bg-green-600',
@@ -271,26 +271,26 @@ window.showAddTransactionModal = function (initialData = {}) {
           // Remover modal antes de salvar
           modal.remove();
 
-          // Chamar serviÃ§o moderno diretamente
+          // Chamar serviço moderno diretamente
           const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
           await addTransactionWithNotifications(transactionData);
 
           if (window.Snackbar) {
-            Snackbar.show ? Snackbar.show('TransaÃ§Ã£o adicionada com sucesso', 'success') : Snackbar({ message: 'TransaÃ§Ã£o adicionada com sucesso', type: 'success' });
+            Snackbar.show ? Snackbar.show('Transação adicionada com sucesso', 'success') : Snackbar({ message: 'Transação adicionada com sucesso', type: 'success' });
           }
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();
           }
         }
       } catch (error) {
-        console.error('Erro ao salvar transaÃ§Ã£o:', error);
-        if (error.message !== 'OperaÃ§Ã£o cancelada pelo usuÃ¡rio') {
-          Snackbar.show('Erro ao salvar transaÃ§Ã£o', 'error');
+        console.error('Erro ao salvar transação:', error);
+        if (error.message !== 'Operação cancelada pelo usuÃ¡rio') {
+          Snackbar.show('Erro ao salvar transação', 'error');
         }
       }
     });
 
-    // Adicionar evento para mostrar informaÃ§Ãµes da categoria selecionada (por mÃªs selecionado)
+    // Adicionar evento para mostrar informaçÃµes da categoria selecionada (por mês selecionado)
     const categoriaSelect = modal.querySelector('#categoriaId');
     const categoriaInfo = modal.querySelector('#categoria-info');
     const dataInput = modal.querySelector('#data');
@@ -329,7 +329,7 @@ window.showAddTransactionModal = function (initialData = {}) {
               <div class="text-xs mt-1">
                 <div>Limite: R$ ${limite.toFixed(2)}</div>
                 <div>Gasto: R$ ${gasto.toFixed(2)}</div>
-                <div>DisponÃ­vel: R$ ${disponivel.toFixed(2)}</div>
+                <div>Disponível: R$ ${disponivel.toFixed(2)}</div>
                 <div class="${statusClass} mt-1">${statusText}</div>
               </div>
             </div>
@@ -342,30 +342,30 @@ window.showAddTransactionModal = function (initialData = {}) {
     };
 
     categoriaSelect.addEventListener('change', updateCategoriaInfo);
-    // Recalcular quando a data mudar (para refletir o mÃªs escolhido)
+    // Recalcular quando a data mudar (para refletir o mês escolhido)
     dataInput.addEventListener('change', () => {
-      // Re-render options to reflect novo disponÃ­vel por categoria no mÃªs escolhido
+      // Re-render options to reflect novo disponível por categoria no mês escolhido
       const current = categoriaSelect.value;
       categoriaSelect.innerHTML = renderCategoryOptionsForMonth(getSelectedMonthDate());
       categoriaSelect.value = current;
       updateCategoriaInfo();
     });
 
-    // Mostrar informaÃ§Ãµes da categoria inicial se houver
+    // Mostrar informaçÃµes da categoria inicial se houver
     if (initialData.categoriaId) {
       categoriaSelect.dispatchEvent(new Event('change'));
     }
   } catch (error) {
-    console.error('âŒ Erro ao criar modal de transaÃ§Ã£o:', error);
+    console.error('âŒ Erro ao criar modal de transação:', error);
     if (window.Snackbar) {
-      window.Snackbar.show('Erro ao abrir modal de transaÃ§Ã£o', 'error');
+      window.Snackbar.show('Erro ao abrir modal de transação', 'error');
     } else {
-      alert('Erro ao abrir modal de transaÃ§Ã£o: ' + error.message);
+      alert('Erro ao abrir modal de transação: ' + error.message);
     }
   }
 };
 
-// FunÃ§Ã£o para editar transaÃ§Ã£o
+// Função para editar transação
 window.editTransaction = function (transactionId) {
   const transaction = window.appState.transactions?.find(t => t.id === transactionId);
   if (transaction) {

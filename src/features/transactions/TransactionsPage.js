@@ -1,4 +1,4 @@
-﻿/* eslint-disable indent, quotes, no-unused-vars, no-trailing-spaces */
+/* eslint-disable indent, quotes, no-unused-vars, no-trailing-spaces */
 // features/transactions/TransactionsPage.js
 import { eventBus } from '@core/events/eventBus.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
@@ -7,7 +7,7 @@ import { setupTransactionButtons } from '../config/ConfigService.js';
 import perf from '@core/telemetry/perf.js';
 import { renderFAB } from '../ui/UIService.js';
 
-// Fallback seguro para pesquisa de transaÃ§Ãµes (usa global se existir)
+// Fallback seguro para pesquisa de transaçÃµes (usa global se existir)
 function setupTransactionSearch() {
   try {
     if (typeof window.setupTransactionSearch === 'function') {
@@ -15,7 +15,7 @@ function setupTransactionSearch() {
       return;
     }
 
-    // Helpers locais: normalizaÃ§Ã£o e fuzzy match leves
+    // Helpers locais: normalização e fuzzy match leves
     const __norm = (txt) => (txt ?? '')
       .toString()
       .toLowerCase()
@@ -60,7 +60,7 @@ function setupTransactionSearch() {
       return (Math.abs(h.length - n.length) <= 1 && __lev(h, n) <= 1);
     };
 
-    // ImplementaÃ§Ã£o robusta com re-render
+    // Implementação robusta com re-render
     const searchInput = document.getElementById('transaction-search');
     const counter = document.getElementById('transaction-search-count');
     const resultInfo = document.getElementById('transaction-search-results');
@@ -82,7 +82,7 @@ function setupTransactionSearch() {
 
         const { year: selYear, month: selMonth } = getSelectedPeriod();
         const filtered = (window.appState.transactions || []).filter(t => {
-          // Limitar ao perÃ­odo atual
+          // Limitar ao período atual
           let d;
           if (t?.createdAt && typeof t.createdAt === 'object' && t.createdAt.seconds) {
             d = new Date(t.createdAt.seconds * 1000);
@@ -123,32 +123,32 @@ export async function render(container) {
   // Header da aba
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
-  header.innerHTML = '<h2 class="tab-title-highlight">ðŸ’¸ TransaÃ§Ãµes</h2><div id="tx-period-indicator"></div>';
-  // O indicador de perÃ­odo serÃ¡ injetado pela renderizaÃ§Ã£o principal (placeholder tx-period-indicator)
+  header.innerHTML = '<h2 class="tab-title-highlight">ðŸ’¸ TransaçÃµes</h2><div id="tx-period-indicator"></div>';
+  // O indicador de período serÃ¡ injetado pela renderização principal (placeholder tx-period-indicator)
   
   root.appendChild(header);
   
-  // ConteÃºdo das transaÃ§Ãµes
+  // Conteúdo das transaçÃµes
   const content = document.createElement('div');
   content.className = 'transactions-content';
   content.innerHTML = `
   <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white">ðŸ“‹ Lista de TransaÃ§Ãµes</h3>
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white">ðŸ“‹ Lista de TransaçÃµes</h3>
   <button onclick="window.showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">
-          âž• Nova TransaÃ§Ã£o
+          âž• Nova Transação
         </button>
       </div>
       
       <div class="text-center py-8">
         <div class="text-4xl mb-4">ðŸ’¸</div>
-        <p class="text-gray-600 dark:text-gray-400">PÃ¡gina de transaÃ§Ãµes em desenvolvimento</p>
-        <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando transaÃ§Ãµes...</p>
+        <p class="text-gray-600 dark:text-gray-400">PÃ¡gina de transaçÃµes em desenvolvimento</p>
+        <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Carregando transaçÃµes...</p>
       </div>
     </div>
   `;
 
-  // Garantir que a seÃ§Ã£o do mÃªs selecionado exista mesmo sem transaÃ§Ãµes
+  // Garantir que a seção do mês selecionado exista mesmo sem transaçÃµes
   try {
     const { year: chkYear, month: chkMonth } = getSelectedPeriod();
     const selKeyEnsure = `${chkYear}-${String(chkMonth).padStart(2, '0')}`;
@@ -163,34 +163,34 @@ export async function render(container) {
   
   root.appendChild(content);
   
-  // Limpar container e adicionar novo conteÃºdo
+  // Limpar container e adicionar novo conteúdo
   if (container) {
     container.innerHTML = '';
     container.appendChild(root);
   }
   
-  // Carregar transaÃ§Ãµes reais
+  // Carregar transaçÃµes reais
   await loadTransactions(content);
-  // Montar indicador de perÃ­odo no header
+  // Montar indicador de período no header
   try { mountPeriodIndicator('#tx-period-indicator'); } catch {}
 }
 
 async function loadTransactions() {
   try {
-    // Aqui seria carregado transaÃ§Ãµes reais do Firebase
+    // Aqui seria carregado transaçÃµes reais do Firebase
     console.log('Transactions: Carregando dados...');
-    // ApÃ³s carregamento, renderizar visÃ£o completa usando estado atual
+    // Após carregamento, renderizar visão completa usando estado atual
     try {
       renderTransactions();
     } catch (e) {
       console.warn('renderTransactions falhou:', e);
     }
   } catch (error) {
-    console.error('Erro ao carregar transaÃ§Ãµes:', error);
+    console.error('Erro ao carregar transaçÃµes:', error);
   }
 }
 
-// FunÃ§Ã£o para renderizar transaÃ§Ãµes (movida do app.js)
+// Função para renderizar transaçÃµes (movida do app.js)
 export function renderTransactions() {
   const renderStart = Date.now();
   // Helper: permitir override de teste via window.getSelectedPeriod()
@@ -203,11 +203,11 @@ export function renderTransactions() {
     } catch {}
     return getSelectedPeriod();
   };
-  // Suprimir rajadas de chamadas muito prÃ³ximas
+  // Suprimir rajadas de chamadas muito próximas
   try {
     const now = Date.now();
     if (window.__lastTransactionsRender && (now - window.__lastTransactionsRender) < 300) {
-      console.log('â±ï¸ renderTransactions chamado muito prÃ³ximo do anterior, pulando...');
+      console.log('â±ï¸ renderTransactions chamado muito próximo do anterior, pulando...');
       return;
     }
     window.__lastTransactionsRender = now;
@@ -216,18 +216,18 @@ export function renderTransactions() {
   // Teardown do infinite scroll anterior antes de re-renderizar
   try { teardownInfiniteScroll(); } catch {}
   
-  // Calcular estatÃ­sticas das transaÃ§Ãµes (seguir mÃªs selecionado no Dashboard)
+  // Calcular estatísticas das transaçÃµes (seguir mês selecionado no Dashboard)
   const allTransacoes = window.appState.transactions || [];
   const { year: selYear, month: selMonth } = pickSelectedPeriod();
   const selKey = `${selYear}-${String(selMonth).padStart(2, '0')}`;
-  // Filtrar estritamente pelo mÃªs/ano selecionado usando data efetiva
+  // Filtrar estritamente pelo mês/ano selecionado usando data efetiva
   const transacoes = allTransacoes.filter(t => getTransactionYearMonth(t) === selKey);
   const receitas = transacoes.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + parseFloat(t.valor), 0);
   const despesas = transacoes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
   const saldo = receitas - despesas;
   const totalTransacoes = transacoes.length;
   
-  // Agrupar transaÃ§Ãµes por mÃªs
+  // Agrupar transaçÃµes por mês
   const transacoesPorMes = {};
   transacoes.forEach(t => {
   const data = getTransactionDate(t) || (t.createdAt && t.createdAt.toDate ? t.createdAt.toDate() : new Date(t.createdAt));
@@ -238,19 +238,19 @@ export function renderTransactions() {
     transacoesPorMes[chave].push(t);
   });
   
-  // (removido cÃ¡lculo de nomes de meses nÃ£o utilizados)
+  // (removido cÃ¡lculo de nomes de meses não utilizados)
 
   content.innerHTML = `
     <div class="tab-container">
       <div class="tab-header">
-        <h2 class="tab-title-highlight">ðŸ“‹ TransaÃ§Ãµes</h2>
+        <h2 class="tab-title-highlight">ðŸ“‹ TransaçÃµes</h2>
         <div id="tx-period-indicator"></div>
       </div>
       <div class="tab-content">
         <div class="content-spacing">
           
           
-          <!-- ========== SEÃ‡ÃƒO 1: RESUMO ANALÃTICO ========== -->
+          <!-- ========== SEÇÃO 1: RESUMO ANALÃTICO ========== -->
       <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-green-500 rounded-full"></div>
@@ -261,9 +261,9 @@ export function renderTransactions() {
               <!-- Header do Card -->
         <div class="flex items-center justify-between mb-6">
                 <div>
-                  <h3 class="text-xl md:text-2xl font-bold">VisÃ£o Geral</h3>
-          <p class="text-sm opacity-90">${totalTransacoes} transaÃ§Ãµes registradas</p>
-          <p class="text-xs opacity-90 mt-1">PerÃ­odo: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
+                  <h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>
+          <p class="text-sm opacity-90">${totalTransacoes} transaçÃµes registradas</p>
+          <p class="text-xs opacity-90 mt-1">Período: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl md:text-3xl font-bold ${saldo >= 0 ? 'text-green-200' : 'text-red-200'}">
@@ -273,7 +273,7 @@ export function renderTransactions() {
                 </div>
               </div>
               
-              <!-- Grid de MÃ©tricas -->
+              <!-- Grid de Métricas -->
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">ðŸ’š</div>
@@ -290,27 +290,27 @@ export function renderTransactions() {
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">ðŸ“Š</div>
                   <div class="text-2xl md:text-3xl font-bold">${totalTransacoes}</div>
-                  <div class="text-sm opacity-90">TransaÃ§Ãµes</div>
+                  <div class="text-sm opacity-90">TransaçÃµes</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- ========== SEÃ‡ÃƒO 2: AÃ‡Ã•ES E FILTROS ========== -->
+          <!-- ========== SEÇÃO 2: AÇÃ•ES E FILTROS ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-blue-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AÃ§Ãµes & Filtros</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AçÃµes & Filtros</h2>
             </div>
             
             <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
               <!-- Header -->
               <div class="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap justify-between items-center gap-2">
-                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar TransaÃ§Ãµes</h3>
+                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar TransaçÃµes</h3>
                   <div class="flex gap-2">
                     <button id="add-transaction-btn" class="u-btn u-btn--primary mobile-btn">
-                      âž• Nova TransaÃ§Ã£o
+                      âž• Nova Transação
             </button>
                     <button id="voice-btn" class="u-btn u-btn--outline mobile-btn">
                       ðŸŽ¤ Voz
@@ -325,7 +325,7 @@ export function renderTransactions() {
       <input 
                 type="text" 
                 id="transaction-search" 
-                    placeholder="ðŸ” Pesquisar por descriÃ§Ã£o, categoria ou valor..." 
+                    placeholder="ðŸ” Pesquisar por descrição, categoria ou valor..." 
         class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -333,28 +333,28 @@ export function renderTransactions() {
               </div>
             </div>
             <div id="transaction-search-results" class="mt-2 text-sm text-gray-600 dark:text-gray-400 hidden">
-              <span id="transaction-search-count">0</span> transaÃ§Ã£o(Ãµes) encontrada(s)
+              <span id="transaction-search-count">0</span> transação(Ãµes) encontrada(s)
                 </div>
               </div>
             </div>
           </div>
           
-          <!-- ========== SEÃ‡ÃƒO 3: LISTA DE TRANSAÃ‡Ã•ES ========== -->
+          <!-- ========== SEÇÃO 3: LISTA DE TRANSAÇÃ•ES ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“‹ HistÃ³rico</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“‹ Histórico</h2>
             </div>
 
-            <!-- Indicador de perÃ­odo padronizado movido para o cabeÃ§alho -->
+            <!-- Indicador de período padronizado movido para o cabeçalho -->
             ${renderOlderMonthsControl()}
             
             <div id="transactions-list">${renderAllTransactions()}</div>
             ${transacoes.length === 0 ? `
               <div class="empty-state mt-4">
                 <div class="empty-icon">ðŸ§¾</div>
-                <div class="empty-text">Sem transaÃ§Ãµes neste perÃ­odo</div>
-                <div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transaÃ§Ã£o</button></div>
+                <div class="empty-text">Sem transaçÃµes neste período</div>
+                <div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transação</button></div>
               </div>` : ''}
           </div>
         </div>
@@ -371,7 +371,7 @@ export function renderTransactions() {
     });
   } catch {}
 
-  // RodapÃ© opcional de mÃ©tricas (somente quando telemetria estÃ¡ ativada)
+  // Rodapé opcional de métricas (somente quando telemetria estÃ¡ ativada)
   try {
     if (perf.isEnabled()) {
       const box = document.createElement('div');
@@ -387,18 +387,18 @@ export function renderTransactions() {
       const vMore = log.find(e => e.event === 'transactions:virtualized:loadMore' && e.ym === ym);
       const html = `
         <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-3 text-xs text-gray-700 dark:text-gray-300">
-          <div class="font-semibold mb-1">MÃ©tricas (local)</div>
+          <div class="font-semibold mb-1">Métricas (local)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <div class="text-gray-500">Ãšltimo render</div>
               <div>${lastMs !== null ? lastMs + ' ms' : 'â€”'}</div>
             </div>
             <div>
-              <div class="text-gray-500">MÃ©dia (10)</div>
+              <div class="text-gray-500">Média (10)</div>
               <div>${avgMs !== null ? avgMs + ' ms' : 'â€”'}</div>
             </div>
             <div>
-              <div class="text-gray-500">PerÃ­odo</div>
+              <div class="text-gray-500">Período</div>
               <div>${ym}</div>
             </div>
           </div>
@@ -423,7 +423,7 @@ export function renderTransactions() {
     }
   } catch {}
 
-  // Preparar infinite scroll para o mÃªs selecionado
+  // Preparar infinite scroll para o mês selecionado
   try {
     setupInfiniteScrollForMonth(selKey);
   } catch {}
@@ -448,7 +448,7 @@ export function renderTransactions() {
         try {
           const tx = (window.appState?.transactions || []).find(t => t.id === transactionId);
           if (!tx) {
-            if (window.Snackbar) { window.Snackbar({ message: 'TransaÃ§Ã£o nÃ£o encontrada', type: 'error' }); }
+            if (window.Snackbar) { window.Snackbar({ message: 'Transação não encontrada', type: 'error' }); }
             return;
           }
           await import('@js/showAddTransactionModal.js');
@@ -456,35 +456,35 @@ export function renderTransactions() {
             window.showAddTransactionModal(tx);
           }
         } catch (err) {
-          console.error('Falha ao abrir ediÃ§Ã£o da transaÃ§Ã£o', err);
-          if (window.Snackbar) { window.Snackbar({ message: 'Erro ao abrir ediÃ§Ã£o', type: 'error' }); }
+          console.error('Falha ao abrir edição da transação', err);
+          if (window.Snackbar) { window.Snackbar({ message: 'Erro ao abrir edição', type: 'error' }); }
         }
       };
     }
 
     if (typeof window.deleteTransactionWithConfirmation !== 'function') {
-      window.deleteTransactionWithConfirmation = async function(transactionId, transactionName = 'transaÃ§Ã£o') {
+      window.deleteTransactionWithConfirmation = async function(transactionId, transactionName = 'transação') {
         try {
           const msg = `Tem certeza que deseja excluir "${transactionName}"?`;
           const proceed = (typeof window.showConfirmationModal === 'function')
-            ? await new Promise(resolve => window.showConfirmationModal({ title: 'Excluir TransaÃ§Ã£o', message: msg, confirmText: 'Sim, excluir', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirm: () => resolve(true), onCancel: () => resolve(false) }))
+            ? await new Promise(resolve => window.showConfirmationModal({ title: 'Excluir Transação', message: msg, confirmText: 'Sim, excluir', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirm: () => resolve(true), onCancel: () => resolve(false) }))
             : confirm(msg);
           if (!proceed) { return; }
           const { deleteTransactionWithNotifications } = await import('@features/transactions/service.js');
           await deleteTransactionWithNotifications(transactionId);
-          if (window.Snackbar) { window.Snackbar({ message: 'TransaÃ§Ã£o excluÃ­da', type: 'success' }); }
+          if (window.Snackbar) { window.Snackbar({ message: 'Transação excluída', type: 'success' }); }
           // Re-render current view
           try { renderTransactions(); } catch {}
         } catch (err) {
-          console.error('Falha ao excluir transaÃ§Ã£o', err);
+          console.error('Falha ao excluir transação', err);
           if (window.Snackbar) { window.Snackbar({ message: 'Erro ao excluir', type: 'error' }); }
         }
       };
     }
   } catch (e) {
-    console.warn('Falha ao garantir handlers de ediÃ§Ã£o/exclusÃ£o', e);
+    console.warn('Falha ao garantir handlers de edição/exclusão', e);
   }
-  // Configurar botÃµes da tela de transaÃ§Ãµes
+  // Configurar botÃµes da tela de transaçÃµes
   if (typeof document !== 'undefined') {
     setTimeout(() => {
       try {
@@ -503,16 +503,16 @@ export function renderTransactions() {
   // Configurar filtro de pesquisa
   setupTransactionSearch();
   
-  // Removido indicador interativo de perÃ­odo nesta aba; o controle existe apenas no Dashboard.
+  // Removido indicador interativo de período nesta aba; o controle existe apenas no Dashboard.
 
-  // Re-render quando o perÃ­odo for alterado em outras abas
+  // Re-render quando o período for alterado em outras abas
   try {
     if (!window.__txPeriodListenerBound) {
       window.__txPeriodListenerBound = true;
       eventBus.on('period:changed', (p) => setTimeout(() => {
         const hh = (window.location.hash || '').split('?')[0];
         if (hh === '#/transactions') {
-          // Garantir hash atualizado quando mudanÃ§a vier de outra aba
+          // Garantir hash atualizado quando mudança vier de outra aba
           try {
             const y = (p && p.year) || window.appState?.selectedYear;
             const m = (p && p.month) || window.appState?.selectedMonth;
@@ -526,7 +526,7 @@ export function renderTransactions() {
             }
           } catch {}
           renderTransactions();
-          // EmissÃ£o adicional para consumidores de resumos
+          // Emissão adicional para consumidores de resumos
           try { eventBus.emit('summary:updated', p || {}); } catch {}
         }
       }, 0));
@@ -544,9 +544,9 @@ export default function() {
   return render(container);
 }
 
-// FunÃ§Ãµes auxiliares para renderizaÃ§Ã£o de transaÃ§Ãµes (movidas do app.js)
+// FunçÃµes auxiliares para renderização de transaçÃµes (movidas do app.js)
 export function renderAllTransactions() {
-  // Seguir mÃªs selecionado do Dashboard por padrÃ£o (permitir override em testes)
+  // Seguir mês selecionado do Dashboard por padrão (permitir override em testes)
   const pickSelectedPeriod = () => {
     try {
       if (typeof window !== 'undefined' && typeof window.getSelectedPeriod === 'function') {
@@ -559,7 +559,7 @@ export function renderAllTransactions() {
   const { year: selYear, month: selMonth } = pickSelectedPeriod();
   const selKey = `${selYear}-${String(selMonth).padStart(2, '0')}`;
 
-  // Agrupar transaÃ§Ãµes por mÃªs
+  // Agrupar transaçÃµes por mês
   const transacoesPorMes = {};
   (window.appState.transactions || []).forEach(t => {
   const chave = getTransactionYearMonth(t);
@@ -568,7 +568,7 @@ export function renderAllTransactions() {
     transacoesPorMes[chave].push(t);
   });
 
-  // Montar lista: primeiro o mÃªs selecionado, depois os demais como lazy
+  // Montar lista: primeiro o mês selecionado, depois os demais como lazy
   const allKeys = Object.keys(transacoesPorMes).sort().reverse();
   const ordered = [selKey, ...allKeys.filter(k => k !== selKey)];
 
@@ -579,7 +579,7 @@ export function renderAllTransactions() {
     }
     // Demais meses: colapsados para lazy
     const [ano, mes] = mesAno.split('-');
-    const nomesMeses = ['Janeiro','Fevereiro','MarÃ§o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const nomesMeses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
     const nomeMes = nomesMeses[parseInt(mes) - 1];
     const receitasMes = transacoesMes.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + parseFloat(t.valor), 0);
     const despesasMes = transacoesMes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
@@ -590,7 +590,7 @@ export function renderAllTransactions() {
           <div class="flex justify-between items-center">
             <div>
               <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">${nomeMes} ${ano}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transaÃ§Ãµes</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transaçÃµes</p>
             </div>
             <div class="text-right">
               <div class="text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${saldoMes.toFixed(2)}</div>
@@ -600,7 +600,7 @@ export function renderAllTransactions() {
         </div>
         <div class="p-4">
           <button class="u-btn u-btn--outline mobile-btn w-full" onclick="window.loadMonthSection && window.loadMonthSection('${mesAno}')">
-            Carregar transaÃ§Ãµes deste mÃªs
+            Carregar transaçÃµes deste mês
           </button>
         </div>
       </div>
@@ -634,7 +634,7 @@ export function renderOlderMonthsControl() {
   }
 }
 
-// Helper: renderiza uma seÃ§Ã£o mensal completa
+// Helper: renderiza uma seção mensal completa
 export function renderMonthSectionHTML(mesAno, transacoesMes) {
   const [ano, mes] = mesAno.split('-');
   const nomesMeses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -653,7 +653,7 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
       <div class="bg-gradient-to-r from-green-50 to-teal-50 dark:from-gray-800 dark:to-gray-800 p-3 sm:p-4 border-b border-gray-200 dark:border-gray-700">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
           <div class="order-2 sm:order-1">
-            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">${nomeMes} ${ano} ${isMesAtual ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">MÃªs atual</span>' : ''} ${!isMesAtual && isMesSelecionado ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">MÃªs selecionado</span>' : ''}</h3>
+            <h3 class="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100">${nomeMes} ${ano} ${isMesAtual ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Mês atual</span>' : ''} ${!isMesAtual && isMesSelecionado ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Mês selecionado</span>' : ''}</h3>
             <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
             <div class="mt-1 flex items-center gap-2 text-[11px] sm:text-xs text-gray-600 dark:text-gray-400">
               <button class="hover:underline" onclick="window.expandAllDays && window.expandAllDays('${mesAno}')">Expandir todos</button>
@@ -685,7 +685,7 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
   `;
 }
 
-// ===== VirtualizaÃ§Ã£o leve por grupos de dia =====
+// ===== Virtualização leve por grupos de dia =====
 const DEFAULT_DAY_GROUP_CHUNK = 12;
 function getDayGroupChunk() {
   try {
@@ -698,9 +698,9 @@ function getDayGroupChunk() {
     } catch {}
     const h = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 800;
     const mem = (typeof navigator !== 'undefined' && navigator.deviceMemory) ? navigator.deviceMemory : 4;
-    if (h >= 900 || mem >= 6) return 16; // telas maiores ou mais memÃ³ria â†’ mais itens
-    if (h <= 700 || mem <= 2) return 10; // telas pequenas ou pouca memÃ³ria â†’ menos itens
-    return DEFAULT_DAY_GROUP_CHUNK; // padrÃ£o
+    if (h >= 900 || mem >= 6) return 16; // telas maiores ou mais memória â†’ mais itens
+    if (h <= 700 || mem <= 2) return 10; // telas pequenas ou pouca memória â†’ menos itens
+    return DEFAULT_DAY_GROUP_CHUNK; // padrão
   } catch {
     return DEFAULT_DAY_GROUP_CHUNK;
   }
@@ -713,7 +713,7 @@ function ensureGroupCache() {
 }
 
 function buildDayGroups(transacoesMes, ano, mes) {
-  // Reutiliza a mesma lÃ³gica interna de agrupamento, mas retorna estrutura
+  // Reutiliza a mesma lógica interna de agrupamento, mas retorna estrutura
   const toDate = (t) => {
     try {
       const d = getTransactionDate(t);
@@ -741,7 +741,7 @@ function buildDayGroups(transacoesMes, ano, mes) {
 }
 
 function renderDayGroupHTML(key, entries, ano, mes) {
-  // Reaproveita parte da renderizaÃ§Ã£o do agrupador existente
+  // Reaproveita parte da renderização do agrupador existente
   try {
     const receitas = entries.reduce((sum, { t }) => sum + (t?.tipo === 'receita' ? parseFloat(t.valor) || 0 : 0), 0);
     const despesas = entries.reduce((sum, { t }) => sum + (t?.tipo === 'despesa' ? parseFloat(t.valor) || 0 : 0), 0);
@@ -814,7 +814,7 @@ export function renderDayGroupsVirtualized(mesAno, transacoesMes, ano, mes) {
     const sentinel = `<div id="scroll-sentinel-${mesAno}" class="h-4"></div>`;
     return initial + moreBtn + sentinel;
   } catch (e) {
-    // Fallback para renderizaÃ§Ã£o completa
+    // Fallback para renderização completa
     return renderTransactionsGroupedByDay(transacoesMes, ano, mes);
   }
 }
@@ -828,7 +828,7 @@ export function loadMoreDayGroups(mesAno) {
     const { keys, groups, ano, mes } = state;
     const container = document.getElementById(`tx-day-items-${mesAno}`);
   if (!container) { return; }
-    // Preservar posiÃ§Ã£o do viewport ancorando no sentinel (evita "pulo" ao inserir)
+    // Preservar posição do viewport ancorando no sentinel (evita "pulo" ao inserir)
     let adjust = 0;
     let shouldAdjust = false;
     try {
@@ -836,7 +836,7 @@ export function loadMoreDayGroups(mesAno) {
       if (anchor && typeof window !== 'undefined') {
         const rect = anchor.getBoundingClientRect();
         const vh = window.innerHeight || 0;
-        if (rect.top > 0 && rect.top < vh + 200) { // apenas se o sentinel estÃ¡ prÃ³ximo/visÃ­vel
+        if (rect.top > 0 && rect.top < vh + 200) { // apenas se o sentinel estÃ¡ próximo/visível
           shouldAdjust = true;
           adjust = rect.top;
         }
@@ -877,14 +877,14 @@ export function loadMoreDayGroups(mesAno) {
   } catch {}
 }
 
-// Helper: agrupa transaÃ§Ãµes por dia e renderiza com cabeÃ§alho por data
+// Helper: agrupa transaçÃµes por dia e renderiza com cabeçalho por data
 export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
   try {
-    // Mapa YYYY-MM-DD -> array de transaÃ§Ãµes
+    // Mapa YYYY-MM-DD -> array de transaçÃµes
     const groups = {};
     const toDate = (t) => {
       try {
-        // Preferir data explÃ­cita
+        // Preferir data explícita
         const d = getTransactionDate(t);
         if (d && !isNaN(d.getTime())) return d;
       } catch {}
@@ -896,7 +896,7 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
           if (!isNaN(d.getTime())) return d;
         }
       } catch {}
-      // Fallback final: usar primeiro dia do mÃªs da seÃ§Ã£o
+      // Fallback final: usar primeiro dia do mês da seção
       return new Date(ano, mes - 1, 1);
     };
 
@@ -927,13 +927,13 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
         const despesas = dayEntries.reduce((sum, { t }) => sum + (t?.tipo === 'despesa' ? parseFloat(t.valor) || 0 : 0), 0);
         const saldo = receitas - despesas;
 
-        // Ordenar transaÃ§Ãµes do dia por horÃ¡rio desc
+        // Ordenar transaçÃµes do dia por horÃ¡rio desc
         const items = dayEntries
           .sort((a, b) => b.d.getTime() - a.d.getTime())
           .map(({ t }) => renderTransactionItemHTML(t, ano, mes))
           .join('');
 
-        // CabeÃ§alho do dia: Hoje/Ontem/DD/MM
+        // Cabeçalho do dia: Hoje/Ontem/DD/MM
         let label;
         if (key === isoHoje) label = 'Hoje';
         else if (key === isoOntem) label = 'Ontem';
@@ -996,7 +996,7 @@ export function isDayCollapsed(key) {
   return window.appState.ui.collapsedDays.has(key);
 }
 
-// Helper: renderiza um item de transaÃ§Ã£o
+// Helper: renderiza um item de transação
 export function renderTransactionItemHTML(t, ano, mes) {
   const categoria = window.appState.categories?.find(c => c.id === t.categoriaId);
   const dataFormatada = formatTransactionDisplayDate(t, ano, mes);
@@ -1048,21 +1048,21 @@ export function renderTransactionItemHTML(t, ano, mes) {
       <div class="mt-2 flex items-center justify-between gap-3">
         <p class="list-item-subtitle text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">${categoria?.nome || 'Sem categoria'} â€¢ ${dataFormatada}${parcelaInfo}</p>
         <div class="opacity-80 sm:opacity-60 group-hover:opacity-100 flex gap-1">
-          <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900 transition-all duration-200" title="Editar transaÃ§Ã£o">âœï¸</button>
-          <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-200" title="Excluir transaÃ§Ã£o">ðŸ—‘ï¸</button>
+          <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900 transition-all duration-200" title="Editar transação">âœï¸</button>
+          <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900 transition-all duration-200" title="Excluir transação">ðŸ—‘ï¸</button>
         </div>
       </div>
     </div>
   `;
 }
 
-// FunÃ§Ã£o para renderizar transaÃ§Ãµes filtradas
+// Função para renderizar transaçÃµes filtradas
 export function renderFilteredTransactions(filteredTransactions) {
   if (!filteredTransactions.length) {
     return `
       <div class="text-center py-8">
         <div class="text-4xl mb-4">ðŸ”</div>
-        <div class="text-lg font-semibold text-gray-800 dark:text-white mb-2">Nenhuma transaÃ§Ã£o encontrada</div>
+        <div class="text-lg font-semibold text-gray-800 dark:text-white mb-2">Nenhuma transação encontrada</div>
         <div class="text-gray-600 dark:text-gray-400">Tente usar termos diferentes na pesquisa</div>
       </div>
     `;
@@ -1083,7 +1083,7 @@ export function renderFilteredTransactions(filteredTransactions) {
             ${(() => {
               if (!t.recorrenteId) return '';
               
-              // Calcular parcela se nÃ£o estiver salva
+              // Calcular parcela se não estiver salva
               let parcelaAtual = t.parcelaAtual;
               let parcelasTotal = t.parcelasTotal;
               
@@ -1116,10 +1116,10 @@ export function renderFilteredTransactions(filteredTransactions) {
             ${isReceita ? '+' : '-'}R$ ${parseFloat(t.valor).toFixed(2)}
           </span>
           <div class="flex gap-1">
-            <button onclick="window.editTransaction('${t.id}')" class="u-btn u-btn--outline mobile-btn" title="Editar transaÃ§Ã£o">
+            <button onclick="window.editTransaction('${t.id}')" class="u-btn u-btn--outline mobile-btn" title="Editar transação">
               <span class="icon-standard">âœï¸</span>
             </button>
-            <button onclick="window.deleteTransactionWithConfirmation('${t.id}', '${t.descricao.replace(/'/g, "\\'")}')" class="u-btn u-btn--danger mobile-btn" title="Excluir transaÃ§Ã£o">
+            <button onclick="window.deleteTransactionWithConfirmation('${t.id}', '${t.descricao.replace(/'/g, "\\'")}')" class="u-btn u-btn--danger mobile-btn" title="Excluir transação">
               <span class="icon-standard">ðŸ—‘ï¸</span>
             </button>
           </div>
@@ -1129,15 +1129,15 @@ export function renderFilteredTransactions(filteredTransactions) {
   }).join('');
 }
 
-// FunÃ§Ã£o para calcular nÃºmero da parcela
+// Função para calcular número da parcela
 export function calcularNumeroParcela(transacao) {
   if (!transacao.recorrenteId) {
     return null;
   }
-  return 1; // Simplificado para esta versÃ£o
+  return 1; // Simplificado para esta versão
 }
 
-// Lazy loader: chamado pelo botÃ£o para carregar um mÃªs antigo
+// Lazy loader: chamado pelo botão para carregar um mês antigo
 export function loadMonthSection(mesAno) {
   try {
     const el = document.getElementById(`month-${mesAno}`);
@@ -1147,17 +1147,17 @@ export function loadMonthSection(mesAno) {
     const transacoesMes = (window.appState.transactions || []).filter(t => getTransactionYearMonth(t) === mesAno);
 
   el.outerHTML = renderMonthSectionHTML(mesAno, transacoesMes);
-  // ApÃ³s inserir a seÃ§Ã£o, configurar o infinite scroll para este mÃªs
+  // Após inserir a seção, configurar o infinite scroll para este mês
   setTimeout(() => { try { setupInfiniteScrollForMonth(mesAno); } catch {} }, 0);
   } catch (err) {
-    console.warn('Falha ao carregar mÃªs', mesAno, err);
+    console.warn('Falha ao carregar mês', mesAno, err);
   }
 }
 
 // Toggle do estado de colapso por dia
 export function toggleDayGroup(key) {
   if (!key) return;
-  // Inicializar set na memÃ³ria (e carregar do storage se necessÃ¡rio)
+  // Inicializar set na memória (e carregar do storage se necessÃ¡rio)
   if (!window.appState) window.appState = {};
   if (!window.appState.ui) window.appState.ui = {};
   if (!window.appState.ui.collapsedDays) {
@@ -1178,7 +1178,7 @@ export function toggleDayGroup(key) {
   }
 }
 
-// Expande todos os dias do mÃªs
+// Expande todos os dias do mês
 export function expandAllDays(mesAno) {
   try {
     if (!mesAno) return;
@@ -1200,7 +1200,7 @@ export function expandAllDays(mesAno) {
   } catch {}
 }
 
-// Colapsa todos os dias do mÃªs
+// Colapsa todos os dias do mês
 export function collapseAllDays(mesAno) {
   try {
     if (!mesAno) return;
@@ -1222,7 +1222,7 @@ export function collapseAllDays(mesAno) {
   } catch {}
 }
 
-// Normaliza a data de uma transaÃ§Ã£o, suportando vÃ¡rios campos
+// Normaliza a data de uma transação, suportando vÃ¡rios campos
 export function getTransactionDate(t) {
   try {
   let v = t?.dataEfetivacao || t?.dataLancamento || t?.data || t?.date || t?.createdAt;
@@ -1246,7 +1246,7 @@ export function getTransactionDate(t) {
       const d = new Date(s);
       return isNaN(d.getTime()) ? null : d;
     }
-    // Se vier timestamp numÃ©rico (ms ou s) ou Date
+    // Se vier timestamp numérico (ms ou s) ou Date
     if (typeof v === 'number') {
       const ms = v < 1e12 ? v * 1000 : v;
       const d = new Date(ms);
@@ -1260,10 +1260,10 @@ export function getTransactionDate(t) {
   }
 }
 
-// Extrai YYYY-MM de forma robusta a partir da transaÃ§Ã£o (aceita vÃ¡rios formatos)
+// Extrai YYYY-MM de forma robusta a partir da transação (aceita vÃ¡rios formatos)
 export function getTransactionYearMonth(t) {
   try {
-    // Campos explÃ­citos de competÃªncia (BR): MM/YYYY, YYYY-MM
+    // Campos explícitos de competência (BR): MM/YYYY, YYYY-MM
     if (typeof t?.competencia === 'string') {
       const s = t.competencia.trim();
       let m;
@@ -1273,7 +1273,7 @@ export function getTransactionYearMonth(t) {
       if (m) return `${m[1]}-${m[2]}`;
     }
 
-    // Pares (mes, ano) em diferentes convenÃ§Ãµes
+    // Pares (mes, ano) em diferentes convençÃµes
     const monthCandidates = [t?.mes, t?.mesReferencia, t?.mesLancamento, t?.mesCompetencia];
     const yearCandidates = [t?.ano, t?.anoReferencia, t?.anoLancamento, t?.anoCompetencia];
     const mesIdx = monthCandidates.findIndex(v => v !== undefined && v !== null && v !== '');
@@ -1327,7 +1327,7 @@ export function getTransactionYearMonth(t) {
   m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (m) return `${m[1]}-${m[2]}`;
 
-      // ISO ano-mÃªs: YYYY-MM
+      // ISO ano-mês: YYYY-MM
       m = s.match(/^(\d{4})-(\d{2})$/);
       if (m) return `${m[1]}-${m[2]}`;
 
@@ -1363,7 +1363,7 @@ export function getTransactionYearMonth(t) {
   }
 }
 
-// Formata a data para exibiÃ§Ã£o
+// Formata a data para exibição
 export function formatTransactionDisplayDate(t, anoCtx, mesCtx) {
   const d = getTransactionDate(t);
   if (d) return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -1389,7 +1389,7 @@ export function loadAllOlderMonths() {
   } catch {}
 }
 
-// ===== Infinite scroll: observer por mÃªs =====
+// ===== Infinite scroll: observer por mês =====
 function getInfiniteState() {
   if (!window.__txInfinite) {
     window.__txInfinite = { observers: {}, loading: {} };
@@ -1415,11 +1415,11 @@ export function setupInfiniteScrollForMonth(mesAno) {
     if (st.observers[mesAno]) { return; }
     const sentinel = document.getElementById(`scroll-sentinel-${mesAno}`);
     if (!sentinel) { return; }
-    // Disponibilidade do IntersectionObserver (ambiente de testes pode nÃ£o ter)
+    // Disponibilidade do IntersectionObserver (ambiente de testes pode não ter)
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      return; // mantÃ©m fallback do botÃ£o "Carregar mais dias"
+      return; // mantém fallback do botão "Carregar mais dias"
     }
-  // Se o IO estÃ¡ disponÃ­vel, podemos ocultar o botÃ£o de fallback para uma UX mais limpa
+  // Se o IO estÃ¡ disponível, podemos ocultar o botão de fallback para uma UX mais limpa
   const btn = document.getElementById(`more-days-${mesAno}`);
   if (btn) { btn.style.display = 'none'; }
     let obs;
@@ -1434,11 +1434,11 @@ export function setupInfiniteScrollForMonth(mesAno) {
           const { keys, nextIndex = 0 } = state;
           if (nextIndex >= keys.length) return; // nada a carregar
           st.loading[mesAno] = true;
-          // Carregar prÃ³ximo chunk; soltar flag apÃ³s operaÃ§Ã£o
+          // Carregar próximo chunk; soltar flag após operação
           try { loadMoreDayGroups(mesAno); } finally {
             setTimeout(() => {
               st.loading[mesAno] = false;
-              // Se acabou o conteÃºdo, desconectar e ocultar sentinel
+              // Se acabou o conteúdo, desconectar e ocultar sentinel
               try {
                 const s2 = ensureGroupCache()[mesAno];
                 if (s2 && s2.nextIndex >= s2.keys.length) {
@@ -1459,7 +1459,7 @@ export function setupInfiniteScrollForMonth(mesAno) {
   } catch {}
 }
 
-// Disponibiliza helpers apenas em testes (nÃ£o exporta na build)
+// Disponibiliza helpers apenas em testes (não exporta na build)
 try {
   if (typeof window !== 'undefined' && typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.MODE === 'test') {
     window.__txTestHelpers = { ensureGroupCache, getDayGroupChunk };

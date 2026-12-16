@@ -1,10 +1,10 @@
-﻿// FAB (Floating Action Button) - VersÃ£o Corrigida
-// Resolve bugs: conflitos CSS, problemas de estado, event listeners duplicados, z-index e animaÃ§Ãµes
+// FAB (Floating Action Button) - Versão Corrigida
+// Resolve bugs: conflitos CSS, problemas de estado, event listeners duplicados, z-index e animaçÃµes
 
 export function FAB() {
   console.log('ðŸ”§ Criando FAB corrigido...');
 
-  // IdempotÃªncia: garantir apenas uma instÃ¢ncia do FAB no DOM
+  // Idempotência: garantir apenas uma instância do FAB no DOM
   const existing = document.getElementById('fab-container-main');
   if (existing) {
     try {
@@ -31,16 +31,16 @@ export function FAB() {
   // Container principal
   const fabContainer = createFabContainer();
 
-  // BotÃ£o principal
+  // Botão principal
   const mainButton = createMainButton();
 
-  // Container de aÃ§Ãµes
+  // Container de açÃµes
   const actionsContainer = createActionsContainer();
 
-  // BotÃµes de aÃ§Ã£o usando variÃ¡veis CSS do tema
+  // BotÃµes de ação usando variÃ¡veis CSS do tema
   const transactionButton = createActionButton({
     id: 'fab-transaction',
-    text: 'Nova TransaÃ§Ã£o',
+    text: 'Nova Transação',
     icon: 'ðŸ’°',
     color: 'var(--primary-color)',
     action: handleTransactionClick
@@ -62,7 +62,7 @@ export function FAB() {
     action: handleVoiceClick
   });
 
-  // Adicionar botÃµes ao container de aÃ§Ãµes
+  // Adicionar botÃµes ao container de açÃµes
   actionsContainer.appendChild(transactionButton);
   actionsContainer.appendChild(recorrenteButton);
   actionsContainer.appendChild(voiceButton);
@@ -74,7 +74,7 @@ export function FAB() {
   // Configurar event listeners
   setupEventListeners();
 
-  // Armazenar instÃ¢ncia para limpeza
+  // Armazenar instância para limpeza
   fabInstance = {
     container: fabContainer,
     mainButton,
@@ -85,7 +85,7 @@ export function FAB() {
   console.log('âœ… FAB corrigido criado com sucesso');
   return fabContainer;
 
-  // ===== FUNÃ‡Ã•ES INTERNAS =====
+  // ===== FUNÇÃ•ES INTERNAS =====
 
   function createFabContainer() {
     const container = document.createElement('div');
@@ -119,7 +119,7 @@ export function FAB() {
     button.id = 'fab-main';
     button.innerHTML = '+';
     button.type = 'button';
-    button.setAttribute('aria-label', 'Abrir menu de aÃ§Ãµes');
+    button.setAttribute('aria-label', 'Abrir menu de açÃµes');
 
     // Estilos inline para evitar conflitos, usando variÃ¡veis CSS do tema
     button.style.cssText = `
@@ -265,9 +265,9 @@ export function FAB() {
     const clickHandler = (e) => {
       e.preventDefault();
       e.stopPropagation();
-      console.log(`ðŸ”§ BotÃ£o ${id} clicado!`);
+      console.log(`ðŸ”§ Botão ${id} clicado!`);
 
-      // Verificar se a funÃ§Ã£o estÃ¡ disponÃ­vel antes de fechar o FAB
+      // Verificar se a função estÃ¡ disponível antes de fechar o FAB
       let functionAvailable = false;
       try {
         if (action) {
@@ -275,11 +275,11 @@ export function FAB() {
           functionAvailable = true;
         }
       } catch (error) {
-        console.error(`âŒ Erro ao executar aÃ§Ã£o do botÃ£o ${id}:`, error);
+        console.error(`âŒ Erro ao executar ação do botão ${id}:`, error);
         showError(`Erro ao executar ${text}`);
       }
 
-      // Fechar FAB apenas se a funÃ§Ã£o foi executada com sucesso
+      // Fechar FAB apenas se a função foi executada com sucesso
       if (functionAvailable) {
         closeFAB();
       }
@@ -330,7 +330,7 @@ export function FAB() {
     document.addEventListener('keydown', escapeHandler);
     eventListeners.push({ element: document, type: 'keydown', handler: escapeHandler });
 
-    // Prevenir propagaÃ§Ã£o de eventos do container
+    // Prevenir propagação de eventos do container
     fabContainer.addEventListener('click', (e) => {
       e.stopPropagation();
     });
@@ -357,7 +357,7 @@ export function FAB() {
   function openFAB() {
     console.log('ðŸ”§ Abrindo FAB...');
 
-    // Mostrar container de aÃ§Ãµes
+    // Mostrar container de açÃµes
     actionsContainer.style.display = 'flex';
     actionsContainer.style.visibility = 'visible';
     actionsContainer.style.pointerEvents = 'auto';
@@ -371,7 +371,7 @@ export function FAB() {
       actionsContainer.style.transform = 'translateY(0)';
     });
 
-    // Rotacionar botÃ£o principal
+    // Rotacionar botão principal
     mainButton.style.transform = 'rotate(45deg)';
 
     isOpen = true;
@@ -384,13 +384,13 @@ export function FAB() {
   function closeFAB() {
     console.log('ðŸ”§ Fechando FAB...');
 
-    // Animar saÃ­da dos botÃµes
+    // Animar saída dos botÃµes
     actionsContainer.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
     actionsContainer.style.opacity = '0';
     actionsContainer.style.transform = 'translateY(20px)';
     actionsContainer.style.pointerEvents = 'none';
 
-    // Rotacionar botÃ£o principal de volta
+    // Rotacionar botão principal de volta
     mainButton.style.transform = 'rotate(0deg)';
 
     isOpen = false;
@@ -402,7 +402,7 @@ export function FAB() {
     }, 300);
   }
 
-  // FunÃ§Ã£o para limpar event listeners
+  // Função para limpar event listeners
   function cleanup() {
     console.log('ðŸ§¹ Limpando event listeners do FAB...');
     eventListeners.forEach(({ element, type, handler }) => {
@@ -421,14 +421,14 @@ export function FAB() {
     console.log('âœ… Event listeners do FAB limpos');
   }
 
-  // Expor funÃ§Ã£o de limpeza
+  // Expor função de limpeza
   fabContainer.cleanup = cleanup;
   fabContainer.fabInstance = fabInstance;
 
   return fabContainer;
 }
 
-// ===== FUNÃ‡Ã•ES AUXILIARES =====
+// ===== FUNÇÃ•ES AUXILIARES =====
 
 function adjustColor(color, amount) {
   // Se for uma variÃ¡vel CSS, retornar a variÃ¡vel secundÃ¡ria correspondente
@@ -444,7 +444,7 @@ function adjustColor(color, amount) {
     return color;
   }
 
-  // Para cores hexadecimais, usamos o mÃ©todo original
+  // Para cores hexadecimais, usamos o método original
   const hex = color.replace('#', '');
   const r = Math.max(0, Math.min(255, parseInt(hex.substr(0, 2), 16) + amount));
   const g = Math.max(0, Math.min(255, parseInt(hex.substr(2, 2), 16) + amount));
@@ -452,35 +452,35 @@ function adjustColor(color, amount) {
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
 
-// ===== HANDLERS PARA AS AÃ‡Ã•ES =====
+// ===== HANDLERS PARA AS AÇÃ•ES =====
 
 function handleTransactionClick() {
-  console.log('ðŸ”§ Executando aÃ§Ã£o: Nova TransaÃ§Ã£o');
+  console.log('ðŸ”§ Executando ação: Nova Transação');
 
-  // Verificar se a funÃ§Ã£o estÃ¡ disponÃ­vel
+  // Verificar se a função estÃ¡ disponível
   if (typeof window.showAddTransactionModal === 'function') {
-    console.log('âœ… FunÃ§Ã£o showAddTransactionModal encontrada');
+    console.log('âœ… Função showAddTransactionModal encontrada');
     try {
       window.showAddTransactionModal();
       return true; // Indica sucesso
     } catch (error) {
       console.error('âŒ Erro ao executar showAddTransactionModal:', error);
-      showError('Erro ao abrir modal de transaÃ§Ã£o');
+      showError('Erro ao abrir modal de transação');
       return false;
     }
   } else {
-    console.warn('âš ï¸ FunÃ§Ã£o showAddTransactionModal nÃ£o disponÃ­vel');
-    showError('Modal de transaÃ§Ã£o nÃ£o disponÃ­vel. Tente recarregar a pÃ¡gina.');
+    console.warn('âš ï¸ Função showAddTransactionModal não disponível');
+    showError('Modal de transação não disponível. Tente recarregar a pÃ¡gina.');
     return false;
   }
 }
 
 function handleRecorrenteClick() {
-  console.log('ðŸ”§ Executando aÃ§Ã£o: Nova Recorrente');
+  console.log('ðŸ”§ Executando ação: Nova Recorrente');
 
-  // Verificar se a funÃ§Ã£o estÃ¡ disponÃ­vel
+  // Verificar se a função estÃ¡ disponível
   if (typeof window.showAddRecorrenteModal === 'function') {
-    console.log('âœ… FunÃ§Ã£o showAddRecorrenteModal encontrada');
+    console.log('âœ… Função showAddRecorrenteModal encontrada');
     try {
       window.showAddRecorrenteModal();
       return true; // Indica sucesso
@@ -490,28 +490,28 @@ function handleRecorrenteClick() {
       return false;
     }
   } else {
-    console.warn('âš ï¸ FunÃ§Ã£o showAddRecorrenteModal nÃ£o disponÃ­vel');
-    showError('Modal de recorrente nÃ£o disponÃ­vel. Tente recarregar a pÃ¡gina.');
+    console.warn('âš ï¸ Função showAddRecorrenteModal não disponível');
+    showError('Modal de recorrente não disponível. Tente recarregar a pÃ¡gina.');
     return false;
   }
 }
 
 function handleVoiceClick() {
-  console.log('ðŸ”§ Executando aÃ§Ã£o: Voz');
+  console.log('ðŸ”§ Executando ação: Voz');
 
-  // Verificar se a funÃ§Ã£o estÃ¡ disponÃ­vel; caso nÃ£o esteja, carregar dinamicamente o serviÃ§o de voz
+  // Verificar se a função estÃ¡ disponível; caso não esteja, carregar dinamicamente o serviço de voz
   const invoke = async () => {
     if (typeof window.openVoiceModal === 'function') {
-      console.log('âœ… FunÃ§Ã£o openVoiceModal encontrada');
+      console.log('âœ… Função openVoiceModal encontrada');
       await window.openVoiceModal();
       return true;
     }
-    // Tentar carregar do novo serviÃ§o de voz
+    // Tentar carregar do novo serviço de voz
     try {
-      console.log('â„¹ï¸ Carregando serviÃ§o de voz sob demanda...');
+      console.log('â„¹ï¸ Carregando serviço de voz sob demanda...');
       const mod = await import('@features/voice/VoiceService.js');
       if (typeof mod.openVoiceModal === 'function') {
-        // Cachear globalmente para prÃ³ximas chamadas
+        // Cachear globalmente para próximas chamadas
         window.openVoiceModal = mod.openVoiceModal;
         await mod.openVoiceModal();
         return true;
@@ -538,8 +538,8 @@ function handleVoiceClick() {
 
   return invoke().then((ok) => {
     if (!ok) {
-      console.warn('âš ï¸ FunÃ§Ã£o openVoiceModal nÃ£o disponÃ­vel');
-      showError('Funcionalidade de voz nÃ£o disponÃ­vel. Tente recarregar a pÃ¡gina.');
+      console.warn('âš ï¸ Função openVoiceModal não disponível');
+      showError('Funcionalidade de voz não disponível. Tente recarregar a pÃ¡gina.');
     }
     return ok;
   }).catch((error) => {
@@ -566,11 +566,11 @@ function showError(message) {
   if (window.alert) {
     alert(message);
   } else {
-    console.error('Nenhum sistema de notificaÃ§Ã£o disponÃ­vel');
+    console.error('Nenhum sistema de notificação disponível');
   }
 }
 
-// ===== FUNÃ‡Ã•ES GLOBAIS PARA CONTROLE EXTERNO =====
+// ===== FUNÇÃ•ES GLOBAIS PARA CONTROLE EXTERNO =====
 
 let currentFAB = null;
 
@@ -624,7 +624,7 @@ window.cleanupFAB = function() {
   }
 };
 
-// FunÃ§Ã£o para verificar estado do FAB
+// Função para verificar estado do FAB
 window.checkFABState = function() {
   const fabContainer = document.getElementById('fab-container-main');
   const fabActions = document.getElementById('fab-actions');

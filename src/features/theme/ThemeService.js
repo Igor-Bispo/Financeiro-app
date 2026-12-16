@@ -1,18 +1,18 @@
-﻿// features/theme/ThemeService.js
+// features/theme/ThemeService.js
 import { eventBus } from '@core/events/eventBus.js';
 
-// FunÃ§Ã£o para configurar toggle de tema
+// Função para configurar toggle de tema
 export function setupThemeToggle() {
   console.log('ðŸŽ¨ Configurando toggle de tema...');
 
   const button = document.getElementById('theme-toggle-btn');
   if (!button) {
-    // NÃ£o hÃ¡ botÃ£o global; OK fora da aba ConfiguraÃ§Ãµes
+    // Não hÃ¡ botão global; OK fora da aba ConfiguraçÃµes
     applyCurrentTheme();
     return;
   }
 
-  // Marcar como configurado para evitar duplicaÃ§Ã£o
+  // Marcar como configurado para evitar duplicação
   if (window.__themeToggleWired) {
     console.log('â­ï¸ Toggle de tema jÃ¡ configurado');
     return;
@@ -32,7 +32,7 @@ export function setupThemeToggle() {
   console.log('âœ… Toggle de tema configurado');
 }
 
-// FunÃ§Ã£o para alternar tema
+// Função para alternar tema
 export function toggleTheme() {
   try {
     const currentTheme = localStorage.getItem('theme') || 'light';
@@ -49,7 +49,7 @@ export function toggleTheme() {
     // Emitir evento
     eventBus.emit('theme:changed', newTheme);
 
-    // Atualizar Ã­cone do botÃ£o
+    // Atualizar ícone do botão
     updateThemeButtonIcon(newTheme);
 
     console.log('âœ… Tema alterado para:', newTheme);
@@ -59,7 +59,7 @@ export function toggleTheme() {
   }
 }
 
-// FunÃ§Ã£o para aplicar tema
+// Função para aplicar tema
 export function applyTheme(theme) {
   try {
     const root = document.documentElement;
@@ -72,7 +72,7 @@ export function applyTheme(theme) {
       root.classList.remove('dark');
     }
 
-    // Aplicar classes CSS especÃ­ficas
+    // Aplicar classes CSS específicas
     document.body.className = document.body.className
       .replace(/theme-\w+/g, '')
       .trim();
@@ -85,7 +85,7 @@ export function applyTheme(theme) {
   }
 }
 
-// FunÃ§Ã£o para aplicar tema atual
+// Função para aplicar tema atual
 export function applyCurrentTheme() {
   try {
     const savedTheme = localStorage.getItem('theme') || 'light';
@@ -99,7 +99,7 @@ export function applyCurrentTheme() {
   }
 }
 
-// FunÃ§Ã£o para atualizar Ã­cone do botÃ£o
+// Função para atualizar ícone do botão
 function updateThemeButtonIcon(theme) {
   try {
     const button = document.getElementById('theme-toggle-btn');
@@ -112,11 +112,11 @@ function updateThemeButtonIcon(theme) {
     }
 
   } catch (error) {
-    console.error('âŒ Erro ao atualizar Ã­cone do tema:', error);
+    console.error('âŒ Erro ao atualizar ícone do tema:', error);
   }
 }
 
-// FunÃ§Ã£o para aplicar modo compacto
+// Função para aplicar modo compacto
 export function applyCompactMode() {
   try {
     const isCompact = localStorage.getItem('compactMode') === 'true';
@@ -134,7 +134,7 @@ export function applyCompactMode() {
   }
 }
 
-// FunÃ§Ã£o para alternar modo compacto
+// Função para alternar modo compacto
 export function toggleCompactMode() {
   try {
     const currentMode = localStorage.getItem('compactMode') === 'true';
@@ -153,23 +153,23 @@ export function toggleCompactMode() {
   }
 }
 
-// FunÃ§Ã£o para obter tema atual
+// Função para obter tema atual
 export function getCurrentTheme() {
   return localStorage.getItem('theme') || 'light';
 }
 
-// FunÃ§Ã£o para obter modo compacto atual
+// Função para obter modo compacto atual
 export function getCurrentCompactMode() {
   return localStorage.getItem('compactMode') === 'true';
 }
 
-// FunÃ§Ã£o para aplicar configuraÃ§Ãµes de tema
+// Função para aplicar configuraçÃµes de tema
 export function applyThemeSettings() {
   try {
     applyCurrentTheme();
     applyCompactMode();
-    console.log('âœ… ConfiguraÃ§Ãµes de tema aplicadas');
+    console.log('âœ… ConfiguraçÃµes de tema aplicadas');
   } catch (error) {
-    console.error('âŒ Erro ao aplicar configuraÃ§Ãµes de tema:', error);
+    console.error('âŒ Erro ao aplicar configuraçÃµes de tema:', error);
   }
 }

@@ -1,5 +1,5 @@
-﻿// src/ui/PeriodIndicator.js
-// Componente para indicador de perÃ­odo
+// src/ui/PeriodIndicator.js
+// Componente para indicador de período
 import { getSelectedPeriod, setSelectedPeriod } from '@core/utils/globalUtils.js';
 
 export function createPeriodIndicator(period, onPeriodChange) {
@@ -7,8 +7,8 @@ export function createPeriodIndicator(period, onPeriodChange) {
   container.className = 'period-indicator';
 
   container.innerHTML = `
-    <button class="period-indicator__btn period-indicator__btn--prev" aria-label="PerÃ­odo anterior">
-      <span class="period-indicator__icon">â€¹</span>
+    <button class="period-indicator__btn period-indicator__btn--prev" aria-label="Período anterior">
+      <span class="period-indicator__icon">‹</span>
     </button>
     
     <div class="period-indicator__current">
@@ -16,8 +16,8 @@ export function createPeriodIndicator(period, onPeriodChange) {
       <span class="period-indicator__year">${period.year}</span>
     </div>
     
-    <button class="period-indicator__btn period-indicator__btn--next" aria-label="PrÃ³ximo perÃ­odo">
-      <span class="period-indicator__icon">â€º</span>
+    <button class="period-indicator__btn period-indicator__btn--next" aria-label="Próximo período">
+      <span class="period-indicator__icon">›</span>
     </button>
   `;
 
@@ -36,7 +36,7 @@ export function createPeriodIndicator(period, onPeriodChange) {
   return container;
 }
 
-// FunÃ§Ã£o para atualizar o perÃ­odo exibido
+// Função para atualizar o período exibido
 export function updatePeriodIndicator(container, period) {
   const monthEl = container.querySelector('.period-indicator__month');
   const yearEl = container.querySelector('.period-indicator__year');
@@ -45,7 +45,7 @@ export function updatePeriodIndicator(container, period) {
   if (yearEl) yearEl.textContent = period.year;
 }
 
-// Helper reutilizÃ¡vel: monta (ou atualiza) o indicador em um placeholder e sincroniza com o appState/hash
+// Helper reutilizável: monta (ou atualiza) o indicador em um placeholder e sincroniza com o appState/hash
 export function mountPeriodIndicator(placeholderEl) {
   try {
     const placeholder = (typeof placeholderEl === 'string')
@@ -53,7 +53,7 @@ export function mountPeriodIndicator(placeholderEl) {
       : placeholderEl;
     if (!placeholder) return;
 
-    const meses = ['Janeiro','Fevereiro','MarÃ§o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
     const { year, month } = getSelectedPeriod();
     const period = { month: meses[Math.max(0, Math.min(11, (month || 1) - 1))] || String(month), year };
 
@@ -70,7 +70,7 @@ export function mountPeriodIndicator(placeholderEl) {
       } catch {}
     };
 
-    // Atualiza se jÃ¡ existir; senÃ£o cria
+    // Atualiza se já existir; senão cria
     if (placeholder.firstChild && placeholder.firstChild.classList && placeholder.firstChild.classList.contains('period-indicator')) {
       updatePeriodIndicator(placeholder.firstChild, period);
     } else {

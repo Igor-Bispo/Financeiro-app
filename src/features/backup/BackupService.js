@@ -1,4 +1,4 @@
-﻿// features/backup/BackupService.js
+// features/backup/BackupService.js
 import { eventBus } from '@core/events/eventBus.js';
 
 export async function importBackup() {
@@ -37,18 +37,18 @@ export async function previewBackup(data) {
   eventBus.emit('backup:preview', data);
 }
 
-// FunÃ§Ãµes de exportaÃ§Ã£o (migradas do app.js)
+// FunçÃµes de exportação (migradas do app.js)
 export function downloadBackup() {
   try {
     // Verificar se hÃ¡ dados para exportar
     if (!window.appState || !window.appState.transactions) {
       if (window.Snackbar) {
         window.Snackbar({
-          message: 'Nenhum dado disponÃ­vel para exportar.',
+          message: 'Nenhum dado disponível para exportar.',
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponÃ­vel para exportar.');
+        alert('Nenhum dado disponível para exportar.');
       }
       return;
     }
@@ -102,19 +102,19 @@ export async function exportToExcel() {
     if (!window.appState || !window.appState.transactions) {
       if (window.Snackbar) {
         window.Snackbar({
-          message: 'Nenhum dado disponÃ­vel para exportar.',
+          message: 'Nenhum dado disponível para exportar.',
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponÃ­vel para exportar.');
+        alert('Nenhum dado disponível para exportar.');
       }
       return;
     }
 
-    // Gera planilha Excel com transaÃ§Ãµes, categorias e orÃ§amentos
+    // Gera planilha Excel com transaçÃµes, categorias e orçamentos
     const wb = window.XLSX.utils.book_new();
 
-    // TransaÃ§Ãµes
+    // TransaçÃµes
     const transacoes = window.appState.transactions.map(t => ({
       Descricao: t.descricao,
       Valor: t.valor,
@@ -122,7 +122,7 @@ export async function exportToExcel() {
       Categoria: window.appState.categories.find(c => c.id === t.categoriaId)?.nome || '',
       Data: t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toLocaleDateString() : ''
     }));
-    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(transacoes), 'TransaÃ§Ãµes');
+    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(transacoes), 'TransaçÃµes');
 
     // Categorias
     const categorias = window.appState.categories.map(c => ({
@@ -133,13 +133,13 @@ export async function exportToExcel() {
     }));
     window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(categorias), 'Categorias');
 
-    // OrÃ§amentos
+    // Orçamentos
     const orcamentos = window.appState.budgets.map(b => ({
       Nome: b.nome,
       Descricao: b.descricao,
       ID: b.id
     }));
-    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(orcamentos), 'OrÃ§amentos');
+    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(orcamentos), 'Orçamentos');
 
     window.XLSX.writeFile(wb, 'financeiro-dados.xlsx');
 
@@ -173,32 +173,32 @@ export async function exportToPDF() {
     if (!window.appState || !window.appState.transactions) {
       if (window.Snackbar) {
         window.Snackbar({
-          message: 'Nenhum dado disponÃ­vel para exportar.',
+          message: 'Nenhum dado disponível para exportar.',
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponÃ­vel para exportar.');
+        alert('Nenhum dado disponível para exportar.');
       }
       return;
     }
 
-    // Gera PDF com resumo das transaÃ§Ãµes, categorias e orÃ§amentos
+    // Gera PDF com resumo das transaçÃµes, categorias e orçamentos
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     let y = 10;
 
-    // CabeÃ§alho
+    // Cabeçalho
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
-    doc.text('ðŸ“Š RelatÃ³rio Financeiro', 10, y);
+    doc.text('ðŸ“Š Relatório Financeiro', 10, y);
     y += 15;
 
-    // InformaÃ§Ãµes do orÃ§amento atual
+    // InformaçÃµes do orçamento atual
     const currentBudget = window.appState.currentBudget;
     if (currentBudget) {
       doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.text(`OrÃ§amento: ${currentBudget.nome}`, 10, y);
+      doc.text(`Orçamento: ${currentBudget.nome}`, 10, y);
       y += 8;
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
@@ -231,10 +231,10 @@ export async function exportToPDF() {
     doc.text(`Saldo: R$ ${saldo.toFixed(2)}`, 12, y);
     // y += 10; // not used further
 
-    // TransaÃ§Ãµes recentes
+    // TransaçÃµes recentes
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.text('TransaÃ§Ãµes Recentes:', 10, y);
+    doc.text('TransaçÃµes Recentes:', 10, y);
     y += 8;
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
@@ -244,7 +244,7 @@ export async function exportToPDF() {
       .slice(0, 15)
       .forEach(t => {
         const categoria = window.appState.categories.find(c => c.id === t.categoriaId)?.nome || 'Sem categoria';
-        const data = t.createdAt?.toDate?.() ? t.createdAt.toDate().toLocaleDateString() : 'Data nÃ£o disponÃ­vel';
+        const data = t.createdAt?.toDate?.() ? t.createdAt.toDate().toLocaleDateString() : 'Data não disponível';
         const texto = `${data} - ${t.descricao} | R$ ${t.valor} | ${t.tipo} | ${categoria}`;
 
         if (y > 270) {
@@ -289,7 +289,7 @@ export async function exportToPDF() {
 
     if (window.Snackbar) {
       window.Snackbar({
-        message: 'âœ… RelatÃ³rio PDF exportado com sucesso!',
+        message: 'âœ… Relatório PDF exportado com sucesso!',
         type: 'success'
       });
     }
@@ -308,16 +308,16 @@ export async function exportToPDF() {
 
 export function exportReadmePDF() {
   try {
-    // Verificar se a biblioteca jsPDF estÃ¡ disponÃ­vel
+    // Verificar se a biblioteca jsPDF estÃ¡ disponível
     if (typeof window.jspdf === 'undefined') {
-      console.error('âŒ Biblioteca jsPDF nÃ£o estÃ¡ disponÃ­vel');
+      console.error('âŒ Biblioteca jsPDF não estÃ¡ disponível');
       if (window.Snackbar) {
         window.Snackbar({
-          message: 'Erro: Biblioteca jsPDF nÃ£o estÃ¡ carregada. Tente recarregar a pÃ¡gina.',
+          message: 'Erro: Biblioteca jsPDF não estÃ¡ carregada. Tente recarregar a pÃ¡gina.',
           type: 'error'
         });
       } else {
-        alert('Erro: Biblioteca jsPDF nÃ£o estÃ¡ carregada. Tente recarregar a pÃ¡gina.');
+        alert('Erro: Biblioteca jsPDF não estÃ¡ carregada. Tente recarregar a pÃ¡gina.');
       }
       return;
     }
@@ -326,7 +326,7 @@ export function exportReadmePDF() {
     const doc = new jsPDF();
     let y = 10;
 
-    // FunÃ§Ã£o para adicionar texto com quebra de linha
+    // Função para adicionar texto com quebra de linha
     function addText(text, x, y, maxWidth = 170) {
       const lines = doc.splitTextToSize(text, maxWidth);
       lines.forEach(line => {
@@ -340,7 +340,7 @@ export function exportReadmePDF() {
       return y;
     }
 
-    // CabeÃ§alho
+    // Cabeçalho
     doc.setFontSize(24);
     doc.setFont('helvetica', 'bold');
     doc.setFillColor(79, 70, 229);
@@ -351,7 +351,7 @@ export function exportReadmePDF() {
     doc.text('Guia Completo de Uso', 20, 35);
     y = 50;
 
-    // ConteÃºdo do guia
+    // Conteúdo do guia
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(0, 0, 0);
@@ -359,24 +359,24 @@ export function exportReadmePDF() {
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    y = addText('1. FaÃ§a login com sua conta Google', 25, y);
+    y = addText('1. Faça login com sua conta Google', 25, y);
     y = addText('2. Crie categorias para organizar suas despesas e receitas', 25, y);
-    y = addText('3. Adicione transaÃ§Ãµes usando o botÃ£o + ou comandos de voz', 25, y);
+    y = addText('3. Adicione transaçÃµes usando o botão + ou comandos de voz', 25, y);
     y = addText('4. Configure despesas recorrentes para pagamentos fixos', 25, y);
     y = addText('5. Monitore seu saldo e gastos no dashboard', 25, y);
     y += 10;
 
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    y = addText('ðŸŽ¤ Comandos de Voz DisponÃ­veis', 20, y);
+    y = addText('ðŸŽ¤ Comandos de Voz Disponíveis', 20, y);
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    y = addText('â€¢ "gastei 50 reais no supermercado em alimentaÃ§Ã£o"', 25, y);
+    y = addText('â€¢ "gastei 50 reais no supermercado em alimentação"', 25, y);
     y = addText('â€¢ "recebi 2000 de salÃ¡rio em rendimentos"', 25, y);
-    y = addText('â€¢ "criar categoria alimentaÃ§Ã£o despesa 500"', 25, y);
+    y = addText('â€¢ "criar categoria alimentação despesa 500"', 25, y);
     y = addText('â€¢ "qual meu saldo"', 25, y);
-    y = addText('â€¢ "mostrar transaÃ§Ãµes"', 25, y);
+    y = addText('â€¢ "mostrar transaçÃµes"', 25, y);
     y += 10;
 
   doc.setFontSize(12);
@@ -386,23 +386,23 @@ export function exportReadmePDF() {
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
   y = addText('â€¢ Dashboard com resumo financeiro', 25, y);
-  y = addText('â€¢ GestÃ£o de transaÃ§Ãµes e categorias', 25, y);
+  y = addText('â€¢ Gestão de transaçÃµes e categorias', 25, y);
   y = addText('â€¢ Sistema de despesas recorrentes', 25, y);
   y = addText('â€¢ Alertas de limite de categoria', 25, y);
-  y = addText('â€¢ Backup e exportaÃ§Ã£o de dados', 25, y);
+  y = addText('â€¢ Backup e exportação de dados', 25, y);
   y = addText('â€¢ Interface responsiva para mobile', 25, y);
   y += 10;
 
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  y = addText('ðŸ’¾ Backup e ExportaÃ§Ã£o', 20, y);
+  y = addText('ðŸ’¾ Backup e Exportação', 20, y);
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  y = addText('â€¢ ExportaÃ§Ã£o em JSON para backup completo', 25, y);
-  y = addText('â€¢ ExportaÃ§Ã£o em Excel para relatÃ³rios', 25, y);
-  y = addText('â€¢ ExportaÃ§Ã£o em PDF para documentaÃ§Ã£o', 25, y);
-  y = addText('â€¢ RestauraÃ§Ã£o de dados de backup', 25, y);
+  y = addText('â€¢ Exportação em JSON para backup completo', 25, y);
+  y = addText('â€¢ Exportação em Excel para relatórios', 25, y);
+  y = addText('â€¢ Exportação em PDF para documentação', 25, y);
+  y = addText('â€¢ Restauração de dados de backup', 25, y);
   y += 10;
 
   doc.setFontSize(12);
@@ -411,12 +411,12 @@ export function exportReadmePDF() {
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  y = addText('Para dÃºvidas ou problemas:', 25, y);
+  y = addText('Para dúvidas ou problemas:', 25, y);
   y = addText('â€¢ Verifique os logs do console (F12)', 30, y);
   y = addText('â€¢ Teste em diferentes navegadores', 30, y);
-  y = addText('â€¢ Consulte a documentaÃ§Ã£o tÃ©cnica', 30, y);
+  y = addText('â€¢ Consulte a documentação técnica', 30, y);
   // Garantir leitura de y para satisfazer o linter (no-unused-vars)
-  if (y) { /* noop: posiÃ§Ã£o final Y */ }
+  if (y) { /* noop: posição final Y */ }
 
     doc.save('guia-servo-tech-financas.pdf');
 
@@ -443,7 +443,7 @@ export function showExportOptions() {
   console.log('ðŸ” showExportOptions chamada');
   import('@ui/index.js').then(({ Modal }) => {
     Modal({
-      title: 'ðŸ“¤ OpÃ§Ãµes de ExportaÃ§Ã£o',
+      title: 'ðŸ“¤ OpçÃµes de Exportação',
       content: `
         <div class="space-y-4">
           <button onclick="window.downloadBackup && window.downloadBackup()" class="w-full u-btn u-btn--primary">
@@ -467,6 +467,6 @@ export function showExportOptions() {
     });
   }).catch(() => {
     // fallback simples
-    alert('Abra as opÃ§Ãµes de exportaÃ§Ã£o nas configuraÃ§Ãµes.');
+    alert('Abra as opçÃµes de exportação nas configuraçÃµes.');
   });
 }

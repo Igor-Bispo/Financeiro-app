@@ -1,4 +1,4 @@
-﻿import { calcularStatusRecorrente, loadRecorrentes, aplicarRecorrentesDoMes, deleteRecorrente as svcDeleteRecorrente } from './service.js';
+import { calcularStatusRecorrente, loadRecorrentes, aplicarRecorrentesDoMes, deleteRecorrente as svcDeleteRecorrente } from './service.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 
@@ -6,13 +6,13 @@ export async function render(container) {
   const root = document.createElement('div');
   root.className = 'recorrentes-page';
 
-  // Header padrÃ£o das abas (sem seletor interativo de perÃ­odo)
+  // Header padrão das abas (sem seletor interativo de período)
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
   header.innerHTML = '<h2 class="tab-title-highlight">â™»ï¸ Recorrentes</h2>';
   root.appendChild(header);
 
-  // Card inicial com aÃ§Ã£o
+  // Card inicial com ação
   const content = document.createElement('div');
   content.className = 'recorrentes-content';
   content.innerHTML = `
@@ -38,11 +38,11 @@ export async function render(container) {
     container.appendChild(root);
   }
 
-  // Carregar e renderizar visÃ£o completa
+  // Carregar e renderizar visão completa
   await renderRecorrentes();
 }
 
-// Render completo seguindo o padrÃ£o de tab-container
+// Render completo seguindo o padrão de tab-container
 export async function renderRecorrentes() {
   try {
     // Render somente se a rota ativa for Recorrentes
@@ -67,10 +67,10 @@ export async function renderRecorrentes() {
     const items = (window.appState.recorrentes || []).slice().sort((a, b) => String(a.descricao || a.nome || '').localeCompare(String(b.descricao || b.nome || '')));
     const transacoes = window.appState.transactions || [];
 
-    const mesesNomes = ['Janeiro','Fevereiro','MarÃ§o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const mesesNomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
     const monthName = mesesNomes[selMonth - 1] || '';
 
-  // MÃ©tricas do resumo
+  // Métricas do resumo
   let total = items.length;
     let aplicadasMes = 0;
     let pendentesMes = 0;
@@ -84,7 +84,7 @@ export async function renderRecorrentes() {
       const aplicadaEsteMes = !!st?.foiEfetivadaEsteMes;
       const estaNaJanela = !st?.aposUltimaParcela && !st?.antesDaPrimeiraParcela;
 
-      // Contabilizar como aplicada mesmo que esteja inativa apÃ³s auto-inativaÃ§Ã£o
+      // Contabilizar como aplicada mesmo que esteja inativa após auto-inativação
       if (aplicadaEsteMes) {
         valorPotencialMes += v;
         aplicadasMes++;
@@ -92,15 +92,15 @@ export async function renderRecorrentes() {
         continue;
       }
 
-      // Pendentes contam somente se ainda ativas e dentro da janela do mÃªs
+      // Pendentes contam somente se ainda ativas e dentro da janela do mês
       if (ativo && estaNaJanela) {
         valorPotencialMes += v;
         pendentesMes++;
         valorPendenteMes += v;
       }
     }
-  // ObservaÃ§Ã£o: breakdown ativas/inativas foi removido do subtÃ­tulo para seguir o padrÃ£o das outras pÃ¡ginas.
-    const ativasPeriodo = aplicadasMes + pendentesMes; // Ativas no mÃªs (na janela): aplicadas + pendentes
+  // Observação: breakdown ativas/inativas foi removido do subtítulo para seguir o padrão das outras pÃ¡ginas.
+    const ativasPeriodo = aplicadasMes + pendentesMes; // Ativas no mês (na janela): aplicadas + pendentes
 
     // Habilitar modo compacto automÃ¡tico em telas pequenas
     const compactClass = (typeof window !== 'undefined' && window.innerWidth <= 480) ? 'recorrentes-compact' : '';
@@ -112,7 +112,7 @@ export async function renderRecorrentes() {
         </div>
         <div class="tab-content">
           <div class="content-spacing">
-            <!-- ========== SEÃ‡ÃƒO 1: RESUMO ========== -->
+            <!-- ========== SEÇÃO 1: RESUMO ========== -->
             <div class="mb-8">
               <div class="flex items-center gap-2 mb-4">
                 <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-green-500 rounded-full"></div>
@@ -121,8 +121,8 @@ export async function renderRecorrentes() {
               <div class="bg-gradient-to-br from-purple-500 via-green-500 to-teal-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6 summary-card">
                 <div class="flex items-center justify-between mb-6">
                   <div>
-                    <h3 class="text-xl md:text-2xl font-bold">VisÃ£o Geral</h3>
-                    <p class="text-xs opacity-90 mt-1">PerÃ­odo: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
+                    <h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>
+                    <p class="text-xs opacity-90 mt-1">Período: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
                     <button id="rec-summary-toggle" class="text-[11px] underline opacity-90 mt-1 hover:opacity-100 focus:outline-none">Mostrar detalhes</button>
                   </div>
                   <div class="text-right">
@@ -140,19 +140,19 @@ export async function renderRecorrentes() {
                   <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                     <div class="text-2xl mb-2">âœ…</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${aplicadasMes}</div>
-                    <div class="text-sm opacity-90">Aplicadas no mÃªs</div>
+                    <div class="text-sm opacity-90">Aplicadas no mês</div>
                     <div class="text-xs opacity-90 mt-1">R$ ${valorAplicadoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                   </div>
                   <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                     <div class="text-2xl mb-2">â³</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${pendentesMes}</div>
-                    <div class="text-sm opacity-90">Pendentes neste mÃªs</div>
+                    <div class="text-sm opacity-90">Pendentes neste mês</div>
                     <div class="text-xs opacity-90 mt-1">R$ ${valorPendenteMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                   </div>
                   <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                     <div class="text-2xl mb-2">ðŸŸ¢</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${ativasPeriodo}</div>
-                    <div class="text-sm opacity-90">Ativas neste mÃªs</div>
+                    <div class="text-sm opacity-90">Ativas neste mês</div>
                   </div>
                 </div>
               </div>
@@ -160,10 +160,10 @@ export async function renderRecorrentes() {
             <div class="mb-8">
               <div class="flex items-center gap-2 mb-4">
                 <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-green-500 rounded-full"></div>
-                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AÃ§Ãµes & Filtros</h2>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AçÃµes & Filtros</h2>
               </div>
               <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-4 flex flex-col md:flex-row gap-3 md:gap-4 md:items-center md:justify-between">
-                <div class="text-sm text-gray-600 dark:text-gray-400">PerÃ­odo selecionado: <strong>${monthName}/${selYear}</strong></div>
+                <div class="text-sm text-gray-600 dark:text-gray-400">Período selecionado: <strong>${monthName}/${selYear}</strong></div>
                 <div class="flex gap-2">
                   <button onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()" class="u-btn u-btn--primary mobile-btn">âž• Nova Recorrente</button>
                   <button ${pendentesMes === 0 ? 'disabled' : ''} onclick="window.efetivarRecorrentesMesAtual && window.efetivarRecorrentesMesAtual()" class="u-btn u-btn--outline mobile-btn" ${pendentesMes === 0 ? 'disabled' : ''}>
@@ -186,7 +186,7 @@ export async function renderRecorrentes() {
       </div>
     `;
 
-    // Atualizar modo compacto em resize para telas pequenas (evitar mÃºltiplos listeners)
+    // Atualizar modo compacto em resize para telas pequenas (evitar múltiplos listeners)
     try {
       const tabContainer = content.querySelector('.tab-container');
       const key = '__recResizeHandler';
@@ -206,7 +206,7 @@ export async function renderRecorrentes() {
       window.addEventListener('resize', updateCompact, { passive: true });
     } catch {}
 
-    // Montar indicador de perÃ­odo padrÃ£o no cabeÃ§alho
+    // Montar indicador de período padrão no cabeçalho
     try { mountPeriodIndicator('#rec-period-indicator'); } catch {}
 
     // Renderizar lista
@@ -230,14 +230,14 @@ export async function renderRecorrentes() {
     } catch {}
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">â™»ï¸</div><div class="empty-text">Nenhuma recorrente cadastrada</div><div class="empty-description">Crie sua primeira recorrente para automatizar lanÃ§amentos</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()">âž• Nova Recorrente</button></div></div>';
+      listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">â™»ï¸</div><div class="empty-text">Nenhuma recorrente cadastrada</div><div class="empty-description">Crie sua primeira recorrente para automatizar lançamentos</div><div class="mt-2"><button class="u-btn u-btn--primary mobile-btn w-full" onclick="window.showAddRecorrenteModal && window.showAddRecorrenteModal()">âž• Nova Recorrente</button></div></div>';
     } else {
       const ano = selYear; const mes = selMonth;
       const parts = items.map(it => {
         const st = calcularStatusRecorrente(it, transacoes, ano, mes);
-        // Fora da janela do mÃªs selecionado:
-        // - JÃ¡ passou da Ãºltima parcela
-        // - Ainda nÃ£o chegou na primeira parcela (inÃ­cio futuro)
+        // Fora da janela do mês selecionado:
+        // - JÃ¡ passou da última parcela
+        // - Ainda não chegou na primeira parcela (início futuro)
         if (st?.aposUltimaParcela || st?.antesDaPrimeiraParcela) {
           return null;
         }
@@ -271,14 +271,14 @@ export async function renderRecorrentes() {
         `;
       });
       const finalHtml = parts.filter(Boolean).join('');
-      listEl.innerHTML = finalHtml || '<div class="empty-state"><div class="empty-icon">ðŸ—“ï¸</div><div class="empty-text">Nenhuma recorrente neste perÃ­odo</div><div class="empty-description">Altere o perÃ­odo ou crie uma recorrente vÃ¡lida para este mÃªs</div></div>';
+      listEl.innerHTML = finalHtml || '<div class="empty-state"><div class="empty-icon">ðŸ—“ï¸</div><div class="empty-text">Nenhuma recorrente neste período</div><div class="empty-description">Altere o período ou crie uma recorrente vÃ¡lida para este mês</div></div>';
     }
   } catch (e) {
     console.error('Erro ao renderizar recorrentes:', e);
   }
 }
 
-// Helper: obter perÃ­odo selecionado (reuso do padrÃ£o das outras abas)
+// Helper: obter período selecionado (reuso do padrão das outras abas)
 function getSelectedPeriod() {
   try {
     if (window?.appState?.selectedYear && window?.appState?.selectedMonth) {
@@ -301,20 +301,20 @@ try {
   eventBus.on('budget:changed', () => queueMicrotask(() => rerender()));
 } catch {}
 
-// Expor aÃ§Ã£o global para efetivar recorrentes pendentes do mÃªs atual
+// Expor ação global para efetivar recorrentes pendentes do mês atual
 if (typeof window !== 'undefined') {
   window.efetivarRecorrentesMesAtual = async function() {
     try {
       const userId = window.appState?.currentUser?.uid;
       const budgetId = window.appState?.currentBudget?.id;
       if (!userId || !budgetId) {
-        window.Snackbar ? window.Snackbar({ message: 'UsuÃ¡rio ou orÃ§amento nÃ£o encontrado', type: 'error' }) : alert('UsuÃ¡rio ou orÃ§amento nÃ£o encontrado');
+        window.Snackbar ? window.Snackbar({ message: 'UsuÃ¡rio ou orçamento não encontrado', type: 'error' }) : alert('UsuÃ¡rio ou orçamento não encontrado');
         return;
       }
       const agora = new Date();
       const y = window.appState?.selectedYear || agora.getFullYear();
       const m = window.appState?.selectedMonth || (agora.getMonth() + 1);
-      // Aplicar com forÃ§ar aplicaÃ§Ã£o
+      // Aplicar com forçar aplicação
       const res = await aplicarRecorrentesDoMes(userId, budgetId, true, y, m);
       // Recarregar dados relevantes
       if (typeof window.loadTransactions === 'function') {
@@ -326,7 +326,7 @@ if (typeof window !== 'undefined') {
         if (res?.aplicadas > 0) {
           window.Snackbar({ message: `Efetivadas ${res.aplicadas} recorrentes. ${res.pendentes} pendentes.`, type: 'success' });
         } else {
-          window.Snackbar({ message: 'Nenhuma recorrente para efetivar neste mÃªs.', type: 'info' });
+          window.Snackbar({ message: 'Nenhuma recorrente para efetivar neste mês.', type: 'info' });
         }
       }
       try {
@@ -352,7 +352,7 @@ if (typeof window !== 'undefined') {
     try {
       const rec = (window.appState?.recorrentes || []).find(r => r.id === id);
       if (!rec) {
-        window.Snackbar ? window.Snackbar({ message: 'Recorrente nÃ£o encontrada', type: 'error' }) : alert('Recorrente nÃ£o encontrada');
+        window.Snackbar ? window.Snackbar({ message: 'Recorrente não encontrada', type: 'error' }) : alert('Recorrente não encontrada');
         return;
       }
       if (typeof window.showAddRecorrenteModal === 'function') {
@@ -363,11 +363,11 @@ if (typeof window !== 'undefined') {
     }
   };
 
-  // Apagar recorrente: confirma, remove no repositÃ³rio e re-renderiza
+  // Apagar recorrente: confirma, remove no repositório e re-renderiza
   window.deleteRecorrente = async function(id) {
     const userId = window.appState?.currentUser?.uid;
     if (!userId) {
-      window.Snackbar ? window.Snackbar({ message: 'UsuÃ¡rio nÃ£o autenticado', type: 'error' }) : alert('UsuÃ¡rio nÃ£o autenticado');
+      window.Snackbar ? window.Snackbar({ message: 'UsuÃ¡rio não autenticado', type: 'error' }) : alert('UsuÃ¡rio não autenticado');
       return;
     }
     const ok = typeof window.confirm === 'function' ? window.confirm('Excluir esta recorrente?') : true;

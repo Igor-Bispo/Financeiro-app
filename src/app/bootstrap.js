@@ -1,4 +1,4 @@
-﻿import { eventBus } from '@core/events/eventBus.js';
+import { eventBus } from '@core/events/eventBus.js';
 import { logger } from '@core/logger/logger.js';
 import { setupEventListeners, cleanupEventListeners } from '@core/events/eventConfig.js';
 import * as authService from '@features/auth/service.js';
@@ -8,7 +8,7 @@ import * as categoriesService from '@features/categories/service.js';
 import { navigateTo } from '@core/utils/globalUtils.js';
 import { registerServiceWorker, listenForControllerChange } from '@core/pwa/swUpdates.js';
 
-// Estado global da aplicaÃ§Ã£o (temporÃ¡rio durante transiÃ§Ã£o)
+// Estado global da aplicação (temporário durante transição)
 export const appState = {
   user: null,
   currentBudget: null,
@@ -19,12 +19,12 @@ export const appState = {
   error: null
 };
 
-// Inicializar serviÃ§os e listeners
+// Inicializar serviços e listeners
 export async function initializeApp() {
   try {
-    logger.info('Inicializando aplicaÃ§Ã£o...');
+    logger.info('Inicializando aplicação...');
 
-    // Registrar SW update flow cedo (nÃ£o bloqueia restante)
+    // Registrar SW update flow cedo (não bloqueia restante)
     try {
       registerServiceWorker({
         onNewVersion: ({ skipWaiting }) => {
@@ -32,12 +32,12 @@ export async function initializeApp() {
             const promptFn = () => skipWaiting();
             if (typeof window.Snackbar === 'function') {
               window.Snackbar({
-                message: 'Nova versÃ£o disponÃ­vel. Toque para atualizar.',
+                message: 'Nova versão disponível. Toque para atualizar.',
                 type: 'info',
                 action: { label: 'Atualizar', handler: promptFn },
                 duration: 10000
               });
-            } else if (confirm('Nova versÃ£o disponÃ­vel. Atualizar agora?')) {
+            } else if (confirm('Nova versão disponível. Atualizar agora?')) {
               promptFn();
             }
           } catch {}
@@ -47,15 +47,15 @@ export async function initializeApp() {
     } catch (e) { logger.warn('Falha ao iniciar fluxo de SW update:', e); }
 
 
-    // Aguardar autenticaÃ§Ã£o
+    // Aguardar autenticação
     const user = await authService.waitForAuth();
     if (!user) {
-      // Em dev, permitir navegaÃ§Ã£o bÃ¡sica mesmo sem autenticaÃ§Ã£o
-      logger.warn('UsuÃ¡rio nÃ£o autenticado â€” seguindo com modo limitado');
+      // Em dev, permitir navegação básica mesmo sem autenticação
+      logger.warn('Usuário não autenticado — seguindo com modo limitado');
     }
 
     appState.user = user;
-    // Espelhar no estado global legado para compatibilidade com mÃ³dulos antigos
+    // Espelhar no estado global legado para compatibilidade com módulos antigos
     try {
       if (typeof window !== 'undefined') {
         window.appState = window.appState || {};
@@ -63,9 +63,9 @@ export async function initializeApp() {
       }
     } catch {}
     if (user) {
-      logger.info('UsuÃ¡rio autenticado:', user.uid);
+      logger.info('Usuário autenticado:', user.uid);
     } else {
-      logger.info('Sem usuÃ¡rio autenticado');
+      logger.info('Sem usuário autenticado');
     }
 
     // Carregar dados iniciais apenas se autenticado
@@ -73,14 +73,14 @@ export async function initializeApp() {
       try {
         await loadInitialData(user.uid);
       } catch (e) {
-        logger.warn('Falha ao carregar dados iniciais (possÃ­vel permission-denied):', e?.message || e);
-        try { if (window?.Snackbar) window.Snackbar({ message: 'Sem permissÃ£o para ler dados. Verifique acesso ao orÃ§amento.', type: 'warning' }); } catch {}
+        logger.warn('Falha ao carregar dados iniciais (possível permission-denied):', e?.message || e);
+        try { if (window?.Snackbar) window.Snackbar({ message: 'Sem permissão para ler dados. Verifique acesso ao orçamento.', type: 'warning' }); } catch {}
       }
       // Iniciar listeners em tempo real
       try {
         startRealtimeListeners(user.uid);
       } catch (e) {
-        logger.warn('Falha ao iniciar listeners (possÃ­vel permission-denied):', e?.message || e);
+        logger.warn('Falha ao iniciar listeners (possível permission-denied):', e?.message || e);
       }
     }
 
@@ -88,11 +88,11 @@ export async function initializeApp() {
     setupEventListeners();
     setupGlobalEvents();
 
-    logger.info('AplicaÃ§Ã£o inicializada com sucesso');
+    logger.info('Aplicação inicializada com sucesso');
     eventBus.emit('app:ready', appState);
 
   } catch (error) {
-    logger.error('Erro ao inicializar aplicaÃ§Ã£o:', error);
+    logger.error('Erro ao inicializar aplicação:', error);
     appState.error = error.message;
     eventBus.emit('app:error', error);
   }
@@ -101,7 +101,7 @@ export async function initializeApp() {
 // Carregar dados iniciais
 async function loadInitialData(userId) {
   try {
-    // Carregar orÃ§amentos do usuÃ¡rio
+    // Carregar orçamentos do usuário
     const budgets = await budgetsService.loadUserBudgets(userId);
     if (budgets.length > 0) {
       let chosen = budgets[0];
@@ -121,7 +121,7 @@ async function loadInitialData(userId) {
       } catch {}
       budgetsService.setCurrentBudget(chosen);
 
-      // Carregar transaÃ§Ãµes e categorias do orÃ§amento atual
+      // Carregar transações e categorias do orçamento atual
       const [transactions, categories] = await Promise.all([
         transactionsService.loadTransactions(chosen.id, userId),
         categoriesService.loadCategories(chosen.id)
@@ -157,7 +157,7 @@ function startRealtimeListeners(userId) {
   }
 }
 
-// Ativar dados e listeners apÃ³s login (quando a app iniciou sem usuÃ¡rio)
+// Ativar dados e listeners após login (quando a app iniciou sem usuário)
 export async function activateRealtimeAfterLogin(user) {
   try {
     if (!user) return;
@@ -169,7 +169,7 @@ export async function activateRealtimeAfterLogin(user) {
       }
     } catch {}
 
-    // Garantir orÃ§amento atual
+    // Garantir orçamento atual
     if (!appState.currentBudget) {
       try {
         const defaultBudget = await budgetsService.selectDefaultBudget(user.uid);
@@ -183,7 +183,7 @@ export async function activateRealtimeAfterLogin(user) {
           } catch {}
         }
       } catch (e) {
-        logger.warn('Falha ao selecionar orÃ§amento padrÃ£o pÃ³s-login:', e?.message || e);
+        logger.warn('Falha ao selecionar orçamento padrão pós-login:', e?.message || e);
       }
     }
 
@@ -212,17 +212,17 @@ export async function activateRealtimeAfterLogin(user) {
       startRealtimeListeners(user.uid);
     }
 
-    // Sinalizar app pronta com usuÃ¡rio autenticado
+    // Sinalizar app pronta com usuário autenticado
     try { eventBus.emit('app:ready', appState); } catch {}
-    logger.info('Realtime ativado apÃ³s login');
+    logger.info('Realtime ativado após login');
   } catch (error) {
-    logger.error('Erro ao ativar realtime pÃ³s-login:', error);
+    logger.error('Erro ao ativar realtime pós-login:', error);
   }
 }
 
 // Configurar eventos globais
 function setupGlobalEvents() {
-  // Eventos de mudanÃ§a de orÃ§amento
+  // Eventos de mudança de orçamento
   eventBus.on('budget:changed', (budget) => {
     appState.currentBudget = budget;
     try {
@@ -231,13 +231,13 @@ function setupGlobalEvents() {
         window.appState.currentBudget = budget || null;
       }
     } catch {}
-    logger.info('OrÃ§amento alterado:', budget?.id);
+    logger.info('Orçamento alterado:', budget?.id);
     try {
       if (budget?.id) {
         // Parar listeners anteriores
         try { transactionsService.stopAllListeners(); } catch {}
         try { categoriesService.stopAllListeners(); } catch {}
-        // Limpar dados visuais para evitar "vazamento" do orÃ§amento anterior
+        // Limpar dados visuais para evitar "vazamento" do orçamento anterior
         appState.transactions = [];
         appState.categories = [];
         try {
@@ -246,7 +246,7 @@ function setupGlobalEvents() {
             window.appState.categories = [];
           }
         } catch {}
-        // Carregar dados do novo orÃ§amento imediatamente
+        // Carregar dados do novo orçamento imediatamente
         const userId = appState.user?.uid;
         Promise.all([
           transactionsService.loadTransactions(budget.id, userId),
@@ -257,17 +257,17 @@ function setupGlobalEvents() {
             appState.categories = categories;
             try { eventBus.emit('transactions:updated', { budgetId: budget.id, transactions }); } catch {}
             try { eventBus.emit('categories:updated', { budgetId: budget.id, categories }); } catch {}
-            // Iniciar listeners para o novo orÃ§amento
+            // Iniciar listeners para o novo orçamento
             try { transactionsService.startTransactionsListener(budget.id, userId); } catch {}
             try { categoriesService.startCategoriesListener(budget.id); } catch {}
-            // Navegar para o Dashboard jÃ¡ com dados atualizados
+            // Navegar para o Dashboard já com dados atualizados
             try {
               navigateTo('/dashboard');
             } catch {
               try { window.location.hash = '#/dashboard'; } catch {}
             }
             try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
-            // Fallback extra: se router nÃ£o re-renderizar, tentar renderDashboard direto
+            // Fallback extra: se router não re-renderizar, tentar renderDashboard direto
             try {
               if (typeof window.renderDashboard === 'function') {
                 window.renderDashboard();
@@ -276,13 +276,13 @@ function setupGlobalEvents() {
           })
           .catch(err => logger.warn('Falha ao recarregar dados no budget:changed:', err));
 
-        // Rodar correÃ§Ã£o automÃ¡tica silenciosa (uma vez por mÃªs)
+        // Rodar correção automática silenciosa (uma vez por mês)
         runAutoLegacyFixForBudget(budget.id);
       }
     } catch {}
   });
 
-  // Eventos de transaÃ§Ãµes (robusto a payload indefinido)
+  // Eventos de transações (robusto a payload indefinido)
   eventBus.on('transactions:updated', (payload = {}) => {
     try {
       const budgetId = payload.budgetId ?? appState.currentBudget?.id;
@@ -310,11 +310,11 @@ function setupGlobalEvents() {
 
   // Eventos de erro
   eventBus.on('error:transaction', (error) => {
-    logger.error('Erro em transaÃ§Ã£o:', error);
+    logger.error('Erro em transação:', error);
   });
 
   eventBus.on('error:budget', (error) => {
-    logger.error('Erro em orÃ§amento:', error);
+    logger.error('Erro em orçamento:', error);
   });
 
   eventBus.on('error:category', (error) => {
@@ -322,7 +322,7 @@ function setupGlobalEvents() {
   });
 }
 
-// Executa correÃ§Ã£o de dados legados uma vez por orÃ§amento e mÃªs
+// Executa correção de dados legados uma vez por orçamento e mês
 async function runAutoLegacyFixForBudget(budgetId) {
   try {
     const userId = appState?.user?.uid || appState?.currentUser?.uid;
@@ -348,7 +348,7 @@ async function runAutoLegacyFixForBudget(budgetId) {
 
 // Limpar recursos ao sair
 export function cleanup() {
-  logger.info('Limpando recursos da aplicaÃ§Ã£o...');
+  logger.info('Limpando recursos da aplicação...');
 
   // Parar todos os listeners
   budgetsService.stopAllListeners();
@@ -363,13 +363,13 @@ export function cleanup() {
   eventBus.off('error:budget');
   eventBus.off('error:category');
 
-  // Limpar configuraÃ§Ã£o de eventos
+  // Limpar configuração de eventos
   cleanupEventListeners();
 
   logger.info('Recursos limpos');
 }
 
-// Expor appState globalmente (temporÃ¡rio durante transiÃ§Ã£o)
+// Expor appState globalmente (temporário durante transição)
 if (typeof window !== 'undefined') {
   window.appState = appState;
 }

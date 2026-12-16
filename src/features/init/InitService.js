@@ -1,28 +1,28 @@
-﻿// features/init/InitService.js
+// features/init/InitService.js
 import { eventBus } from '@core/events/eventBus.js';
 
-// FunÃ§Ã£o para inicializar a aplicaÃ§Ã£o
+// Função para inicializar a aplicação
 export async function initializeApp() {
-  console.log('ðŸš€ Inicializando aplicaÃ§Ã£o...');
+  console.log('ðŸš€ Inicializando aplicação...');
 
   try {
-    // Verificar se a aplicaÃ§Ã£o jÃ¡ foi inicializada
+    // Verificar se a aplicação jÃ¡ foi inicializada
     if (window.appState?.isInitialized) {
-      console.log('âœ… AplicaÃ§Ã£o jÃ¡ inicializada');
+      console.log('âœ… Aplicação jÃ¡ inicializada');
       return;
     }
 
     // Carregar dados iniciais se o usuÃ¡rio estiver autenticado
     if (window.appState?.currentUser) {
-      console.log('âœ… UsuÃ¡rio jÃ¡ autenticado, configurando aplicaÃ§Ã£o...');
+      console.log('âœ… UsuÃ¡rio jÃ¡ autenticado, configurando aplicação...');
 
       // Carregar dados iniciais
       await loadInitialData();
 
-      // Auto-aplicar recorrentes no dia 1 do mÃªs (sem forÃ§ar por padrÃ£o)
+      // Auto-aplicar recorrentes no dia 1 do mês (sem forçar por padrão)
       try {
         const today = new Date();
-        // Evitar reexecuÃ§Ã£o no mesmo mÃªs: usar uma flag simples em localStorage
+        // Evitar reexecução no mesmo mês: usar uma flag simples em localStorage
         const monthKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
         const lastApplied = localStorage.getItem('recorrentes:lastAutoApplied');
         const isFirstOfMonth = today.getDate() === 1;
@@ -32,7 +32,7 @@ export async function initializeApp() {
           if (userId && budgetId) {
             const { aplicarRecorrentesDoMes, loadRecorrentes } = await import('@features/recorrentes/service.js');
             const res = await aplicarRecorrentesDoMes(userId, budgetId, true);
-            // Atualizar datasets se houve mudanÃ§as (aplicadas podem ser 0 quando nÃ£o forÃ§ado)
+            // Atualizar datasets se houve mudanças (aplicadas podem ser 0 quando não forçado)
             if (typeof window.loadTransactions === 'function') {
               await window.loadTransactions();
             }
@@ -41,9 +41,9 @@ export async function initializeApp() {
             try { eventBus.emit('categories:updated'); } catch {}
             try { eventBus.emit('recorrentes:updated'); } catch {}
             localStorage.setItem('recorrentes:lastAutoApplied', monthKey);
-            // NotificaÃ§Ã£o leve
+            // Notificação leve
             if (res?.aplicadas > 0 && window.Snackbar) {
-              window.Snackbar({ message: `Recorrentes do mÃªs aplicadas automaticamente (${res.aplicadas}).`, type: 'info' });
+              window.Snackbar({ message: `Recorrentes do mês aplicadas automaticamente (${res.aplicadas}).`, type: 'info' });
             }
           }
         }
@@ -54,35 +54,35 @@ export async function initializeApp() {
       // Configurar event listeners
       setupEventListeners();
 
-      console.log('âœ… AplicaÃ§Ã£o inicializada com sucesso');
+      console.log('âœ… Aplicação inicializada com sucesso');
     } else {
-      console.log('â³ Aguardando autenticaÃ§Ã£o do usuÃ¡rio...');
+      console.log('â³ Aguardando autenticação do usuÃ¡rio...');
     }
 
   } catch (error) {
-    console.error('âŒ Erro ao inicializar aplicaÃ§Ã£o:', error);
+    console.error('âŒ Erro ao inicializar aplicação:', error);
   }
 }
 
-// FunÃ§Ã£o para carregar dados iniciais
+// Função para carregar dados iniciais
 async function loadInitialData() {
   try {
     console.log('ðŸ“Š Carregando dados iniciais...');
 
-    // Obter userId do estado da aplicaÃ§Ã£o
+    // Obter userId do estado da aplicação
     const userId = window.appState?.currentUser?.uid;
     if (!userId) {
-      console.warn('âš ï¸ UsuÃ¡rio nÃ£o autenticado, pulando carregamento de dados');
+      console.warn('âš ï¸ UsuÃ¡rio não autenticado, pulando carregamento de dados');
       return;
     }
 
     // Importar e chamar loadBudgets
     const { loadUserBudgets } = await import('@features/budgets/service.js');
     await loadUserBudgets(userId);
-    // Selecionar orÃ§amento padrÃ£o
+    // Selecionar orçamento padrão
     const { selectDefaultBudget } = await import('@features/budgets/service.js');
     await selectDefaultBudget(userId);
-    // Carregar dados usando funÃ§Ãµes globais
+    // Carregar dados usando funçÃµes globais
     if (typeof window.loadTransactions === 'function') {
       await window.loadTransactions();
     }
@@ -93,7 +93,7 @@ async function loadInitialData() {
       await window.loadRecorrentes();
     }
 
-    // loadNotifications e listenNotifications estÃ£o disponÃ­veis globalmente
+    // loadNotifications e listenNotifications estão disponíveis globalmente
     if (typeof window.loadNotifications === 'function') {
       await window.loadNotifications();
     }
@@ -102,7 +102,7 @@ async function loadInitialData() {
     }
 
     if (window.appState.currentBudget?.id) {
-      // startAllListeners estÃ¡ disponÃ­vel globalmente
+      // startAllListeners estÃ¡ disponível globalmente
       if (typeof window.startAllListeners === 'function') {
         await window.startAllListeners(window.appState.currentBudget.id);
       }
@@ -114,11 +114,11 @@ async function loadInitialData() {
   }
 }
 
-// FunÃ§Ã£o para configurar event listeners
+// Função para configurar event listeners
 export function setupEventListeners() {
   console.log('ðŸ”§ Configurando event listeners...');
 
-  // Event listeners para mudanÃ§as de dados
+  // Event listeners para mudanças de dados
   eventBus.on('transaction:added', handleTransactionAdded);
   eventBus.on('transaction:updated', handleTransactionUpdated);
   eventBus.on('transaction:deleted', handleTransactionDeleted);
@@ -132,17 +132,17 @@ export function setupEventListeners() {
 
 // Handlers para eventos
 function handleTransactionAdded(transaction) {
-  console.log('ðŸ“ Nova transaÃ§Ã£o adicionada:', transaction);
+  console.log('ðŸ“ Nova transação adicionada:', transaction);
   // Atualizar UI conforme necessÃ¡rio
 }
 
 function handleTransactionUpdated(transaction) {
-  console.log('ðŸ“ TransaÃ§Ã£o atualizada:', transaction);
+  console.log('ðŸ“ Transação atualizada:', transaction);
   // Atualizar UI conforme necessÃ¡rio
 }
 
 function handleTransactionDeleted(transactionId) {
-  console.log('ðŸ—‘ï¸ TransaÃ§Ã£o deletada:', transactionId);
+  console.log('ðŸ—‘ï¸ Transação deletada:', transactionId);
   // Atualizar UI conforme necessÃ¡rio
 }
 
@@ -162,6 +162,6 @@ function handleCategoryDeleted(categoryId) {
 }
 
 function handleBudgetChanged(budget) {
-  console.log('ðŸ’° OrÃ§amento alterado:', budget);
+  console.log('ðŸ’° Orçamento alterado:', budget);
   // Atualizar UI conforme necessÃ¡rio
 }

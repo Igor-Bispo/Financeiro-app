@@ -1,5 +1,5 @@
-﻿// features/notifications/notificationsController.js
-// Assina notificaÃ§Ãµes do usuÃ¡rio atual, mantÃ©m estado em appState e exibe toasts opcionais.
+// features/notifications/notificationsController.js
+// Assina notificações do usuário atual, mantém estado em appState e exibe toasts opcionais.
 import { eventBus } from '@core/events/eventBus.js';
 
 function toMillis(createdAt) {
@@ -68,14 +68,14 @@ function isToastAllowed(prefs, notif) {
     const type = notif?.type;
     const budgetId = notif?.budgetId;
     if (!type || !budgetId) {
-      return true; // nÃ£o bloqueia se faltar dados
+      return true; // não bloqueia se faltar dados
     }
     const perBudget = prefs?.byBudget?.[budgetId];
     if (!perBudget) {
       return true;
     }
     const allowMap = perBudget.allow || {}; // { new_transaction: true, ... }
-    // Default quando nÃ£o especificado: true
+    // Default quando não especificado: true
     return allowMap[type] !== false;
   } catch { return true; }
 }
@@ -88,13 +88,13 @@ function makeToastMessage(n) {
     const t = n?.type || '';
     const budget = n?.budgetName ? ` (${n.budgetName})` : '';
     if (t === 'new_transaction') {
-      return `Nova transaÃ§Ã£o${budget}: ${n.transactionDescricao || ''}`;
+      return `Nova transação${budget}: ${n.transactionDescricao || ''}`;
     }
     if (t === 'updated_transaction') {
-      return `TransaÃ§Ã£o atualizada${budget}: ${n.transactionDescricao || ''}`;
+      return `Transação atualizada${budget}: ${n.transactionDescricao || ''}`;
     }
     if (t === 'deleted_transaction') {
-      return `TransaÃ§Ã£o excluÃ­da${budget}: ${n.transactionDescricao || ''}`;
+      return `Transação excluída${budget}: ${n.transactionDescricao || ''}`;
     }
     if (t === 'category_added') {
       return `Categoria criada${budget}: ${n.categoryNome || ''}`;
@@ -103,16 +103,16 @@ function makeToastMessage(n) {
       return `Categoria atualizada${budget}: ${n.categoryNome || ''}`;
     }
     if (t === 'category_deleted') {
-      return `Categoria excluÃ­da${budget}: ${n.categoryNome || ''}`;
+      return `Categoria excluída${budget}: ${n.categoryNome || ''}`;
     }
     if (t === 'test_notification') {
-      return `Teste de notificaÃ§Ã£o${budget}: ${n.message || ''}`;
+      return `Teste de notificação${budget}: ${n.message || ''}`;
     }
     return `Nova atividade${budget}`;
   } catch { return 'Nova atividade'; }
 }
 
-// Estado interno em window para evitar mÃºltiplas assinaturas
+// Estado interno em window para evitar múltiplas assinaturas
 function getState() {
   const w = window;
   if (!w.__notifCtl) {
@@ -142,10 +142,10 @@ export async function startNotificationsFor(userId) {
     window.appState = window.appState || {};
     window.appState.notifications = items;
 
-    // Notificar UI sobre atualizaÃ§Ã£o (para badges, etc.)
+    // Notificar UI sobre atualização (para badges, etc.)
     try { eventBus.emit('notifications:updated', items); } catch {}
 
-    // Novas notificaÃ§Ãµes: toasts
+    // Novas notificações: toasts
     if (getToastsEnabled()) {
       try {
         for (const n of items) {
@@ -156,18 +156,18 @@ export async function startNotificationsFor(userId) {
             }
             const message = makeToastMessage(n);
             try {
-              // Preferir integraÃ§Ã£o por eventBus
+              // Preferir integração por eventBus
               eventBus.emit('snackbar:show', { message, type: 'info', duration: 3500, action: { label: 'Ver', onClick: () => { try { window.location.hash = '#/notifications'; } catch {} } } });
             } catch {
               try { window.Snackbar?.({ message, type: 'info', duration: 3500 }); } catch {}
             }
 
-            // TambÃ©m exibir notificaÃ§Ã£o do sistema se permitido
+            // Também exibir notificação do sistema se permitido
             (async () => {
               try {
                 const allowed = await ensureWebNotificationPermission();
                 if (allowed) {
-                  const title = 'Financeiro â€¢ Nova notificaÃ§Ã£o';
+                  const title = 'Financeiro • Nova notificação';
                   const body = message;
                   const icon = '/icon-192.png';
                   showWebNotification(title, { body, icon, tag: `notif-${n.id}` });
@@ -179,7 +179,7 @@ export async function startNotificationsFor(userId) {
       } catch {}
     }
 
-    // Atualiza marcadores para prÃ³xima rodada
+    // Atualiza marcadores para próxima rodada
     st.lastIds = new Set(items.map(n => n.id));
     st.lastSeenAt = Math.max(0, ...items.map(n => toMillis(n.createdAt)));
   }, 100);
@@ -226,7 +226,7 @@ export async function pinOne(id, pinned = true) {
   if (!id) { return; }
   const { pin } = await import('@data/repositories/notificationsRepo.js');
   await pin(id, pinned);
-  try { eventBus.emit('snackbar:show', { message: pinned ? 'NotificaÃ§Ã£o fixada' : 'NotificaÃ§Ã£o desfixada', type: 'success', duration: 1800 }); } catch {}
+  try { eventBus.emit('snackbar:show', { message: pinned ? 'Notificação fixada' : 'Notificação desfixada', type: 'success', duration: 1800 }); } catch {}
 }
 
 export async function pinAllRead(pinned = true) {
@@ -243,7 +243,7 @@ export async function archiveOne(id, archived = true) {
   if (!id) { return; }
   const { archive } = await import('@data/repositories/notificationsRepo.js');
   await archive(id, archived);
-  try { eventBus.emit('snackbar:show', { message: archived ? 'NotificaÃ§Ã£o arquivada' : 'NotificaÃ§Ã£o restaurada', type: 'info', duration: 1800 }); } catch {}
+  try { eventBus.emit('snackbar:show', { message: archived ? 'Notificação arquivada' : 'Notificação restaurada', type: 'info', duration: 1800 }); } catch {}
 }
 
 export async function archiveAllRead() {
@@ -252,5 +252,5 @@ export async function archiveAllRead() {
   if (!ids.length) { return; }
   const { archiveMany } = await import('@data/repositories/notificationsRepo.js');
   await archiveMany(ids);
-  try { eventBus.emit('snackbar:show', { message: 'NotificaÃ§Ãµes lidas arquivadas', type: 'info', duration: 2000 }); } catch {}
+  try { eventBus.emit('snackbar:show', { message: 'Notificações lidas arquivadas', type: 'info', duration: 2000 }); } catch {}
 }

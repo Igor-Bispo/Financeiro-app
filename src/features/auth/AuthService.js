@@ -1,13 +1,13 @@
-﻿// features/auth/AuthService.js
+// features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
 import { loginWithGoogle } from '../../js/auth.js';
 
-// FunÃ§Ã£o para configurar botÃ£o de login
+// Função para configurar botão de login
 export function setupLoginButton() {
   const loginBtn = document.getElementById('btn-entrar');
   if (loginBtn) {
-    // Evitar mÃºltiplos binds
+    // Evitar múltiplos binds
     if (loginBtn.dataset.bound === '1') return;
     loginBtn.dataset.bound = '1';
 
@@ -15,12 +15,12 @@ export function setupLoginButton() {
     loginBtn.style.pointerEvents = 'auto';
     loginBtn.disabled = false;
     loginBtn.tabIndex = 0;
-    console.log('ðŸ” BotÃ£o de login pronto para clique');
+    console.log('ðŸ” Botão de login pronto para clique');
 
     loginBtn.addEventListener('click', async () => {
-      console.log('ðŸ” Clique no botÃ£o de login detectado');
+      console.log('ðŸ” Clique no botão de login detectado');
       try {
-        // Mostrar loading se a funÃ§Ã£o estiver disponÃ­vel
+        // Mostrar loading se a função estiver disponível
         if (typeof window.showLoading === 'function') {
           window.showLoading(true);
         }
@@ -32,17 +32,17 @@ export function setupLoginButton() {
             await ensureUserProfile(user);
           } catch {}
           window.appState.currentUser = user;
-          // toggleLoginPage estÃ¡ definida no prÃ³prio arquivo
+          // toggleLoginPage estÃ¡ definida no próprio arquivo
           toggleLoginPage(false);
-          // setupNavigation(); // Removido: funÃ§Ã£o nÃ£o existe
+          // setupNavigation(); // Removido: função não existe
 
           // Carregar dados e listeners via bootstrap moderno
           try {
-            console.log('ðŸ“Š Carregando dados do usuÃ¡rio apÃ³s login...');
+            console.log('ðŸ“Š Carregando dados do usuÃ¡rio após login...');
             await activateRealtimeAfterLogin(user);
-            console.log('âœ… Dados carregados com sucesso apÃ³s login');
+            console.log('âœ… Dados carregados com sucesso após login');
           } catch (error) {
-            console.error('âŒ Erro ao carregar dados apÃ³s login:', error);
+            console.error('âŒ Erro ao carregar dados após login:', error);
           }
 
           // Navegar para o dashboard
@@ -52,13 +52,13 @@ export function setupLoginButton() {
             // Re-render explicitamente para garantir UI pronta
             await renderPage('/dashboard');
           } catch {
-            console.warn('âš ï¸ Router nÃ£o disponÃ­vel, usando fallback');
+            console.warn('âš ï¸ Router não disponível, usando fallback');
             window.location.hash = '#/dashboard';
           }
         }
       } catch (error) {
         console.error('Erro no login:', error);
-        // Esconder loading se a funÃ§Ã£o estiver disponÃ­vel
+        // Esconder loading se a função estiver disponível
         if (typeof window.showLoading === 'function') {
           window.showLoading(false);
         }
@@ -67,12 +67,12 @@ export function setupLoginButton() {
   }
 }
 
-// FunÃ§Ã£o para verificar autenticaÃ§Ã£o
+// Função para verificar autenticação
 export function checkAuthState() {
   return new Promise((resolve) => {
     let isFirstCall = true;
 
-    // Manter listener permanente para detectar mudanÃ§as de autenticaÃ§Ã£o
+    // Manter listener permanente para detectar mudanças de autenticação
     auth.onAuthStateChanged((user) => {
       if (user) {
         console.log('âœ… UsuÃ¡rio autenticado:', user.email);
@@ -84,7 +84,7 @@ export function checkAuthState() {
           resolve(true);
         }
       } else {
-        console.log('âŒ UsuÃ¡rio nÃ£o autenticado');
+        console.log('âŒ UsuÃ¡rio não autenticado');
         window.appState.currentUser = null;
 
         // Parar todos os listeners quando usuÃ¡rio faz logout
@@ -92,7 +92,7 @@ export function checkAuthState() {
           window.stopAllListeners();
         }
 
-        // Limpar estado da aplicaÃ§Ã£o
+        // Limpar estado da aplicação
         if (window.appState) {
           window.appState.currentBudget = null;
           window.appState.transactions = [];
@@ -112,7 +112,7 @@ export function checkAuthState() {
   });
 }
 
-// FunÃ§Ã£o para fazer logout
+// Função para fazer logout
 export async function logout() {
   try {
     await auth.signOut();
@@ -122,7 +122,7 @@ export async function logout() {
   }
 }
 
-// FunÃ§Ã£o para alternar pÃ¡gina de login
+// Função para alternar pÃ¡gina de login
 export function toggleLoginPage(show) {
   const loginPage = document.getElementById('login-page');
   const appContent = document.getElementById('app-content');

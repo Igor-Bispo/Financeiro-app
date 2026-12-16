@@ -1,4 +1,4 @@
-﻿// src/app/routes.js - Sistema de rotas com lazy loading
+// src/app/routes.js - Sistema de rotas com lazy loading
 export const routes = {
   '/': () => import('@features/index.js').then(m => ({ default: m.renderDashboard })),
   '/dashboard': () => import('@features/index.js').then(m => ({ default: m.renderDashboard })),
@@ -8,11 +8,11 @@ export const routes = {
   // AnÃ¡lises: usar a pÃ¡gina real via shim de features (que delega p/ js/ui/AnalyticsPage)
   '/analytics': () => import('@features/analytics/AnalyticsPage.js'),
   '/notifications': () => import('@features/notifications/NotificationsPage.js'),
-  // ConfiguraÃ§Ãµes: usar a pÃ¡gina real de settings
+  // ConfiguraçÃµes: usar a pÃ¡gina real de settings
   '/settings': () => import('@features/settings/SettingsPage.js'),
 };
 
-// FunÃ§Ã£o para renderizar pÃ¡gina baseada na rota
+// Função para renderizar pÃ¡gina baseada na rota
 export async function renderPage(route) {
   try {
     // Normalizar rota removendo query/fragments estranhos e mapeando raiz para dashboard
@@ -37,7 +37,7 @@ export async function renderPage(route) {
       if (typeof renderFunction === 'function') {
         await renderFunction(container);
         try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
-        // Garantir FAB visÃ­vel apÃ³s render da pÃ¡gina
+        // Garantir FAB visível após render da pÃ¡gina
         try {
           const { renderFAB } = await import('@features/index.js');
           renderFAB();
@@ -61,14 +61,14 @@ export async function renderPage(route) {
             try { window.swipeNavigation.updateSwipeIndicator(); } catch {}
           }
         } catch (e) {
-          console.warn('Swipe Navigation nÃ£o pÃ´de ser inicializado/atualizado:', e);
+          console.warn('Swipe Navigation não pôde ser inicializado/atualizado:', e);
         }
         console.log('âœ… PÃ¡gina renderizada:', effectiveRoute);
       } else {
-        console.error('âŒ FunÃ§Ã£o de renderizaÃ§Ã£o nÃ£o encontrada para:', effectiveRoute);
+        console.error('âŒ Função de renderização não encontrada para:', effectiveRoute);
       }
     } else {
-      console.warn('âš ï¸ Rota nÃ£o encontrada:', effectiveRoute);
+      console.warn('âš ï¸ Rota não encontrada:', effectiveRoute);
       // Fallback para dashboard
       if (routes['/dashboard']) {
         const dashboardModule = await routes['/dashboard']();
@@ -81,7 +81,7 @@ export async function renderPage(route) {
         } catch (e) {
           console.warn('Bottom nav render (fallback) falhou:', e);
         }
-        // Garantir Swipe Navigation tambÃ©m no fallback
+        // Garantir Swipe Navigation também no fallback
         try {
           const { SwipeNavigation } = await import('@js/ui/SwipeTabs.js');
           if (!window.swipeNavigation) {
@@ -91,7 +91,7 @@ export async function renderPage(route) {
             try { window.swipeNavigation.updateSwipeIndicator(); } catch {}
           }
         } catch (e) {
-          console.warn('Swipe Navigation (fallback) nÃ£o pÃ´de ser inicializado:', e);
+          console.warn('Swipe Navigation (fallback) não pôde ser inicializado:', e);
         }
       }
     }
@@ -121,7 +121,7 @@ export async function renderPage(route) {
             try { window.swipeNavigation.updateSwipeIndicator(); } catch {}
           }
         } catch (e) {
-          console.warn('Swipe Navigation (fallback catch) nÃ£o pÃ´de ser inicializado:', e);
+          console.warn('Swipe Navigation (fallback catch) não pôde ser inicializado:', e);
         }
       }
     } catch (fallbackError) {
@@ -130,12 +130,12 @@ export async function renderPage(route) {
   }
 }
 
-// FunÃ§Ã£o para obter todas as rotas disponÃ­veis
+// Função para obter todas as rotas disponíveis
 export function getAvailableRoutes() {
   return Object.keys(routes);
 }
 
-// FunÃ§Ã£o para verificar se uma rota existe
+// Função para verificar se uma rota existe
 export function routeExists(route) {
   return routes.hasOwnProperty(route);
 }

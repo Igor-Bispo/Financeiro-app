@@ -1,6 +1,6 @@
-﻿// features/config/ConfigService.js
+// features/config/ConfigService.js
 
-// FunÃ§Ã£o para configurar botÃµes do header
+// Função para configurar botÃµes do header
 export function setupHeaderButtons() {
   console.log('ðŸ”§ Configurando botÃµes do header...');
 
@@ -11,78 +11,78 @@ export function setupHeaderButtons() {
     voiceModal: !!voiceModal
   });
 
-  // BotÃ£o de voz movido para o FAB
+  // Botão de voz movido para o FAB
 
-  // BotÃ£o de tema - configuraÃ§Ã£o removida para evitar duplicaÃ§Ã£o
-  // A configuraÃ§Ã£o do tema Ã© feita apenas uma vez na inicializaÃ§Ã£o do app
+  // Botão de tema - configuração removida para evitar duplicação
+  // A configuração do tema é feita apenas uma vez na inicialização do app
 }
 
-// FunÃ§Ã£o para configurar botÃµes de categoria
+// Função para configurar botÃµes de categoria
 export function setupCategoryButtons() {
   console.log('ðŸ”§ Configurando botÃµes de categoria...');
 
-  // BotÃ£o de adicionar categoria
+  // Botão de adicionar categoria
   const addCategoryBtn = document.getElementById('add-category-btn');
   if (addCategoryBtn) {
     addCategoryBtn.onclick = () => {
       if (window.showAddCategoryModal) {
         window.showAddCategoryModal();
       } else {
-        console.error('âŒ FunÃ§Ã£o showAddCategoryModal nÃ£o disponÃ­vel');
+        console.error('âŒ Função showAddCategoryModal não disponível');
       }
     };
-    console.log('âœ… BotÃ£o de adicionar categoria configurado');
+    console.log('âœ… Botão de adicionar categoria configurado');
   }
 
-  // BotÃ£o de exportar
+  // Botão de exportar
   const exportBtn = document.getElementById('export-categories-btn');
   if (exportBtn) {
     exportBtn.onclick = () => {
       if (window.showExportOptions) {
         window.showExportOptions();
       } else {
-        console.error('âŒ FunÃ§Ã£o showExportOptions nÃ£o disponÃ­vel');
+        console.error('âŒ Função showExportOptions não disponível');
       }
     };
-    console.log('âœ… BotÃ£o de exportar configurado');
+    console.log('âœ… Botão de exportar configurado');
   }
 
-  // BotÃ£o de backup
+  // Botão de backup
   const backupBtn = document.getElementById('backup-categories-btn');
   if (backupBtn) {
     backupBtn.onclick = () => {
       if (window.downloadBackup) {
         window.downloadBackup();
       } else {
-        console.error('âŒ FunÃ§Ã£o downloadBackup nÃ£o disponÃ­vel');
+        console.error('âŒ Função downloadBackup não disponível');
       }
     };
-    console.log('âœ… BotÃ£o de backup configurado');
+    console.log('âœ… Botão de backup configurado');
   }
 }
 
-// FunÃ§Ã£o para configurar botÃµes de transaÃ§Ã£o
+// Função para configurar botÃµes de transação
 export function setupTransactionButtons() {
-  console.log('ðŸ”§ Configurando botÃµes de transaÃ§Ã£o...');
+  console.log('ðŸ”§ Configurando botÃµes de transação...');
   // In tests or after environment teardown, document may be undefined
   if (typeof document === 'undefined') {
     return;
   }
 
-  // BotÃ£o de adicionar transaÃ§Ã£o
+  // Botão de adicionar transação
   const addTransactionBtn = document.getElementById('add-transaction-btn');
   if (addTransactionBtn) {
     addTransactionBtn.onclick = () => {
       if (window.showAddTransactionModal) {
         window.showAddTransactionModal();
       } else {
-        console.error('âŒ FunÃ§Ã£o showAddTransactionModal nÃ£o disponÃ­vel');
+        console.error('âŒ Função showAddTransactionModal não disponível');
       }
     };
-    console.log('âœ… BotÃ£o de adicionar transaÃ§Ã£o configurado');
+    console.log('âœ… Botão de adicionar transação configurado');
   }
 
-  // BotÃ£o de voz (abre o modal de voz focado em transaÃ§Ãµes)
+  // Botão de voz (abre o modal de voz focado em transaçÃµes)
   const voiceBtn = document.getElementById('voice-btn');
   if (voiceBtn && !voiceBtn.dataset.bound) {
     voiceBtn.dataset.bound = '1';
@@ -92,60 +92,60 @@ export function setupTransactionButtons() {
           await window.openVoiceModal('transaction');
           return;
         }
-        // Fallback: carregamento dinÃ¢mico do serviÃ§o de voz
+        // Fallback: carregamento dinâmico do serviço de voz
         const mod = await import('@features/voice/VoiceService.js');
         if (mod && typeof mod.openVoiceModal === 'function') {
-          window.openVoiceModal = mod.openVoiceModal; // cachear para prÃ³ximas
+          window.openVoiceModal = mod.openVoiceModal; // cachear para próximas
           await mod.openVoiceModal('transaction');
           return;
         }
-        console.warn('âš ï¸ openVoiceModal nÃ£o disponÃ­vel');
-        if (window.Snackbar) { window.Snackbar({ message: 'Recurso de voz indisponÃ­vel neste dispositivo', type: 'warning' }); }
+        console.warn('âš ï¸ openVoiceModal não disponível');
+        if (window.Snackbar) { window.Snackbar({ message: 'Recurso de voz indisponível neste dispositivo', type: 'warning' }); }
       } catch (e) {
         console.error('âŒ Falha ao iniciar voz:', e);
-        if (window.Snackbar) { window.Snackbar({ message: 'NÃ£o foi possÃ­vel iniciar a captura de voz', type: 'error' }); }
+        if (window.Snackbar) { window.Snackbar({ message: 'Não foi possível iniciar a captura de voz', type: 'error' }); }
       }
     };
-    console.log('âœ… BotÃ£o de voz configurado');
+    console.log('âœ… Botão de voz configurado');
   }
 
-  // BotÃ£o de exportar transaÃ§Ãµes
+  // Botão de exportar transaçÃµes
   const exportTransactionsBtn = document.getElementById('export-transactions-btn');
   if (exportTransactionsBtn) {
     exportTransactionsBtn.onclick = () => {
       if (window.exportToExcel) {
         window.exportToExcel();
       } else {
-        console.error('âŒ FunÃ§Ã£o exportToExcel nÃ£o disponÃ­vel');
+        console.error('âŒ Função exportToExcel não disponível');
       }
     };
-    console.log('âœ… BotÃ£o de exportar transaÃ§Ãµes configurado');
+    console.log('âœ… Botão de exportar transaçÃµes configurado');
   }
 }
 
-// FunÃ§Ã£o para configurar botÃµes do dashboard
+// Função para configurar botÃµes do dashboard
 export function setupDashboardButtons() {
   console.log('ðŸ”§ Configurando botÃµes do dashboard...');
 
-  // BotÃ£o de adicionar transaÃ§Ã£o rÃ¡pida
+  // Botão de adicionar transação rÃ¡pida
   const quickAddBtn = document.getElementById('quick-add-btn');
   if (quickAddBtn) {
     quickAddBtn.onclick = () => {
       if (window.showAddTransactionModal) {
         window.showAddTransactionModal();
       } else {
-        console.error('âŒ FunÃ§Ã£o showAddTransactionModal nÃ£o disponÃ­vel');
+        console.error('âŒ Função showAddTransactionModal não disponível');
       }
     };
-    console.log('âœ… BotÃ£o de adicionar transaÃ§Ã£o rÃ¡pida configurado');
+    console.log('âœ… Botão de adicionar transação rÃ¡pida configurado');
   }
 
-  // BotÃ£o de configuraÃ§Ãµes
+  // Botão de configuraçÃµes
   const settingsBtn = document.getElementById('dashboard-settings-btn');
   if (settingsBtn) {
     settingsBtn.onclick = () => {
       window.location.hash = '#/settings';
     };
-    console.log('âœ… BotÃ£o de configuraÃ§Ãµes configurado');
+    console.log('âœ… Botão de configuraçÃµes configurado');
   }
 }

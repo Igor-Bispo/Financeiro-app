@@ -1,9 +1,9 @@
-﻿import { Modal } from './ui/Modal.js';
+import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 
 window.showAddCategoryModal = function (initialData = {}) {
   console.log('ðŸ”§ showAddCategoryModal chamada com:', initialData);
-  console.log('ðŸ”§ window.Modal disponÃ­vel:', !!window.Modal);
+  console.log('ðŸ”§ window.Modal disponível:', !!window.Modal);
 
   const isEdicao = !!initialData && Object.keys(initialData).length > 0;
 
@@ -22,7 +22,7 @@ window.showAddCategoryModal = function (initialData = {}) {
             name="nome" 
             value="${initialData.nome || ''}"
             class="u-input w-full"
-            placeholder="Ex: AlimentaÃ§Ã£o, Transporte..."
+            placeholder="Ex: Alimentação, Transporte..."
             required
           />
         </div>
@@ -102,7 +102,7 @@ window.showAddCategoryModal = function (initialData = {}) {
       } catch {}
 
       try {
-      // importar serviÃ§os modernos sob demanda
+      // importar serviços modernos sob demanda
         const svc = await import('@features/categories/service.js');
         if (isEdicao) {
           await svc.updateCategory(initialData.id, categoryData);
@@ -119,7 +119,7 @@ window.showAddCategoryModal = function (initialData = {}) {
         }} catch {}
       } catch (error) {
         console.error('Erro ao salvar categoria:', error);
-        if (error?.message !== 'OperaÃ§Ã£o cancelada pelo usuÃ¡rio') {
+        if (error?.message !== 'Operação cancelada pelo usuÃ¡rio') {
           try { Snackbar.show('Erro ao salvar categoria', 'error'); } catch {}
         }
       }
@@ -134,7 +134,7 @@ window.showAddCategoryModal = function (initialData = {}) {
   }
 };
 
-// FunÃ§Ã£o para editar categoria
+// Função para editar categoria
 window.editCategory = function (categoryId) {
   try {
     const category = window.appState?.categories?.find(c => c.id === categoryId);

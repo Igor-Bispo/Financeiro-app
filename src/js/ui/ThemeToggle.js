@@ -1,4 +1,4 @@
-﻿export function setupThemeToggle(buttonId = 'theme-toggle-btn') {
+export function setupThemeToggle(buttonId = 'theme-toggle-btn') {
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const root = document.documentElement;
   const saved = localStorage.getItem('theme');
@@ -11,7 +11,7 @@
   const btn = document.getElementById(buttonId);
 
   if (btn) {
-    // Remover listeners antigos para evitar duplicaÃ§Ã£o
+    // Remover listeners antigos para evitar duplicação
     const newBtn = btn.cloneNode(true);
     btn.parentNode.replaceChild(newBtn, btn);
 
@@ -20,7 +20,7 @@
       e.preventDefault();
       e.stopPropagation();
 
-      console.log('ðŸ”§ Clique no botÃ£o de tema detectado');
+      console.log('ðŸ”§ Clique no botão de tema detectado');
       console.log('ðŸ”§ Classes antes:', root.classList.toString());
 
       const isDarkNow = root.classList.toggle('dark');
@@ -32,33 +32,33 @@
 
       updateIcon();
 
-      // ForÃ§ar atualizaÃ§Ã£o de todas as abas para sincronizar o tema
+      // Forçar atualização de todas as abas para sincronizar o tema
       forceThemeUpdate();
 
       console.log('ðŸŽ¨ Tema alterado para:', isDarkNow ? 'dark' : 'light');
     });
 
-    console.log('âœ… BotÃ£o de tema configurado:', buttonId);
+    console.log('âœ… Botão de tema configurado:', buttonId);
   } else {
-    console.warn('âš ï¸ BotÃ£o de tema nÃ£o encontrado:', buttonId);
+    console.warn('âš ï¸ Botão de tema não encontrado:', buttonId);
   }
 
   function updateIcon() {
     const icon = document.getElementById('theme-icon');
-    console.log('ðŸ”§ updateIcon chamada, Ã­cone encontrado:', !!icon);
+    console.log('ðŸ”§ updateIcon chamada, ícone encontrado:', !!icon);
     console.log('ðŸ”§ root.classList.contains("dark"):', root.classList.contains('dark'));
 
     if (icon) {
       const newIcon = root.classList.contains('dark') ? 'ðŸŒ™' : 'â˜€ï¸';
-      console.log('ðŸ”§ Novo Ã­cone:', newIcon);
+      console.log('ðŸ”§ Novo ícone:', newIcon);
       icon.textContent = newIcon;
     } else {
-      console.log('ðŸ”§ Elemento theme-icon nÃ£o encontrado');
+      console.log('ðŸ”§ Elemento theme-icon não encontrado');
     }
   }
 
   function forceThemeUpdate() {
-    // ForÃ§ar re-renderizaÃ§Ã£o da aba atual baseada no hash
+    // Forçar re-renderização da aba atual baseada no hash
     const currentRoute = window.location.hash.replace('#', '') || '/dashboard';
 
     // Aplicar tema imediatamente em todos os elementos
@@ -95,19 +95,19 @@
   }
 
   function updateThemeElements() {
-    // ForÃ§ar reflow em elementos especÃ­ficos que podem precisar de sincronizaÃ§Ã£o
+    // Forçar reflow em elementos específicos que podem precisar de sincronização
     const elements = document.querySelectorAll('[class*="dark:"]');
     elements.forEach(element => {
-      // ForÃ§ar reflow para garantir que as classes sejam aplicadas
+      // Forçar reflow para garantir que as classes sejam aplicadas
       element.offsetHeight;
     });
 
-    // ForÃ§ar reflow no body e html
+    // Forçar reflow no body e html
     document.body.offsetHeight;
     document.documentElement.offsetHeight;
 
-    // Atualizar elementos com classes especÃ­ficas do tema
-    // Incluir classes do design system (u-card, u-btn, u-input) alÃ©m das legadas
+    // Atualizar elementos com classes específicas do tema
+    // Incluir classes do design system (u-card, u-btn, u-input) além das legadas
     const themeElements = document.querySelectorAll([
       '.card-resumo',
       '.bottom-nav',
@@ -131,16 +131,16 @@
       element.offsetHeight;
     });
 
-    // ForÃ§ar atualizaÃ§Ã£o de elementos especÃ­ficos que podem nÃ£o ter sido atualizados
+    // Forçar atualização de elementos específicos que podem não ter sido atualizados
     const root = document.documentElement;
     const isDark = root.classList.contains('dark');
 
-    // Aplicar tema diretamente em elementos que podem nÃ£o estar respondendo
+    // Aplicar tema diretamente em elementos que podem não estar respondendo
     const allElements = document.querySelectorAll('*');
     allElements.forEach(element => {
       const computedStyle = getComputedStyle(element);
       if (computedStyle.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
-        element.offsetHeight; // ForÃ§ar reflow
+        element.offsetHeight; // Forçar reflow
       }
     });
 

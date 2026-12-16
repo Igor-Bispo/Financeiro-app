@@ -1,5 +1,5 @@
-﻿// core/logger/logger.js
-// Logger centralizado (com nÃ­veis) â€” pronto para integrar com UI/LogAplicacoes
+// core/logger/logger.js
+// Logger centralizado (com níveis) — pronto para integrar com UI/LogAplicacoes
 const levelOrder = { debug: 10, info: 20, warn: 30, error: 40 };
 let currentLevel = 'info';
 

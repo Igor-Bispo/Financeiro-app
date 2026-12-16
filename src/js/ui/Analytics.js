@@ -1,11 +1,11 @@
-﻿/**
- * Analytics.js - MÃ³dulo para anÃ¡lise de dados financeiros
+/**
+ * Analytics.js - Módulo para anÃ¡lise de dados financeiros
  *
- * Este mÃ³dulo fornece funcionalidades para anÃ¡lise de dados financeiros,
- * incluindo grÃ¡ficos, estatÃ­sticas e relatÃ³rios.
+ * Este módulo fornece funcionalidades para anÃ¡lise de dados financeiros,
+ * incluindo grÃ¡ficos, estatísticas e relatórios.
  */
 
-// Importar dependÃªncias
+// Importar dependências
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase.js';
 
@@ -13,7 +13,7 @@ import { db } from '../firebase.js';
  * Classe Analytics para anÃ¡lise de dados financeiros
  */
 export class Analytics {
-  // Busca transaÃ§Ãµes do Firestore para um perÃ­odo; tenta createdAt range e faz fallback para budgetId puro quando necessÃ¡rio
+  // Busca transaçÃµes do Firestore para um período; tenta createdAt range e faz fallback para budgetId puro quando necessÃ¡rio
   static async fetchTransactionsForPeriod(budgetId, startDate, endDate) {
     try {
       const transacoesRef = collection(db, 'transactions');
@@ -44,7 +44,7 @@ export class Analytics {
         return d && d >= startDate && d <= endDate;
       });
     } catch (err) {
-      console.error('Erro ao buscar transaÃ§Ãµes do perÃ­odo:', err);
+      console.error('Erro ao buscar transaçÃµes do período:', err);
       return [];
     }
   }
@@ -74,45 +74,45 @@ export class Analytics {
     }
   }
   /**
-   * Gera um relatÃ³rio de gastos por categoria para um perÃ­odo especÃ­fico
-   * @param {string} budgetId - ID do orÃ§amento
+   * Gera um relatório de gastos por categoria para um período específico
+   * @param {string} budgetId - ID do orçamento
    * @param {Date} startDate - Data inicial
    * @param {Date} endDate - Data final
    * @returns {Promise<Array>} - Array com dados de gastos por categoria
    */
   static async getGastosPorCategoria(budgetId, startDate, endDate) {
     try {
-      console.log('ðŸ“Š Gerando relatÃ³rio de gastos por categoria...');
+      console.log('ðŸ“Š Gerando relatório de gastos por categoria...');
 
-      // Validar parÃ¢metros
+      // Validar parâmetros
       if (!budgetId) {
-        throw new Error('ID do orÃ§amento nÃ£o fornecido');
+        throw new Error('ID do orçamento não fornecido');
       }
 
       if (!startDate || !endDate) {
-        // Usar mÃªs atual como padrÃ£o
+        // Usar mês atual como padrão
         const now = new Date();
         startDate = new Date(now.getFullYear(), now.getMonth(), 1);
         endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       }
 
-      // Usar dados jÃ¡ carregados na aplicaÃ§Ã£o se disponÃ­veis
+      // Usar dados jÃ¡ carregados na aplicação se disponíveis
       let transacoes = [];
       let categorias = [];
 
       if (window.appState?.transactions && window.appState?.categories) {
-        console.log('ðŸ“Š Usando dados jÃ¡ carregados na aplicaÃ§Ã£o');
+        console.log('ðŸ“Š Usando dados jÃ¡ carregados na aplicação');
 
-        // Filtrar transaÃ§Ãµes do orÃ§amento e perÃ­odo
+        // Filtrar transaçÃµes do orçamento e período
         transacoes = window.appState.transactions.filter(t => {
           if (t.budgetId !== budgetId) return false;
           const d = Analytics.txToDate(t);
           return d && d >= startDate && d <= endDate;
         });
 
-        // Filtrar categorias do orÃ§amento
+        // Filtrar categorias do orçamento
         categorias = window.appState.categories.filter(c => c.budgetId === budgetId);
-        // Fallback: se nÃ£o houver transaÃ§Ãµes locais para o perÃ­odo, tentar buscar do Firestore
+        // Fallback: se não houver transaçÃµes locais para o período, tentar buscar do Firestore
         if (!transacoes || transacoes.length === 0) {
           const fetched = await Analytics.fetchTransactionsForPeriod(budgetId, startDate, endDate);
           if (fetched.length > 0) {
@@ -122,7 +122,7 @@ export class Analytics {
       } else {
         console.log('ðŸ“Š Buscando dados do Firestore...');
 
-        // Buscar transaÃ§Ãµes no perÃ­odo (com fallback interno)
+        // Buscar transaçÃµes no período (com fallback interno)
         transacoes = await Analytics.fetchTransactionsForPeriod(budgetId, startDate, endDate);
 
         // Buscar categorias
@@ -139,7 +139,7 @@ export class Analytics {
         }));
       }
 
-      // Agrupar transaÃ§Ãµes por categoria
+      // Agrupar transaçÃµes por categoria
       const gastosPorCategoria = categorias.map(categoria => {
         const transacoesCategoria = transacoes.filter(t => t.categoriaId === categoria.id);
         const totalGasto = transacoesCategoria.reduce((sum, t) => sum + parseFloat(t.valor), 0);
@@ -161,30 +161,30 @@ export class Analytics {
       // Ordenar por valor (maior para menor)
       gastosPorCategoria.sort((a, b) => b.totalGasto - a.totalGasto);
 
-      console.log('âœ… RelatÃ³rio gerado com sucesso:', gastosPorCategoria);
+      console.log('âœ… Relatório gerado com sucesso:', gastosPorCategoria);
       return gastosPorCategoria;
     } catch (error) {
-      console.error('âŒ Erro ao gerar relatÃ³rio de gastos por categoria:', error);
+      console.error('âŒ Erro ao gerar relatório de gastos por categoria:', error);
       throw error;
     }
   }
 
   /**
-   * Gera um relatÃ³rio de evoluÃ§Ã£o de saldo ao longo do tempo
-   * @param {string} budgetId - ID do orÃ§amento
-   * @param {number} meses - NÃºmero de meses para anÃ¡lise
-   * @returns {Promise<Array>} - Array com dados de evoluÃ§Ã£o de saldo
+   * Gera um relatório de evolução de saldo ao longo do tempo
+   * @param {string} budgetId - ID do orçamento
+   * @param {number} meses - Número de meses para anÃ¡lise
+   * @returns {Promise<Array>} - Array com dados de evolução de saldo
    */
   static async getEvolucaoSaldo(budgetId, meses = 6) {
     try {
-      console.log('ðŸ“Š Gerando relatÃ³rio de evoluÃ§Ã£o de saldo...');
+      console.log('ðŸ“Š Gerando relatório de evolução de saldo...');
 
-      // Validar parÃ¢metros
+      // Validar parâmetros
       if (!budgetId) {
-        throw new Error('ID do orÃ§amento nÃ£o fornecido');
+        throw new Error('ID do orçamento não fornecido');
       }
 
-      // Calcular perÃ­odo de anÃ¡lise
+      // Calcular período de anÃ¡lise
       const now = new Date();
       const periodos = [];
 
@@ -208,7 +208,7 @@ export class Analytics {
         });
       }
 
-      // Buscar transaÃ§Ãµes para cada perÃ­odo
+      // Buscar transaçÃµes para cada período
       for (const periodo of periodos) {
         let transacoes = [];
 
@@ -256,38 +256,38 @@ export class Analytics {
         return b.mes - a.mes;
       });
 
-      console.log('âœ… RelatÃ³rio de evoluÃ§Ã£o de saldo gerado com sucesso:', periodos);
+      console.log('âœ… Relatório de evolução de saldo gerado com sucesso:', periodos);
       return periodos;
     } catch (error) {
-      console.error('âŒ Erro ao gerar relatÃ³rio de evoluÃ§Ã£o de saldo:', error);
+      console.error('âŒ Erro ao gerar relatório de evolução de saldo:', error);
       throw error;
     }
   }
 
   /**
-   * Gera um relatÃ³rio de previsÃ£o de gastos para os prÃ³ximos meses
-   * @param {string} budgetId - ID do orÃ§amento
-   * @param {number} mesesHistorico - NÃºmero de meses para anÃ¡lise histÃ³rica
-   * @param {number} mesesPrevisao - NÃºmero de meses para previsÃ£o
-   * @returns {Promise<Array>} - Array com dados de previsÃ£o de gastos
+   * Gera um relatório de previsão de gastos para os próximos meses
+   * @param {string} budgetId - ID do orçamento
+   * @param {number} mesesHistorico - Número de meses para anÃ¡lise histórica
+   * @param {number} mesesPrevisao - Número de meses para previsão
+   * @returns {Promise<Array>} - Array com dados de previsão de gastos
    */
   static async getPrevisaoGastos(budgetId, mesesHistorico = 3, mesesPrevisao = 3) {
     try {
-      console.log('ðŸ“Š Gerando previsÃ£o de gastos...');
+      console.log('ðŸ“Š Gerando previsão de gastos...');
 
-      // Validar parÃ¢metros
+      // Validar parâmetros
       if (!budgetId) {
-        throw new Error('ID do orÃ§amento nÃ£o fornecido');
+        throw new Error('ID do orçamento não fornecido');
       }
 
-      // Obter dados histÃ³ricos
+      // Obter dados históricos
       const historicoSaldo = await this.getEvolucaoSaldo(budgetId, mesesHistorico);
 
-      // Calcular mÃ©dias
+      // Calcular médias
       const mediaReceitas = historicoSaldo.reduce((sum, periodo) => sum + periodo.receitas, 0) / historicoSaldo.length;
       const mediaDespesas = historicoSaldo.reduce((sum, periodo) => sum + periodo.despesas, 0) / historicoSaldo.length;
 
-      // Gerar previsÃ£o
+      // Gerar previsão
       const now = new Date();
       const previsao = [];
 
@@ -298,8 +298,8 @@ export class Analytics {
 
         const startDate = new Date(ano, mesAjustado, 1);
 
-        // Aplicar tendÃªncia (pequeno aumento mensal)
-        const fatorTendencia = 1 + (i * 0.01); // 1% de aumento por mÃªs
+        // Aplicar tendência (pequeno aumento mensal)
+        const fatorTendencia = 1 + (i * 0.01); // 1% de aumento por mês
 
         previsao.push({
           ano,
@@ -312,10 +312,10 @@ export class Analytics {
         });
       }
 
-      console.log('âœ… PrevisÃ£o de gastos gerada com sucesso:', previsao);
+      console.log('âœ… Previsão de gastos gerada com sucesso:', previsao);
       return previsao;
     } catch (error) {
-      console.error('âŒ Erro ao gerar previsÃ£o de gastos:', error);
+      console.error('âŒ Erro ao gerar previsão de gastos:', error);
       throw error;
     }
   }
@@ -331,10 +331,10 @@ export class Analytics {
 
       const container = document.getElementById(elementId);
       if (!container) {
-        throw new Error(`Elemento com ID ${elementId} nÃ£o encontrado`);
+        throw new Error(`Elemento com ID ${elementId} não encontrado`);
       }
 
-      // Limpar conteÃºdo anterior
+      // Limpar conteúdo anterior
       container.innerHTML = '';
 
       // Verificar se hÃ¡ dados
@@ -381,20 +381,20 @@ export class Analytics {
   }
 
   /**
-   * Renderiza um grÃ¡fico de evoluÃ§Ã£o de saldo
+   * Renderiza um grÃ¡fico de evolução de saldo
    * @param {string} elementId - ID do elemento HTML para renderizar o grÃ¡fico
-   * @param {Array} dados - Dados de evoluÃ§Ã£o de saldo
+   * @param {Array} dados - Dados de evolução de saldo
    */
   static renderizarGraficoEvolucao(elementId, dados) {
     try {
-      console.log('ðŸ“Š Renderizando grÃ¡fico de evoluÃ§Ã£o...');
+      console.log('ðŸ“Š Renderizando grÃ¡fico de evolução...');
 
       const container = document.getElementById(elementId);
       if (!container) {
-        throw new Error(`Elemento com ID ${elementId} nÃ£o encontrado`);
+        throw new Error(`Elemento com ID ${elementId} não encontrado`);
       }
 
-      // Limpar conteÃºdo anterior
+      // Limpar conteúdo anterior
       container.innerHTML = '';
 
       // Verificar se hÃ¡ dados
@@ -415,7 +415,7 @@ export class Analytics {
       // Criar grÃ¡fico de linhas simples com HTML/CSS
       const html = `
         <div class="analytics-chart">
-          <h3 class="text-lg font-medium mb-4">EvoluÃ§Ã£o Financeira</h3>
+          <h3 class="text-lg font-medium mb-4">Evolução Financeira</h3>
           
           <div class="relative h-64 mt-4 pl-12 pr-4">
             <!-- Linhas de grade -->
@@ -450,7 +450,7 @@ export class Analytics {
                            style="height: ${alturaDespesa}%"></div>
                     </div>
                     
-                    <!-- RÃ³tulo do mÃªs -->
+                    <!-- Rótulo do mês -->
                     <div class="text-xs text-gray-600 dark:text-gray-400 mt-1 ${isPrevisto ? 'italic' : ''} text-center truncate w-full">
                       ${periodo.nome.substring(0, 3)}
                       ${isPrevisto ? '*' : ''}
@@ -481,33 +481,33 @@ export class Analytics {
       `;
 
       container.innerHTML = html;
-      console.log('âœ… GrÃ¡fico de evoluÃ§Ã£o renderizado com sucesso');
+      console.log('âœ… GrÃ¡fico de evolução renderizado com sucesso');
     } catch (error) {
-      console.error('âŒ Erro ao renderizar grÃ¡fico de evoluÃ§Ã£o:', error);
+      console.error('âŒ Erro ao renderizar grÃ¡fico de evolução:', error);
       throw error;
     }
   }
 
   /**
-   * Gera um relatÃ³rio completo com todos os dados financeiros
-   * @param {string} budgetId - ID do orÃ§amento
-   * @returns {Promise<Object>} - Objeto com todos os dados do relatÃ³rio
+   * Gera um relatório completo com todos os dados financeiros
+   * @param {string} budgetId - ID do orçamento
+   * @returns {Promise<Object>} - Objeto com todos os dados do relatório
    */
   static async gerarRelatorioCompleto(budgetId, startDate, endDate) {
     try {
-      console.log('ðŸ“Š Gerando relatÃ³rio completo...');
+      console.log('ðŸ“Š Gerando relatório completo...');
 
-      // Validar parÃ¢metros
+      // Validar parâmetros
       if (!budgetId) {
-        throw new Error('ID do orÃ§amento nÃ£o fornecido');
+        throw new Error('ID do orçamento não fornecido');
       }
 
       // Verificar se o usuÃ¡rio estÃ¡ autenticado
       if (!window.appState?.currentUser) {
-        throw new Error('UsuÃ¡rio nÃ£o autenticado');
+        throw new Error('UsuÃ¡rio não autenticado');
       }
 
-      console.log('ðŸ” Gerando relatÃ³rio para orÃ§amento:', budgetId);
+      console.log('ðŸ” Gerando relatório para orçamento:', budgetId);
 
       // Obter dados de diferentes fontes
       const [gastosPorCategoria, evolucaoSaldo, previsaoGastos] = await Promise.all([
@@ -522,7 +522,7 @@ export class Analytics {
         previsaoGastos: previsaoGastos.length
       });
 
-      // Combinar dados em um Ãºnico relatÃ³rio (usar fallback robusto)
+      // Combinar dados em um único relatório (usar fallback robusto)
       let receitasMes = 0;
       let despesasMes = 0;
       if (startDate && endDate) {
@@ -559,15 +559,15 @@ export class Analytics {
         }
       };
 
-      console.log('âœ… RelatÃ³rio completo gerado com sucesso');
+      console.log('âœ… Relatório completo gerado com sucesso');
       return relatorio;
     } catch (error) {
-      console.error('âŒ Erro ao gerar relatÃ³rio completo:', error);
+      console.error('âŒ Erro ao gerar relatório completo:', error);
       console.error('Stack trace:', error.stack);
       throw error;
     }
   }
 }
 
-// Adicionar Ã  janela global para uso em outros mÃ³dulos
+// Adicionar Ã  janela global para uso em outros módulos
 window.Analytics = Analytics;

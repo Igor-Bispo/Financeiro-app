@@ -1,22 +1,22 @@
-﻿// UtilitÃ¡rios globais para substituir funÃ§Ãµes do window
+// Utilitários globais para substituir funções do window
 import { eventBus } from '@core/events/eventBus.js';
 
-// Atualizar tÃ­tulo da pÃ¡gina
+// Atualizar título da página
 export function updatePageTitle(path) {
   try {
     const routeNames = {
       '/': 'Dashboard',
       '/dashboard': 'Dashboard',
-      '/transactions': 'TransaÃ§Ãµes',
+      '/transactions': 'Transações',
       '/categories': 'Categorias',
-      '/analytics': 'AnÃ¡lises',
+      '/analytics': 'Análises',
       '/recorrentes': 'Recorrentes',
-      '/notifications': 'NotificaÃ§Ãµes',
-      '/settings': 'ConfiguraÃ§Ãµes'
+      '/notifications': 'Notificações',
+      '/settings': 'Configurações'
     };
     const title = routeNames[path] || 'Dashboard';
 
-    document.title = `Financeiro â€¢ ${title}`;
+    document.title = `Financeiro • ${title}`;
     const el = document.querySelector('.tab-title-highlight');
     if (el && !el.textContent.includes(title)) {
       const emoji = el.textContent.split(' ')[0];
@@ -27,7 +27,7 @@ export function updatePageTitle(path) {
   }
 }
 
-// Aplicar modo de compactaÃ§Ã£o
+// Aplicar modo de compactação
 export function applyCompactMode() {
   const isCompact = localStorage.getItem('compactMode') === 'true';
   const isMicro = localStorage.getItem('microMode') === 'true';
@@ -61,7 +61,7 @@ export function applyCompactMode() {
   }
 }
 
-// Sistema de notificaÃ§Ãµes
+// Sistema de notificações
 export function showNotification(message, type = 'info', duration = 3000) {
   eventBus.emit('notification:show', { message, type, duration });
 }
@@ -80,7 +80,7 @@ export function showSnackbar(message, type = 'info') {
   eventBus.emit('snackbar:show', { message, type });
 }
 
-// UtilitÃ¡rios de formataÃ§Ã£o
+// Utilitários de formatação
 export function formatCurrency(value) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -100,7 +100,7 @@ export function formatDateTime(date) {
   return d.toLocaleString('pt-BR');
 }
 
-// UtilitÃ¡rios de validaÃ§Ã£o
+// Utilitários de validação
 export function isValidEmail(email) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
@@ -110,7 +110,7 @@ export function isValidAmount(amount) {
   return !isNaN(amount) && parseFloat(amount) > 0;
 }
 
-// UtilitÃ¡rios de localStorage
+// Utilitários de localStorage
 export function getStorageItem(key, defaultValue = null) {
   try {
     const item = localStorage.getItem(key);
@@ -128,7 +128,7 @@ export function setStorageItem(key, value) {
   }
 }
 
-// Debounce para otimizaÃ§Ã£o
+// Debounce para otimização
 export function debounce(func, wait) {
   let timeout;
   return function executedFunction(...args) {
@@ -141,7 +141,7 @@ export function debounce(func, wait) {
   };
 }
 
-// Throttle para otimizaÃ§Ã£o
+// Throttle para otimização
 export function throttle(func, limit) {
   let inThrottle;
   return function() {
@@ -155,7 +155,7 @@ export function throttle(func, limit) {
   };
 }
 
-// Sistema de navegaÃ§Ã£o
+// Sistema de navegação
 export function navigateTo(path) {
   if (window.location.hash !== `#${path}`) {
     window.location.hash = path;
@@ -238,7 +238,7 @@ export const globalState = {
   }
 };
 
-// FunÃ§Ãµes de compatibilidade para substituir window.*
+// Funções de compatibilidade para substituir window.*
 export function getSelectedPeriod() {
   try {
     if (typeof window !== 'undefined' && window.appState && window.appState.selectedYear && window.appState.selectedMonth) {
@@ -300,7 +300,7 @@ export function setSelectedPeriod(year, month) {
   globalState.setSelectedPeriod(year, month);
 }
 
-// Helpers de sincronizaÃ§Ã£o de perÃ­odo <-> hash
+// Helpers de sincronização de período <-> hash
 export function parseYmFromHash() {
   try {
     const raw = (typeof window !== 'undefined') ? (window.location.hash || '') : '';
@@ -340,7 +340,7 @@ export function ensureHashHasYm(year, month) {
   } catch {}
 }
 
-// Sistema de funÃ§Ãµes globais (substituindo window.*)
+// Sistema de funções globais (substituindo window.*)
 export const globalFunctions = {
   showAddTransactionModal: async (data) => {
     try {
@@ -351,10 +351,10 @@ export const globalFunctions = {
         return;
       }
       // Fallback: emitir evento de modal com tipo
-      eventBus.emit('modal:show', { type: 'transaction', data, title: 'Nova TransaÃ§Ã£o' });
+      eventBus.emit('modal:show', { type: 'transaction', data, title: 'Nova Transação' });
     } catch (e) {
-      console.warn('Falha ao abrir modal de transaÃ§Ã£o via shim:', e);
-      eventBus.emit('modal:show', { type: 'transaction', data, title: 'Nova TransaÃ§Ã£o' });
+      console.warn('Falha ao abrir modal de transação via shim:', e);
+      eventBus.emit('modal:show', { type: 'transaction', data, title: 'Nova Transação' });
     }
   },
 
@@ -376,12 +376,12 @@ export const globalFunctions = {
 
   closeModal: () => {
     try {
-      // Remover o overlay padrÃ£o
+      // Remover o overlay padrão
       const overlay = document.getElementById('app-modal') || document.querySelector('#app-modal, .modal');
       if (overlay && overlay.parentNode) {
         overlay.parentNode.removeChild(overlay);
       }
-      // Restaurar FAB se aplicÃ¡vel
+      // Restaurar FAB se aplicável
       if (window.toggleFABOnModal) {
         try { window.toggleFABOnModal(); } catch {}
       }
@@ -391,9 +391,9 @@ export const globalFunctions = {
   }
 };
 
-// Expor funÃ§Ãµes globais para compatibilidade
+// Expor funções globais para compatibilidade
 if (typeof window !== 'undefined') {
-  // Substituir funÃ§Ãµes do window por versÃµes modernas
+  // Substituir funções do window por versões modernas
   window.getSelectedPeriod = getSelectedPeriod;
   window.setSelectedPeriod = setSelectedPeriod;
   window.showAddTransactionModal = globalFunctions.showAddTransactionModal;

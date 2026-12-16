@@ -1,6 +1,6 @@
-﻿// features/utils/UtilsService.js
+// features/utils/UtilsService.js
 
-// FunÃ§Ã£o para formatar moeda
+// Função para formatar moeda
 export function formatCurrency(value, currency = 'BRL') {
   if (value === null || value === undefined || isNaN(value)) {
     return 'R$ 0,00';
@@ -17,7 +17,7 @@ export function formatCurrency(value, currency = 'BRL') {
   }
 }
 
-// FunÃ§Ã£o para formatar data
+// Função para formatar data
 export function formatDate(date, options = {}) {
   if (!date) return '';
 
@@ -39,13 +39,13 @@ export function formatDate(date, options = {}) {
   }
 }
 
-// FunÃ§Ã£o para calcular porcentagem
+// Função para calcular porcentagem
 export function calculatePercentage(value, total) {
   if (!total || total === 0) return 0;
   return Math.round((value / total) * 100);
 }
 
-// FunÃ§Ã£o para normalizar texto (remover acentos)
+// Função para normalizar texto (remover acentos)
 export function normalizeText(text) {
   if (!text) return '';
   return text
@@ -55,7 +55,7 @@ export function normalizeText(text) {
     .trim();
 }
 
-// FunÃ§Ã£o para debounce
+// Função para debounce
 export function debounce(func, wait) {
   let timeout;
   return function executedFunction(...args) {
@@ -68,7 +68,7 @@ export function debounce(func, wait) {
   };
 }
 
-// FunÃ§Ã£o para throttle
+// Função para throttle
 export function throttle(func, limit) {
   let inThrottle;
   return function() {
@@ -82,35 +82,35 @@ export function throttle(func, limit) {
   };
 }
 
-// FunÃ§Ã£o para gerar ID Ãºnico
+// Função para gerar ID único
 export function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
-// FunÃ§Ã£o para validar email
+// Função para validar email
 export function isValidEmail(email) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 }
 
-// FunÃ§Ã£o para capitalizar primeira letra
+// Função para capitalizar primeira letra
 export function capitalizeFirst(str) {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
-// FunÃ§Ã£o para truncar texto
+// Função para truncar texto
 export function truncateText(text, maxLength = 50) {
   if (!text || text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
 }
 
-// FunÃ§Ã£o para verificar se Ã© nÃºmero
+// Função para verificar se é número
 export function isNumeric(value) {
   return !isNaN(parseFloat(value)) && isFinite(value);
 }
 
-// FunÃ§Ã£o para arredondar para 2 casas decimais
+// Função para arredondar para 2 casas decimais
 export function roundToTwoDecimals(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }

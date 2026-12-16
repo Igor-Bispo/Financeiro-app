@@ -1,4 +1,4 @@
-﻿import { eventBus } from '@core/events/eventBus.js';
+import { eventBus } from '@core/events/eventBus.js';
 
 export function BottomNav(activeRoute) {
   const nav = document.createElement('nav');
@@ -6,11 +6,11 @@ export function BottomNav(activeRoute) {
 
   const tabs = [
     { icon: 'ðŸ“Š', label: 'Dashboard', shortLabel: 'Dash', route: '/dashboard' },
-    { icon: 'ðŸ’¸', label: 'TransaÃ§Ãµes', shortLabel: 'Trans', route: '/transactions' },
+    { icon: 'ðŸ’¸', label: 'TransaçÃµes', shortLabel: 'Trans', route: '/transactions' },
     { icon: 'ðŸ“‚', label: 'Categorias', shortLabel: 'Cat', route: '/categories' },
     { icon: 'ðŸ“ˆ', label: 'AnÃ¡lises', shortLabel: 'AnÃ¡l.', route: '/analytics' },
     { icon: 'â™»ï¸', label: 'Recorrentes', shortLabel: 'Rec', route: '/recorrentes' },
-    { icon: 'ðŸ””', label: 'NotificaÃ§Ãµes', shortLabel: 'Notif', route: '/notifications' },
+    { icon: 'ðŸ””', label: 'NotificaçÃµes', shortLabel: 'Notif', route: '/notifications' },
     { icon: 'âš™ï¸', label: 'Config', shortLabel: 'Conf', route: '/settings' }
   ];
 
@@ -37,30 +37,30 @@ export function BottomNav(activeRoute) {
         b.classList.remove('active');
       });
 
-      // Adicionar classe 'active' ao botÃ£o clicado
+      // Adicionar classe 'active' ao botão clicado
       btn.classList.add('active');
 
-      // Tentar navegaÃ§Ã£o
+      // Tentar navegação
       if (window.router) {
         await window.router(route);
-        console.log(`âœ… NavegaÃ§Ã£o para ${route} bem-sucedida`);
+        console.log(`âœ… Navegação para ${route} bem-sucedida`);
       } else if (window.routerNavigate) {
         // Suporte opcional ao shim de dev
         await window.routerNavigate(route);
-        console.log(`âœ… NavegaÃ§Ã£o (shim) para ${route} bem-sucedida`);
+        console.log(`âœ… Navegação (shim) para ${route} bem-sucedida`);
       } else {
-        // Fallback padrÃ£o: atualizar o hash (hashchange cuidarÃ¡ do render)
+        // Fallback padrão: atualizar o hash (hashchange cuidarÃ¡ do render)
         window.location.hash = route;
       }
       // Rolagem serÃ¡ tratada pelo lifecycle de render das pÃ¡ginas
 
-      // Atualizar tÃ­tulo da pÃ¡gina
+      // Atualizar título da pÃ¡gina
       if (window.updatePageTitle) {
         window.updatePageTitle(route);
       }
 
     } catch (error) {
-      console.error(`âŒ Erro na navegaÃ§Ã£o para ${route}:`, error);
+      console.error(`âŒ Erro na navegação para ${route}:`, error);
 
       // Fallback simples: usar location.hash
       window.location.hash = route;
@@ -73,15 +73,15 @@ export function BottomNav(activeRoute) {
         btn.style.color = '';
       }, 1000);
 
-      // Mostrar notificaÃ§Ã£o de erro
+      // Mostrar notificação de erro
       if (window.Snackbar) {
         window.Snackbar({
-          message: 'Erro na navegaÃ§Ã£o. Tente novamente.',
+          message: 'Erro na navegação. Tente novamente.',
           type: 'error'
         });
       }
     } finally {
-      // Restaurar estilo do botÃ£o
+      // Restaurar estilo do botão
       setTimeout(() => {
         btn.style.transform = '';
         btn.style.opacity = '';
@@ -102,16 +102,16 @@ export function BottomNav(activeRoute) {
     btn.setAttribute('data-route', tab.route);
     btn.setAttribute('aria-label', tab.label);
 
-    // Adicionar badge para notificaÃ§Ãµes
+    // Adicionar badge para notificaçÃµes
     const notificationBadge = tab.route === '/notifications' ? `
       <span class="notification-badge absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center font-bold leading-none transition-transform duration-200" style="display: none;" aria-live="polite" aria-atomic="true">
         0
       </span>
     ` : '';
 
-    // Ponto de atualizaÃ§Ã£o para Config (Settings)
+    // Ponto de atualização para Config (Settings)
     const updateDot = tab.route === '/settings' ? `
-      <span class="update-dot absolute -top-0.5 -right-0.5 bg-amber-400 dark:bg-amber-300 rounded-full h-2.5 w-2.5 ring-2 ring-white dark:ring-gray-900" style="display: none;" title="AtualizaÃ§Ã£o disponÃ­vel"></span>
+      <span class="update-dot absolute -top-0.5 -right-0.5 bg-amber-400 dark:bg-amber-300 rounded-full h-2.5 w-2.5 ring-2 ring-white dark:ring-gray-900" style="display: none;" title="Atualização disponível"></span>
     ` : '';
 
     btn.innerHTML = `
@@ -133,15 +133,15 @@ export function BottomNav(activeRoute) {
       btn.style.transform = '';
     });
 
-    // Prevenir mÃºltiplos cliques
+    // Prevenir múltiplos cliques
     let isNavigating = false;
 
     btn.addEventListener('click', async (e) => {
-      // Evitar bloquear interaÃ§Ã£o global; apenas impedir navegaÃ§Ã£o padrÃ£o
+      // Evitar bloquear interação global; apenas impedir navegação padrão
       e.preventDefault();
 
       if (isNavigating) {
-        console.log('ðŸ”„ NavegaÃ§Ã£o jÃ¡ em andamento, ignorando clique');
+        console.log('ðŸ”„ Navegação jÃ¡ em andamento, ignorando clique');
         return;
       }
 
@@ -150,14 +150,14 @@ export function BottomNav(activeRoute) {
       try {
         await navigateToTab(tab, btn);
       } finally {
-        // Resetar flag apÃ³s um delay
+        // Resetar flag após um delay
         setTimeout(() => {
           isNavigating = false;
         }, 500);
       }
     });
 
-    // Se for o botÃ£o de notificaÃ§Ãµes, conectar ao eventBus para atualizar badge
+    // Se for o botão de notificaçÃµes, conectar ao eventBus para atualizar badge
     if (tab.route === '/notifications') {
       const badgeEl = btn.querySelector('.notification-badge');
       const updateBadge = (items) => {
@@ -170,7 +170,7 @@ export function BottomNav(activeRoute) {
             const prev = badgeEl.textContent;
             badgeEl.textContent = nextText;
             badgeEl.style.display = 'flex';
-            // MicroanimaÃ§Ã£o quando a contagem muda
+            // Microanimação quando a contagem muda
             if (prev !== nextText) {
               const prefersReduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               if (!prefersReduce) {
@@ -185,11 +185,11 @@ export function BottomNav(activeRoute) {
       };
       // Atualiza inicialmente
       updateBadge();
-      // Assina atualizaÃ§Ãµes
+      // Assina atualizaçÃµes
       offNotifUpdated = eventBus.on('notifications:updated', updateBadge);
     }
 
-    // Se for o botÃ£o de Config, observar indicador de atualizaÃ§Ã£o
+    // Se for o botão de Config, observar indicador de atualização
     if (tab.route === '/settings') {
       const dot = btn.querySelector('.update-dot');
       const setDot = (on) => { try { dot && (dot.style.display = on ? 'block' : 'none'); } catch {} };

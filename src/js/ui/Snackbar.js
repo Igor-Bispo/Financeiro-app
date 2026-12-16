@@ -1,5 +1,5 @@
-﻿// Sistema de NotificaÃ§Ãµes Snackbar Melhorado
-// VersÃ£o 2.3.0 - API consistente, robusta, integrada ao eventBus, com anti-spam
+// Sistema de NotificaçÃµes Snackbar Melhorado
+// Versão 2.3.0 - API consistente, robusta, integrada ao eventBus, com anti-spam
 
 // Use caminho relativo para facilitar mock nos testes (vitest)
 import { eventBus } from '../../core/events/eventBus.js';
@@ -20,7 +20,7 @@ class SnackbarSystem {
     try {
       this.reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)')?.matches;
     } catch { this.reducedMotion = false; }
-    // Em ambiente de teste (jsdom), force reducedMotion para acelerar animaÃ§Ãµes/timeout
+    // Em ambiente de teste (jsdom), force reducedMotion para acelerar animaçÃµes/timeout
     try {
       const ua = typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '';
       if (/jsdom/i.test(ua)) {
@@ -35,7 +35,7 @@ class SnackbarSystem {
         this.reducedMotion = true;
       }
     } catch {}
-    // Em testes/reducedMotion, desabilita pausa por hover/foco para nÃ£o bloquear auto-dismiss
+    // Em testes/reducedMotion, desabilita pausa por hover/foco para não bloquear auto-dismiss
     if (this.reducedMotion) {
       this.hoverPause = false;
     }
@@ -45,11 +45,11 @@ class SnackbarSystem {
     this._lastShownAt = 0;
     this._lastShownMap = new Map(); // sig -> timestamp (ms)
     this.cooldownMs = 500; // anti-spam por assinatura
-    // MÃ©tricas internas simples (testes/telemetria local)
+    // Métricas internas simples (testes/telemetria local)
     this._stats = { totalShown: 0, byType: Object.create(null), last: null };
   }
 
-  // MÃ©todo principal para mostrar notificaÃ§Ãµes
+  // Método principal para mostrar notificaçÃµes
   show(message, type = 'info', duration = null, action) {
     const config = {
       message,
@@ -57,19 +57,19 @@ class SnackbarSystem {
       duration: duration || this.defaultDuration,
       action: action && typeof action === 'object' ? action : null
     };
-    // DeduplicaÃ§Ã£o simples: evita enfileirar consecutivos idÃªnticos
+    // Deduplicação simples: evita enfileirar consecutivos idênticos
     const sig = `${config.type}|${config.message}`;
     const tail = this.queue[this.queue.length - 1];
     if (tail && `${tail.type}|${tail.message}` === sig) {
-      // Ignora mensagem duplicada em sequÃªncia
+      // Ignora mensagem duplicada em sequência
       return;
     }
-    // Dedup tambÃ©m contra o snackbar atualmente exibido: em vez de ignorar, coalesce e incrementa contador
+    // Dedup também contra o snackbar atualmente exibido: em vez de ignorar, coalesce e incrementa contador
     if (this._currentEl && this._currentEl.getAttribute('data-snackbar-sig') === sig) {
       try { this.incrementCurrentCount(); } catch {}
       return;
     }
-    // Anti-spam: respeitar cooldown mÃ­nimo por assinatura
+    // Anti-spam: respeitar cooldown mínimo por assinatura
     try {
       const now = Date.now();
       const last = this._lastShownMap.get(sig) || 0;
@@ -83,7 +83,7 @@ class SnackbarSystem {
       this.queue.shift();
     }
     this.queue.push(config);
-    // Atualizar mÃ©tricas no enfileiramento (contabiliza todas as solicitaÃ§Ãµes aceitas)
+    // Atualizar métricas no enfileiramento (contabiliza todas as solicitaçÃµes aceitas)
     try {
       this._stats.totalShown += 1;
       this._stats.byType[type] = (this._stats.byType[type] || 0) + 1;
@@ -92,16 +92,16 @@ class SnackbarSystem {
     this.processQueue();
   }
 
-  // MÃ©todo para compatibilidade com API antiga
+  // Método para compatibilidade com API antiga
   call(config) {
     if (typeof config === 'string') {
       this.show(config, 'info');
     } else if (typeof config === 'object') {
-      this.show(config.message || 'NotificaÃ§Ã£o', config.type || 'info', config.duration);
+      this.show(config.message || 'Notificação', config.type || 'info', config.duration);
     }
   }
 
-  // Processar fila de notificaÃ§Ãµes
+  // Processar fila de notificaçÃµes
   processQueue() {
     if (this.isShowing || this.queue.length === 0) {
       return;
@@ -132,7 +132,7 @@ class SnackbarSystem {
     snackbar.setAttribute('aria-atomic', 'true');
     snackbar.innerHTML = this.getSnackbarContent(message, type, action);
 
-    // Adicionar classe especÃ­fica do tipo para CSS
+    // Adicionar classe específica do tipo para CSS
     snackbar.classList.add(`snackbar-${type}`);
 
     // Aplicar estilos inline baseados no tema para garantir prioridade
@@ -141,7 +141,7 @@ class SnackbarSystem {
     // Garantir z-index muito alto para aparecer acima de tudo
     snackbar.style.zIndex = '99999';
 
-    // Posicionar conforme configuraÃ§Ã£o e considerando safe-area insets
+    // Posicionar conforme configuração e considerando safe-area insets
     try {
       const pad = `${this.bottomOffset}px`;
       if (this.position === 'top') {
@@ -173,7 +173,7 @@ class SnackbarSystem {
     // Configurar event listeners
     this.setupEventListeners(snackbar, action);
 
-    // MÃ©tricas jÃ¡ sÃ£o atualizadas no enfileiramento; nÃ£o duplicar aqui
+    // Métricas jÃ¡ são atualizadas no enfileiramento; não duplicar aqui
 
     // Animar entrada
     const showNow = () => snackbar.classList.add('snackbar-show');
@@ -193,7 +193,7 @@ class SnackbarSystem {
     };
 
     this._currentEl = snackbar;
-    // Atribui assinatura no elemento atual para deduplicaÃ§Ã£o
+    // Atribui assinatura no elemento atual para deduplicação
     try {
       const sig = `${type}|${message}`;
       snackbar.setAttribute('data-snackbar-sig', sig);
@@ -207,7 +207,7 @@ class SnackbarSystem {
       snackbar.addEventListener('focusout', () => scheduleDismiss());
     }
 
-    // Foco preferencial no botÃ£o de aÃ§Ã£o quando existir (acessibilidade)
+    // Foco preferencial no botão de ação quando existir (acessibilidade)
     if (!this.reducedMotion) {
       setTimeout(() => {
         const actionBtn = snackbar.querySelector('.snackbar-action');
@@ -284,7 +284,7 @@ class SnackbarSystem {
     snackbar.style.border = `1px solid ${colors.border}`;
     snackbar.style.boxShadow = `0 4px 12px rgba(${colors.bg.replace('#', '').match(/.{2}/g).map(hex => parseInt(hex, 16)).join(', ')}, ${shadowColor})`;
 
-    // Garantir que o texto do botÃ£o de fechar tambÃ©m siga o tema
+    // Garantir que o texto do botão de fechar também siga o tema
     setTimeout(() => {
       const closeBtn = snackbar.querySelector('.snackbar-close');
       if (closeBtn) {
@@ -314,7 +314,7 @@ class SnackbarSystem {
       'ease-out'
     ];
 
-    // NÃ£o adicionar classes de cor - serÃ£o aplicadas via estilos inline
+    // Não adicionar classes de cor - serão aplicadas via estilos inline
     return baseClasses.join(' ');
   }
 
@@ -403,7 +403,7 @@ class SnackbarSystem {
     const next = current + 1;
     badge.textContent = `×${next}`;
     badge.classList.remove('hidden');
-    // Atualiza aria-live com informaÃ§Ã£o adicional
+    // Atualiza aria-live com informação adicional
     const msg = this._currentEl.querySelector('.flex-1');
     if (msg) {
       const role = this._currentEl.getAttribute('role') || 'status';
@@ -412,7 +412,7 @@ class SnackbarSystem {
     }
   }
 
-  // Remover snackbar especÃ­fico
+  // Remover snackbar específico
   removeSnackbar(snackbar) {
     if (!snackbar || !snackbar.parentNode) return;
 
@@ -429,7 +429,7 @@ class SnackbarSystem {
       this.isShowing = false;
       this._lastShownAt = Date.now();
       this._lastShownSig = null;
-      // Restaurar foco se possÃ­vel
+      // Restaurar foco se possível
       try {
         if (this._restoreFocusEl && document.contains(this._restoreFocusEl)) {
           this._restoreFocusEl.focus?.();
@@ -462,7 +462,7 @@ class SnackbarSystem {
           }
         } catch {}
       });
-      // Acessibilidade: Enter/Space no botÃ£o de aÃ§Ã£o
+      // Acessibilidade: Enter/Space no botão de ação
       actionBtn.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -499,7 +499,7 @@ class SnackbarSystem {
     this.queue = [];
   }
 
-  // MÃ©tricas para testes/observabilidade local
+  // Métricas para testes/observabilidade local
   getStats() {
     try {
       return JSON.parse(JSON.stringify(this._stats));
@@ -512,9 +512,9 @@ class SnackbarSystem {
   }
 }
 
-// InstÃ¢ncia global
+// Instância global
 const snackbarInstance = new SnackbarSystem();
-// FunÃ§Ã£o de exportaÃ§Ã£o para compatibilidade
+// Função de exportação para compatibilidade
 export function Snackbar(config) {
   if (typeof config === 'string') {
     snackbarInstance.show(config, 'info');
@@ -523,7 +523,7 @@ export function Snackbar(config) {
   }
 }
 
-// Adicionar mÃ©todos ao objeto exportado
+// Adicionar métodos ao objeto exportado
 Snackbar.show = (message, type = 'info', duration, action) => {
   snackbarInstance.show(message, type, duration, action);
 };
@@ -553,7 +553,7 @@ Snackbar.configure = (opts = {}) => {
   if (typeof opts.hoverPause === 'boolean') snackbarInstance.hoverPause = opts.hoverPause;
   if (typeof opts.maxQueue === 'number') snackbarInstance.maxQueue = Math.max(1, opts.maxQueue | 0);
   if (typeof opts.cooldownMs === 'number') snackbarInstance.cooldownMs = Math.max(0, opts.cooldownMs | 0);
-  // Reset interno para garantir estado consistente (Ãºtil em testes e reconfiguraÃ§Ã£o)
+  // Reset interno para garantir estado consistente (útil em testes e reconfiguração)
   try {
     snackbarInstance.clearDismissTimer();
     snackbarInstance.isShowing = false;
@@ -567,14 +567,14 @@ Snackbar.configure = (opts = {}) => {
   try { __bindEventBusListeners(); } catch {}
 };
 
-// Utilidades pÃºblicas adicionais
+// Utilidades públicas adicionais
 Snackbar.clearQueue = () => { snackbarInstance.clearQueue(); };
 Snackbar.closeCurrent = () => { snackbarInstance.closeCurrent(); };
 // Test helpers (somente para testes)
 Snackbar.__getStatsForTest = () => snackbarInstance.getStats();
 Snackbar.__resetStatsForTest = () => snackbarInstance.resetStats();
 
-// IntegraÃ§Ã£o com eventBus (opcional) com auto-rebinding para sobreviver a eventBus.clear()
+// Integração com eventBus (opcional) com auto-rebinding para sobreviver a eventBus.clear()
 function __bindEventBusListeners() {
   try {
     if (!eventBus || typeof eventBus.on !== 'function') return;
@@ -626,18 +626,18 @@ function __bindEventBusListeners() {
 // Bind inicialmente
 try { __bindEventBusListeners(); } catch {}
 
-// Fallback global para compatibilidade com cÃ³digo legado
+// Fallback global para compatibilidade com código legado
 try {
   if (typeof window !== 'undefined' && !window.Snackbar) {
     window.Snackbar = Snackbar;
   }
 } catch {}
 
-// MÃ©todos utilitÃ¡rios
+// Métodos utilitÃ¡rios
 Snackbar.close = () => snackbarInstance.closeCurrent();
 Snackbar.clearQueue = () => snackbarInstance.clearQueue();
 
-// Tornar disponÃ­vel globalmente
+// Tornar disponível globalmente
 if (typeof window !== 'undefined') {
   window.Snackbar = Snackbar;
 }
@@ -649,12 +649,12 @@ Snackbar.emit = (payload) => {
     if (typeof payload === 'string') {
       Snackbar.show(payload, 'info');
     } else if (typeof payload === 'object') {
-      Snackbar.show(payload.message || 'NotificaÃ§Ã£o', payload.type || 'info', payload.duration, payload.action);
+      Snackbar.show(payload.message || 'Notificação', payload.type || 'info', payload.duration, payload.action);
     }
   } catch {}
   // Ainda assim, propaga no eventBus para ouvintes externos
   try { eventBus.emit('snackbar:show', payload); } catch { /* no-op */ }
 };
 
-// Aplicar preferÃªncias salvas (posiÃ§Ã£o, duraÃ§Ã£o, fila, etc.) assim que o mÃ³dulo Ã© carregado
+// Aplicar preferências salvas (posição, duração, fila, etc.) assim que o módulo é carregado
 try { __initSnackbarPrefs(); } catch {}

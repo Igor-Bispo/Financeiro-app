@@ -1,4 +1,4 @@
-﻿// features/notifications/NotificationsPage.js
+// features/notifications/NotificationsPage.js
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
@@ -362,7 +362,7 @@ export async function renderNotifications() {
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">📬</div>
                   <div class="text-2xl md:text-3xl font-bold text-yellow-200">${notificacoesNaoLidas}</div>
-                  <div class="text-sm opacity-90">NÃ£o lidas</div>
+                  <div class="text-sm opacity-90">Não lidas</div>
                   <div class="text-sm opacity-90">Não lidas</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">

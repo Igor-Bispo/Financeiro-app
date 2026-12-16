@@ -6,7 +6,7 @@ let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
 
 export function renderDashboard(container) {
-  // Render somente se a rota ativa for Dashboard (quando chamado sem container explÃ­cito)
+  // Render somente se a rota ativa for Dashboard (quando chamado sem container explícito)
   try {
     if (!container) {
       const hh = (window.location.hash || '').split('?')[0];
@@ -16,7 +16,7 @@ export function renderDashboard(container) {
   var target = container || document.getElementById('app-content');
   if (!target) return;
 
-  // target Ã© resolvido a cada render
+  // target é resolvido a cada render
 
   // Attach listeners once to refresh when data or period changes
   if (!listenersAttached) {
@@ -27,7 +27,7 @@ export function renderDashboard(container) {
       eventBus.on('categories:updated', rerender);
       eventBus.on('budget:changed', rerender);
       eventBus.on('period:changed', rerender);
-      // Atualizar tambÃ©m quando abas emitirem atualizaÃ§Ã£o explÃ­cita de resumo
+      // Atualizar também quando abas emitirem atualização explícita de resumo
       eventBus.on('summary:updated', rerender);
       eventBus.on('app:ready', rerender);
       listenersAttached = true;
@@ -41,7 +41,7 @@ export function renderDashboard(container) {
   if (!window.appState) window.appState = {};
   var year = (window.appState && window.appState.selectedYear) || now.getFullYear();
   var month = (window.appState && window.appState.selectedMonth) || (now.getMonth() + 1);
-  var monthNames = ['Janeiro','Fevereiro','MarÃ§o','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   var monthName = monthNames[Math.max(0, Math.min(11, month - 1))] || '';
   var ymKey = String(year) + '-' + String(month).padStart(2, '0');
 
@@ -114,7 +114,7 @@ export function renderDashboard(container) {
   var saldo = receitas - despesas;
   var totalTransacoes = tx.length;
 
-  // OrÃ§amento: usar valorTotal do orÃ§amento atual, ou somar limites de categorias de despesa
+  // Orçamento: usar valorTotal do orçamento atual, ou somar limites de categorias de despesa
   var orcado = 0;
   try {
     var currentBudget = window.appState && window.appState.currentBudget;
@@ -131,7 +131,7 @@ export function renderDashboard(container) {
     }
   } catch {}
 
-  // Gasto por categoria no mÃªs para calcular alertas (>=70% do limite)
+  // Gasto por categoria no mês para calcular alertas (>=70% do limite)
   var gastoPorCategoria = Object.create(null);
   for (var gx=0; gx<tx.length; gx++) {
     var tgc = tx[gx];
@@ -193,8 +193,8 @@ export function renderDashboard(container) {
   html += '        </div>';
   html += '        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl shadow-xl p-6 md:p-8 text-white">';
   html += '          <div class="flex items-center justify-between mb-6">';
-  html += '            <div><h3 class="text-xl md:text-2xl font-bold">VisÃ£o Geral</h3>';
-  html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' â€¢ ' + String(totalTransacoes) + ' transaÃ§Ãµes</p></div>';
+  html += '            <div><h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>';
+  html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' â€¢ ' + String(totalTransacoes) + ' transaçÃµes</p></div>';
   html += '            <div class="text-right">';
   html += '              <div class="text-2xl md:text-3xl font-bold ' + (saldo >= 0 ? 'text-green-200' : 'text-red-200') + '">R$ ' + formatBR(saldo) + '</div>';
   html += '              <p class="text-xs opacity-90">' + (saldo >= 0 ? 'âœ“ Saldo Positivo' : 'âš ï¸ Saldo Negativo') + '</p>';
@@ -210,23 +210,23 @@ export function renderDashboard(container) {
   html += '              <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ' + formatBR(despesas) + '</div>';
   html += '            </div>';
   html += '          </div>';
-  // OrÃ§ado + progresso
+  // Orçado + progresso
   html += '          <div class="mt-4 rounded-xl p-4 bg-white/10 backdrop-blur-sm">';
   html += '            <div class="flex items-center justify-between mb-2">';
-  html += '              <div class="text-sm font-medium">Progresso do OrÃ§amento</div>';
+  html += '              <div class="text-sm font-medium">Progresso do Orçamento</div>';
   html += '              <div class="text-sm font-bold">' + (progressoOrcado*100).toFixed(1) + '%</div>';
   html += '            </div>';
   html += '            <div class="w-full bg-white/20 rounded-full h-3 overflow-hidden">';
   html += '              <div class="bg-white h-3 rounded-full transition-all" style="width:' + Math.min(progressoOrcado*100, 100).toFixed(1) + '%"></div>';
   html += '            </div>';
-  // Detalhes: valores de Despesas e OrÃ§ado
+  // Detalhes: valores de Despesas e Orçado
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
   html += '              <span>Despesas: R$ ' + formatBR(despesas) + '</span>';
-  html += '              <span>OrÃ§ado: R$ ' + formatBR(orcado) + '</span>';
+  html += '              <span>Orçado: R$ ' + formatBR(orcado) + '</span>';
   html += '            </div>';
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
   html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('âš ï¸ ' + totalAlertas + ' alerta(s)') : 'âœ… Tudo OK') + '</span>';
-  html += '              <span>' + (saldo >= 0 ? 'ðŸ“ˆ Meta alcanÃ§ada' : 'ðŸ“‰ Revisar gastos') + '</span>';
+  html += '              <span>' + (saldo >= 0 ? 'ðŸ“ˆ Meta alcançada' : 'ðŸ“‰ Revisar gastos') + '</span>';
   html += '            </div>';
   html += '          </div>';
   html += '        </div>';
@@ -245,7 +245,7 @@ export function renderDashboard(container) {
       if (!recMap[key]) recMap[key] = { nome: trr.recorrenteNome || 'Recorrente', total: 0, count: 0, parcelaAtual: null, parcelasTotal: null, recId: (trr.recorrenteId || null) };
       recMap[key].total += vrr;
       recMap[key].count += 1;
-      // Capturar info de parcela quando disponÃ­vel na transaÃ§Ã£o
+      // Capturar info de parcela quando disponível na transação
       try {
         if (trr.parcelaAtual !== null && trr.parcelaAtual !== undefined) {
           var pa = Number(trr.parcelaAtual);
@@ -271,7 +271,7 @@ export function renderDashboard(container) {
     html += '        </div>';
     html += '        <div class="u-card p-4">';
     if (!topRec.length) {
-      html += '          <div class="empty-state">\n            <div class="empty-icon">â™»ï¸</div>\n            <div class="empty-text">Sem recorrentes neste perÃ­odo</div>\n            <div class="empty-description">Despesas recorrentes cadastradas aparecerÃ£o aqui</div>\n          </div>';
+      html += '          <div class="empty-state">\n            <div class="empty-icon">â™»ï¸</div>\n            <div class="empty-text">Sem recorrentes neste período</div>\n            <div class="empty-description">Despesas recorrentes cadastradas aparecerão aqui</div>\n          </div>';
     } else {
       for (var tr=0; tr<topRec.length; tr++) {
         var parcStr = '';
@@ -298,7 +298,7 @@ export function renderDashboard(container) {
       var c2 = cats[ci2]; if (!c2) continue;
       var catId = c2.id; var lim2 = parseAmount(c2.limite);
       var tipoCat2 = (c2.tipo || 'despesa');
-      // Gasto do mÃªs nesta categoria, considerando apenas despesas
+      // Gasto do mês nesta categoria, considerando apenas despesas
       var gasto2 = 0;
       for (var ti=0; ti<tx.length; ti++) {
         var tt = tx[ti];
@@ -347,7 +347,7 @@ export function renderDashboard(container) {
     html += '            </div>';
     html += '            <div class="p-4">';
     if (categoriasComGasto.length === 0) {
-      html += '              <div class="empty-state">\n                <div class="empty-icon">ðŸ“‚</div>\n                <div class="empty-text">Nenhuma categoria com gastos</div>\n                <div class="empty-description">Suas categorias com despesas aparecerÃ£o aqui</div>\n              </div>';
+      html += '              <div class="empty-state">\n                <div class="empty-icon">ðŸ“‚</div>\n                <div class="empty-text">Nenhuma categoria com gastos</div>\n                <div class="empty-description">Suas categorias com despesas aparecerão aqui</div>\n              </div>';
     } else {
       var medalhas = ['ðŸ¥‡','ðŸ¥ˆ','ðŸ¥‰','4ï¸âƒ£','5ï¸âƒ£'];
       var top5 = categoriasComGasto.slice(0,5);
@@ -463,11 +463,11 @@ export function renderDashboard(container) {
     html += '        <div class="u-card overflow-hidden">';
     html += '          <div class="p-4">';
     html += '            <div class="flex items-center justify-between mb-4">';
-    html += '              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Ãšltimas TransaÃ§Ãµes</div>';
-    html += '              <button onclick="window.showAddTransactionModal && window.showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">+ Nova TransaÃ§Ã£o</button>';
+    html += '              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">Ãšltimas TransaçÃµes</div>';
+    html += '              <button onclick="window.showAddTransactionModal && window.showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">+ Nova Transação</button>';
     html += '            </div>';
     if (recent.length === 0) {
-      html += '            <div class="empty-state">\n              <div class="empty-icon">ðŸ§¾</div>\n              <div class="empty-text">Sem transaÃ§Ãµes neste perÃ­odo</div>\n              <div class="mt-2"><button class="u-btn u-btn--primary" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transaÃ§Ã£o</button></div>\n            </div>';
+      html += '            <div class="empty-state">\n              <div class="empty-icon">ðŸ§¾</div>\n              <div class="empty-text">Sem transaçÃµes neste período</div>\n              <div class="mt-2"><button class="u-btn u-btn--primary" onclick="window.showAddTransactionModal && window.showAddTransactionModal()">Adicionar transação</button></div>\n            </div>';
     } else {
       for (var r=0;r<recent.length;r++) {
         var rt = recent[r];
@@ -489,7 +489,7 @@ export function renderDashboard(container) {
         html += '              <div class="flex items-center gap-3 min-w-0">';
         html += '                <div class="w-3 h-3 rounded-full" style="background-color: ' + (cat && cat.cor || '#6B7280') + '"></div>';
         html += '                <div class="min-w-0">';
-        html += '                  <div class="font-medium text-gray-900 dark:text-gray-100 truncate">' + (rt.descricao || rt.description || 'TransaÃ§Ã£o') + '</div>';
+        html += '                  <div class="font-medium text-gray-900 dark:text-gray-100 truncate">' + (rt.descricao || rt.description || 'Transação') + '</div>';
         html += '                  <div class="text-xs text-gray-500 dark:text-gray-400">' + (cat && cat.nome || 'Sem categoria') + ' â€¢ ' + dStr + parcInfo + '</div>';
         html += '                </div>';
         html += '              </div>';
@@ -525,7 +525,7 @@ export function renderDashboard(container) {
         const m2 = (window.appState && window.appState.selectedMonth) || (now2.getMonth() + 1);
         const ym2 = String(y2) + '-' + String(m2).padStart(2, '0');
 
-        // Recalcular gastos por categoria do mÃªs atual
+        // Recalcular gastos por categoria do mês atual
         const allTx = Array.isArray(window.appState?.transactions) ? window.appState.transactions : [];
         const monthTx = allTx.filter(function(t){ return getYearMonthKey(getTxDate(t)) === ym2; });
         const allCats = Array.isArray(window.appState?.categories) ? window.appState.categories : [];

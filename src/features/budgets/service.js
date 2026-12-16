@@ -1,8 +1,8 @@
-﻿import * as budgetsRepo from '@data/repositories/budgetsRepo.js';
+import * as budgetsRepo from '@data/repositories/budgetsRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
 
-// Store local para orÃ§amentos
+// Store local para orçamentos
 export const budgetsStore = createStore({
   budgets: [],
   currentBudget: null,
@@ -13,12 +13,12 @@ export const budgetsStore = createStore({
 // Listeners ativos
 let listeners = new Map();
 
-// Carregar orÃ§amentos do usuÃ¡rio
+// Carregar orçamentos do usuÃ¡rio
 export async function loadUserBudgets(userId) {
   try {
     budgetsStore.setState({ loading: true, error: null });
 
-    // Carregar orÃ§amentos prÃ³prios e compartilhados
+    // Carregar orçamentos próprios e compartilhados
     const [own, shared] = await Promise.all([
       budgetsRepo.listOwn(userId),
       budgetsRepo.listShared(userId)
@@ -34,7 +34,7 @@ export async function loadUserBudgets(userId) {
     const byId = new Map();
     [...ownNorm, ...sharedNorm].forEach(b => {
       const existing = byId.get(b.id);
-      // Se jÃ¡ existe, priorizar a versÃ£o que marca o usuÃ¡rio como dono (isOwner = true)
+      // Se jÃ¡ existe, priorizar a versão que marca o usuÃ¡rio como dono (isOwner = true)
       if (!existing || (b.isOwner && !existing.isOwner)) {
         byId.set(b.id, b);
       }
@@ -57,7 +57,7 @@ export async function loadUserBudgets(userId) {
   }
 }
 
-// Carregar orÃ§amentos compartilhados
+// Carregar orçamentos compartilhados
 export async function loadSharedBudgets(userId) {
   try {
     const budgets = await budgetsRepo.listShared(userId);
@@ -68,7 +68,7 @@ export async function loadSharedBudgets(userId) {
   }
 }
 
-// Iniciar listener para orÃ§amentos
+// Iniciar listener para orçamentos
 export function startBudgetsListener(userId) {
   if (listeners.has(userId)) return;
 
@@ -89,7 +89,7 @@ export function stopBudgetsListener(userId) {
   }
 }
 
-// Definir orÃ§amento atual
+// Definir orçamento atual
 export function setCurrentBudget(budget) {
   budgetsStore.setState({ currentBudget: budget });
   eventBus.emit('budget:changed', budget);
@@ -134,29 +134,29 @@ export function stopAllListeners() {
   listeners.clear();
 }
 
-// FunÃ§Ã£o para selecionar orÃ§amento padrÃ£o (primeiro da lista ou criar um novo)
+// Função para selecionar orçamento padrão (primeiro da lista ou criar um novo)
 export async function selectDefaultBudget(userId) {
   try {
-    // Carregar orÃ§amentos do usuÃ¡rio
+    // Carregar orçamentos do usuÃ¡rio
     const budgets = await loadUserBudgets(userId);
 
     if (budgets && budgets.length > 0) {
-      // Selecionar o primeiro orÃ§amento disponÃ­vel
+      // Selecionar o primeiro orçamento disponível
       const defaultBudget = budgets[0];
       setCurrentBudget(defaultBudget);
 
-      // Atualizar estado global da aplicaÃ§Ã£o
+      // Atualizar estado global da aplicação
       if (window.appState) {
         window.appState.currentBudget = defaultBudget;
       }
 
-      console.log('âœ… OrÃ§amento padrÃ£o selecionado:', defaultBudget.nome);
+      console.log('âœ… Orçamento padrão selecionado:', defaultBudget.nome);
       return defaultBudget;
     } else {
-      // Se nÃ£o hÃ¡ orÃ§amentos, criar um padrÃ£o
+      // Se não hÃ¡ orçamentos, criar um padrão
       const defaultBudgetData = {
-        nome: 'OrÃ§amento Principal',
-        descricao: 'OrÃ§amento padrÃ£o criado automaticamente',
+        nome: 'Orçamento Principal',
+        descricao: 'Orçamento padrão criado automaticamente',
         userId: userId,
         tipo: 'pessoal',
         createdAt: new Date(),
@@ -169,34 +169,34 @@ export async function selectDefaultBudget(userId) {
       if (newBudget) {
         setCurrentBudget(newBudget);
 
-        // Atualizar estado global da aplicaÃ§Ã£o
+        // Atualizar estado global da aplicação
         if (window.appState) {
           window.appState.currentBudget = newBudget;
         }
 
-        console.log('âœ… Novo orÃ§amento padrÃ£o criado:', newBudget.nome);
+        console.log('âœ… Novo orçamento padrão criado:', newBudget.nome);
         return newBudget;
       }
     }
 
     return null;
   } catch (error) {
-    console.error('âŒ Erro ao selecionar orÃ§amento padrÃ£o:', error);
+    console.error('âŒ Erro ao selecionar orçamento padrão:', error);
     throw error;
   }
 }
 
-// FunÃ§Ã£o para obter orÃ§amento por ID
+// Função para obter orçamento por ID
 export async function getById(id) {
   const { getById: getBudgetById } = await import('@data/repositories/budgetsRepo.js');
   return getBudgetById(id);
 }
 
-// FunÃ§Ã£o global para compatibilidade com cÃ³digo legado
+// Função global para compatibilidade com código legado
 export function setCurrentBudgetGlobal(budget) {
   setCurrentBudget(budget);
 
-  // Atualizar estado global da aplicaÃ§Ã£o
+  // Atualizar estado global da aplicação
   if (window.appState) {
     window.appState.currentBudget = budget;
   }

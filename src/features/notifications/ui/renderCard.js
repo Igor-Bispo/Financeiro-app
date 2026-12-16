@@ -1,4 +1,4 @@
-﻿// features/notifications/ui/renderCard.js
+// features/notifications/ui/renderCard.js
 
 export function renderNotificationCard(notification) {
   const iconBg = notification.type === 'deleted_transaction'
@@ -17,17 +17,17 @@ export function renderNotificationCard(notification) {
       : (notification.type && notification.type.startsWith('category_'))
         ? 'ðŸ“‚'
         : (notification.type === 'test_notification' ? 'ðŸ“£' : 'ðŸ’°');
-  const title = (notification.type === 'deleted_transaction' && 'TransaÃ§Ã£o ExcluÃ­da')
-    || (notification.type === 'updated_transaction' && 'TransaÃ§Ã£o Atualizada')
-    || (notification.type === 'new_transaction' && 'Nova TransaÃ§Ã£o')
+  const title = (notification.type === 'deleted_transaction' && 'Transação Excluída')
+    || (notification.type === 'updated_transaction' && 'Transação Atualizada')
+    || (notification.type === 'new_transaction' && 'Nova Transação')
     || (notification.type === 'category_added' && 'Categoria Criada')
     || (notification.type === 'category_updated' && 'Categoria Atualizada')
-    || (notification.type === 'category_deleted' && 'Categoria ExcluÃ­da')
-    || (notification.type === 'test_notification' && 'NotificaÃ§Ã£o de Teste')
-    || 'NotificaÃ§Ã£o';
-  const createdAtText = notification.createdAt?.toDate ? notification.createdAt.toDate().toLocaleString('pt-BR') : 'Data nÃ£o disponÃ­vel';
+    || (notification.type === 'category_deleted' && 'Categoria Excluída')
+    || (notification.type === 'test_notification' && 'Notificação de Teste')
+    || 'Notificação';
+  const createdAtText = notification.createdAt?.toDate ? notification.createdAt.toDate().toLocaleString('pt-BR') : 'Data não disponível';
 
-  // Monta visual dos detalhes de mudanÃ§as (para transaÃ§Ã£o atualizada)
+  // Monta visual dos detalhes de mudanças (para transação atualizada)
   const fmtCurrency = (v) => {
     if (typeof v !== 'number') return v ?? '-';
     try { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); } catch { return String(v); }
@@ -36,9 +36,9 @@ export function renderNotificationCard(notification) {
   const hasChanges = Object.keys(changes).length > 0;
   const changesBlock = hasChanges ? `
     <div class="mt-3 p-3 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800">
-      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">AlteraÃ§Ãµes</div>
+      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">AlteraçÃµes</div>
       <ul class="text-sm space-y-1 text-gray-800 dark:text-gray-200">
-        ${changes.descricao ? `<li>âœï¸ DescriÃ§Ã£o: <span class="line-through opacity-60">${changes.descricao.from || '-'}</span> â†’ <span class="font-medium">${changes.descricao.to || '-'}</span></li>` : ''}
+        ${changes.descricao ? `<li>âœï¸ Descrição: <span class="line-through opacity-60">${changes.descricao.from || '-'}</span> â†’ <span class="font-medium">${changes.descricao.to || '-'}</span></li>` : ''}
         ${changes.valor ? `<li>ðŸ’µ Valor: <span class="line-through opacity-60">${fmtCurrency(changes.valor.from)}</span> â†’ <span class="font-medium">${fmtCurrency(changes.valor.to)}</span></li>` : ''}
         ${changes.categoria ? `<li>ðŸ“‚ Categoria: <span class="line-through opacity-60">${changes.categoria.from || '-'}</span> â†’ <span class="font-medium">${changes.categoria.to || '-'}</span></li>` : ''}
         ${changes.tipo ? `<li>ðŸ” Tipo: <span class="line-through opacity-60">${changes.tipo.from || '-'}</span> â†’ <span class="font-medium">${changes.tipo.to || '-'}</span></li>` : ''}
@@ -46,11 +46,11 @@ export function renderNotificationCard(notification) {
     </div>
   ` : '';
 
-  // AlteraÃ§Ãµes de categoria (nome, tipo, limite)
+  // AlteraçÃµes de categoria (nome, tipo, limite)
   const hasCatChanges = !!(changes && (changes.nome || changes.tipo || changes.limite));
   const categoryChangesBlock = hasCatChanges ? `
     <div class="mt-3 p-3 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800">
-      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">AlteraÃ§Ãµes da Categoria</div>
+      <div class="font-semibold mb-2 text-yellow-800 dark:text-yellow-200">AlteraçÃµes da Categoria</div>
       <ul class="text-sm space-y-1 text-gray-800 dark:text-gray-200">
         ${changes.nome ? `<li>ðŸ·ï¸ Nome: <span class="line-through opacity-60">${changes.nome.from || '-'}</span> â†’ <span class="font-medium">${changes.nome.to || '-'}</span></li>` : ''}
         ${changes.tipo ? `<li>ðŸ” Tipo: <span class="line-through opacity-60">${changes.tipo.from || '-'}</span> â†’ <span class="font-medium">${changes.tipo.to || '-'}</span></li>` : ''}
@@ -59,13 +59,13 @@ export function renderNotificationCard(notification) {
     </div>
   ` : '';
 
-  // Resumo da transaÃ§Ã£o (para new/deleted/updated)
+  // Resumo da transação (para new/deleted/updated)
   const showSummary = notification.type === 'new_transaction' || notification.type === 'deleted_transaction' || notification.type === 'updated_transaction';
   const summaryBlock = showSummary ? `
     <div class="mt-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
       <div class="font-semibold mb-2 text-gray-800 dark:text-gray-200">Resumo</div>
       <ul class="text-sm space-y-1 text-gray-800 dark:text-gray-200">
-        <li>ðŸ“ DescriÃ§Ã£o: <span class="font-medium">${notification.transactionDescricao || '-'}</span></li>
+        <li>ðŸ“ Descrição: <span class="font-medium">${notification.transactionDescricao || '-'}</span></li>
         <li>ðŸ’µ Valor: <span class="font-medium">${fmtCurrency(notification.transactionValor)}</span></li>
         <li>ðŸ“‚ Categoria: <span class="font-medium">${notification.transactionCategoria || '-'}</span></li>
         <li>ðŸ” Tipo: <span class="font-medium">${(notification.transactionTipo || 'despesa') === 'receita' ? 'Receita' : 'Despesa'}</span></li>
@@ -83,7 +83,7 @@ export function renderNotificationCard(notification) {
             <div class="w-12 h-12 rounded-full ${iconBg} flex items-center justify-center text-xl">${icon}</div>
             <div>
               <h3 class="font-bold text-gray-900 dark:text-gray-100">${title}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">OrÃ§amento: ${notification.budgetName || 'OrÃ§amento'}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Orçamento: ${notification.budgetName || 'Orçamento'}</p>
             </div>
           </div>
           <div class="text-right">${!notification.read ? '<div class="text-2xl">ðŸ“¬</div>' : '<div class="text-2xl">âœ…</div>'}</div>
@@ -117,7 +117,7 @@ export function renderNotificationCard(notification) {
           ` : `
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Tipo:</span>
-              ${notification.type === 'deleted_transaction' ? '<span class="font-medium text-red-600">excluÃ­da</span>' : `<span class="font-medium ${(notification.transactionTipo || 'despesa') === 'receita' ? 'text-green-600' : 'text-red-600'}">${notification.transactionTipo || 'TransaÃ§Ã£o'}</span>`}
+              ${notification.type === 'deleted_transaction' ? '<span class="font-medium text-red-600">excluída</span>' : `<span class="font-medium ${(notification.transactionTipo || 'despesa') === 'receita' ? 'text-green-600' : 'text-red-600'}">${notification.transactionTipo || 'Transação'}</span>`}
             </div>
           `}
           <div class="flex items-center justify-between">
@@ -135,7 +135,7 @@ export function renderNotificationCard(notification) {
           ${!notification.read ? `
           <button onclick="window.showConfirmationModal({
             title: 'Marcar como Lida',
-            message: 'Deseja marcar esta notificaÃ§Ã£o como lida?',
+            message: 'Deseja marcar esta notificação como lida?',
             confirmText: 'Sim, Marcar',
             confirmColor: 'bg-blue-500 hover:bg-blue-600',
             onConfirm: () => window.markNotificationAsRead && window.markNotificationAsRead('${notification.id}')

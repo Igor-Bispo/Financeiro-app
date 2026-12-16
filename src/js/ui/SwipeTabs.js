@@ -1,11 +1,11 @@
-﻿export class SwipeNavigation {
+export class SwipeNavigation {
   constructor() {
     this.touchStartX = 0;
     this.touchEndX = 0;
     this.touchStartY = 0;
     this.touchEndY = 0;
     this.isSwiping = false;
-    this.swipeThreshold = 80; // DistÃ¢ncia mÃ­nima para considerar swipe
+    this.swipeThreshold = 80; // Distância mínima para considerar swipe
     this.tabs = [
       '/dashboard',
       '/transactions',
@@ -137,7 +137,7 @@
   }
 
   bindEvents() {
-    // Verificar se nÃ£o estÃ¡ na tela de login
+    // Verificar se não estÃ¡ na tela de login
     const loginPage = document.getElementById('login-page');
     if (loginPage && loginPage.style.display !== 'none') {return;}
 
@@ -173,7 +173,7 @@
     document.addEventListener('keydown', this.handleKeydown.bind(this), {
       capture: true
     });
-    // Listener leve para mudanÃ§as de rota
+    // Listener leve para mudanças de rota
     this.observeRouteChanges();
   }
 
@@ -184,13 +184,13 @@
     this.touchStartY = e.touches[0].clientY;
     this.isSwiping = false;
 
-    // NÃ£o prevenir scroll por padrÃ£o - sÃ³ se for swipe horizontal
+    // Não prevenir scroll por padrão - só se for swipe horizontal
   }
 
   handleTouchMove(e) {
     if (!this.isEnabled || !this.touchStartX) {return;}
 
-    // Se o alvo Ã© um elemento interativo (botÃ£o, link, input), nÃ£o interferir na rolagem/clique
+    // Se o alvo é um elemento interativo (botão, link, input), não interferir na rolagem/clique
     const target = e.target;
     const tag = target.tagName;
     if (['BUTTON','A','INPUT','SELECT','TEXTAREA','LABEL'].includes(tag)) {
@@ -203,7 +203,7 @@
     const deltaX = Math.abs(currentX - this.touchStartX);
     const deltaY = Math.abs(currentY - this.touchStartY);
 
-    // Determinar se Ã© um swipe horizontal (intenÃ§Ã£o clara) e sÃ³ entÃ£o prevenir scroll
+    // Determinar se é um swipe horizontal (intenção clara) e só então prevenir scroll
     if (deltaX > deltaY * 1.5 && deltaX > 24) {
       this.isSwiping = true;
       e.preventDefault();
@@ -221,7 +221,7 @@
     const deltaX = this.touchEndX - this.touchStartX;
     const deltaY = this.touchEndY - this.touchStartY;
 
-    // Verificar se Ã© um swipe vÃ¡lido
+    // Verificar se é um swipe vÃ¡lido
     if (
       Math.abs(deltaX) > this.swipeThreshold &&
       Math.abs(deltaX) > Math.abs(deltaY)
@@ -234,7 +234,7 @@
   }
 
   handleMouseStart(e) {
-    if (!this.isEnabled || e.button !== 0) {return;} // Apenas botÃ£o esquerdo
+    if (!this.isEnabled || e.button !== 0) {return;} // Apenas botão esquerdo
 
     this.touchStartX = e.clientX;
     this.touchStartY = e.clientY;
@@ -272,7 +272,7 @@
   }
 
   handleKeydown(e) {
-    // Verificar se nÃ£o estÃ¡ em um input ou textarea
+    // Verificar se não estÃ¡ em um input ou textarea
     if (
       e.target.tagName === 'INPUT' ||
       e.target.tagName === 'TEXTAREA' ||
@@ -295,7 +295,7 @@
       this.navigateToTab(this.currentTabIndex + 1);
       break;
     default:
-      // NÃ£o interceptar ArrowUp/ArrowDown para permitir rolagem natural
+      // Não interceptar ArrowUp/ArrowDown para permitir rolagem natural
       break;
     }
   }
@@ -324,7 +324,7 @@
 
     const targetTab = this.tabs[index];
 
-    // Animar transiÃ§Ã£o
+    // Animar transição
     this.animateTransition(index);
 
     // Navegar
@@ -334,7 +334,7 @@
       window.location.hash = targetTab;
     }
 
-    // Atualizar tÃ­tulo da pÃ¡gina
+    // Atualizar título da pÃ¡gina
     if (window.updatePageTitle) {
       window.updatePageTitle(targetTab);
     }
@@ -347,7 +347,7 @@
     const container = this.container;
     const direction = targetIndex > this.currentTabIndex ? 1 : -1;
 
-    // Adicionar classe de transiÃ§Ã£o
+    // Adicionar classe de transição
     container.classList.add('swipe-transition');
 
     // Animar entrada
@@ -402,7 +402,7 @@
       const route = activeTab.getAttribute('data-route');
       const newIndex = this.tabs.indexOf(route);
 
-      // SÃ³ atualizar se o Ã­ndice realmente mudou
+      // Só atualizar se o índice realmente mudou
       if (newIndex !== this.currentTabIndex) {
         this.currentTabIndex = newIndex;
       }
@@ -434,7 +434,7 @@
       this.updateSwipeIndicator();
     };
     window.addEventListener('hashchange', handler);
-    // Atualizar uma vez na inicializaÃ§Ã£o
+    // Atualizar uma vez na inicialização
     handler();
   }
 
@@ -460,14 +460,14 @@
     if (this.swipeIndicator) {
       this.swipeIndicator.remove();
     }
-    console.log('SwipeNavigation: DestruÃ­do');
+    console.log('SwipeNavigation: Destruído');
   }
 }
 
-// FunÃ§Ã£o de compatibilidade com cÃ³digo existente
+// Função de compatibilidade com código existente
 export function enableSwipeNavigation() {
   return new SwipeNavigation();
 }
 
-// InstÃ¢ncia global
+// Instância global
 window.swipeNavigation = null;

@@ -1,5 +1,5 @@
-﻿export function Modal({ title = '', content = '', onClose = null }) {
-  console.log('ðŸ”§ Modal sendo criado com:', { title, content: content.substring(0, 100) + '...' });
+export function Modal({ title = '', content = '', onClose = null }) {
+  console.log('🔧 Modal sendo criado com:', { title, content: content.substring(0, 100) + '...' });
 
   const overlay = document.createElement('div');
   overlay.id = 'app-modal';
@@ -45,8 +45,8 @@
     window.toggleFABOnModal();
   }
 
-  console.log('ðŸ”§ Modal criado:', overlay);
-  console.log('ðŸ”§ Modal HTML:', overlay.outerHTML.substring(0, 200) + '...');
+  console.log('🔧 Modal criado:', overlay);
+  console.log('🔧 Modal HTML:', overlay.outerHTML.substring(0, 200) + '...');
 
   // Provide a safe global fallback for closeModal if not present
   try {

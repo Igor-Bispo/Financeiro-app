@@ -1,9 +1,9 @@
-﻿/* eslint-disable no-trailing-spaces */
+/* eslint-disable no-trailing-spaces */
 import * as transactionsRepo from '@data/repositories/transactionsRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { createStore } from '@core/store/createStore.js';
 
-// Store local para transaÃ§Ãµes
+// Store local para transaçÃµes
 export const transactionsStore = createStore({
   transactions: [],
   loading: false,
@@ -13,11 +13,11 @@ export const transactionsStore = createStore({
 // Listeners ativos
 let listeners = new Map();
 
-// Carregar transaÃ§Ãµes iniciais
+// Carregar transaçÃµes iniciais
 export async function loadTransactions(budgetId, userId) {
   try {
     transactionsStore.setState({ loading: true, error: null });
-    // Carregar por orÃ§amento; nÃ£o filtrar por usuÃ¡rio para incluir dados compartilhados
+    // Carregar por orçamento; não filtrar por usuÃ¡rio para incluir dados compartilhados
     const filters = { budgetId };
     let transactions = await transactionsRepo.list(filters);
     // Fallback legado: se vazio, tentar por usuÃ¡rio e filtrar itens sem budgetId (dados antigos)
@@ -28,7 +28,7 @@ export async function loadTransactions(budgetId, userId) {
         const isMultiBudget = Array.isArray(budgets) && budgets.length > 1;
         if (userIdEff) {
           const all = await transactionsRepo.list({ userId: userIdEff });
-          // Em multi-orÃ§amentos, nÃ£o exibir itens sem budgetId para evitar vazamento
+          // Em multi-orçamentos, não exibir itens sem budgetId para evitar vazamento
           transactions = isMultiBudget
             ? (all || []).filter(t => t.budgetId === budgetId)
             : (all || []).filter(t => !t.budgetId || t.budgetId === budgetId);
@@ -123,17 +123,17 @@ export async function createFromRecurring(data) {
   }
 }
 
-// FunÃ§Ãµes com notificaÃ§Ãµes (migradas do app.js)
+// FunçÃµes com notificaçÃµes (migradas do app.js)
 export async function addTransactionWithNotifications(transactionData) {
   try {
     const user = window.appState.currentUser;
     if (!user) {
-      throw new Error('UsuÃ¡rio nÃ£o autenticado');
+      throw new Error('UsuÃ¡rio não autenticado');
     }
 
     const budget = window.appState.currentBudget;
     if (!budget) {
-      throw new Error('OrÃ§amento nÃ£o selecionado');
+      throw new Error('Orçamento não selecionado');
     }
 
     const transaction = {
@@ -143,9 +143,9 @@ export async function addTransactionWithNotifications(transactionData) {
     };
 
     const { id: newId } = await transactionsRepo.create(transaction);
-    console.log('âœ… TransaÃ§Ã£o adicionada com ID:', newId);
+    console.log('âœ… Transação adicionada com ID:', newId);
     
-    // Enviar notificaÃ§Ãµes para membros do orÃ§amento (exceto o autor) - com fallback de import direto
+    // Enviar notificaçÃµes para membros do orçamento (exceto o autor) - com fallback de import direto
     try {
       if (typeof window !== 'undefined' && typeof window.sendTransactionNotification === 'function') {
         await window.sendTransactionNotification(budget.id, user.uid, { ...transaction, id: newId });
@@ -154,7 +154,7 @@ export async function addTransactionWithNotifications(transactionData) {
         await sendTransactionNotification(budget.id, user.uid, { ...transaction, id: newId });
       }
     } catch (notifyErr) {
-      console.warn('NÃ£o foi possÃ­vel enviar notificaÃ§Ãµes de nova transaÃ§Ã£o:', notifyErr);
+      console.warn('Não foi possível enviar notificaçÃµes de nova transação:', notifyErr);
     }
     
     // Verificar limites de categoria
@@ -162,7 +162,7 @@ export async function addTransactionWithNotifications(transactionData) {
       window.checkLimitesCategoria();
     }
     
-    // ForÃ§ar atualizaÃ§Ã£o da UI (evitar ReferenceError apÃ³s teardown dos testes)
+    // Forçar atualização da UI (evitar ReferenceError após teardown dos testes)
     {
       const w = (typeof window !== 'undefined') ? window : null;
       if (w && w.forceUIUpdate) {
@@ -175,23 +175,23 @@ export async function addTransactionWithNotifications(transactionData) {
     // Snackbar
     const { Snackbar } = await import('@js/ui/Snackbar.js');
     if (typeof Snackbar?.show === 'function') {
-      Snackbar.show('TransaÃ§Ã£o adicionada com sucesso!', 'success');
+      Snackbar.show('Transação adicionada com sucesso!', 'success');
     } else if (typeof Snackbar === 'function') {
-      Snackbar({ message: 'TransaÃ§Ã£o adicionada com sucesso!', type: 'success' });
+      Snackbar({ message: 'Transação adicionada com sucesso!', type: 'success' });
     } else if (window?.Snackbar?.show) {
-      window.Snackbar.show('TransaÃ§Ã£o adicionada com sucesso!', 'success');
+      window.Snackbar.show('Transação adicionada com sucesso!', 'success');
     }
     return newId;
   } catch (error) {
-    console.error('âŒ Erro ao adicionar transaÃ§Ã£o:', error);
+    console.error('âŒ Erro ao adicionar transação:', error);
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {
-        Snackbar.show('Erro ao adicionar transaÃ§Ã£o', 'error');
+        Snackbar.show('Erro ao adicionar transação', 'error');
       } else if (typeof Snackbar === 'function') {
-        Snackbar({ message: 'Erro ao adicionar transaÃ§Ã£o', type: 'error' });
+        Snackbar({ message: 'Erro ao adicionar transação', type: 'error' });
       } else if (window?.Snackbar?.show) {
-        window.Snackbar.show('Erro ao adicionar transaÃ§Ã£o', 'error');
+        window.Snackbar.show('Erro ao adicionar transação', 'error');
       }
     } catch {}
     throw error;
@@ -200,7 +200,7 @@ export async function addTransactionWithNotifications(transactionData) {
 
 export async function updateTransactionWithNotifications(transactionId, transactionData) {
   try {
-    // Ler snapshot anterior para compor diffs nas notificaÃ§Ãµes
+    // Ler snapshot anterior para compor diffs nas notificaçÃµes
     let prev = null;
     try {
       prev = await transactionsRepo.getById(transactionId);
@@ -208,9 +208,9 @@ export async function updateTransactionWithNotifications(transactionId, transact
 
     await transactionsRepo.update(transactionId, { ...transactionData });
     
-    console.log('âœ… TransaÃ§Ã£o atualizada:', transactionId);
+    console.log('âœ… Transação atualizada:', transactionId);
 
-    // Enviar notificaÃ§Ãµes de atualizaÃ§Ã£o (exceto o autor), incluindo detalhes do que mudou
+    // Enviar notificaçÃµes de atualização (exceto o autor), incluindo detalhes do que mudou
     try {
       const user = window.appState.currentUser;
       const budgetId = window.appState.currentBudget?.id;
@@ -241,7 +241,7 @@ export async function updateTransactionWithNotifications(transactionId, transact
         }
       }
     } catch (notifyErr) {
-      console.warn('NÃ£o foi possÃ­vel enviar notificaÃ§Ãµes de atualizaÃ§Ã£o de transaÃ§Ã£o:', notifyErr);
+      console.warn('Não foi possível enviar notificaçÃµes de atualização de transação:', notifyErr);
     }
     
     // Verificar limites de categoria
@@ -249,7 +249,7 @@ export async function updateTransactionWithNotifications(transactionId, transact
       window.checkLimitesCategoria();
     }
     
-    // ForÃ§ar atualizaÃ§Ã£o da UI (evitar ReferenceError apÃ³s teardown dos testes)
+    // Forçar atualização da UI (evitar ReferenceError após teardown dos testes)
     {
       const w = (typeof window !== 'undefined') ? window : null;
       if (w && w.forceUIUpdate) {
@@ -261,22 +261,22 @@ export async function updateTransactionWithNotifications(transactionId, transact
     
     const { Snackbar } = await import('@js/ui/Snackbar.js');
     if (typeof Snackbar?.show === 'function') {
-      Snackbar.show('TransaÃ§Ã£o atualizada com sucesso!', 'success');
+      Snackbar.show('Transação atualizada com sucesso!', 'success');
     } else if (typeof Snackbar === 'function') {
-      Snackbar({ message: 'TransaÃ§Ã£o atualizada com sucesso!', type: 'success' });
+      Snackbar({ message: 'Transação atualizada com sucesso!', type: 'success' });
     } else if (window?.Snackbar?.show) {
-      window.Snackbar.show('TransaÃ§Ã£o atualizada com sucesso!', 'success');
+      window.Snackbar.show('Transação atualizada com sucesso!', 'success');
     }
   } catch (error) {
-    console.error('âŒ Erro ao atualizar transaÃ§Ã£o:', error);
+    console.error('âŒ Erro ao atualizar transação:', error);
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {
-        Snackbar.show('Erro ao atualizar transaÃ§Ã£o', 'error');
+        Snackbar.show('Erro ao atualizar transação', 'error');
       } else if (typeof Snackbar === 'function') {
-        Snackbar({ message: 'Erro ao atualizar transaÃ§Ã£o', type: 'error' });
+        Snackbar({ message: 'Erro ao atualizar transação', type: 'error' });
       } else if (window?.Snackbar?.show) {
-        window.Snackbar.show('Erro ao atualizar transaÃ§Ã£o', 'error');
+        window.Snackbar.show('Erro ao atualizar transação', 'error');
       }
     } catch {}
     throw error;
@@ -285,16 +285,16 @@ export async function updateTransactionWithNotifications(transactionId, transact
 
 export async function deleteTransactionWithNotifications(transactionId) {
   try {
-    // Ler dados da transaÃ§Ã£o antes de apagar (para compor a notificaÃ§Ã£o de exclusÃ£o)
+    // Ler dados da transação antes de apagar (para compor a notificação de exclusão)
     let txDataForNotification = null;
     try {
       const current = await transactionsRepo.getById(transactionId);
       if (current) { txDataForNotification = current; }
     } catch (readErr) {
-      console.warn('NÃ£o foi possÃ­vel ler a transaÃ§Ã£o antes de excluir:', readErr);
+      console.warn('Não foi possível ler a transação antes de excluir:', readErr);
     }
 
-    // RemoÃ§Ã£o otimista: remover do repo e do appState para resposta instantÃ¢nea
+    // Remoção otimista: remover do repo e do appState para resposta instantânea
     await transactionsRepo.remove(transactionId);
     try {
       if (typeof window !== 'undefined') {
@@ -308,9 +308,9 @@ export async function deleteTransactionWithNotifications(transactionId) {
       }
     } catch {}
     
-    console.log('âœ… TransaÃ§Ã£o deletada:', transactionId);
+    console.log('âœ… Transação deletada:', transactionId);
     
-    // Enviar notificaÃ§Ãµes de exclusÃ£o para membros do orÃ§amento (exceto o autor)
+    // Enviar notificaçÃµes de exclusão para membros do orçamento (exceto o autor)
     try {
       const user = window.appState.currentUser;
       const budgetId = txDataForNotification?.budgetId || window.appState.currentBudget?.id;
@@ -324,7 +324,7 @@ export async function deleteTransactionWithNotifications(transactionId) {
         }
       }
     } catch (notifyErr) {
-      console.warn('NÃ£o foi possÃ­vel enviar notificaÃ§Ãµes de exclusÃ£o de transaÃ§Ã£o:', notifyErr);
+      console.warn('Não foi possível enviar notificaçÃµes de exclusão de transação:', notifyErr);
     }
     
     // Verificar limites de categoria
@@ -332,7 +332,7 @@ export async function deleteTransactionWithNotifications(transactionId) {
       window.checkLimitesCategoria();
     }
     
-    // ForÃ§ar atualizaÃ§Ã£o da UI (evitar ReferenceError apÃ³s teardown dos testes)
+    // Forçar atualização da UI (evitar ReferenceError após teardown dos testes)
     {
       const w = (typeof window !== 'undefined') ? window : null;
       if (w && w.forceUIUpdate) {
@@ -346,7 +346,7 @@ export async function deleteTransactionWithNotifications(transactionId) {
     const undo = async () => {
       try {
         if (!txDataForNotification) { return; }
-        // Recriar a transaÃ§Ã£o com os mesmos dados bÃ¡sicos
+        // Recriar a transação com os mesmos dados bÃ¡sicos
         const { id: newId } = await transactionsRepo.create(txDataForNotification);
         // Atualizar estado local rapidamente
         try {
@@ -357,30 +357,30 @@ export async function deleteTransactionWithNotifications(transactionId) {
             eventBus.emit('transactions:updated', { transactions: list });
           }
         } catch {}
-        Snackbar.show('ExclusÃ£o desfeita', 'success');
+        Snackbar.show('Exclusão desfeita', 'success');
       } catch (e) {
-        console.warn('Falha ao desfazer exclusÃ£o:', e);
-        Snackbar.show('NÃ£o foi possÃ­vel desfazer', 'error');
+        console.warn('Falha ao desfazer exclusão:', e);
+        Snackbar.show('Não foi possível desfazer', 'error');
       }
     };
     const action = { label: 'Desfazer', onClick: undo };
     if (typeof Snackbar?.show === 'function') {
-      Snackbar.show('TransaÃ§Ã£o excluÃ­da', 'success', 5000, action);
+      Snackbar.show('Transação excluída', 'success', 5000, action);
     } else if (typeof Snackbar === 'function') {
-      Snackbar({ message: 'TransaÃ§Ã£o excluÃ­da', type: 'success', duration: 5000, action });
+      Snackbar({ message: 'Transação excluída', type: 'success', duration: 5000, action });
     } else if (window?.Snackbar?.show) {
-      window.Snackbar.show('TransaÃ§Ã£o excluÃ­da', 'success');
+      window.Snackbar.show('Transação excluída', 'success');
     }
   } catch (error) {
-    console.error('âŒ Erro ao deletar transaÃ§Ã£o:', error);
+    console.error('âŒ Erro ao deletar transação:', error);
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {
-        Snackbar.show('Erro ao deletar transaÃ§Ã£o', 'error');
+        Snackbar.show('Erro ao deletar transação', 'error');
       } else if (typeof Snackbar === 'function') {
-        Snackbar({ message: 'Erro ao deletar transaÃ§Ã£o', type: 'error' });
+        Snackbar({ message: 'Erro ao deletar transação', type: 'error' });
       } else if (window?.Snackbar?.show) {
-        window.Snackbar.show('Erro ao deletar transaÃ§Ã£o', 'error');
+        window.Snackbar.show('Erro ao deletar transação', 'error');
       }
     } catch {}
     throw error;

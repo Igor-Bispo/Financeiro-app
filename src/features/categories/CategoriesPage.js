@@ -1,4 +1,4 @@
-﻿// features/categories/CategoriesPage.js
+// features/categories/CategoriesPage.js
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { renderFAB } from '../ui/UIService.js';
@@ -6,22 +6,22 @@ import { setupCategoryButtons } from '../config/ConfigService.js';
 import { loadRecorrentes as loadRecorrentesService } from '../recorrentes/service.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 
-// (helper getTransactionYearMonth nÃ£o Ã© necessÃ¡rio aqui)
+// (helper getTransactionYearMonth não é necessÃ¡rio aqui)
 
 export async function render(container) {
   const root = document.createElement('div');
   root.className = 'categories-page';
 
-  // Header com indicador de perÃ­odo
+  // Header com indicador de período
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
   header.innerHTML = '<h2 class="tab-title-highlight">ðŸ“‚ Categorias</h2><div id="cat-period-indicator"></div>';
 
-  // O indicador de perÃ­odo serÃ¡ injetado na renderizaÃ§Ã£o principal (cat-period-indicator)
+  // O indicador de período serÃ¡ injetado na renderização principal (cat-period-indicator)
 
   root.appendChild(header);
 
-  // ConteÃºdo das categorias
+  // Conteúdo das categorias
   const content = document.createElement('div');
   content.className = 'categories-content';
   content.innerHTML = `
@@ -41,7 +41,7 @@ export async function render(container) {
     </div>
   `;
 
-  // Empty state quando nÃ£o hÃ¡ categorias
+  // Empty state quando não hÃ¡ categorias
   try {
     const wrap = document.querySelector('.content-spacing');
     const hasAny = Array.isArray(window.appState?.categories) && window.appState.categories.length > 0;
@@ -53,12 +53,12 @@ export async function render(container) {
     }
   } catch {}
 
-  // Garantir indicador apÃ³s render
+  // Garantir indicador após render
   try { mountPeriodIndicator('#cat-period-indicator'); } catch {}
 
   root.appendChild(content);
 
-  // Limpar container e adicionar novo conteÃºdo
+  // Limpar container e adicionar novo conteúdo
   if (container) {
     container.innerHTML = '';
     container.appendChild(root);
@@ -79,35 +79,35 @@ async function loadCategories() {
   }
 }
 
-// FunÃ§Ã£o para renderizar categorias (movida do app.js)
+// Função para renderizar categorias (movida do app.js)
 export async function renderCategories() {
-  // Suprimir rajadas de chamadas muito prÃ³ximas
+  // Suprimir rajadas de chamadas muito próximas
   try {
     const now = Date.now();
     if (window.__lastCategoriesRender && (now - window.__lastCategoriesRender) < 300) {
-      console.log('â±ï¸ renderCategories chamado muito prÃ³ximo do anterior, pulando...');
+      console.log('â±ï¸ renderCategories chamado muito próximo do anterior, pulando...');
       return;
     }
     window.__lastCategoriesRender = now;
   } catch {}
-  // Garantir dados necessÃ¡rios disponÃ­veis
+  // Garantir dados necessÃ¡rios disponíveis
   await loadTransactions();
   await loadRecorrentes();
   const content = document.getElementById('app-content');
 
-  // Calcular estatÃ­sticas das categorias
+  // Calcular estatísticas das categorias
   const categorias = window.appState.categories || [];
   const totalCategorias = categorias.length;
   const categoriasComLimite = categorias.filter(cat => cat.limite > 0).length;
   const categoriasReceita = categorias.filter(cat => cat.tipo === 'receita').length;
   const categoriasDespesa = categorias.filter(cat => cat.tipo === 'despesa').length;
 
-  // Calcular gastos por categoria no mÃªs selecionado
+  // Calcular gastos por categoria no mês selecionado
   const { year: anoAtual, month: mesAtual } = getSelectedPeriod();
 
   const categoriasComGastos = window.appState.categories
     .map(cat => {
-      // Filtrar transaÃ§Ãµes da categoria no mÃªs atual (incluindo recorrentes aplicadas)
+      // Filtrar transaçÃµes da categoria no mês atual (incluindo recorrentes aplicadas)
       const transacoesCategoria = window.appState.transactions.filter(t => {
         // Tratar Firestore Timestamp
         let transacaoData;
@@ -134,18 +134,18 @@ export async function renderCategories() {
         );
       });
 
-      // Calcular total gasto das transaÃ§Ãµes diretas
+      // Calcular total gasto das transaçÃµes diretas
       const totalGastoTransacoes = transacoesCategoria.reduce(
         (sum, t) => sum + parseFloat(t.valor),
         0
       );
 
-      // Calcular total gasto das recorrentes aplicadas neste mÃªs
+      // Calcular total gasto das recorrentes aplicadas neste mês
       const recorrentesAplicadas = window.appState.recorrentes.filter(
         r => r.categoriaId === cat.id && r.ativa === true
       );
 
-      // Verificar quais recorrentes foram aplicadas neste mÃªs
+      // Verificar quais recorrentes foram aplicadas neste mês
       let totalGastoRecorrentes = 0;
       recorrentesAplicadas.forEach(rec => {
         const transacoesRecorrente = window.appState.transactions.filter(
@@ -160,7 +160,7 @@ export async function renderCategories() {
         }
       });
 
-      // Total geral (transaÃ§Ãµes + recorrentes)
+      // Total geral (transaçÃµes + recorrentes)
       const totalGasto = totalGastoTransacoes + totalGastoRecorrentes;
 
       // Calcular limite (se existir)
@@ -200,7 +200,7 @@ export async function renderCategories() {
   // Calcular categorias em alerta (limite excedido)
   const categoriasEmAlerta = categoriasComGastos.filter(cat => cat.limite > 0 && cat.totalGasto > cat.limite).length;
 
-  // Totais agregados (Despesas): Limite total, Gasto do mÃªs e Saldo
+  // Totais agregados (Despesas): Limite total, Gasto do mês e Saldo
   const totalLimiteDespesas = (categorias
     .filter(c => c.tipo === 'despesa' && Number(c.limite) > 0)
     .reduce((sum, c) => sum + (Number(c.limite) || 0), 0)) || 0;
@@ -209,7 +209,7 @@ export async function renderCategories() {
     .reduce((sum, c) => sum + (Number(c.totalGasto) || 0), 0)) || 0;
   const saldoDespesas = totalLimiteDespesas - totalGastoDespesas;
 
-  // Totais agregados (Receitas): Meta total, Recebido do mÃªs e Saldo
+  // Totais agregados (Receitas): Meta total, Recebido do mês e Saldo
   const totalMetaReceitas = (categorias
     .filter(c => c.tipo === 'receita' && Number(c.limite) > 0)
     .reduce((sum, c) => sum + (Number(c.limite) || 0), 0)) || 0;
@@ -218,7 +218,7 @@ export async function renderCategories() {
     .reduce((sum, c) => sum + (Number(c.totalGasto) || 0), 0)) || 0;
   const saldoReceitas = totalMetaReceitas - totalRecebidoReceitas;
 
-  // Seletor de mÃªs/ano
+  // Seletor de mês/ano
   const selYear = window.appState?.selectedYear || new Date().getFullYear();
   const selMonth = window.appState?.selectedMonth || (new Date().getMonth() + 1);
 
@@ -230,13 +230,13 @@ export async function renderCategories() {
       </div>
       <div class="tab-content">
         <div class="content-spacing">
-          <!-- Indicador de perÃ­odo padronizado movido para o cabeÃ§alho -->
+          <!-- Indicador de período padronizado movido para o cabeçalho -->
           
-          <!-- ========== SEÃ‡ÃƒO 1: RESUMO ANALÃTICO ========== -->
+          <!-- ========== SEÇÃO 1: RESUMO ANALÃTICO ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“Š VisÃ£o Geral</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ“Š Visão Geral</h2>
             </div>
             
             <div class="bg-gradient-to-br from-purple-500 via-pink-500 to-indigo-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6">
@@ -247,7 +247,7 @@ export async function renderCategories() {
                     <h3 class="text-xl md:text-2xl font-bold">Controle de Categorias</h3>
                   </div>
                   <p class="text-sm opacity-90">${totalCategorias} categorias cadastradas</p>
-                  <p class="text-xs opacity-90 mt-1">PerÃ­odo: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
+                  <p class="text-xs opacity-90 mt-1">Período: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl md:text-3xl font-bold ${categoriasEmAlerta > 0 ? 'text-red-200' : 'text-green-200'}">
@@ -257,7 +257,7 @@ export async function renderCategories() {
                 </div>
               </div>
               
-              <!-- Grid de MÃ©tricas -->
+              <!-- Grid de Métricas -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-2xl mb-2">ðŸ“‚</div>
@@ -284,14 +284,14 @@ export async function renderCategories() {
                 </div>
               </div>
 
-              <!-- Totais agregados de Despesas (Limite, Gasto do mÃªs e Saldo) -->
+              <!-- Totais agregados de Despesas (Limite, Gasto do mês e Saldo) -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-xs opacity-90">Limite Total (Despesas)</div>
                   <div class="text-xl md:text-2xl font-bold">R$ ${totalLimiteDespesas.toFixed(2)}</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-xs opacity-90">Gasto do MÃªs</div>
+                  <div class="text-xs opacity-90">Gasto do Mês</div>
                   <div class="text-xl md:text-2xl font-bold text-red-200">R$ ${totalGastoDespesas.toFixed(2)}</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
@@ -303,14 +303,14 @@ export async function renderCategories() {
                 </div>
               </div>
 
-              <!-- Totais agregados de Receitas (Meta, Recebido do mÃªs e Saldo) -->
+              <!-- Totais agregados de Receitas (Meta, Recebido do mês e Saldo) -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
                   <div class="text-xs opacity-90">Meta Total (Receitas)</div>
                   <div class="text-xl md:text-2xl font-bold">R$ ${totalMetaReceitas.toFixed(2)}</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-xs opacity-90">Recebido do MÃªs</div>
+                  <div class="text-xs opacity-90">Recebido do Mês</div>
                   <div class="text-xl md:text-2xl font-bold text-green-200">R$ ${totalRecebidoReceitas.toFixed(2)}</div>
                 </div>
                 <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
@@ -324,11 +324,11 @@ export async function renderCategories() {
             </div>
           </div>
 
-          <!-- ========== SEÃ‡ÃƒO 2: AÃ‡Ã•ES E FILTROS ========== -->
+          <!-- ========== SEÇÃO 2: AÇÃ•ES E FILTROS ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AÃ§Ãµes & Filtros</h2>
+              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">ðŸ”§ AçÃµes & Filtros</h2>
             </div>
             
             <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -370,7 +370,7 @@ export async function renderCategories() {
             </div>
           </div>
           
-          <!-- ========== SEÃ‡ÃƒO 3: GRID DE CATEGORIAS ========== -->
+          <!-- ========== SEÇÃO 3: GRID DE CATEGORIAS ========== -->
           <div class="mb-8" id="categories-grid">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
@@ -382,7 +382,7 @@ ${categorias.length === 0 ? `
                 <div class="text-center py-12">
                   <div class="text-6xl mb-4">ðŸ“‚</div>
                   <div class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Nenhuma categoria encontrada</div>
-                  <div class="text-gray-600 dark:text-gray-400 mb-4">Crie sua primeira categoria para organizar suas finanÃ§as</div>
+                  <div class="text-gray-600 dark:text-gray-400 mb-4">Crie sua primeira categoria para organizar suas finanças</div>
                   <button onclick="window.showAddCategoryModal()" class="u-btn u-btn--primary mobile-btn w-full">
                     ðŸ“‚ Criar Primeira Categoria
                   </button>
@@ -413,7 +413,7 @@ ${categorias.length === 0 ? `
                         </div>
                   </div>
                       
-                      <!-- ConteÃºdo da Categoria -->
+                      <!-- Conteúdo da Categoria -->
                       <div class="p-4">
                         ${temLimite ? `
                           <div class="mb-4">
@@ -434,14 +434,14 @@ ${categorias.length === 0 ? `
                           
                           <div class="space-y-2 mb-4">
                             <div class="flex justify-between items-center">
-                              <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mÃªs:</span>
+                              <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mês:</span>
                               <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
                             </div>
                             ${
   cat.totalGasto > 0
     ? `
                                   <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                                    â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaÃ§Ãµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                                    â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaçÃµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
                                     ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                                   </div>
                                 `
@@ -454,14 +454,14 @@ ${categorias.length === 0 ? `
                         ` : `
                           <div class="space-y-2 mb-4">
                             <div class="flex justify-between items-center">
-                              <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mÃªs:</span>
+                              <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mês:</span>
                               <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
                             </div>
                             ${
   cat.totalGasto > 0
     ? `
                                   <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                                    â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaÃ§Ãµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                                    â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaçÃµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
                                     ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                                   </div>
                                 `
@@ -482,7 +482,7 @@ ${categorias.length === 0 ? `
                           </button>
                           <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
                             <span class="icon-standard">ðŸ“Š</span>
-                            <span class="hidden sm:inline">HistÃ³rico</span>
+                            <span class="hidden sm:inline">Histórico</span>
                           </button>
                         </div>
                       </div>
@@ -497,7 +497,7 @@ ${categorias.length === 0 ? `
     </div>
   `;
 
-  // Empty state quando nÃ£o hÃ¡ categorias
+  // Empty state quando não hÃ¡ categorias
   try {
     const wrap = document.querySelector('.content-spacing');
     if (wrap && totalCategorias === 0) {
@@ -511,7 +511,7 @@ ${categorias.length === 0 ? `
   // Configurar botÃµes da tela de categorias
   setTimeout(() => {
     try { setupCategoryButtons(); } catch (e) { console.warn('setupCategoryButtons falhou:', e); }
-    // Bind seguro para o botÃ£o de adicionar
+    // Bind seguro para o botão de adicionar
     try {
       const addBtn = document.getElementById('add-category-btn');
       if (addBtn) addBtn.onclick = () => window.showAddCategoryModal?.();
@@ -521,16 +521,16 @@ ${categorias.length === 0 ? `
   // Configurar filtro de pesquisa
   setupCategorySearch();
 
-  // Removido indicador interativo de perÃ­odo nesta aba; o controle existe apenas no Dashboard.
+  // Removido indicador interativo de período nesta aba; o controle existe apenas no Dashboard.
 
-  // Re-render quando o perÃ­odo for alterado em outras abas
+  // Re-render quando o período for alterado em outras abas
   try {
     if (!window.__catPeriodListenerBound) {
       window.__catPeriodListenerBound = true;
       eventBus.on('period:changed', (p) => queueMicrotask(() => {
         const hh = (window.location.hash || '').split('?')[0];
         if (hh === '#/categories') {
-          // Garantir hash atualizado quando mudanÃ§a vier de outra aba
+          // Garantir hash atualizado quando mudança vier de outra aba
           try {
             const y = (p && p.year) || getSelectedPeriod().year;
             const m = (p && p.month) || getSelectedPeriod().month;
@@ -549,17 +549,17 @@ ${categorias.length === 0 ? `
   // Remover renderBottomNav daqui - deve ser chamado apenas pelo router
   // renderBottomNav('/categories');
 
-  // Fallbacks globais para aÃ§Ãµes da pÃ¡gina de categorias (evitar undefined)
+  // Fallbacks globais para açÃµes da pÃ¡gina de categorias (evitar undefined)
   try {
     if (typeof window.deleteCategoryWithConfirmation !== 'function') {
       window.deleteCategoryWithConfirmation = async function(categoryId, categoryName = 'categoria') {
         try {
           const name = categoryName || 'categoria';
-          const ok = confirm(`Excluir "${name}"? Esta aÃ§Ã£o nÃ£o pode ser desfeita.`);
+          const ok = confirm(`Excluir "${name}"? Esta ação não pode ser desfeita.`);
           if (!ok) return;
           const svc = await import('./service.js');
           await svc.deleteCategory(categoryId);
-          try { window.Snackbar?.show?.('Categoria excluÃ­da', 'success'); } catch {}
+          try { window.Snackbar?.show?.('Categoria excluída', 'success'); } catch {}
           try { await renderCategories(); } catch {}
         } catch (e) {
           console.error('Falha ao excluir categoria:', e);
@@ -580,10 +580,10 @@ ${categorias.length === 0 ? `
     if (typeof window.showCategoryHistory !== 'function') {
       window.showCategoryHistory = function(categoryId) {
         try {
-          // HistÃ³rico filtrado pelo perÃ­odo atual, com parsing robusto de datas
+          // Histórico filtrado pelo período atual, com parsing robusto de datas
           const { year, month } = getSelectedPeriod();
           const cat = window.appState?.categories?.find(c => c.id === categoryId);
-          const title = `HistÃ³rico - ${cat?.nome || categoryId}`;
+          const title = `Histórico - ${cat?.nome || categoryId}`;
 
           const parseDate = (val) => {
             if (!val) return null;
@@ -616,7 +616,7 @@ ${categorias.length === 0 ? `
               const d = parseDate(t.createdAt);
               const dateTxt = d ? d.toLocaleDateString('pt-BR') : '-';
               const sign = t.tipo === 'receita' ? '+' : '-';
-              const desc = (t.descricao && String(t.descricao).trim()) || '(Sem descriÃ§Ã£o)';
+              const desc = (t.descricao && String(t.descricao).trim()) || '(Sem descrição)';
               const color = t.tipo === 'receita' ? 'text-green-600' : 'text-red-600';
               return `
                 <div class=\"flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700\">
@@ -627,7 +627,7 @@ ${categorias.length === 0 ? `
                   <div class=\"text-right font-medium ${color}\">${sign} R$ ${fmtCurrency(t.valor)}</div>
                 </div>`;
             })
-            .join('') || '<div class=\"text-sm text-gray-500\">Sem transaÃ§Ãµes neste perÃ­odo</div>';
+            .join('') || '<div class=\"text-sm text-gray-500\">Sem transaçÃµes neste período</div>';
 
           const html = `<div class=\"max-h-96 overflow-auto\">${items}</div>`;
           eventBus.emit('modal:show', { title, content: html });
@@ -637,7 +637,7 @@ ${categorias.length === 0 ? `
 
     if (typeof window.migrarTransacoesAntigas !== 'function') {
       window.migrarTransacoesAntigas = function() {
-        // Placeholder nÃ£o destrutivo
+        // Placeholder não destrutivo
         try { window.Snackbar?.show?.('Nada para migrar', 'info'); } catch {}
       };
     }
@@ -651,20 +651,20 @@ ${categorias.length === 0 ? `
   } catch {}
 }
 
-// Loader local de transaÃ§Ãµes: usa serviÃ§o legado se existir, senÃ£o mantÃ©m estado atual
+// Loader local de transaçÃµes: usa serviço legado se existir, senão mantém estado atual
 async function loadTransactions() {
   try {
     if (typeof window.loadTransactions === 'function') {
       await window.loadTransactions();
       return;
     }
-    // Fallback: nada a fazer, assumimos que appState jÃ¡ tem transaÃ§Ãµes
+    // Fallback: nada a fazer, assumimos que appState jÃ¡ tem transaçÃµes
   } catch (e) {
     console.warn('loadTransactions fallback falhou:', e);
   }
 }
 
-// Loader local de recorrentes usando o serviÃ§o da feature
+// Loader local de recorrentes usando o serviço da feature
 async function loadRecorrentes() {
   try {
     await loadRecorrentesService();
@@ -687,7 +687,7 @@ function setupCategorySearch() {
       return;
     }
 
-    // Helpers locais de normalizaÃ§Ã£o e fuzzy
+    // Helpers locais de normalização e fuzzy
     const __norm = (txt) => (txt ?? '')
       .toString()
       .toLowerCase()
@@ -769,13 +769,13 @@ function setupCategorySearch() {
   }
 }
 
-// FunÃ§Ã£o para renderizar todas as categorias
+// Função para renderizar todas as categorias
 export function renderAllCategories() {
   const { year: anoAtual, month: mesAtual } = getSelectedPeriod();
 
   const categoriasComGastos = window.appState.categories
     .map(cat => {
-      // Filtrar transaÃ§Ãµes da categoria no mÃªs atual (incluindo recorrentes aplicadas)
+      // Filtrar transaçÃµes da categoria no mês atual (incluindo recorrentes aplicadas)
       const transacoesCategoria = window.appState.transactions.filter(t => {
         // Tratar Firestore Timestamp
         let transacaoData;
@@ -802,18 +802,18 @@ export function renderAllCategories() {
         );
       });
 
-      // Calcular total gasto das transaÃ§Ãµes diretas
+      // Calcular total gasto das transaçÃµes diretas
       const totalGastoTransacoes = transacoesCategoria.reduce(
         (sum, t) => sum + parseFloat(t.valor),
         0
       );
 
-      // Calcular total gasto das recorrentes aplicadas neste mÃªs
+      // Calcular total gasto das recorrentes aplicadas neste mês
       const recorrentesAplicadas = window.appState.recorrentes.filter(
         r => r.categoriaId === cat.id && r.ativa === true
       );
 
-      // Verificar quais recorrentes foram aplicadas neste mÃªs
+      // Verificar quais recorrentes foram aplicadas neste mês
       let totalGastoRecorrentes = 0;
       recorrentesAplicadas.forEach(rec => {
         const transacoesRecorrente = window.appState.transactions.filter(
@@ -828,7 +828,7 @@ export function renderAllCategories() {
         }
       });
 
-      // Total geral (transaÃ§Ãµes + recorrentes)
+      // Total geral (transaçÃµes + recorrentes)
       const totalGasto = totalGastoTransacoes + totalGastoRecorrentes;
 
       // Calcular limite (se existir)
@@ -889,7 +889,7 @@ export function renderAllCategories() {
   cat.totalGasto > 0
     ? `
                     <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                      â€¢ TransaÃ§Ãµes: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                      â€¢ TransaçÃµes: R$ ${cat.totalGastoTransacoes.toFixed(2)}
                       ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                     </div>
                   `
@@ -915,14 +915,14 @@ export function renderAllCategories() {
     : `
             <div class="mt-3">
               <div class="flex justify-between text-xs md:text-sm">
-                <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mÃªs:</span>
+                <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mês:</span>
                 <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
               </div>
               ${
   cat.totalGasto > 0
     ? `
                     <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                      â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaÃ§Ãµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
+                      â€¢ ${cat.tipo === 'receita' ? 'Receitas' : 'TransaçÃµes'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
                       ${cat.totalGastoRecorrentes > 0 ? `<br>â€¢ Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
                     </div>
                   `
@@ -944,14 +944,14 @@ export function renderAllCategories() {
         </button>
   <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">ðŸ“Š</span>
-          <span class="hidden sm:inline">HistÃ³rico</span>
+          <span class="hidden sm:inline">Histórico</span>
         </button>
       </div>
     </div>
   `).join('');
 }
 
-// FunÃ§Ã£o para renderizar categorias filtradas
+// Função para renderizar categorias filtradas
 export function renderFilteredCategories(filteredCategories) {
   if (!filteredCategories.length) {
     return `
@@ -983,7 +983,7 @@ export function renderFilteredCategories(filteredCategories) {
         </button>
   <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">ðŸ“Š</span>
-          <span class="hidden sm:inline">HistÃ³rico</span>
+          <span class="hidden sm:inline">Histórico</span>
         </button>
       </div>
     </div>

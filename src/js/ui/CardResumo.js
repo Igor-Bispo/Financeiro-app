@@ -1,4 +1,4 @@
-﻿export function CardResumo({ titulo, valor, cor = '', icone = '', progresso = null, status = null, alerta = null }) {
+export function CardResumo({ titulo, valor, cor = '', icone = '', progresso = null, status = null, alerta = null }) {
   const card = document.createElement('div');
   card.className = 'card-resumo card-standard mobile-optimized';
 
@@ -32,7 +32,7 @@
     corBarra = '#ffffff';
     break;
   case 'card-resumo orcado':
-    // Cor baseada no progresso do orÃ§ado
+    // Cor baseada no progresso do orçado
     if (progresso !== null) {
       if (progresso <= 0.7) {
         corFundo = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)';
