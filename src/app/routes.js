@@ -12,6 +12,10 @@ export const routes = {
   '/settings': () => import('@features/settings/SettingsPage.js'),
 };
 
+async function ensureChrome(activeRoute) {
+  try { const { renderFAB, renderBottomNav } = await import('@features/index.js'); renderFAB(); renderBottomNav(activeRoute); } catch {}
+}
+
 // Função para renderizar página baseada na rota
 export async function renderPage(route) {
   try {
@@ -66,6 +70,7 @@ export async function renderPage(route) {
         console.log('✅ Página renderizada:', effectiveRoute);
       } else {
         console.error('❌ Função de renderização não encontrada para:', effectiveRoute);
+        await ensureChrome(effectiveRoute);
       }
     } else {
       console.warn('⚠️ Rota não encontrada:', effectiveRoute);
@@ -126,6 +131,7 @@ export async function renderPage(route) {
       }
     } catch (fallbackError) {
       console.error('❌ Erro no fallback para dashboard:', fallbackError);
+      await ensureChrome('/dashboard');
     }
   }
 }

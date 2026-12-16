@@ -93,6 +93,7 @@ export function BottomNav(activeRoute) {
 
   tabs.forEach(tab => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'nav-btn';
 
     if (activeRoute === tab.route) {

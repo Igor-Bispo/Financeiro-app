@@ -127,6 +127,11 @@ export function toggleLoginPage(show) {
   const loginPage = document.getElementById('login-page');
   const appContent = document.getElementById('app-content');
 
+  document.body.classList.toggle('app-authenticated', !show);
+  ['bottom-nav', 'fab-container'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? 'none' : '';
+  });
   if (loginPage && appContent) {
     if (show) {
       loginPage.style.display = 'flex';

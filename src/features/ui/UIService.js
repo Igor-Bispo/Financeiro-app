@@ -4,7 +4,10 @@ import { eventBus } from '@core/events/eventBus.js';
 // Função para renderizar FAB
 export function renderFAB() {
   console.log('🔧 Renderizando FAB corrigido...');
-  const fabContainer = document.getElementById('fab-container');
+  let fabContainer = document.getElementById('fab-container');
+  if (!fabContainer) { fabContainer = document.createElement('div'); fabContainer.id = 'fab-container'; fabContainer.className = 'fab-container'; }
+  if (fabContainer.parentElement !== document.body) document.body.appendChild(fabContainer);
+  fabContainer.style.removeProperty('display'); fabContainer.style.removeProperty('visibility'); fabContainer.style.removeProperty('transform');
 
   if (!fabContainer) {
     console.error('❌ Container FAB não encontrado');
@@ -85,62 +88,62 @@ export function renderFAB() {
 }
 
 // Função para renderizar bottom navigation
-export function renderBottomNav(activeRoute) {
-  console.log('🔄 Renderizando bottom navigation para:', activeRoute);
-  const bottomNav = document.getElementById('bottom-nav');
+const BOTTOM_TABS = [
+  ['/dashboard','📊','Dash'],['/transactions','💸','Trans'],['/categories','📂','Cat'],
+  ['/analytics','📈','Anál.'],['/recorrentes','♻️','Rec'],['/notifications','🔔','Notif'],
+  ['/settings','⚙️','Conf']
+];
+function ensureBottomNavContainer() {
+  let bottomNav = document.getElementById('bottom-nav');
   if (!bottomNav) {
-    console.error('❌ Elemento bottom-nav não encontrado');
-    return;
+    bottomNav = document.createElement('div');
+    bottomNav.id = 'bottom-nav';
+    bottomNav.className = 'bottom-nav-container';
   }
-
-  // Se não há botões, monte o bottom-nav e só atualize o estado ativo após a montagem
-  if (!bottomNav.querySelector('.nav-btn')) {
+  // Fora de .app-container/#app-content: nenhum overflow/transform de tela
+  // pode prender ou cortar a barra fixa no iOS.
+  if (bottomNav.parentElement !== document.body) document.body.appendChild(bottomNav);
+  bottomNav.style.removeProperty('display');
+  bottomNav.style.removeProperty('visibility');
+  bottomNav.style.removeProperty('opacity');
+  bottomNav.style.removeProperty('transform');
+  return bottomNav;
+}
+function fallbackBottomNav(activeRoute) {
+  const nav = document.createElement('nav');
+  nav.className = 'bottom-nav';
+  BOTTOM_TABS.forEach(([route, icon, label]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-btn' + (route === activeRoute ? ' active' : '');
+    btn.dataset.route = route;
+    btn.setAttribute('aria-label', route === '/settings' ? 'Configurações' : label);
+    btn.innerHTML = `<span>${icon}</span><span>${label}</span>`;
+    btn.addEventListener('click', () => { window.location.hash = route; });
+    nav.appendChild(btn);
+  });
+  return nav;
+}
+export function renderBottomNav(activeRoute) {
+  const bottomNav = ensureBottomNavContainer();
+  const buttons = bottomNav.querySelectorAll('.nav-btn');
+  const complete = buttons.length === BOTTOM_TABS.length &&
+    BOTTOM_TABS.every(([route]) => bottomNav.querySelector(`[data-route="${route}"]`));
+  if (!complete) {
     import('@js/ui/BottomNav.js').then(({ BottomNav }) => {
-      	  bottomNav.innerHTML = '';
-      	  bottomNav.appendChild(BottomNav(activeRoute));
-      // Aguarda o próximo tick do event loop para garantir que o DOM foi atualizado
-      setTimeout(() => {
-        const activeButton = bottomNav.querySelector(`[data-route="${activeRoute}"]`);
-        	if (activeButton) {
-          activeButton.classList.add('active');
-          bottomNav.dataset.activeRoute = activeRoute;
-          console.log('✅ Bottom navigation montada e atualizada para:', activeRoute);
-          	// Forçar atualização inicial do badge de notificações
-          	try { eventBus.emit('notifications:updated', window.appState?.notifications || []); } catch {}
-        } else {
-          console.warn('⚠️ Botão para rota não encontrado (após montagem):', activeRoute);
-          // Fallback: força a montagem do BottomNav novamente
-          bottomNav.innerHTML = '';
-          import('@js/ui/BottomNav.js').then(({ BottomNav }) => {
-            bottomNav.appendChild(BottomNav(activeRoute));
-            const retryButton = bottomNav.querySelector(`[data-route="${activeRoute}"]`);
-            if (retryButton) {
-              retryButton.classList.add('active');
-              bottomNav.dataset.activeRoute = activeRoute;
-              console.log('✅ Bottom navigation montada via fallback para:', activeRoute);
-            } else {
-              console.error('❌ Fallback falhou: botão ainda não encontrado para', activeRoute);
-            }
-          });
-        }
-      }, 0);
+      bottomNav.innerHTML = '';
+      bottomNav.appendChild(BottomNav(activeRoute));
+      bottomNav.dataset.activeRoute = activeRoute;
+      try { eventBus.emit('notifications:updated', window.appState?.notifications || []); } catch {}
+    }).catch(() => {
+      bottomNav.innerHTML = '';
+      bottomNav.appendChild(fallbackBottomNav(activeRoute));
+      bottomNav.dataset.activeRoute = activeRoute;
     });
     return;
   }
-
-  // Limpar estado ativo anterior
-  const activeButtons = bottomNav.querySelectorAll('.nav-btn.active');
-  activeButtons.forEach(btn => btn.classList.remove('active'));
-
-  // Atualizar botão ativo
-  const activeButton = bottomNav.querySelector(`[data-route="${activeRoute}"]`);
-  if (activeButton) {
-    activeButton.classList.add('active');
-    bottomNav.dataset.activeRoute = activeRoute;
-    console.log('✅ Bottom navigation atualizada para:', activeRoute);
-  } else {
-    console.warn('⚠️ Botão para rota não encontrado:', activeRoute);
-  }
+  buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.route === activeRoute));
+  bottomNav.dataset.activeRoute = activeRoute;
 }
 
 // Função para mostrar loading
