@@ -72,10 +72,96 @@ export function renderTelemetrySection(container, { _year, _month } = {}) {
   }
 }
 
+// Análises de verdade: resumo do mês com os dados já carregados em
+// window.appState (mesma fonte do dashboard), sem nova busca no Firestore.
+function periodoSelecionado() {
+  const agora = new Date();
+  let ano = window?.appState?.selectedYear || agora.getFullYear();
+  let mes = window?.appState?.selectedMonth || agora.getMonth() + 1;
+  try {
+    const ym = new URLSearchParams((window.location.hash || '').split('?')[1] || '').get('ym');
+    const m = ym && ym.match(/^(\d{4})-(\d{2})$/);
+    if (m) { ano = +m[1]; mes = +m[2]; }
+  } catch {}
+  return { ano, mes };
+}
+
+const escapar = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
+export async function renderResumoMensal(holder) {
+  const { resumoMes, csvDoMes, formatarReais, chaveMes } =
+    await import('../../features/analytics/relatorioMensal.js');
+  const { ano, mes } = periodoSelecionado();
+  const transacoes = window?.appState?.transactions || [];
+  const categorias = window?.appState?.categories || [];
+  const r = resumoMes(transacoes, categorias, ano, mes);
+  const nomeMes = new Date(ano, mes - 1, 1)
+    .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  const secao = document.createElement('section');
+  secao.id = 'analytics-resumo';
+  secao.style.cssText = 'width:100%;box-sizing:border-box;padding:16px;';
+  const barras = r.despesasPorCategoria.slice(0, 8).map((c) => `
+    <div style="margin:10px 0">
+      <div style="display:flex;justify-content:space-between;font-size:14px">
+        <span>${escapar(c.categoria)}</span>
+        <strong>${formatarReais(c.total)} (${c.percentual.toFixed(0)}%)</strong>
+      </div>
+      <div style="height:8px;border-radius:4px;background:rgba(127,127,127,.25)">
+        <div style="height:8px;border-radius:4px;width:${Math.min(100, c.percentual)}%;background:#2563eb"></div>
+      </div>
+    </div>`).join('');
+
+  secao.innerHTML = `
+    <h2 style="margin:0 0 4px;font-size:20px">Análises</h2>
+    <p style="margin:0 0 16px;opacity:.75;text-transform:capitalize">${escapar(nomeMes)} · ${r.quantidade} lançamento(s)</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+      <div><div style="font-size:12px;opacity:.75">Receitas</div><strong style="color:#16a34a">${formatarReais(r.receitas)}</strong></div>
+      <div><div style="font-size:12px;opacity:.75">Despesas</div><strong style="color:#dc2626">${formatarReais(r.despesas)}</strong></div>
+      <div><div style="font-size:12px;opacity:.75">Saldo</div><strong>${formatarReais(r.saldo)}</strong></div>
+    </div>
+    ${r.quantidade === 0
+      ? '<p style="margin:20px 0">Nenhum lançamento neste mês ainda.</p>'
+      : `<h3 style="margin:20px 0 4px;font-size:16px">Despesas por categoria</h3>${barras}
+         ${r.maiorDespesa ? `<p style="margin:14px 0 0;font-size:14px">Maior despesa: <strong>${escapar(r.maiorDespesa.descricao)}</strong> · ${formatarReais(r.maiorDespesa.valor)}</p>` : ''}`}
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <button id="analytics-exportar-csv" style="flex:1;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px">Exportar relatório</button>
+      <button id="analytics-imprimir" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0f2a5c;color:#fff;font-size:15px">Imprimir / PDF</button>
+    </div>`;
+  holder.appendChild(secao);
+
+  secao.querySelector('#analytics-exportar-csv')?.addEventListener('click', () => {
+    const blob = new Blob([csvDoMes(r, categorias)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `relatorio-${chaveMes(ano, mes)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  secao.querySelector('#analytics-imprimir')?.addEventListener('click', () => {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write(`<html><head><title>Relatório ${chaveMes(ano, mes)}</title></head>
+      <body style="font-family:system-ui,sans-serif;padding:24px">
+      <h1>Relatório mensal — ${escapar(nomeMes)}</h1>
+      <p>Receitas: ${formatarReais(r.receitas)}<br>Despesas: ${formatarReais(r.despesas)}<br>
+      <strong>Saldo: ${formatarReais(r.saldo)}</strong></p>
+      <h2>Despesas por categoria</h2>
+      ${r.despesasPorCategoria.map((c) => `<p>${escapar(c.categoria)}: ${formatarReais(c.total)} (${c.percentual.toFixed(0)}%)</p>`).join('')}
+      </body></html>`);
+    w.document.close();
+    w.print();
+  });
+  return secao;
+}
+
 export async function renderAnalytics(container) {
   const root = container || document.getElementById('app-root') || document.body;
   root.innerHTML = '';
   const holder = document.createElement('div'); holder.id = 'analytics-sections'; root.appendChild(holder);
+  await renderResumoMensal(holder);
   renderTelemetrySection(holder, {});
   return root;
 }
