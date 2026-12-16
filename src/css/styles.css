@@ -6434,3 +6434,26 @@ button,a,.card,.u-card,.list-item{transition:transform .1s ease!important}
 #app-modal .btn-secondary,#app-modal button:not([type="submit"]):not(#modal-close-btn){background:rgba(56,189,248,.14)!important;color:#e6f4ff!important;border:1px solid rgba(56,189,248,.45)!important;border-radius:12px!important;min-height:46px!important}
 #app-modal .btn-danger,#app-modal button[class*="danger"],#app-modal button[class*="red"]{background:linear-gradient(90deg,#ef4444,#f97316)!important;color:#fff!important;border:none!important}
 .modal-body{color:#eef6ff!important}
+
+/* RECORRENTES COMPACTO 2026-12-16 */
+.rec-summary-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.rec-stat{background:rgba(4,18,40,.55)!important;border:1px solid rgba(56,189,248,.35)!important;border-radius:12px!important;padding:7px 4px!important;text-align:center!important;min-width:0!important}
+.rec-stat-icon{font-size:16px!important;line-height:1.1!important}
+.rec-stat .summary-value{font-size:19px!important;line-height:1.15!important}
+.rec-stat-label{font-size:11px!important;font-weight:700!important;color:#dbeafe!important;white-space:nowrap!important}
+.rec-stat>div:last-child{font-size:11px!important;color:#bfdbfe!important;white-space:nowrap!important}
+#rec-list{padding:7px!important}
+.rec-item{display:flex!important;align-items:center!important;gap:6px!important;padding:7px 8px!important;margin-bottom:6px!important;border:1px solid rgba(56,189,248,.35)!important;border-radius:12px!important;background:rgba(8,28,58,.65)!important}
+.rec-item-main{flex:1 1 auto!important;min-width:0!important}
+.rec-item-name{font-size:15px!important;font-weight:700!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.rec-item-name--off{text-decoration:line-through!important;opacity:.65!important}
+.rec-badge{display:inline-block!important;margin-left:6px!important;padding:1px 7px!important;border-radius:999px!important;border:1px solid rgba(56,189,248,.55)!important;font-size:11px!important;font-weight:700!important;color:#bae6fd!important;vertical-align:2px!important}
+.rec-item-meta{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:3px 8px!important;margin-top:2px!important;font-size:12px!important;line-height:1.3!important}
+.rec-item-value{color:#e0f2fe!important;font-weight:700!important;white-space:nowrap!important}
+.rec-status{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;font-weight:700!important}
+.rec-status--applied,.rec-status--active{color:#4ade80!important}
+.rec-status--pending{color:#fbbf24!important}
+.rec-status--off{color:#94a3b8!important}
+.rec-item-actions{display:flex!important;gap:4px!important;flex:0 0 auto!important}
+.rec-action{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:11px!important;background:rgba(56,189,248,.14)!important;border:1px solid rgba(56,189,248,.45)!important;font-size:16px!important}
+.rec-action--danger{background:rgba(239,68,68,.14)!important;border-color:rgba(248,113,113,.5)!important}

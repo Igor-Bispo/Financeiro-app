@@ -136,23 +136,23 @@ export async function renderRecorrentes() {
                     <div class="opacity-90">Dica: use as setas no topo para navegar entre meses.</div>
                   </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                    <div class="text-2xl mb-2">✅</div>
+                <div class="rec-summary-grid">
+                  <div class="rec-stat">
+                    <div class="rec-stat-icon">✅</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${aplicadasMes}</div>
-                    <div class="text-sm opacity-90">Aplicadas no mês</div>
+                    <div class="rec-stat-label">Aplicadas</div>
                     <div class="text-xs opacity-90 mt-1">R$ ${valorAplicadoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                   </div>
-                  <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                    <div class="text-2xl mb-2">⏳</div>
+                  <div class="rec-stat">
+                    <div class="rec-stat-icon">⏳</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${pendentesMes}</div>
-                    <div class="text-sm opacity-90">Pendentes neste mês</div>
+                    <div class="rec-stat-label">Pendentes</div>
                     <div class="text-xs opacity-90 mt-1">R$ ${valorPendenteMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
                   </div>
-                  <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                    <div class="text-2xl mb-2">🟢</div>
+                  <div class="rec-stat">
+                    <div class="rec-stat-icon">🟢</div>
                     <div class="text-2xl md:text-3xl font-bold summary-value">${ativasPeriodo}</div>
-                    <div class="text-sm opacity-90">Ativas neste mês</div>
+                    <div class="rec-stat-label">Ativas</div>
                   </div>
                 </div>
               </div>
@@ -243,29 +243,18 @@ export async function renderRecorrentes() {
         }
         const nome = it.descricao || it.nome || it.name || it.id;
         const ativo = it.ativa !== false;
-        const badge = st?.temParcelas ? `<span class=\"ml-2 text-xs px-2 py-1 rounded bg-gray-100 dark:bg-gray-800\">${st.parcelaAtual}/${st.totalParcelas}</span>` : '';
-        const aplicado = st?.foiEfetivadaEsteMes ? '<span class=\"text-xs text-green-600 ml-2\">Aplicada neste mês</span>' : '';
+        const badge = st?.temParcelas ? `<span class="rec-badge">${st.parcelaAtual}/${st.totalParcelas}</span>` : '';
+        const aplicado = st?.foiEfetivadaEsteMes ? '<span class="rec-status rec-status--applied">Aplicada neste mês</span>' : '<span class="rec-status rec-status--pending">Pendente neste mês</span>';
         const valorNum = Number(it.valor ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
         return `
-          <div class=\"p-3 rounded border border-gray-200 dark:border-gray-700 flex justify-between items-center mb-2\">
-            <div class=\"truncate\">
-              <div class=\"font-medium ${ativo ? '' : 'line-through opacity-70'}\">${nome}${badge}${aplicado ? ' · ' + aplicado : ''}</div>
-              <div class=\"text-sm text-gray-500\">R$ ${valorNum}</div>
+          <div class="rec-item">
+            <div class="rec-item-main">
+              <div class="rec-item-name ${ativo ? '' : 'rec-item-name--off'}">${nome}${badge}</div>
+              <div class="rec-item-meta"><span class="rec-item-value">R$ ${valorNum}</span>${aplicado}<span class="rec-status ${ativo ? 'rec-status--active' : 'rec-status--off'}">${ativo ? 'Ativa' : 'Inativa'}</span></div>
             </div>
-            <div class=\"flex items-center gap-2\">
-              <div class=\"text-xs ${ativo ? 'text-green-600' : 'text-gray-400'}\">${ativo ? 'Ativa' : 'Inativa'}</div>
-              <button
-                class=\"p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 hover:text-gray-900\"
-                title=\"Editar\"
-                onclick=\"window.editRecorrente && window.editRecorrente('${it.id}')\"
-                aria-label=\"Editar recorrente\"
-              >✏️</button>
-              <button
-                class=\"p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 hover:text-red-700\"
-                title=\"Apagar\"
-                onclick=\"window.deleteRecorrente && window.deleteRecorrente('${it.id}')\"
-                aria-label=\"Apagar recorrente\"
-              >🗑️</button>
+            <div class="rec-item-actions">
+              <button class="rec-action" title="Editar" onclick="window.editRecorrente && window.editRecorrente('${it.id}')" aria-label="Editar recorrente">✏️</button>
+              <button class="rec-action rec-action--danger" title="Apagar" onclick="window.deleteRecorrente && window.deleteRecorrente('${it.id}')" aria-label="Apagar recorrente">🗑️</button>
             </div>
           </div>
         `;
