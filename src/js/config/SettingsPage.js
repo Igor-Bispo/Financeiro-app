@@ -33,6 +33,9 @@ export function renderSettings(container) {
             <div style="margin-top:18px;display:grid;gap:8px">
         <button onclick="window.showExportOptions&&window.showExportOptions()">Backup e exportar</button>
         <button onclick="location.reload(true)">Atualizar aplicativo</button>
+                <button onclick="document.documentElement.classList.toggle('dark')">Tema escuro/claro</button>
+        <button onclick="alert('Biometria: ative em Entrar com Biometria na tela de login')">Biometria</button>
+        <button onclick="alert('Servo Tech Controle Financeiro v4.2.0')">Sobre o app</button>
         <button onclick="alert('Orçamentos e compartilhamento: use o seletor de orçamento no topo do painel')">Orçamentos e compartilhamento</button>
       </div>
       <div id="budgets-actions" style="margin-top:12px">
