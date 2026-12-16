@@ -5715,3 +5715,11 @@ label,.form-label{font-weight:650;color:#243b5a!important}
 .period-indicator__btn{min-width:48px!important;min-height:48px!important;width:48px!important;height:48px!important}
 .text-\[10px\],.text-\[11px\],.text-xs{font-size:12px!important;line-height:1.35!important}
 [class*="bg-white\/15"],[class*="bg-white\/10"],[class*="bg-white\/20"]{background:rgba(255,255,255,.14)!important;color:#fff!important}
+
+/* Correção de contraste do login (validação no ar 16/12) */
+#login-page .u-card,#login-page .login-card{background:#fff!important;color:#10233f!important}
+#login-page h1,#login-page h2,#login-page h3,#login-page p,#login-page span,#login-page div{color:#10233f!important;text-shadow:none!important}
+#login-page #btn-entrar,#login-page .btn-login-google{background:#fff!important;color:#0b2a5b!important;border:2px solid #0b2a5b!important}
+#login-page #btn-entrar *,#login-page .btn-login-google *{color:#0b2a5b!important}
+#login-page #biometric-login-btn{background:#0b2a5b!important;color:#fff!important;border:2px solid #0b2a5b!important}
+#login-page #biometric-login-btn *{color:#fff!important}
