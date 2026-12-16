@@ -65,7 +65,7 @@ describe('identidade Servo Finanças', () => {
   });
 
   it('cache novo sem pré-cache de arquivo inexistente', () => {
-    expect(sw).toContain('v6.16.0-20261216-convite-aceitar');
+    expect(sw).toContain('v6.17.0-20261216-historico-linha');
     expect(sw).toContain("'/apple-touch-icon.png?v=20261216-escudo'");
     expect(sw).toContain("'/icon-192.png?v=20261216-escudo'");
     expect(sw).toContain("'/icon-512.png?v=20261216-escudo'");

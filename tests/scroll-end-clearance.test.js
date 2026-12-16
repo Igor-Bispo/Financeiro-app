@@ -18,6 +18,6 @@ describe('respiro final acima do menu + FAB', () => {
     expect(css).toContain('.modal-content,.modal>div');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v6.16.0-20261216-convite-aceitar');
+    expect(sw).toContain('v6.17.0-20261216-historico-linha');
   });
 });

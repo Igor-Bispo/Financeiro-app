@@ -345,13 +345,13 @@ export function renderTransactions() {
           
           <!-- ========== SEÇÃO 3: LISTA DE TRANSAÇÕES ========== -->
           <div class="mb-8">
-            <div class="flex items-center gap-2 mb-4">
-              <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📋 Histórico</h2>
+            <div class="tx-history-head">
+              <div class="tx-history-title">
+                <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📋 Histórico</h2>
+              </div>
+              ${renderOlderMonthsControl()}
             </div>
-
-            <!-- Indicador de período padronizado movido para o cabeçalho -->
-            ${renderOlderMonthsControl()}
             
             <div id="transactions-list">${renderAllTransactions()}</div>
             ${transacoes.length === 0 ? `
@@ -593,19 +593,19 @@ export function renderAllTransactions() {
     return `
   <div id="month-${mesAno}" class="u-card tx-month-card" data-mes="${mesAno}" data-loaded="0">
         <div class="tx-month-head">
-          <div class="flex justify-between items-center">
-            <div>
+          <div class="tx-month-head-row">
+            <div class="tx-month-meta">
               <h3 class="tx-month-title">${nomeMes} ${ano}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
+              <p class="tx-month-count">${transacoesMes.length} transações</p>
             </div>
-            <div class="text-right">
-              <div class="text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${fmtBRL(saldoMes)}</div>
-              <div class="text-xs text-gray-500 dark:text-gray-400">+R$ ${fmtBRL(receitasMes)} • -R$ ${fmtBRL(despesasMes)}</div>
+            <div class="tx-month-totals">
+              <div class="tx-month-balance ${saldoMes >= 0 ? 'tx-pos' : 'tx-neg'}">R$ ${fmtBRL(saldoMes)}</div>
+              <div class="tx-month-flow">+R$ ${fmtBRL(receitasMes)} • -R$ ${fmtBRL(despesasMes)}</div>
             </div>
           </div>
         </div>
-        <div class="p-4">
-          <button class="u-btn u-btn--outline mobile-btn w-full" onclick="window.loadMonthSection && window.loadMonthSection('${mesAno}')">
+        <div class="tx-month-load">
+          <button class="tx-month-load-btn" type="button" onclick="window.loadMonthSection && window.loadMonthSection('${mesAno}')">
             Carregar transações deste mês
           </button>
         </div>
@@ -629,11 +629,9 @@ export function renderOlderMonthsControl() {
     if (byMonth.size <= 2) { return ''; }
 
     return `
-    <div class="mb-3 flex justify-end">
-  <button id="load-older-months-btn" class="u-btn u-btn--outline mobile-btn btn-sm">
-          Carregar meses anteriores
-        </button>
-      </div>
+    <button id="load-older-months-btn" class="tx-older-months-btn" type="button">
+      Meses anteriores
+    </button>
     `;
   } catch {
     return '';
@@ -657,19 +655,19 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
   return `
   <div id="month-${mesAno}" class="u-card tx-month-card" data-mes="${mesAno}" data-loaded="1">
       <div class="tx-month-head">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-          <div class="order-2 sm:order-1">
+        <div class="tx-month-head-row">
+          <div class="tx-month-meta">
             <h3 class="tx-month-title">${nomeMes} ${ano} ${isMesAtual ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Mês atual</span>' : ''} ${!isMesAtual && isMesSelecionado ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Mês selecionado</span>' : ''}</h3>
-            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">${transacoesMes.length} transações</p>
-            <div class="mt-1 flex items-center gap-2 text-[11px] sm:text-xs text-gray-600 dark:text-gray-400">
+            <p class="tx-month-count">${transacoesMes.length} transações</p>
+            <div class="tx-month-actions">
               <button class="hover:underline" onclick="window.expandAllDays && window.expandAllDays('${mesAno}')">Expandir todos</button>
               <span class="text-gray-400">•</span>
               <button class="hover:underline" onclick="window.collapseAllDays && window.collapseAllDays('${mesAno}')">Colapsar todos</button>
             </div>
           </div>
-          <div class="order-1 sm:order-2 sm:text-right">
-            <div class="text-base sm:text-lg font-bold ${saldoMes >= 0 ? 'text-green-600' : 'text-red-600'}">R$ ${fmtBRL(saldoMes)}</div>
-            <div class="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">+R$ ${fmtBRL(receitasMes)} • -R$ ${fmtBRL(despesasMes)}</div>
+          <div class="tx-month-totals">
+            <div class="tx-month-balance ${saldoMes >= 0 ? 'tx-pos' : 'tx-neg'}">R$ ${fmtBRL(saldoMes)}</div>
+            <div class="tx-month-flow">+R$ ${fmtBRL(receitasMes)} • -R$ ${fmtBRL(despesasMes)}</div>
           </div>
         </div>
       </div>
@@ -682,7 +680,7 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
             <button onclick="showAddTransactionModal && showAddTransactionModal()" class="u-btn u-btn--primary mobile-btn">➕ Nova Transação</button>
           </div>
         ` : `
-        <div class="space-y-2 sm:space-y-3" id="tx-day-items-${mesAno}">
+        <div class="tx-month-days" id="tx-day-items-${mesAno}">
           ${renderDayGroupsVirtualized(mesAno, transacoesMes, parseInt(ano), parseInt(mes))}
         </div>
         `}
@@ -773,17 +771,16 @@ function renderDayGroupHTML(key, entries, ano, mes) {
     return `
       <div class="tx-day-group">
         <div class="tx-day-header tx-day-header--clickable" data-day-key="${key}" onclick="window.toggleDayGroup && window.toggleDayGroup('${key}')">
-          <span class="tx-day-chevron" data-chev-key="${key}">${chevron}</span>
-          ${label}
+          <span class="tx-day-label"><span class="tx-day-chevron" data-chev-key="${key}">${chevron}</span>${label}</span>
+          <span class="tx-day-summary">
+            <span class="tx-pos">+R$ ${fmtBRL(receitas)}</span>
+            <span aria-hidden="true">•</span>
+            <span class="tx-neg">-R$ ${fmtBRL(despesas)}</span>
+            <span aria-hidden="true">•</span>
+            <span class="${saldo >= 0 ? 'tx-pos' : 'tx-neg'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${fmtBRL(Math.abs(saldo))}</span>
+          </span>
         </div>
-        <div class="tx-day-summary">
-          <span class="tx-pos">+R$ ${fmtBRL(receitas)}</span>
-          <span class="text-gray-400">•</span>
-          <span class="tx-neg">-R$ ${fmtBRL(despesas)}</span>
-          <span class="text-gray-400">•</span>
-          <span class="${saldo >= 0 ? 'tx-pos' : 'tx-neg'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${fmtBRL(Math.abs(saldo))}</span>
-        </div>
-        <div class="tx-day-items space-y-2 sm:space-y-3" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'block'}">${items}</div>
+        <div class="tx-day-items" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'flex'}">${items}</div>
       </div>
     `;
   } catch (e) {
@@ -956,17 +953,16 @@ export function renderTransactionsGroupedByDay(transacoesMes, ano, mes) {
         return `
           <div class="tx-day-group">
             <div class="tx-day-header tx-day-header--clickable" data-day-key="${key}" onclick="window.toggleDayGroup && window.toggleDayGroup('${key}')">
-              <span class="tx-day-chevron" data-chev-key="${key}">${chevron}</span>
-              ${label}
+              <span class="tx-day-label"><span class="tx-day-chevron" data-chev-key="${key}">${chevron}</span>${label}</span>
+              <span class="tx-day-summary">
+                <span class="tx-pos">+R$ ${fmtBRL(receitas)}</span>
+                <span aria-hidden="true">•</span>
+                <span class="tx-neg">-R$ ${fmtBRL(despesas)}</span>
+                <span aria-hidden="true">•</span>
+                <span class="${saldo >= 0 ? 'tx-pos' : 'tx-neg'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${fmtBRL(Math.abs(saldo))}</span>
+              </span>
             </div>
-            <div class="tx-day-summary">
-              <span class="tx-pos">+R$ ${fmtBRL(receitas)}</span>
-              <span class="text-gray-400">•</span>
-              <span class="tx-neg">-R$ ${fmtBRL(despesas)}</span>
-              <span class="text-gray-400">•</span>
-              <span class="${saldo >= 0 ? 'tx-pos' : 'tx-neg'}">Saldo ${saldo >= 0 ? '' : '-'}R$ ${fmtBRL(Math.abs(saldo))}</span>
-            </div>
-            <div class="tx-day-items space-y-2 sm:space-y-3" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'block'}">${items}</div>
+            <div class="tx-day-items" data-day-key="${key}" style="display: ${collapsed ? 'none' : 'flex'}">${items}</div>
           </div>
         `;
       })
@@ -1065,65 +1061,7 @@ export function renderFilteredTransactions(filteredTransactions) {
     `;
   }
   
-  return filteredTransactions.map(t => {
-  const categoria = window.appState.categories?.find(c => c.id === t.categoriaId);
-  const data = formatTransactionDisplayDate(t);
-    const isReceita = t.tipo === 'receita';
-    
-    return `
-      <div class="list-item ${isReceita ? 'border-l-4 border-l-green-500' : 'border-l-4 border-l-red-500'}">
-        <div class="flex-1 min-w-0">
-          <div class="list-item-title truncate">${t.descricao}</div>
-          <div class="list-item-subtitle text-xs sm:text-sm">
-            ${categoria?.nome || 'Sem categoria'} • ${data}
-            ${t.recorrenteId ? ' • Recorrente' : ''}
-            ${(() => {
-              if (!t.recorrenteId) return '';
-              
-              // Calcular parcela se não estiver salva
-              let parcelaAtual = t.parcelaAtual;
-              let parcelasTotal = t.parcelasTotal;
-              
-              if (!parcelaAtual || !parcelasTotal) {
-                const recorrente = window.appState.recorrentes?.find(r => r.id === t.recorrenteId);
-                if (recorrente) {
-                  parcelasTotal = recorrente.parcelasTotal;
-                  if (window.calcularParcelaRecorrente) {
-                    const now = new Date();
-                    parcelaAtual = window.calcularParcelaRecorrente(recorrente, now.getFullYear(), now.getMonth() + 1);
-                  } else {
-                    parcelaAtual = 1;
-                  }
-                } else {
-                  parcelaAtual = 1;
-                  parcelasTotal = 1;
-                }
-              }
-              
-              if (parcelasTotal && parcelasTotal > 1) {
-                return ` • ${parcelaAtual} de ${parcelasTotal}`;
-              } else {
-                return ' • Infinito';
-              }
-            })()}
-          </div>
-        </div>
-        <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-          <span class="tx-item-value ${isReceita ? 'tx-pos' : 'tx-neg'}">
-            ${isReceita ? '+' : '-'}R$ ${fmtBRL(parseFloat(t.valor))}
-          </span>
-          <div class="flex gap-1">
-            <button onclick="window.editTransaction('${t.id}')" class="u-btn u-btn--outline mobile-btn" title="Editar transação">
-              <span class="icon-standard">✏️</span>
-            </button>
-            <button onclick="window.deleteTransactionWithConfirmation('${t.id}', '${t.descricao.replace(/'/g, "\\'")}')" class="u-btn u-btn--danger mobile-btn" title="Excluir transação">
-              <span class="icon-standard">🗑️</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
+  return `<div class="tx-filtered-list">${filteredTransactions.map(t => renderTransactionItemHTML(t)).join('')}</div>`;
 }
 
 // Função para calcular número da parcela
@@ -1167,7 +1105,7 @@ export function toggleDayGroup(key) {
   const chev = document.querySelector(`.tx-day-chevron[data-chev-key="${key}"]`);
   if (items) {
     const nowCollapsed = items.style.display !== 'none' ? true : false;
-    items.style.display = nowCollapsed ? 'none' : 'block';
+    items.style.display = nowCollapsed ? 'none' : 'flex';
     if (chev) chev.textContent = nowCollapsed ? '▸' : '▾';
     // Persistir estado
     if (nowCollapsed) set.add(key); else set.delete(key);
@@ -1187,7 +1125,7 @@ export function expandAllDays(mesAno) {
     const set = window.appState.ui.collapsedDays;
     const selector = `#month-${mesAno} .tx-day-items`;
     document.querySelectorAll(selector).forEach(el => {
-      el.style.display = 'block';
+      el.style.display = 'flex';
       const key = el.getAttribute('data-day-key');
       if (key) set.delete(key);
     });
