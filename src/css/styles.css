@@ -6483,3 +6483,28 @@ button,a,.card,.u-card,.list-item{transition:transform .1s ease!important}
 .cat-actions{display:flex!important;justify-content:flex-end!important;gap:4px!important;margin-top:7px!important}
 .cat-action{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:11px!important;background:rgba(56,189,248,.14)!important;border:1px solid rgba(56,189,248,.45)!important;font-size:16px!important}
 .cat-action--danger{background:rgba(239,68,68,.16)!important;border-color:rgba(248,113,113,.55)!important}
+
+/* TRANSACOES COMPACTO */
+.tx-summary-card{padding:10px!important;margin-bottom:8px!important;border-radius:16px!important}
+.tx-summary-head{margin-bottom:8px!important;gap:8px!important}
+.tx-summary-head h3{font-size:17px!important;line-height:1.15!important}
+.tx-summary-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+.tx-summary-stat{background:rgba(4,18,40,.55)!important;border:1px solid rgba(56,189,248,.35)!important;border-radius:12px!important;padding:7px 4px!important;text-align:center!important;min-width:0!important;backdrop-filter:none!important}
+.tx-summary-icon{font-size:16px!important;line-height:1.1!important;margin-bottom:2px!important}
+.tx-summary-value{font-size:15px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important}
+.tx-summary-label{font-size:11px!important;font-weight:700!important;color:#dbeafe!important;opacity:1!important;white-space:nowrap!important}
+.tx-actions-head{padding:8px 10px!important}
+.tx-actions-head h3{font-size:15px!important}
+.tx-search-wrap{padding:8px 10px!important}
+.tx-search-wrap input{min-height:44px!important}
+#app-content .list-item.tx-item{display:flex!important;align-items:center!important;gap:8px!important;padding:6px 8px!important;margin-bottom:0!important;text-align:left!important}
+#app-content .tx-item-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;font-size:16px!important}
+#app-content .tx-item-main{flex:1 1 auto!important;min-width:0!important;text-align:left!important}
+#app-content .tx-item-side{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;flex:0 0 auto!important;margin-right:52px}
+#app-content .tx-item-actions{display:flex!important;gap:4px!important}
+#app-content .tx-action{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:11px!important;background:rgba(56,189,248,.14)!important;border:1px solid rgba(56,189,248,.45)!important;font-size:15px!important}
+#app-content .tx-action--danger{background:rgba(239,68,68,.16)!important;border-color:rgba(248,113,113,.55)!important}
+#app-content .tx-month-card{padding:8px!important;margin-bottom:8px!important}
+#app-content .tx-month-head{padding:2px 2px 6px!important}
+#app-content .tx-month-title{font-size:16px!important}
+#app-content .tx-day-items{gap:4px!important}

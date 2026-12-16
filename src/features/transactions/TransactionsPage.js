@@ -260,9 +260,9 @@ export function renderTransactions() {
   <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">💰 Resumo</h2>
             </div>
             
-            <div class="bg-gradient-to-br from-blue-500 via-green-500 to-teal-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6">
+            <div class="tx-summary-card bg-gradient-to-br from-blue-500 via-green-500 to-teal-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6">
               <!-- Header do Card -->
-        <div class="flex items-center justify-between mb-6">
+        <div class="tx-summary-head flex items-center justify-between mb-6">
                 <div>
                   <h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>
           <p class="text-sm opacity-90">${totalTransacoes} transações registradas</p>
@@ -277,23 +277,23 @@ export function renderTransactions() {
               </div>
               
               <!-- Grid de Métricas -->
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">💚</div>
-                  <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ${fmtBRL(receitas)}</div>
-                  <div class="text-sm opacity-90">Receitas</div>
+              <div class="tx-summary-grid grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="tx-summary-stat bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                  <div class="tx-summary-icon text-2xl mb-2">💚</div>
+                  <div class="tx-summary-value text-2xl md:text-3xl font-bold text-green-200">R$ ${fmtBRL(receitas)}</div>
+                  <div class="tx-summary-label text-sm opacity-90">Receitas</div>
                 </div>
                 
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">💸</div>
-                  <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ${fmtBRL(despesas)}</div>
-                  <div class="text-sm opacity-90">Despesas</div>
+                <div class="tx-summary-stat bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                  <div class="tx-summary-icon text-2xl mb-2">💸</div>
+                  <div class="tx-summary-value text-2xl md:text-3xl font-bold text-red-200">R$ ${fmtBRL(despesas)}</div>
+                  <div class="tx-summary-label text-sm opacity-90">Despesas</div>
                 </div>
                 
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">📊</div>
-                  <div class="text-2xl md:text-3xl font-bold">${totalTransacoes}</div>
-                  <div class="text-sm opacity-90">Transações</div>
+                <div class="tx-summary-stat bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                  <div class="tx-summary-icon text-2xl mb-2">📊</div>
+                  <div class="tx-summary-value text-2xl md:text-3xl font-bold">${totalTransacoes}</div>
+                  <div class="tx-summary-label text-sm opacity-90">Transações</div>
                 </div>
               </div>
             </div>
@@ -308,7 +308,7 @@ export function renderTransactions() {
             
             <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
               <!-- Header -->
-              <div class="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
+              <div class="tx-actions-head bg-gradient-to-r from-purple-50 to-blue-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Transações</h3>
                   <div class="flex gap-2">
@@ -323,7 +323,7 @@ export function renderTransactions() {
           </div>
           
           <!-- Filtro de pesquisa -->
-              <div class="p-4">
+              <div class="tx-search-wrap p-4">
             <div class="relative">
       <input 
                 type="text" 
