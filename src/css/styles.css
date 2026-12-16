@@ -6227,3 +6227,86 @@ button,a,.card,.u-card,.list-item{transition:transform .14s ease,filter .14s eas
 .tx-item-actions{display:flex;gap:4px}
 .tx-action{min-width:40px!important;min-height:40px!important;border-radius:10px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);font-size:16px}
 .tx-action--danger{background:rgba(255,90,120,.14);border-color:rgba(255,122,144,.45)}
+
+/* ===== COMPACTO + PERFORMANCE CELULAR (2026-12-16) =====
+   Igor Bispo: tudo mais próximo, sem rolar muito, rodando liso.
+   Camada final: densidade maior mantendo toque >=40px e
+   números grandes; blur/sombra pesada fora (GPU do celular). */
+:root{--st-scroll-end-clearance:calc(152px + env(safe-area-inset-bottom,0px));--fab-size:48px}
+#app-content{padding:8px 10px 16px!important;scroll-padding-bottom:var(--st-scroll-end-clearance)!important}
+#app-content::after{height:var(--st-scroll-end-clearance)!important}
+.tab-container{padding:0!important;margin:0!important}
+.tab-header{margin:0 0 8px!important;padding:0!important;gap:6px!important}
+.tab-title-highlight,.settings-page .tab-title-highlight,.notifications-page .tab-title-highlight,.analytics-page .tab-title-highlight{min-height:44px!important;padding:8px 12px!important;font-size:17px!important;border-radius:14px!important}
+.content-spacing{padding:0!important}
+.section-spacing,.settings-section,.analytics-section,.notifications-page .mb-8{margin:0 0 10px!important}
+.settings-section-head{margin:0 0 6px!important}
+.settings-section-head h2,.notifications-page .content-spacing h2{font-size:17px!important}
+.settings-section-bar{height:20px!important}
+#app-content h2{font-size:17px;line-height:1.25}
+#app-content h3{font-size:16px;line-height:1.3}
+.card,.u-card,.card-standard,.settings-card,.analytics-card,.dashboard-card{padding:12px!important;border-radius:16px!important;margin-bottom:10px!important}
+.analytics-summary{padding:12px!important;border-radius:16px!important}
+.analytics-summary-head{margin-bottom:8px!important}
+.analytics-summary-grid{gap:8px!important}
+.analytics-summary-grid>div{padding:9px!important;border-radius:12px!important}
+.period-indicator{padding:6px!important;margin:0 0 8px!important;border-radius:14px!important}
+.period-indicator button,.period-indicator__btn{min-width:44px!important;min-height:44px!important}
+.period-indicator__month{font-size:17px!important}
+.period-indicator__year{font-size:15px!important}
+/* Utilidades de espaçamento densas dentro do app */
+#app-content .p-8{padding:14px!important}
+#app-content .p-6{padding:12px!important}
+#app-content .p-5{padding:11px!important}
+#app-content .p-4{padding:10px!important}
+#app-content .px-6{padding-left:12px!important;padding-right:12px!important}
+#app-content .py-6{padding-top:12px!important;padding-bottom:12px!important}
+#app-content .py-4{padding-top:9px!important;padding-bottom:9px!important}
+#app-content .mb-8{margin-bottom:12px!important}
+#app-content .mb-6{margin-bottom:10px!important}
+#app-content .mb-4{margin-bottom:8px!important}
+#app-content .mt-8{margin-top:12px!important}
+#app-content .mt-6{margin-top:10px!important}
+#app-content .mt-4{margin-top:8px!important}
+#app-content .gap-6{gap:10px!important}
+#app-content .gap-4{gap:8px!important}
+#app-content .space-y-6>:not([hidden])~:not([hidden]){margin-top:10px!important}
+#app-content .space-y-4>:not([hidden])~:not([hidden]){margin-top:8px!important}
+#app-content .space-y-3>:not([hidden])~:not([hidden]){margin-top:6px!important}
+/* Listas densas, toque preservado */
+.list-item{padding:9px 11px!important;margin-bottom:8px!important;border-radius:14px!important;min-height:0!important}
+.tx-month-card{margin-bottom:10px!important;border-radius:16px!important}
+.tx-month-head{padding:10px 12px 8px!important}
+.tx-month-title{font-size:18px!important}
+.tx-month-body{padding:8px 9px 9px!important}
+.tx-day-header{padding:6px 10px!important;font-size:14px!important}
+.tx-day-summary{padding:5px 3px 1px!important}
+.tx-day-items{gap:6px!important}
+.tx-item{padding:8px 10px!important;gap:10px!important;border-radius:12px!important}
+.tx-item-icon{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:17px!important}
+.tx-action{min-width:40px!important;min-height:40px!important}
+/* Botões/campos compactos sem perder toque */
+.settings-card button{min-height:44px!important;margin-top:6px!important;padding:9px 12px!important;border-radius:12px!important;font-size:15px!important}
+.settings-check{min-height:44px!important}
+.notifications-page button,.analytics-actions button{min-height:44px!important}
+#app-content button{min-height:40px}
+#app-content input,#app-content select,#app-content textarea{min-height:44px!important;padding:9px 11px!important;border-radius:12px!important}
+.empty-state{padding:16px 12px!important}
+/* Menu inferior compacto + FAB menor */
+#static-bottom-nav{padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px))!important}
+#static-bottom-nav a{min-height:50px!important;gap:1px!important;font-size:10px!important;border-radius:11px!important}
+#static-bottom-nav a span:first-child{font-size:18px!important}
+#fab-container{right:12px!important;bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+.fab,#fab-container button,#fab-main{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;font-size:24px!important}
+/* Performance: sem blur de fundo, sombra leve, sem will-change */
+.card,.u-card,.card-standard,.settings-card,.analytics-card,.list-item,.empty-state,
+#static-bottom-nav,.bottom-nav,.bottom-nav-container,.app-header,header,
+#login-page .u-card,.voice-content{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root{--st-shadow:0 6px 18px rgba(0,0,0,.38)}
+.tab-title-highlight{box-shadow:0 6px 18px rgba(11,92,255,.32)!important}
+.bg-gradient-to-br,.bg-gradient-to-r,.bg-gradient-to-b,.analytics-summary{box-shadow:0 8px 22px rgba(11,92,255,.34)!important}
+.fab,#fab-container button{box-shadow:0 8px 20px rgba(25,230,140,.42)!important}
+*{will-change:auto!important}
+button,a,.card,.u-card,.list-item{transition:transform .1s ease!important}
+#app-content .tx-month-card,#app-content .list-item{content-visibility:auto;contain-intrinsic-size:auto 72px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
