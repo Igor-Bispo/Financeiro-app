@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import viteCompression from 'vite-plugin-compression';
 import { copyFileSync, existsSync, readFileSync, writeFileSync, readdirSync } from 'fs';
 import { join } from 'path';
+import { SERVO_ICON_FILES } from './scripts/servo-icons.mjs';
 
 // Plugin para copiar arquivos PWA e corrigir HTML
 function copyPWAFiles() {
@@ -12,8 +13,6 @@ function copyPWAFiles() {
       const filesToCopy = [
         'public/service-worker.js',
         'public/manifest.json',
-        'public/icon-192.png',
-        'public/icon-512.png',
         'public/offline.html'
       ];
       
@@ -27,6 +26,14 @@ function copyPWAFiles() {
         } else {
           console.warn(`⚠️ PWA: Arquivo ${file} não encontrado`);
         }
+      });
+
+      // Ícone oficial (escudo ST): os PNGs nascem de texto embutido no build,
+      // pois a publicação não transporta binário novo. Escrever por último
+      // garante que dist/ não fique com o ícone antigo de saco de dinheiro.
+      Object.entries(SERVO_ICON_FILES).forEach(([file, base64]) => {
+        writeFileSync(join(__dirname, 'dist', file), Buffer.from(base64, 'base64'));
+        console.log(`🛡️ Servo Finanças: ícone ${file} gerado em dist/`);
       });
       
       // Corrigir HTML para incluir o script principal

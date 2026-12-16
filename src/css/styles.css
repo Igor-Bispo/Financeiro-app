@@ -7123,3 +7123,105 @@ html[data-theme="dark"] .settings-card #biometric-disable{color:#ff8fa5!importan
   box-shadow:0 8px 20px rgba(18,140,126,.35)}
 .dash-whatsapp-btn:active{transform:scale(.99)}
 .dash-whatsapp-btn:disabled{opacity:.65}
+
+/* TOPO INSTALADO SAFE-AREA: app na Tela de Início (print 20:00)
+   viewport-fit=cover + black-translucent põem o conteúdo atrás
+   do relógio/barra de status; o topo só tinha 8px. No Safari o
+   inset é 0 (sem mudança); instalado, soma a área segura. */
+#app-content,.content-area,main{
+  padding-top:calc(8px + env(safe-area-inset-top,0px))!important;
+  scroll-padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+#login-page,#loading-page{
+  padding-top:calc(20px + env(safe-area-inset-top,0px))!important}
+#app-modal,.modal-overlay,[id*="modal-overlay"],[class*="modal-overlay"]{
+  padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+.servo-confirm-overlay{
+  padding-top:calc(18px + env(safe-area-inset-top,0px))}
+/* Fundo atrás do relógio: conteúdo rolado não aparece borrado
+   atrás da barra de status no modo instalado. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;
+  height:env(safe-area-inset-top,0px);z-index:8999;pointer-events:none;
+  background:#040b1a}
+html[data-theme="light"] body::before{background:#eef4fb}
+html[data-theme="dark"] body::before{background:#040b1a}
+
+/* MODAIS INTEIROS ACIMA DO MENU: print 20:03 (Editar Categoria).
+   A camada antiga punha o modal em z-index 120, atrás do menu
+   inferior (9000) e do FAB (9999/10000), e só reservava a área
+   segura inferior. Agora o fundo do modal fica acima dos dois, o
+   cartão termina acima do menu e rola por dentro, com a fileira
+   de ações sempre visível no rodapé do modal. */
+:root{
+  --servo-modal-bottom-clearance:calc(68px + env(safe-area-inset-bottom,0px));
+  --servo-modal-action-bg:#071a34}
+html[data-theme="light"]{--servo-modal-action-bg:#f7fbff}
+html[data-theme="dark"]{--servo-modal-action-bg:#071a34}
+#app-modal,.modal-overlay:not(#voice-modal),
+[id*="modal-overlay"]:not(#voice-modal),
+[class*="modal-overlay"]:not(#voice-modal),
+.servo-confirm-overlay,body.voice-modal-open #voice-modal{
+  position:fixed!important;inset:0!important;
+  height:var(--app-height,100dvh)!important;
+  max-height:var(--app-height,100dvh)!important;
+  z-index:20000!important;display:flex!important;
+  align-items:flex-end!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  padding:calc(10px + env(safe-area-inset-top,0px))
+    max(10px,env(safe-area-inset-right,0px))
+    var(--servo-modal-bottom-clearance)
+    max(10px,env(safe-area-inset-left,0px))!important}
+.servo-confirm-overlay{align-items:center!important;z-index:100000!important}
+#app-modal>div,.modal-overlay:not(#voice-modal)>div,
+[id*="modal-overlay"]:not(#voice-modal)>div,
+[class*="modal-overlay"]:not(#voice-modal)>div,
+.servo-confirm-card,body.voice-modal-open #voice-modal .voice-content{
+  width:100%!important;max-width:480px!important;
+  max-height:100%!important;min-height:0!important;
+  box-sizing:border-box!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scroll-padding-bottom:76px!important}
+.servo-confirm-card{max-width:380px!important;display:flex!important;
+  flex-direction:column!important;overflow:hidden!important}
+.servo-confirm-message{min-height:0!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+.servo-confirm-actions{flex:0 0 auto!important}
+/* Modal principal: título e fechar parados; só o corpo rola. */
+#app-modal>div:has(>.modal-body){
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#app-modal>div:has(>.modal-body)>h1,
+#app-modal>div:has(>.modal-body)>h2,
+#app-modal>div:has(>.modal-body)>h3{flex:0 0 auto!important}
+#app-modal .modal-body{
+  flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  scroll-padding-bottom:76px!important;padding-bottom:2px!important}
+#app-modal .modal-content,#app-modal [class*="modal-card"],
+#app-modal [class*="modal-box"]{
+  max-height:none!important;overflow:visible!important}
+/* Ações (Atualizar/Cancelar, Salvar/Cancelar) grudadas no rodapé
+   visível do corpo rolável, nunca atrás do menu inferior. */
+#app-modal form>div:last-child:has(>button),
+.modal-overlay:not(#voice-modal) form>div:last-child:has(>button),
+[id*="modal-overlay"]:not(#voice-modal) form>div:last-child:has(>button),
+[class*="modal-overlay"]:not(#voice-modal) form>div:last-child:has(>button),
+#app-modal .modal-footer,.modal-overlay:not(#voice-modal) .modal-footer,
+#app-modal [class*="modal-actions"],
+.modal-overlay:not(#voice-modal) [class*="modal-actions"],
+#app-modal .modal-body>button:last-child,
+body.voice-modal-open #close-voice-modal{
+  position:sticky!important;bottom:0!important;z-index:5!important;
+  background:var(--servo-modal-action-bg)!important;
+  padding-top:12px!important;padding-bottom:2px!important;
+  box-shadow:0 -12px 18px rgba(2,10,26,.28)!important}
+body.voice-modal-open #close-voice-modal{width:100%!important}
+/* FAB some enquanto houver modal aberto: nunca por cima de campo. */
+body:has(#app-modal) #fab-container,
+body:has(#app-modal) #fab-container-main,
+body:has(.servo-confirm-overlay) #fab-container,
+body:has(.servo-confirm-overlay) #fab-container-main,
+body:has(.modal-overlay:not(#voice-modal)) #fab-container,
+body:has(.modal-overlay:not(#voice-modal)) #fab-container-main,
+body.voice-modal-open #fab-container,
+body.voice-modal-open #fab-container-main{
+  display:none!important;visibility:hidden!important;pointer-events:none!important}

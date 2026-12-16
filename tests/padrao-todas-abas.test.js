@@ -15,5 +15,5 @@ describe('padrão compacto em todas as abas', () => {
     expect(layer).toContain('.settings-card button');
     expect(layer).toContain('min-height:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.12.0-20261216-whatsapp-dashboard'); });
+  it('cache novo', () => { expect(sw).toContain('v6.15.0-20261216-modal-inteiro-icone-escudo'); });
 });

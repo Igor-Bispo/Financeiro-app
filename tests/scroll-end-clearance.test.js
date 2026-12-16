@@ -18,6 +18,6 @@ describe('respiro final acima do menu + FAB', () => {
     expect(css).toContain('.modal-content,.modal>div');
   });
   it('cache novo', () => {
-    expect(sw).toContain('escuro-corrigido');
+    expect(sw).toContain('v6.15.0-20261216-modal-inteiro-icone-escudo');
   });
 });

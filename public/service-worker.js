@@ -1,7 +1,7 @@
 // Service Worker avançado para PWA (produção)
 // Versão do Service Worker - atualize sempre que modificar este arquivo
 // 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v6.12.0-20261216-whatsapp-dashboard';
+const VERSION = 'v6.15.0-20261216-modal-inteiro-icone-escudo';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
@@ -19,8 +19,9 @@ const ASSETS = [
   '/index.html',
   '/manifest.json',
   '/favicon.ico',
-  '/icon-192.png',
-  '/icon-512.png',
+  '/apple-touch-icon.png?v=20261216-escudo',
+  '/icon-192.png?v=20261216-escudo',
+  '/icon-512.png?v=20261216-escudo',
   '/offline.html'
 ];
 
@@ -398,8 +399,8 @@ self.addEventListener('push', (e) => {
   const data = e.data.json();
   const options = {
     body: data.body,
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/icon-192.png?v=20261216-escudo',
+    badge: '/icon-192.png?v=20261216-escudo',
     vibrate: [100, 50, 100],
     data: { url: data.url }
   };
