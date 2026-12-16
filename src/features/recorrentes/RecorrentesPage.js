@@ -1,6 +1,7 @@
 import { calcularStatusRecorrente, loadRecorrentes, aplicarRecorrentesDoMes, deleteRecorrente as svcDeleteRecorrente } from './service.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
+import { showConfirmationModal, showMessageModal } from '../ui/confirmModal.js';
 
 export async function render(container) {
   const root = document.createElement('div');
@@ -297,7 +298,7 @@ if (typeof window !== 'undefined') {
       const userId = window.appState?.currentUser?.uid;
       const budgetId = window.appState?.currentBudget?.id;
       if (!userId || !budgetId) {
-        window.Snackbar ? window.Snackbar({ message: 'Usuário ou orçamento não encontrado', type: 'error' }) : alert('Usuário ou orçamento não encontrado');
+        window.Snackbar ? window.Snackbar({ message: 'Usuário ou orçamento não encontrado', type: 'error' }) : showMessageModal({ title: 'Recorrentes', variant: 'error', message: 'Usuário ou orçamento não encontrado' });
         return;
       }
       const agora = new Date();
@@ -332,7 +333,7 @@ if (typeof window !== 'undefined') {
       await renderRecorrentes();
     } catch (err) {
       console.error('Erro ao efetivar recorrentes:', err);
-      window.Snackbar ? window.Snackbar({ message: 'Erro ao efetivar recorrentes', type: 'error' }) : alert('Erro ao efetivar recorrentes');
+      window.Snackbar ? window.Snackbar({ message: 'Erro ao efetivar recorrentes', type: 'error' }) : showMessageModal({ title: 'Recorrentes', variant: 'error', message: 'Erro ao efetivar recorrentes' });
     }
   };
 
@@ -341,7 +342,7 @@ if (typeof window !== 'undefined') {
     try {
       const rec = (window.appState?.recorrentes || []).find(r => r.id === id);
       if (!rec) {
-        window.Snackbar ? window.Snackbar({ message: 'Recorrente não encontrada', type: 'error' }) : alert('Recorrente não encontrada');
+        window.Snackbar ? window.Snackbar({ message: 'Recorrente não encontrada', type: 'error' }) : showMessageModal({ title: 'Recorrentes', variant: 'error', message: 'Recorrente não encontrada' });
         return;
       }
       if (typeof window.showAddRecorrenteModal === 'function') {
@@ -356,10 +357,16 @@ if (typeof window !== 'undefined') {
   window.deleteRecorrente = async function(id) {
     const userId = window.appState?.currentUser?.uid;
     if (!userId) {
-      window.Snackbar ? window.Snackbar({ message: 'Usuário não autenticado', type: 'error' }) : alert('Usuário não autenticado');
+      window.Snackbar ? window.Snackbar({ message: 'Usuário não autenticado', type: 'error' }) : showMessageModal({ title: 'Recorrentes', variant: 'error', message: 'Usuário não autenticado' });
       return;
     }
-    const ok = typeof window.confirm === 'function' ? window.confirm('Excluir esta recorrente?') : true;
+    const recNome = (window.appState?.recorrentes || []).find(r => r.id === id)?.nome;
+    const ok = await showConfirmationModal({
+      title: recNome ? `Excluir "${recNome}"?` : 'Excluir esta recorrente?',
+      message: 'A recorrente será apagada e não vai mais gerar lançamentos. Esta ação não pode ser desfeita.',
+      confirmText: 'Excluir recorrente',
+      variant: 'danger',
+    });
     if (!ok) return;
     try {
       await svcDeleteRecorrente(userId, id);
@@ -370,7 +377,7 @@ if (typeof window !== 'undefined') {
       try { eventBus.emit('recorrentes:updated'); } catch {}
     } catch (err) {
       console.error('Erro ao excluir recorrente:', err);
-      window.Snackbar ? window.Snackbar({ message: 'Erro ao excluir recorrente', type: 'error' }) : alert('Erro ao excluir recorrente');
+      window.Snackbar ? window.Snackbar({ message: 'Erro ao excluir recorrente', type: 'error' }) : showMessageModal({ title: 'Recorrentes', variant: 'error', message: 'Erro ao excluir recorrente' });
     }
   };
 }

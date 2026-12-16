@@ -5,6 +5,7 @@ import { renderFAB } from '../ui/UIService.js';
 import { setupCategoryButtons } from '../config/ConfigService.js';
 import { loadRecorrentes as loadRecorrentesService } from '../recorrentes/service.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
+import { showConfirmationModal } from '../ui/confirmModal.js';
 
 // Valores sempre pt-BR: R$ 50.000,00 (vírgula e milhar)
 const fmtBRL = (n) => (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -556,7 +557,12 @@ ${categorias.length === 0 ? `
       window.deleteCategoryWithConfirmation = async function(categoryId, categoryName = 'categoria') {
         try {
           const name = categoryName || 'categoria';
-          const ok = confirm(`Excluir "${name}"? Esta ação não pode ser desfeita.`);
+          const ok = await showConfirmationModal({
+            title: `Excluir a categoria "${name}"?`,
+            message: 'A categoria será apagada e esta ação não pode ser desfeita.',
+            confirmText: 'Excluir categoria',
+            variant: 'danger',
+          });
           if (!ok) return;
           const svc = await import('./service.js');
           await svc.deleteCategory(categoryId);

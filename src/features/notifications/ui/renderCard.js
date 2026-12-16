@@ -136,7 +136,7 @@ export function renderNotificationCard(notification) {
           <button onclick="window.showConfirmationModal({
             title: 'Marcar como Lida',
             message: 'Deseja marcar esta notificação como lida?',
-            confirmText: 'Sim, Marcar',
+            confirmText: 'Marcar como lida',
             confirmColor: 'bg-blue-500 hover:bg-blue-600',
             onConfirm: () => window.markNotificationAsRead && window.markNotificationAsRead('${notification.id}')
           })" class="flex-1 u-btn u-btn--primary text-sm flex items-center justify-center gap-2">✅ Marcar como lida</button>

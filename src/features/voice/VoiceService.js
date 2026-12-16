@@ -1,5 +1,6 @@
 // features/voice/VoiceService.js
 import { VoiceSystem } from '@js/ui/VoiceSystem.js';
+import { showMessageModal } from '../ui/confirmModal.js';
 
 // Funções de voz (migradas do app.js)
 export function parseNumeroPorExtenso(palavra) {
@@ -35,7 +36,7 @@ export async function processTransactionVoice(transcript) {
   const words = texto.split(' ');
 
   if (words.length < 4) {
-    alert('Comando inválido. Use: "descrição valor tipo categoria"');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Comando inválido. Use: "descrição valor tipo categoria"' });
     return;
   }
 
@@ -56,14 +57,14 @@ export async function processTransactionVoice(transcript) {
   }
 
   if (isNaN(valor)) {
-    alert('Valor não encontrado no comando (diga um número, ex: "cem", "duzentos", "mil" ou "100")');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Valor não encontrado no comando (diga um número, ex: "cem", "duzentos", "mil" ou "100")' });
     return;
   }
 
   // Extrair tipo (receita/despesa)
   const tipoIndex = words.findIndex(word => /^(receita|receitas|despesa|despesas)$/.test(word));
   if (tipoIndex === -1) {
-    alert('Tipo não encontrado (receita ou despesa)');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Tipo não encontrado (receita ou despesa)' });
     return;
   }
 
@@ -83,7 +84,7 @@ export async function processTransactionVoice(transcript) {
   );
 
   if (!categoria) {
-    alert(`Categoria "${categoriaNome}" não encontrada. Crie a categoria primeiro.`);
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: `Categoria "${categoriaNome}" não encontrada. Crie a categoria primeiro.` });
     return;
   }
 
@@ -102,14 +103,14 @@ export async function processCategoryVoice(transcript) {
   const words = texto.split(' ');
 
   if (words.length < 3) {
-    alert('Comando inválido. Use: "nome tipo limite"');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Comando inválido. Use: "nome tipo limite"' });
     return;
   }
 
   // Extrair tipo (receita/despesa)
   const tipoIndex = words.findIndex(word => ['receita', 'despesa'].includes(word));
   if (tipoIndex === -1) {
-    alert('Tipo não encontrado (receita ou despesa)');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Tipo não encontrado (receita ou despesa)' });
     return;
   }
   const tipo = words[tipoIndex];
@@ -131,14 +132,14 @@ export async function processCategoryVoice(transcript) {
   }
 
   if (isNaN(limite)) {
-    alert('Limite não encontrado (diga um número, ex: "cem", "duzentos", "mil" ou "100")');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Limite não encontrado (diga um número, ex: "cem", "duzentos", "mil" ou "100")' });
     return;
   }
 
   // Extrair nome (tudo antes do tipo)
   const nome = words.slice(0, tipoIndex).join(' ');
   if (!nome) {
-    alert('Nome da categoria não encontrado');
+    showMessageModal({ title: 'Comando de voz', variant: 'error', message: 'Nome da categoria não encontrado' });
     return;
   }
 

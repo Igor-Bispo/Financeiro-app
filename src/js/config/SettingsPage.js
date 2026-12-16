@@ -4,6 +4,7 @@
 import * as authService from '@features/auth/service.js';
 import { logout as authLogout } from '@features/auth/service.js';
 import { getThemePreference, getResolvedTheme, setThemePreference } from '@features/theme/ThemeService.js';
+import { showConfirmationModal } from '@features/ui/confirmModal.js';
 
 // Compartilhamento real (Fase 0): convidar, aceitar/recusar, entrar pelo
 // ID e sair. O serviço é importado sob demanda para não pesar a tela.
@@ -48,6 +49,14 @@ function setupSharing() {
 
   document.getElementById('sharing-leave')?.addEventListener('click', async () => {
     try {
+      const sair = await showConfirmationModal({
+        title: budget?.nome ? `Sair do orçamento "${budget.nome}"?` : 'Sair do orçamento atual?',
+        message: 'Você perde o acesso a este orçamento compartilhado. Para voltar, precisará de um novo convite ou do ID do orçamento.',
+        confirmText: 'Sair do orçamento',
+        variant: 'danger',
+        icon: '🚪',
+      });
+      if (!sair) return;
       const { leaveBudget } = await loadSharing();
       await leaveBudget(budget, user);
       say('Você saiu do orçamento. Recarregue para atualizar a lista.');
@@ -242,7 +251,16 @@ export function renderSettings(container) {
             return onConfirmPromise;
           };
 
-          try { window.showConfirmationModal({ onConfirm }); } catch { /* ignore */ }
+          try {
+            window.showConfirmationModal({
+              title: 'Sair da conta?',
+              message: 'Você será desconectado do Servo Finanças neste aparelho. Seus dados continuam salvos na sua conta.',
+              confirmText: 'Sair da conta',
+              variant: 'danger',
+              icon: '🚪',
+              onConfirm,
+            });
+          } catch { /* ignore */ }
 
           if (onConfirmCalled && onConfirmPromise) {
             try { await onConfirmPromise; } catch { /* ignore */ }

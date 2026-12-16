@@ -1,5 +1,6 @@
 import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
+import { showMessageModal } from '../features/ui/confirmModal.js';
 
 window.showAddCategoryModal = function (initialData = {}) {
   console.log('🔧 showAddCategoryModal chamada com:', initialData);
@@ -129,7 +130,7 @@ window.showAddCategoryModal = function (initialData = {}) {
     if (window.Snackbar) {
       window.Snackbar.show('Erro ao abrir modal de categoria', 'error');
     } else {
-      alert('Erro ao abrir modal de categoria: ' + error.message);
+      showMessageModal({ title: 'Não foi possível abrir', variant: 'error', message: 'Erro ao abrir modal de categoria: ' + error.message });
     }
   }
 };

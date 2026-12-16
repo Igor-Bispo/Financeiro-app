@@ -1583,8 +1583,8 @@ class VoiceSystem {
       window.Snackbar.show(message, 'success');
     } else if (window.Snackbar && typeof window.Snackbar === 'function') {
       window.Snackbar({ message, type: 'success' });
-    } else if (window.alert) {
-      alert(`✅ ${message}`);
+    } else if (typeof window.servoAlert === 'function') {
+      window.servoAlert({ title: 'Pronto', variant: 'success', message });
     }
   }
 
@@ -1599,8 +1599,8 @@ class VoiceSystem {
       window.Snackbar.show(message, 'error');
     } else if (window.Snackbar && typeof window.Snackbar === 'function') {
       window.Snackbar({ message, type: 'error' });
-    } else if (window.alert) {
-      alert(`❌ ${message}`);
+    } else if (typeof window.servoAlert === 'function') {
+      window.servoAlert({ title: 'Algo não deu certo', variant: 'error', message });
     } else {
       console.error('Nenhum sistema de notificação disponível');
     }

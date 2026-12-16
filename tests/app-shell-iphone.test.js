@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v5.9.1-20261216-servo-financas-emblema");
+    expect(sw).toContain("v6.0.0-20261216-servo-financas-confirmacao");
   });
 });

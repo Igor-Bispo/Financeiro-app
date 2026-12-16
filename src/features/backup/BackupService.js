@@ -1,5 +1,6 @@
 // features/backup/BackupService.js
 import { eventBus } from '@core/events/eventBus.js';
+import { showMessageModal } from '../ui/confirmModal.js';
 
 export async function importBackup() {
   const input = document.createElement('input');
@@ -48,7 +49,7 @@ export function downloadBackup() {
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponível para exportar.');
+        showMessageModal({ title: 'Exportação', variant: 'error', message: 'Nenhum dado disponível para exportar.' });
       }
       return;
     }
@@ -86,7 +87,7 @@ export function downloadBackup() {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar backup: ' + error.message);
+      showMessageModal({ title: 'Exportação', variant: 'error', message: 'Erro ao exportar backup: ' + error.message });
     }
   }
 }
@@ -106,7 +107,7 @@ export async function exportToExcel() {
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponível para exportar.');
+        showMessageModal({ title: 'Exportação', variant: 'error', message: 'Nenhum dado disponível para exportar.' });
       }
       return;
     }
@@ -157,7 +158,7 @@ export async function exportToExcel() {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar Excel: ' + error.message);
+      showMessageModal({ title: 'Exportação', variant: 'error', message: 'Erro ao exportar Excel: ' + error.message });
     }
   }
 }
@@ -177,7 +178,7 @@ export async function exportToPDF() {
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponível para exportar.');
+        showMessageModal({ title: 'Exportação', variant: 'error', message: 'Nenhum dado disponível para exportar.' });
       }
       return;
     }
@@ -301,7 +302,7 @@ export async function exportToPDF() {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar PDF: ' + error.message);
+      showMessageModal({ title: 'Exportação', variant: 'error', message: 'Erro ao exportar PDF: ' + error.message });
     }
   }
 }
@@ -317,7 +318,7 @@ export function exportReadmePDF() {
           type: 'error'
         });
       } else {
-        alert('Erro: Biblioteca jsPDF não está carregada. Tente recarregar a página.');
+        showMessageModal({ title: 'Exportação', variant: 'error', message: 'Erro: Biblioteca jsPDF não está carregada. Tente recarregar a página.' });
       }
       return;
     }
@@ -434,7 +435,7 @@ export function exportReadmePDF() {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar guia PDF: ' + error.message);
+      showMessageModal({ title: 'Exportação', variant: 'error', message: 'Erro ao exportar guia PDF: ' + error.message });
     }
   }
 }
@@ -467,6 +468,6 @@ export function showExportOptions() {
     });
   }).catch(() => {
     // fallback simples
-    alert('Abra as opções de exportação nas configurações.');
+    showMessageModal({ title: 'Exportação', variant: 'error', message: 'Abra as opções de exportação nas configurações.' });
   });
 }

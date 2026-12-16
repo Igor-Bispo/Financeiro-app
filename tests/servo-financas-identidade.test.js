@@ -50,7 +50,7 @@ describe('identidade Servo Finanças', () => {
   });
 
   it('cache novo sem pré-cache de arquivo inexistente', () => {
-    expect(sw).toContain('v5.9.1-20261216-servo-financas-emblema');
+    expect(sw).toContain('v6.0.0-20261216-servo-financas-confirmacao');
     expect(sw).toContain("'/icon-192.png'");
     expect(sw).toContain("'/icon-512.png'");
     expect(sw).toContain("'/favicon.ico'");

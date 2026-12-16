@@ -6,6 +6,10 @@ import { bootstrap } from './main.js';
 import { logger } from '@core/logger/logger.js';
 import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeService.js';
 import { eventBus } from '@core/events/eventBus.js';
+import { installConfirmModalGlobals, showConfirmationModal } from '@features/ui/confirmModal.js';
+
+// Modal bonito do app no lugar de confirm()/alert() nativos, desde o início.
+installConfirmModalGlobals();
 
 
 // Altura visível real (iPhone/navegador embutido): 100dvh pode ser maior
@@ -263,9 +267,15 @@ if (import.meta.env && import.meta.env.PROD && 'serviceWorker' in navigator) {
               }
             };
             Snackbar.show('Nova versão disponível', 'info', 6000, action);
-          }).catch(() => {
-            // Fallback simples
-            if (confirm('Nova versão disponível. Atualizar agora?')) {
+          }).catch(async () => {
+            const atualizar = await showConfirmationModal({
+              title: 'Nova versão disponível',
+              message: 'Atualizar agora para usar a versão mais nova do Servo Finanças?',
+              confirmText: 'Atualizar agora',
+              cancelText: 'Depois',
+              icon: '🔄',
+            });
+            if (atualizar) {
               if (registration && registration.waiting) {
                 registration.waiting.postMessage({ type: 'SKIP_WAITING' });
               }

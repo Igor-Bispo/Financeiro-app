@@ -7,6 +7,7 @@ import * as transactionsService from '@features/transactions/service.js';
 import * as categoriesService from '@features/categories/service.js';
 import { navigateTo } from '@core/utils/globalUtils.js';
 import { registerServiceWorker, listenForControllerChange } from '@core/pwa/swUpdates.js';
+import { showConfirmationModal } from '@features/ui/confirmModal.js';
 
 // Estado global da aplicação (temporário durante transição)
 export const appState = {
@@ -37,8 +38,14 @@ export async function initializeApp() {
                 action: { label: 'Atualizar', handler: promptFn },
                 duration: 10000
               });
-            } else if (confirm('Nova versão disponível. Atualizar agora?')) {
-              promptFn();
+            } else {
+              showConfirmationModal({
+                title: 'Nova versão disponível',
+                message: 'Atualizar agora para usar a versão mais nova do Servo Finanças?',
+                confirmText: 'Atualizar agora',
+                cancelText: 'Depois',
+                icon: '🔄',
+              }).then((atualizar) => { if (atualizar) promptFn(); });
             }
           } catch {}
         }

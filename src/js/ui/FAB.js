@@ -562,9 +562,9 @@ function showError(message) {
     }
   }
 
-  // Fallback para alert
-  if (window.alert) {
-    alert(message);
+  // Fallback para o modal bonito do app
+  if (typeof window.servoAlert === 'function') {
+    window.servoAlert({ title: 'Algo não deu certo', variant: 'error', message });
   } else {
     console.error('Nenhum sistema de notificação disponível');
   }

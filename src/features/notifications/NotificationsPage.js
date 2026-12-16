@@ -13,6 +13,7 @@ import {
 } from './notificationsController.js';
 import { applyNotificationFilters as applyFiltersUtil, groupNotificationsByDay as groupByDayUtil } from './utils/filters.js';
 import { renderSection, renderNotificationCard } from './ui/renderCard.js';
+import { showConfirmationModal } from '../ui/confirmModal.js';
 
 const FILTERS_STORAGE_KEY = 'notif_filters_v1';
 const DEFAULT_TYPES = [
@@ -211,27 +212,6 @@ function openNotificationTarget(id, type) {
     window.location.hash = '#/dashboard';
   }
 }
-function showConfirmationModal(cfg) {
-  const ok = confirm(cfg?.message || 'Confirmar?');
-  if (ok && cfg?.onConfirm) {
-    try {
-      if (typeof cfg.onConfirm === 'function') {
-        cfg.onConfirm();
-      }
-    } catch (e) {
-      console.error('Erro no onConfirm', e);
-    }
-  }
-  // Support for passing a global function name instead of a function reference
-  if (ok && cfg?.onConfirmFn && typeof cfg.onConfirmFn === 'string') {
-    try {
-      const fn = window[cfg.onConfirmFn];
-      if (typeof fn === 'function') {
-        fn();
-      }
-    } catch {}
-  }
-}
 
 export async function renderNotifications() {
   const content = document.getElementById('app-content');
@@ -385,9 +365,9 @@ export async function renderNotifications() {
               <div class="flex flex-wrap justify-between items-center gap-2">
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Notificações</h3>
                   <div class="flex gap-2 flex-wrap">
-  <button onclick="window.showConfirmationModal({ title: 'Marcar como Lidas', message: 'Deseja marcar todas as notificações como lidas?', confirmText: 'Sim, Marcar', confirmColor: 'bg-blue-500 hover:bg-blue-600', onConfirmFn: 'markAllNotificationsAsRead' })" class="u-btn u-btn--primary mobile-btn">✓ Marcar todas como lidas</button>
-  <button onclick="window.showConfirmationModal({ title: 'Arquivar notificações lidas', message: 'Deseja arquivar todas as notificações lidas? Você poderá restaurá-las depois.', confirmText: 'Sim, Arquivar', confirmColor: 'bg-indigo-500 hover:bg-indigo-600', onConfirmFn: 'archiveAllReadNotifications' })" class="u-btn u-btn--outline mobile-btn">📦 Arquivar lidas</button>
-  <button onclick="window.showConfirmationModal({ title: 'Apagar notificações lidas', message: 'Deseja apagar todas as notificações lidas? Esta ação não pode ser desfeita.', confirmText: 'Sim, Apagar', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirmFn: 'deleteAllReadNotifications' })" class="u-btn u-btn--danger mobile-btn">🗑️ Apagar lidas</button>
+  <button onclick="window.showConfirmationModal({ title: 'Marcar como Lidas', message: 'Deseja marcar todas as notificações como lidas?', confirmText: 'Marcar como lidas', confirmColor: 'bg-blue-500 hover:bg-blue-600', onConfirmFn: 'markAllNotificationsAsRead' })" class="u-btn u-btn--primary mobile-btn">✓ Marcar todas como lidas</button>
+  <button onclick="window.showConfirmationModal({ title: 'Arquivar notificações lidas', message: 'Deseja arquivar todas as notificações lidas? Você poderá restaurá-las depois.', confirmText: 'Arquivar lidas', confirmColor: 'bg-indigo-500 hover:bg-indigo-600', onConfirmFn: 'archiveAllReadNotifications' })" class="u-btn u-btn--outline mobile-btn">📦 Arquivar lidas</button>
+  <button onclick="window.showConfirmationModal({ title: 'Apagar notificações lidas', message: 'Deseja apagar todas as notificações lidas? Esta ação não pode ser desfeita.', confirmText: 'Apagar lidas', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirmFn: 'deleteAllReadNotifications' })" class="u-btn u-btn--danger mobile-btn">🗑️ Apagar lidas</button>
         <button onclick="window.renderNotifications()" class="u-btn u-btn--outline mobile-btn">🔄 Atualizar</button>
                   </div>
                 </div>
@@ -643,9 +623,7 @@ if (!window.archiveAllReadNotifications) {
 if (!window.openNotificationTarget) {
   window.openNotificationTarget = openNotificationTarget;
 }
-if (!window.showConfirmationModal) {
-  window.showConfirmationModal = showConfirmationModal;
-}
+window.showConfirmationModal = showConfirmationModal;
 if (!window.__toggleBudgetTypePref) {
   window.__toggleBudgetTypePref = function (budgetId, type /*, checked*/) { toggleBudgetTypePref(budgetId, type); };
 }

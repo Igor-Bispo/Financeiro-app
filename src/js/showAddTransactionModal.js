@@ -1,5 +1,6 @@
 import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
+import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
   console.log('🔧 showAddTransactionModal chamada com:', initialData);
@@ -250,20 +251,12 @@ window.showAddTransactionModal = function (initialData = {}) {
           }
         } else {
           // Confirmação + inclusão desacopladas de app.js
-          const proceed = await new Promise((resolve) => {
-            if (typeof window.showConfirmationModal === 'function') {
-              window.showConfirmationModal({
-                title: 'Adicionar Transação',
-                message: `Tem certeza que deseja adicionar "${transactionData.descricao}" no valor de R$ ${Number(transactionData.valor||0).toFixed(2)}?`,
-                confirmText: 'Sim, adicionar',
-                confirmColor: 'bg-green-500 hover:bg-green-600',
-                onConfirm: () => resolve(true),
-                onCancel: () => resolve(false)
-              });
-            } else {
-              // Fallback simples
-              resolve(confirm(`Adicionar "${transactionData.descricao}" no valor de R$ ${Number(transactionData.valor||0).toFixed(2)}?`));
-            }
+          const valorFmt = Number(transactionData.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const proceed = await showConfirmationModal({
+            title: 'Adicionar esta transação?',
+            message: `"${transactionData.descricao}" no valor de R$ ${valorFmt} será lançada no orçamento.`,
+            confirmText: 'Adicionar transação',
+            icon: '💰',
           });
 
           if (!proceed) return; // usuário cancelou
@@ -360,7 +353,7 @@ window.showAddTransactionModal = function (initialData = {}) {
     if (window.Snackbar) {
       window.Snackbar.show('Erro ao abrir modal de transação', 'error');
     } else {
-      alert('Erro ao abrir modal de transação: ' + error.message);
+      showMessageModal({ title: 'Não foi possível abrir', variant: 'error', message: 'Erro ao abrir modal de transação: ' + error.message });
     }
   }
 };

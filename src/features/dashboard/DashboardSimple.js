@@ -2,6 +2,7 @@
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
+import { showMessageModal } from '../ui/confirmModal.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -594,7 +595,7 @@ export function renderDashboard(container) {
         document.body.appendChild(overlay);
       } catch (err) {
         console.error('Falha ao abrir modal de categorias em alerta', err);
-        try { alert('Erro ao abrir modal: ' + (err?.message || err)); } catch {}
+        try { showMessageModal({ title: 'Não foi possível abrir', variant: 'error', message: 'Erro ao abrir modal: ' + (err?.message || err) }); } catch {}
       }
     };
   } catch {}

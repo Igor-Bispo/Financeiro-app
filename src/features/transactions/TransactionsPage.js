@@ -6,6 +6,7 @@ import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { setupTransactionButtons } from '../config/ConfigService.js';
 import perf from '@core/telemetry/perf.js';
 import { renderFAB } from '../ui/UIService.js';
+import { showConfirmationModal } from '../ui/confirmModal.js';
 // Valores em R$ com vírgula e milhar (pt-BR)
 export function fmtBRL(v){const n=parseFloat(v)||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 
@@ -468,10 +469,12 @@ export function renderTransactions() {
     if (typeof window.deleteTransactionWithConfirmation !== 'function') {
       window.deleteTransactionWithConfirmation = async function(transactionId, transactionName = 'transação') {
         try {
-          const msg = `Tem certeza que deseja excluir "${transactionName}"?`;
-          const proceed = (typeof window.showConfirmationModal === 'function')
-            ? await new Promise(resolve => window.showConfirmationModal({ title: 'Excluir Transação', message: msg, confirmText: 'Sim, excluir', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirm: () => resolve(true), onCancel: () => resolve(false) }))
-            : confirm(msg);
+          const proceed = await showConfirmationModal({
+            title: `Excluir "${transactionName}"?`,
+            message: 'A transação será apagada do orçamento e esta ação não pode ser desfeita.',
+            confirmText: 'Excluir transação',
+            variant: 'danger',
+          });
           if (!proceed) { return; }
           const { deleteTransactionWithNotifications } = await import('@features/transactions/service.js');
           await deleteTransactionWithNotifications(transactionId);

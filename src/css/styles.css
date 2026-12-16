@@ -7052,3 +7052,35 @@ html[data-theme="light"] #loading-page .servo-nome{color:#0a2144;text-shadow:non
 .tab-title-highlight.servo-topo{display:flex;align-items:center;justify-content:center;gap:8px}
 .servo-emblema-topo{display:inline-block;width:30px;aspect-ratio:473/404;border-radius:7px;flex:0 0 auto;
   box-shadow:0 4px 12px rgba(0,0,0,.35)}
+
+/* MODAL DE CONFIRMAÇÃO SERVO FINANÇAS: substitui confirm()/alert() nativos */
+.servo-confirm-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:rgba(2,10,26,.62)}
+.servo-confirm-card{position:relative;width:min(100%,380px);max-height:calc(100dvh - 36px);overflow:auto;
+  border-radius:22px;padding:26px 20px 18px;text-align:center;
+  background:linear-gradient(165deg,#ffffff,#eaf2ff);color:#0a2144;
+  border:1px solid rgba(11,92,255,.35);box-shadow:0 24px 60px rgba(2,17,38,.45)}
+.servo-confirm-emblema{position:absolute;top:14px;left:14px;width:34px;background-size:cover;background-position:center}
+.servo-confirm-icon{font-size:40px;line-height:1;margin:2px auto 10px}
+.servo-confirm-title{font-size:20px;font-weight:800;line-height:1.25;margin:0 8px 8px;color:#07182e}
+.servo-confirm-message{font-size:15px;line-height:1.5;margin:0 4px 20px;color:#33517a;white-space:pre-line;overflow-wrap:anywhere}
+.servo-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.servo-confirm-btn{min-height:52px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;padding:10px 12px}
+.servo-confirm-btn--cancel{background:#e3eeff;color:#0a3d91;border:1.5px solid rgba(11,92,255,.45)}
+.servo-confirm-btn--primary{background:linear-gradient(120deg,#19e68c,#0b5cff);color:#fff;border:0;
+  box-shadow:0 10px 24px rgba(11,92,255,.35)}
+.servo-confirm-btn--danger{background:linear-gradient(120deg,#ff5a76,#d81b45);color:#fff;border:0;
+  box-shadow:0 10px 24px rgba(216,27,69,.35)}
+.servo-confirm-btn:focus-visible{outline:3px solid #19e68c;outline-offset:2px}
+.servo-confirm-btn:active{transform:scale(.98)}
+@media (max-width:340px){.servo-confirm-actions{grid-template-columns:1fr}}
+html[data-theme="dark"] .servo-confirm-overlay{background:rgba(1,5,16,.78)}
+html[data-theme="dark"] .servo-confirm-card{background:linear-gradient(165deg,#10294f,#061226);color:#eef6ff;
+  border:1px solid rgba(25,230,140,.50);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+html[data-theme="dark"] .servo-confirm-title{color:#ffffff}
+html[data-theme="dark"] .servo-confirm-message{color:#bcd7ff}
+html[data-theme="dark"] .servo-confirm-btn--cancel{background:rgba(56,189,248,.14);color:#e6f4ff;
+  border:1.5px solid rgba(56,189,248,.55)}
+html[data-theme="light"] .servo-confirm-card{background:linear-gradient(165deg,#ffffff,#eaf2ff);color:#0a2144}
+html[data-theme="light"] .servo-confirm-title{color:#07182e}
+html[data-theme="light"] .servo-confirm-message{color:#33517a}
