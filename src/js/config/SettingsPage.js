@@ -510,30 +510,66 @@ export function renderSettings(container) {
     if (permStatus) permStatus.textContent = message;
     try { if (typeof window.Snackbar === 'function') window.Snackbar({ message, type: 'info' }); } catch {}
   };
+  // Todo clique responde na tela. No Safari do iPhone não há permissão para
+  // pedir: só repintar o texto de status parecia botão morto. Agora abre o
+  // modal bonito do app com o passo a passo da Tela de Início.
+  const showNotifGuide = async (st, action = 'ativar') => {
+    paintPerm();
+    const intro = action === 'testar'
+      ? 'Para testar, primeiro as notificações precisam estar ativadas neste aparelho.\n\n'
+      : '';
+    const guides = {
+      'ios-not-installed': {
+        title: 'Ative pelo app na Tela de Início',
+        message: intro + 'No Safari do iPhone, o site não pode pedir permissão de notificação. Faça assim:\n\n1. Toque em Compartilhar no Safari.\n2. Toque em “Adicionar à Tela de Início”.\n3. Abra o Servo Finanças pelo ícone novo.\n4. Volte em Configurações → Notificações e toque em “Ativar notificações neste aparelho”.\n\nEnquanto isso, os avisos dentro do app e o contador no menu funcionam normalmente.',
+      },
+      denied: {
+        title: 'Permissão negada neste aparelho',
+        message: intro + (isIOS
+          ? 'Libere assim:\n\n1. Abra os Ajustes do iPhone.\n2. Toque em Notificações → Servo Finanças.\n3. Ligue “Permitir notificações”.\n4. Volte aqui e toque em “Testar notificação”.'
+          : 'Libere as notificações nas configurações do navegador para este site, volte aqui e toque em “Testar notificação”.'),
+      },
+      unsupported: {
+        title: 'Este navegador não oferece notificações',
+        message: intro + 'Abra o Servo Finanças em um navegador com notificações do sistema. Enquanto isso, os avisos dentro do app e o contador no menu funcionam normalmente.',
+      },
+      default: {
+        title: 'Ative primeiro, depois teste',
+        message: 'Toque em “Ativar notificações neste aparelho” e aceite a permissão. Depois volte aqui e toque em “Testar notificação”.',
+      },
+      granted: {
+        title: 'Notificações já ativadas',
+        message: 'A permissão já está concedida neste aparelho. Toque em “Testar notificação” para conferir.',
+      },
+    };
+    const guide = guides[st] || guides.unsupported;
+    await showMessageModal({ title: guide.title, message: guide.message, buttonText: 'Entendi', icon: '🔔' });
+  };
   paintPerm();
 
   const permBtn = document.getElementById('notif-perm-btn');
   if (permBtn) permBtn.addEventListener('click', async () => {
     const st = notifState();
-    if (st === 'granted') { paintPerm(); return sayNotif('✅ Permissão já concedida neste aparelho. Toque em "Testar notificação".'); }
-    if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') { paintPerm(); return; }
+    if (st === 'granted') return showNotifGuide(st, 'ativar');
+    if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') return showNotifGuide(st, 'ativar');
     try {
       const r = await Notification.requestPermission();
       paintPerm();
-      if (r === 'granted') sayNotif('✅ Permissão concedida. Toque em "Testar notificação" para conferir.');
-      else if (r === 'denied') paintPerm();
-      else sayNotif('Permissão não foi aceita agora. Toque de novo em "Ativar notificações neste aparelho" e aceite.');
-    } catch { paintPerm(); }
+      if (r === 'granted') {
+        sayNotif('✅ Permissão concedida. Toque em "Testar notificação" para conferir.');
+        await showMessageModal({ title: 'Notificações ativadas', message: 'Permissão concedida neste aparelho. Toque em “Testar notificação” para conferir.', buttonText: 'Entendi', icon: '✅' });
+      } else if (r === 'denied') {
+        await showNotifGuide('denied', 'ativar');
+      } else {
+        await showNotifGuide('default', 'ativar');
+      }
+    } catch { await showNotifGuide(notifState(), 'ativar'); }
   });
 
   const testBtn = document.getElementById('notif-test-btn');
   if (testBtn) testBtn.addEventListener('click', async () => {
     const st = notifState();
-    if (st !== 'granted') {
-      paintPerm();
-      if (st === 'default') sayNotif('Primeiro toque em "Ativar notificações neste aparelho" e aceite a permissão. Depois teste.');
-      return;
-    }
+    if (st !== 'granted') return showNotifGuide(st, 'testar');
     try {
       const reg = await navigator.serviceWorker?.ready;
       if (reg?.showNotification) {
@@ -542,8 +578,9 @@ export function renderSettings(container) {
         new Notification('Servo Finanças', { body: 'Notificação de teste funcionando neste aparelho.' });
       }
       sayNotif('✅ Notificação de teste enviada. Se não apareceu, confira se o modo Não Perturbe/Foco está desligado.');
+      await showMessageModal({ title: 'Notificação de teste enviada', message: 'Se ela não apareceu, confira se o modo Não Perturbe/Foco está desligado.', buttonText: 'Entendi', icon: '✅' });
     } catch {
-      sayNotif('Não consegui disparar a notificação agora. Confira a permissão acima e tente de novo.');
+      await showMessageModal({ title: 'Não consegui testar agora', message: 'Confira a permissão acima e tente de novo. Se continuar, feche e abra o Servo Finanças pelo ícone da Tela de Início.', buttonText: 'Entendi', icon: '⚠️' });
     }
   });
 

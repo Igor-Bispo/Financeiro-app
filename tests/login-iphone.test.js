@@ -97,7 +97,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
+    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {

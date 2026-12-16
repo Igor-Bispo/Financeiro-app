@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
+    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
   });
 });

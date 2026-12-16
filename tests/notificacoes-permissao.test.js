@@ -20,8 +20,18 @@ describe('notificações em Configurações', () => {
     expect(settings).toContain("if (st !== 'granted')");
     expect(settings).toContain('reg.showNotification');
   });
+  it('clique sem permissão abre modal com passo a passo, nunca botão morto', () => {
+    expect(settings).toContain('showNotifGuide');
+    expect(settings).toContain('Ative pelo app na Tela de Início');
+    expect(settings).toContain('1. Toque em Compartilhar no Safari.');
+    expect(settings).toContain('2. Toque em “Adicionar à Tela de Início”.');
+    expect(settings).toContain("return showNotifGuide(st, 'ativar')");
+    expect(settings).toContain("return showNotifGuide(st, 'testar')");
+    expect(settings).toContain('Ative primeiro, depois teste');
+    expect(settings).not.toContain("if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') { paintPerm(); return; }");
+  });
   it('cache novo e trava biométrica preservada', () => {
-    expect(sw).toContain('v6.10.0-20261216-notificacoes-biometria-aviso');
+    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
     expect(settings).toContain('1 minuto');
   });
 });
