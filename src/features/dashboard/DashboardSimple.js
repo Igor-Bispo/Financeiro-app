@@ -180,7 +180,7 @@ export function renderDashboard(container) {
   var html = '';
   html += '<div class="tab-container dash-compact">';
   html += '  <div class="tab-header">';
-  html += '    <h2 class="tab-title-highlight servo-topo"><img class="servo-emblema-topo" src="/emblema-servo.png" alt="Emblema Servo" width="30" height="26" /> Servo Finanças · Dashboard</h2>';
+  html += '    <h2 class="tab-title-highlight servo-topo"><span class="servo-emblema-topo" role="img" aria-label="Emblema Servo"></span> Servo Finanças · Dashboard</h2>';
   html += '    <div id="dash-period-indicator"></div>';
   html += '  </div>';
   html += '  <div class="tab-content">';

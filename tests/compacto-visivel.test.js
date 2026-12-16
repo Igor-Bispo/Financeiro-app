@@ -20,5 +20,5 @@ describe('compacto visível', () => {
     expect(layer).toContain('width:44px!important;height:44px!important');
     expect(layer).toContain('--st-scroll-end-clearance:calc(112px');
   });
-  it('cache novo', () => { expect(sw).toContain('v5.8.0-20261216-escuro-corrigido'); });
+  it('cache novo', () => { expect(sw).toContain('v5.9.1-20261216-servo-financas-emblema'); });
 });
