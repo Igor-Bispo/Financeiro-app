@@ -45,6 +45,8 @@ export function waitForAuth() {
   });
 }
 
+getRedirectResult(auth).then(r=>{ if(r&&r.user){ authStore.setState({user:r.user,loading:false}); eventBus.emit("auth:login",r.user);} }).catch(()=>{});
+
 // Login com Google
 export async function loginWithGoogle() {
   try {
