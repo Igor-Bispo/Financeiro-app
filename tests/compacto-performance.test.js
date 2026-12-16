@@ -22,5 +22,5 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.0.0-20261216-servo-financas-confirmacao'); });
+  it('cache novo', () => { expect(sw).toContain('v6.1.0-20261216-login-iphone'); });
 });

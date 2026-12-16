@@ -1,7 +1,7 @@
 // features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
-import { loginWithGoogle } from '../../js/auth.js';
+import { loginWithGoogle, processRedirectLogin } from '../../js/auth.js';
 
 // Função para configurar botão de login
 export function setupLoginButton() {
@@ -69,6 +69,8 @@ export function setupLoginButton() {
 
 // Função para verificar autenticação
 export function checkAuthState() {
+  // Retorno do login por redirecionamento (plano B do iPhone).
+  processRedirectLogin().catch(() => {});
   return new Promise((resolve) => {
     let isFirstCall = true;
 

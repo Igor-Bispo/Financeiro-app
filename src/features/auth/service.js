@@ -52,7 +52,8 @@ export async function loginWithGoogle() {
   try {
     authStore.setState({ loading: true, error: null });
     const provider = new GoogleAuthProvider();
-    let result; try { result = await signInWithPopup(auth, provider); } catch(e) { if (String(e.code||"").includes("popup") || String(e.code||"").includes("cancelled")) { await signInWithRedirect(auth, provider); return null; } throw e; }
+    try { await authReady; } catch {}
+    let result; try { result = await signInWithPopup(auth, provider); } catch(e) { const { shouldFallbackToRedirect } = await import('../../js/auth.js'); if (shouldFallbackToRedirect(e && e.code)) { await signInWithRedirect(auth, provider); return null; } throw e; }
 
     // Salvar perfil do usuário
     try {

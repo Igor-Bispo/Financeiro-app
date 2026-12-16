@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.0.0-20261216-servo-financas-confirmacao');
+    expect(sw).toContain('v6.1.0-20261216-login-iphone');
   });
 });
