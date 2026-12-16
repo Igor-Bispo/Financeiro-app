@@ -76,7 +76,7 @@ export function renderNotificationCard(notification) {
   ` : '';
 
   return `
-  <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-2xl transition-all duration-300 group ${!notification.read ? 'ring-2 ring-blue-200 dark:ring-blue-800' : ''}">
+  <div class="notif-card u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-2xl transition-all duration-300 group ${!notification.read ? 'ring-2 ring-blue-200 dark:ring-blue-800' : ''}">
       <div class="bg-gradient-to-r ${!notification.read ? 'from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-800' : 'from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-800'} p-4 border-b border-gray-200 dark:border-gray-700">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -152,16 +152,16 @@ export function renderNotificationCard(notification) {
 
 export function renderSection(title, groups) {
   return `
-    <div class="mb-8">
-      <div class="flex items-center gap-2 mb-4">
+    <div class="notif-section">
+      <div class="notif-section-head flex items-center gap-2">
         <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
         <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">${title}</h2>
       </div>
-      <div class="space-y-6">
+      <div class="notif-groups">
         ${groups.map(group => `
           <div>
             <div class="text-sm font-semibold text-gray-600 dark:text-gray-300 mb-2">${group.label}</div>
-            <div class="space-y-4">${group.items.map(renderNotificationCard).join('')}</div>
+            <div class="notif-items">${group.items.map(renderNotificationCard).join('')}</div>
           </div>
         `).join('')}
       </div>

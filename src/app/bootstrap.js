@@ -76,6 +76,11 @@ export async function initializeApp() {
         logger.warn('Falha ao carregar dados iniciais (possível permission-denied):', e?.message || e);
         try { if (window?.Snackbar) window.Snackbar({ message: 'Sem permissão para ler dados. Verifique acesso ao orçamento.', type: 'warning' }); } catch {}
       }
+      // Notificações em tempo real desde o login (badge + toast em qualquer aba)
+      try {
+        const { startNotificationsFor } = await import('@features/notifications/notificationsController.js');
+        await startNotificationsFor(user.uid);
+      } catch (e) { logger.warn('Listener de notificações falhou:', e?.message || e); }
       // Iniciar listeners em tempo real
       try {
         startRealtimeListeners(user.uid);
@@ -208,6 +213,11 @@ export async function activateRealtimeAfterLogin(user) {
       try { eventBus.emit('transactions:updated', { budgetId, transactions }); } catch {}
       try { eventBus.emit('categories:updated', { budgetId, categories }); } catch {}
 
+      // Notificações em tempo real desde o login
+      try {
+        const { startNotificationsFor } = await import('@features/notifications/notificationsController.js');
+        await startNotificationsFor(user.uid);
+      } catch (e) { logger.warn('Listener de notificações falhou:', e?.message || e); }
       // Iniciar listeners em tempo real
       startRealtimeListeners(user.uid);
     }

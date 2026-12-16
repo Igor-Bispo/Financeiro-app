@@ -6508,3 +6508,26 @@ button,a,.card,.u-card,.list-item{transition:transform .1s ease!important}
 #app-content .tx-month-head{padding:2px 2px 6px!important}
 #app-content .tx-month-title{font-size:16px!important}
 #app-content .tx-day-items{gap:4px!important}
+
+/* NOTIFICACOES COMPACTO 2026-12-16 */
+.notifications-page .notif-section{margin-bottom:8px!important}
+.notifications-page .notif-section-head{margin-bottom:5px!important}
+.notifications-page .notif-section-head h2{font-size:15px!important}
+.notifications-page .notif-summary{padding:10px!important;border-radius:14px!important;margin-bottom:7px!important}
+.notifications-page .notif-summary-head{margin-bottom:6px!important;gap:8px!important}
+.notifications-page .notif-summary-head h3{font-size:16px!important;line-height:1.2!important}
+.notifications-page .notif-summary-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+.notifications-page .notif-stat{background:rgba(4,18,40,.55)!important;border:1px solid rgba(56,189,248,.35)!important;border-radius:12px!important;padding:7px 3px!important;text-align:center!important;min-width:0!important}
+.notifications-page .notif-stat>div:first-child{font-size:16px!important;line-height:1.1!important;margin-bottom:1px!important}
+.notifications-page .notif-stat>div:nth-child(2){font-size:19px!important;font-weight:800!important;line-height:1.15!important}
+.notifications-page .notif-stat>div:last-child{font-size:11px!important;font-weight:700!important;color:#dbeafe!important;white-space:nowrap!important;opacity:1!important}
+.notifications-page .u-card{padding:8px!important}
+.notifications-page .u-btn,.notifications-page .mobile-btn{min-height:40px!important;padding:6px 10px!important;font-size:13px!important;border-radius:11px!important}
+.notifications-page button.rounded-full{min-height:32px!important;padding:4px 10px!important;font-size:12px!important}
+.notifications-page .empty-state{padding:10px!important}
+.notifications-page .notif-groups{display:grid!important;gap:8px!important}
+.notifications-page .notif-items{display:grid!important;gap:7px!important}
+.notifications-page .notif-card{padding:0!important;margin-bottom:0!important;border-radius:13px!important}
+.notifications-page .notif-card>div{padding:8px 10px!important}
+.notifications-page .notif-card .space-y-3>:not([hidden])~:not([hidden]){margin-top:4px!important}
+.notifications-page .notif-card .mt-3{margin-top:6px!important;padding:7px 9px!important}

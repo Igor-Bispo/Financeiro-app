@@ -1,6 +1,19 @@
 // features/notifications/NotificationService.js
 import { eventBus } from '@core/events/eventBus.js';
 
+// Destinatários: todos os membros do orçamento, exceto quem fez a ação.
+// Inclui dono em userId/criadoPor e listas legadas (membros), não só usuariosPermitidos.
+export function getNotificationRecipients(budgetData, senderUid) {
+  if (!budgetData) return [];
+  const raw = [
+    ...(Array.isArray(budgetData.usuariosPermitidos) ? budgetData.usuariosPermitidos : []),
+    ...(Array.isArray(budgetData.membros) ? budgetData.membros : []),
+    budgetData.criadoPor,
+    budgetData.userId,
+  ];
+  return [...new Set(raw.filter(Boolean))].filter((uid) => uid !== senderUid);
+}
+
 // Função para enviar notificação de nova transação
 export async function sendTransactionNotification(budgetId, senderUid, transactionData) {
   try {
@@ -15,10 +28,6 @@ export async function sendTransactionNotification(budgetId, senderUid, transacti
     }
 
     // Verificar se é um orçamento compartilhado
-    if (!budgetData.usuariosPermitidos || budgetData.usuariosPermitidos.length === 0) {
-      console.log('Orçamento não compartilhado, não enviando notificação');
-      return;
-    }
 
     // Buscar informações do usuário que adicionou a transação
     const senderInfo = await getUserInfo(senderUid);
@@ -60,11 +69,7 @@ export async function sendTransactionNotification(budgetId, senderUid, transacti
     };
 
     // Enviar notificação para todos os usuários do orçamento
-    const rawRecipients = [...(budgetData.usuariosPermitidos || [])];
-    if (budgetData.criadoPor && !rawRecipients.includes(budgetData.criadoPor)) {
-      rawRecipients.push(budgetData.criadoPor);
-    }
-    const recipients = rawRecipients.filter((uid, idx) => !!uid && rawRecipients.indexOf(uid) === idx && uid !== senderUid);
+    const recipients = getNotificationRecipients(budgetData, senderUid);
 
     const { create: createNotification } = await import('@data/repositories/notificationsRepo.js');
     const notificationPromises = recipients.map(async (recipientUid) => {
@@ -96,10 +101,6 @@ export async function sendTransactionDeletedNotification(budgetId, senderUid, tr
     }
 
     // Verificar se é um orçamento compartilhado
-    if (!budgetData.usuariosPermitidos || budgetData.usuariosPermitidos.length === 0) {
-      console.log('Orçamento não compartilhado, não enviando notificação de exclusão');
-      return;
-    }
 
     // Buscar informações do usuário que excluiu a transação
     const senderInfo = await getUserInfo(senderUid);
@@ -138,11 +139,7 @@ export async function sendTransactionDeletedNotification(budgetId, senderUid, tr
     };
 
     // Enviar notificação para todos os usuários do orçamento
-    const rawRecipients = [...(budgetData.usuariosPermitidos || [])];
-    if (budgetData.criadoPor && !rawRecipients.includes(budgetData.criadoPor)) {
-      rawRecipients.push(budgetData.criadoPor);
-    }
-    const recipients = rawRecipients.filter((uid, idx) => !!uid && rawRecipients.indexOf(uid) === idx && uid !== senderUid);
+    const recipients = getNotificationRecipients(budgetData, senderUid);
 
     const { create: createNotification } = await import('@data/repositories/notificationsRepo.js');
     const notificationPromises = recipients.map(async (recipientUid) => {
@@ -169,7 +166,6 @@ export async function sendTransactionUpdatedNotification(budgetId, senderUid, tr
     const budgetData = await getBudgetById(budgetId);
 
     if (!budgetData) { return; }
-    if (!budgetData.usuariosPermitidos || budgetData.usuariosPermitidos.length === 0) { return; }
 
     const senderInfo = await getUserInfo(senderUid);
     const senderName = senderInfo?.displayName || senderInfo?.email || 'Usuário';
@@ -236,11 +232,7 @@ export async function sendTransactionUpdatedNotification(budgetId, senderUid, tr
       type: 'updated_transaction'
     };
 
-    const rawRecipients = [...(budgetData.usuariosPermitidos || [])];
-    if (budgetData.criadoPor && !rawRecipients.includes(budgetData.criadoPor)) {
-      rawRecipients.push(budgetData.criadoPor);
-    }
-    const recipients = rawRecipients.filter((uid, idx) => !!uid && rawRecipients.indexOf(uid) === idx && uid !== senderUid);
+    const recipients = getNotificationRecipients(budgetData, senderUid);
 
     const { create: createNotification } = await import('@data/repositories/notificationsRepo.js');
     await Promise.all(recipients.map(async (recipientUid) => {
@@ -264,7 +256,6 @@ export async function sendCategoryChangeNotification(budgetId, senderUid, catego
     const budgetData = await getBudgetById(budgetId);
 
     if (!budgetData) { return; }
-    if (!budgetData.usuariosPermitidos || budgetData.usuariosPermitidos.length === 0) { return; }
 
     const senderInfo = await getUserInfo(senderUid);
     const senderName = senderInfo?.displayName || senderInfo?.email || 'Usuário';
@@ -303,11 +294,7 @@ export async function sendCategoryChangeNotification(budgetId, senderUid, catego
       type: changeType // 'category_added' | 'category_updated' | 'category_deleted'
     };
 
-    const rawRecipients = [...(budgetData.usuariosPermitidos || [])];
-    if (budgetData.criadoPor && !rawRecipients.includes(budgetData.criadoPor)) {
-      rawRecipients.push(budgetData.criadoPor);
-    }
-    const recipients = rawRecipients.filter((uid, idx) => !!uid && rawRecipients.indexOf(uid) === idx && uid !== senderUid);
+    const recipients = getNotificationRecipients(budgetData, senderUid);
 
     const { create: createNotification } = await import('@data/repositories/notificationsRepo.js');
     await Promise.all(recipients.map(async (recipientUid) => {
@@ -464,9 +451,9 @@ export async function sendTestNotificationToShared(budgetId, senderUid) {
     if (!budget) {
       throw new Error('Orçamento não encontrado');
     }
-    const shared = Array.isArray(budget.usuariosPermitidos) ? budget.usuariosPermitidos.slice() : [];
+    const shared = getNotificationRecipients(budget, senderUid);
     // Garantir unicidade e remover vazios
-    const recipients = Array.from(new Set(shared.filter(Boolean))).filter((uid) => uid !== senderUid);
+    const recipients = shared;
     if (!recipients.length) {
       try { (window.Snackbar && window.Snackbar.info) ? window.Snackbar.info('Nenhum usuário compartilhado para notificar', 2500) : eventBus.emit('snackbar:show', { message: 'Nenhum usuário compartilhado para notificar', type: 'info', duration: 2500 }); } catch {}
       return;

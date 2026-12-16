@@ -73,6 +73,8 @@
     #static-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:rgba(5,15,34,.96);border-top:1px solid rgba(25,230,140,.45);box-shadow:0 -12px 34px rgba(0,0,0,.55);padding:2px 2px calc(2px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     #static-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;color:#8fb0d8;text-decoration:none;font-size:10px;font-weight:650;line-height:1.1;border-radius:12px;-webkit-tap-highlight-color:transparent}
     #static-bottom-nav a span:first-child{font-size:16px;line-height:1}
+    #static-bottom-nav a{position:relative}
+    #static-bottom-nav .notification-badge{position:absolute;top:1px;right:calc(50% - 22px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 2px #051226}
     #static-bottom-nav a.active{background:linear-gradient(135deg,rgba(11,92,255,.55),rgba(25,230,140,.45));color:#fff;box-shadow:inset 0 0 0 1px rgba(25,230,140,.6)}
     #app-content{padding-bottom:24px!important;scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
     #app-content::after{content:"";display:block;height:calc(112px + env(safe-area-inset-bottom,0px));flex:0 0 auto;pointer-events:none}
@@ -268,7 +270,7 @@
       <a href="#/categories" data-route="/categories" aria-label="Categorias"><span>📂</span><span>Cat</span></a>
       <a href="#/analytics" data-route="/analytics" aria-label="Análises"><span>📈</span><span>Anál.</span></a>
       <a href="#/recorrentes" data-route="/recorrentes" aria-label="Recorrentes"><span>♻️</span><span>Rec</span></a>
-      <a href="#/notifications" data-route="/notifications" aria-label="Notificações"><span>🔔</span><span>Notif</span></a>
+      <a href="#/notifications" data-route="/notifications" aria-label="Notificações"><span>🔔</span><span>Notif</span><span class="notification-badge" aria-live="polite" aria-atomic="true" style="display:none">0</span></a>
       <a href="#/settings" data-route="/settings" aria-label="Configurações"><span>⚙️</span><span>Conf</span></a>
     </nav>
     <script>

@@ -22,7 +22,6 @@ const DEFAULT_TYPES = [
   'category_added',
   'category_updated',
   'category_deleted',
-  'test_notification',
 ];
 
 // Shims/Fallbacks
@@ -251,7 +250,6 @@ export async function renderNotifications() {
     category_added: 'Cat Criada',
     category_updated: 'Cat Atualizada',
     category_deleted: 'Cat Excluída',
-    test_notification: 'Teste',
   };
 
   const typeButtonsHtml = DEFAULT_TYPES.map((t) => {
@@ -307,8 +305,8 @@ export async function renderNotifications() {
   const inboxSectionHtml = inbox.length
     ? renderSection('📬 Inbox', groupedInbox)
     : `
-            <div class="mb-8">
-              <div class="flex items-center gap-2 mb-4">
+            <div class="notif-section">
+              <div class="notif-section-head flex items-center gap-2">
                 <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
                 <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📬 Inbox</h2>
               </div>
@@ -335,13 +333,13 @@ export async function renderNotifications() {
       <div class="tab-content">
         <div class="content-spacing">
 
-          <div class="mb-8">
-            <div class="flex items-center gap-2 mb-4">
+          <div class="notif-section">
+            <div class="notif-section-head flex items-center gap-2">
               <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-indigo-500 rounded-full"></div>
               <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">🔎 Visão Geral</h2>
             </div>
-            <div class="bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-2xl shadow-xl p-6 md:p-8 text-white">
-              <div class="flex items-center justify-between mb-6">
+            <div class="notif-summary bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-2xl shadow-xl text-white">
+              <div class="notif-summary-head flex items-center justify-between">
                 <div>
                   <h3 class="text-xl md:text-2xl font-bold">Centro de Notificações</h3>
                   <p class="text-sm opacity-90">${totalNotificacoes} notificações no total</p>
@@ -352,23 +350,23 @@ export async function renderNotifications() {
                   <p class="text-xs opacity-90">${notificacoesNaoLidas > 0 ? '📬 Não lidas' : '✓ Todas lidas'}</p>
                 </div>
               </div>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+              <div class="notif-summary-grid">
+                <div class="notif-stat">
                   <div class="text-2xl mb-2">📊</div>
                   <div class="text-2xl md:text-3xl font-bold">${totalNotificacoes}</div>
                   <div class="text-sm opacity-90">Total</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="notif-stat">
                   <div class="text-2xl mb-2">📬</div>
                   <div class="text-2xl md:text-3xl font-bold text-yellow-200">${notificacoesNaoLidas}</div>
                   <div class="text-sm opacity-90">Não lidas</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="notif-stat">
                   <div class="text-2xl mb-2">✓</div>
                   <div class="text-2xl md:text-3xl font-bold text-green-200">${notificacoesLidas}</div>
                   <div class="text-sm opacity-90">Lidas</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="notif-stat">
                   <div class="text-2xl mb-2">📅</div>
                   <div class="text-2xl md:text-3xl font-bold">${notificacoesHoje}</div>
                   <div class="text-sm opacity-90">Hoje</div>
@@ -377,8 +375,8 @@ export async function renderNotifications() {
             </div>
           </div>
 
-          <div class="mb-8">
-            <div class="flex items-center gap-2 mb-4">
+          <div class="notif-section">
+            <div class="notif-section-head flex items-center gap-2">
               <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
               <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">⚙️ Ações & Controles</h2>
             </div>
@@ -391,8 +389,6 @@ export async function renderNotifications() {
   <button onclick="window.showConfirmationModal({ title: 'Arquivar notificações lidas', message: 'Deseja arquivar todas as notificações lidas? Você poderá restaurá-las depois.', confirmText: 'Sim, Arquivar', confirmColor: 'bg-indigo-500 hover:bg-indigo-600', onConfirmFn: 'archiveAllReadNotifications' })" class="u-btn u-btn--outline mobile-btn">📦 Arquivar lidas</button>
   <button onclick="window.showConfirmationModal({ title: 'Apagar notificações lidas', message: 'Deseja apagar todas as notificações lidas? Esta ação não pode ser desfeita.', confirmText: 'Sim, Apagar', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirmFn: 'deleteAllReadNotifications' })" class="u-btn u-btn--danger mobile-btn">🗑️ Apagar lidas</button>
         <button onclick="window.renderNotifications()" class="u-btn u-btn--outline mobile-btn">🔄 Atualizar</button>
-              <button onclick="window.__sendTestToOwner && window.__sendTestToOwner()" class="u-btn u-btn--outline mobile-btn">📣 Teste → Dono</button>
-              <button onclick="window.__sendTestToShared && window.__sendTestToShared()" class="u-btn u-btn--outline mobile-btn">📣 Teste → Compartilhados</button>
                   </div>
                 </div>
                 <div class="mt-3 flex flex-col gap-3">
@@ -405,14 +401,14 @@ export async function renderNotifications() {
                     ${periodButtonsHtml}
                   </div>
                   <div class="flex items-center gap-2">
-                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300" title="Atalho: U">
+                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
                       <input type="checkbox" ${filters.unreadOnly ? 'checked' : ''} onchange="window.toggleUnreadOnly && window.toggleUnreadOnly()" />
-                      Apenas não lidas <span class="text-xs text-gray-500 dark:text-gray-400">(Atalho: U)</span>
+                      Apenas não lidas <span class="text-xs text-gray-500 dark:text-gray-400"></span>
                     </label>
   <button onclick="window.resetNotificationFilters && window.resetNotificationFilters()" class="ml-2 u-btn u-btn--ghost text-xs">↺ Redefinir filtros</button>
                   </div>
                   <div class="mt-2 p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                    <div class="text-xs text-gray-600 dark:text-gray-300">As preferências de notificações (toasts, retenção e por orçamento/tipo) foram movidas para <strong>Configurações</strong> para manter esta aba focada em consultar notificações.</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-300">Preferências de notificação ficam em <strong>Configurações</strong>.</div>
                     <div class="mt-2"><a href="#/settings" class="inline-flex items-center gap-2 text-xs px-3 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">Abrir Configurações</a></div>
                   </div>
                 </div>
@@ -463,27 +459,6 @@ export async function renderNotifications() {
       window.__pinNotification = async (id, pinned) => { try { await ctlPinOne(id, pinned); } catch {} };
       window.__archiveNotification = async (id, archived) => { try { await ctlArchiveOne(id, archived); } catch {} };
 
-  // Botões de teste: enviar notificação para dono/compartilhados
-      const bindTestHandlers = async () => {
-        const { sendTestNotificationToOwner, sendTestNotificationToShared } = await import('./NotificationService.js');
-        window.__sendTestToOwner = async () => {
-          try {
-            const budgetId = window.appState?.currentBudget?.id || window.appState?.currentBudgetId;
-            const senderUid = window.appState?.currentUser?.uid;
-            if (!budgetId || !senderUid) { return; }
-            await sendTestNotificationToOwner(budgetId, senderUid);
-          } catch (e) { console.warn(e); }
-        };
-        window.__sendTestToShared = async () => {
-          try {
-            const budgetId = window.appState?.currentBudget?.id || window.appState?.currentBudgetId;
-            const senderUid = window.appState?.currentUser?.uid;
-            if (!budgetId || !senderUid) { return; }
-            await sendTestNotificationToShared(budgetId, senderUid);
-          } catch (e) { console.warn(e); }
-        };
-      };
-      bindTestHandlers();
     }
   } catch {}
 

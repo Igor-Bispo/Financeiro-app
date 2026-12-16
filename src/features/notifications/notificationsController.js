@@ -81,20 +81,40 @@ function isToastAllowed(prefs, notif) {
 }
 
 // Internal export for tests only
-export { isToastAllowed as __isToastAllowedForTest };
+export { isToastAllowed as __isToastAllowedForTest, makeToastMessage as __makeToastMessageForTest };
 
+export function formatBRL(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
+}
+export function updateNotificationBadge(items) {
+  try {
+    const list = Array.isArray(items) ? items : (window.appState?.notifications || []);
+    const unread = list.filter((n) => !n.read && !n.archivedAt).length;
+    const badge = document.querySelector('#static-bottom-nav .notification-badge');
+    if (badge) {
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      badge.style.display = unread > 0 ? 'flex' : 'none';
+    }
+    return unread;
+  } catch { return 0; }
+}
 function makeToastMessage(n) {
   try {
     const t = n?.type || '';
     const budget = n?.budgetName ? ` (${n.budgetName})` : '';
+    const who = n?.senderName || 'Alguém';
+    const desc = n?.transactionDescricao || '';
+    const valor = formatBRL(n?.transactionValor);
+    const detalhe = [desc, valor].filter(Boolean).join(' • ');
     if (t === 'new_transaction') {
-      return `Nova transação${budget}: ${n.transactionDescricao || ''}`;
+      return `${who} adicionou uma transação${budget}: ${detalhe}`;
     }
     if (t === 'updated_transaction') {
-      return `Transação atualizada${budget}: ${n.transactionDescricao || ''}`;
+      return `${who} atualizou uma transação${budget}: ${detalhe}`;
     }
     if (t === 'deleted_transaction') {
-      return `Transação excluída${budget}: ${n.transactionDescricao || ''}`;
+      return `${who} excluiu uma transação${budget}: ${detalhe}`;
     }
     if (t === 'category_added') {
       return `Categoria criada${budget}: ${n.categoryNome || ''}`;
@@ -116,7 +136,7 @@ function makeToastMessage(n) {
 function getState() {
   const w = window;
   if (!w.__notifCtl) {
-    w.__notifCtl = { unsub: null, uid: null, lastSeenAt: 0, lastIds: new Set() };
+    w.__notifCtl = { unsub: null, uid: null, lastSeenAt: 0, lastIds: new Set(), initialized: false };
   }
   return w.__notifCtl;
 }
@@ -133,6 +153,7 @@ export async function startNotificationsFor(userId) {
 
   const { listenByRecipient } = await import('@data/repositories/notificationsRepo.js');
   st.uid = userId;
+  st.initialized = false;
   st.lastIds = new Set(Array.isArray(window.appState?.notifications) ? window.appState.notifications.map(n => n.id) : []);
   st.lastSeenAt = Math.max(0, ...(Array.isArray(window.appState?.notifications) ? window.appState.notifications.map(n => toMillis(n.createdAt)) : [0]));
 
@@ -143,7 +164,15 @@ export async function startNotificationsFor(userId) {
     window.appState.notifications = items;
 
     // Notificar UI sobre atualização (para badges, etc.)
+    updateNotificationBadge(items);
     try { eventBus.emit('notifications:updated', items); } catch {}
+    // Primeiro snapshot só semeia o estado: não dispara toast de notificações antigas.
+    if (!st.initialized) {
+      st.initialized = true;
+      st.lastIds = new Set(items.map(n => n.id));
+      st.lastSeenAt = Math.max(0, ...items.map(n => toMillis(n.createdAt)));
+      return;
+    }
 
     // Novas notificações: toasts
     if (getToastsEnabled()) {
@@ -190,7 +219,7 @@ export async function startNotificationsFor(userId) {
 export function stopNotifications() {
   const st = getState();
   if (st.unsub) { try { st.unsub(); } catch {} }
-  st.unsub = null; st.uid = null;
+  st.unsub = null; st.uid = null; st.initialized = false; updateNotificationBadge([]);
 }
 
 export async function markAllAsRead() {
