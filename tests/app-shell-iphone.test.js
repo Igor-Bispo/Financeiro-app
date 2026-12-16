@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v4.9.0-20261216-compacto-performance");
+    expect(sw).toContain("v5.0.0-20261216-compacto-visivel");
   });
 });

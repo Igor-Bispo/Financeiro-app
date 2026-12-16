@@ -178,7 +178,7 @@ export function renderDashboard(container) {
 
   // Render using plain string concatenation
   var html = '';
-  html += '<div class="tab-container">';
+  html += '<div class="tab-container dash-compact">';
   html += '  <div class="tab-header">';
   html += '    <h2 class="tab-title-highlight">📊 Dashboard</h2>';
   html += '    <div id="dash-period-indicator"></div>';
@@ -187,13 +187,13 @@ export function renderDashboard(container) {
   html += '    <div class="content-spacing">';
 
   // Resumo
-  html += '      <div class="mb-8">';
-  html += '        <div class="flex items-center gap-2 mb-4">';
+  html += '      <div class="mb-8 dash-summary-wrap">';
+  html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
   html += '          <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-green-500 rounded-full"></div>';
   html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📈 Resumo Financeiro</h2>';
   html += '        </div>';
-  html += '        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl shadow-xl p-6 md:p-8 text-white">';
-  html += '          <div class="flex items-center justify-between mb-6">';
+  html += '        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl shadow-xl p-6 md:p-8 text-white dash-overview">';
+  html += '          <div class="flex items-center justify-between mb-6 dash-overview-head">';
   html += '            <div><h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>';
   html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' • ' + String(totalTransacoes) + ' transações</p></div>';
   html += '            <div class="text-right">';
@@ -201,18 +201,18 @@ export function renderDashboard(container) {
   html += '              <p class="text-xs opacity-90">' + (saldo > 0 ? '✓ Saldo Positivo' : saldo < 0 ? '⚠️ Saldo Negativo' : 'Saldo zerado no período') + '</p>';
   html += '            </div>';
   html += '          </div>';
-  html += '          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
-  html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between">';
+  html += '          <div class="grid grid-cols-2 gap-4 dash-money-grid">';
+  html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between dash-money-card">';
   html += '              <div class="flex items-center gap-3"><span class="text-2xl">💚</span><span class="text-sm opacity-90">Receitas</span></div>';
   html += '              <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ' + formatBR(receitas) + '</div>';
   html += '            </div>';
-  html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between">';
+  html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between dash-money-card">';
   html += '              <div class="flex items-center gap-3"><span class="text-2xl">💸</span><span class="text-sm opacity-90">Despesas</span></div>';
   html += '              <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ' + formatBR(despesas) + '</div>';
   html += '            </div>';
   html += '          </div>';
   // Orçado + progresso
-  html += '          <div class="mt-4 rounded-xl p-4 bg-white/10 backdrop-blur-sm">';
+  html += '          <div class="mt-4 rounded-xl p-4 bg-white/10 backdrop-blur-sm dash-progress">';
   html += '            <div class="flex items-center justify-between mb-2">';
   html += '              <div class="text-sm font-medium">Progresso do Orçamento</div>';
   html += '              <div class="text-sm font-bold">' + (progressoOrcado*100).toFixed(1) + '%</div>';
@@ -265,8 +265,8 @@ export function renderDashboard(container) {
     topRec.sort(function(a,b){ return b.total - a.total; });
     if (topRec.length > 5) topRec = topRec.slice(0,5);
 
-    html += '      <div class="mb-8">';
-    html += '        <div class="flex items-center gap-2 mb-4">';
+    html += '      <div class="mb-8 dash-summary-wrap">';
+    html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
     html += '          <div class="w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-full"></div>';
     html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">♻️ Top Recorrentes</h2>';
     html += '        </div>';
@@ -333,8 +333,8 @@ export function renderDashboard(container) {
         if (aEx && !bEx) return -1; if (!aEx && bEx) return 1; return b.gasto - a.gasto;
       });
 
-    html += '      <div class="mb-8">';
-    html += '        <div class="flex items-center gap-2 mb-4">';
+    html += '      <div class="mb-8 dash-summary-wrap">';
+    html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
     html += '          <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>';
     html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📊 Categorias & Limites</h2>';
     html += '        </div>';
@@ -456,8 +456,8 @@ export function renderDashboard(container) {
       var db = getTxDate(b) || new Date(0);
       return db - da;
     }).slice(0,5);
-    html += '      <div class="mb-8">';
-    html += '        <div class="flex items-center gap-2 mb-4">';
+    html += '      <div class="mb-8 dash-summary-wrap">';
+    html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
     html += '          <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-blue-500 rounded-full"></div>';
     html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">💳 Atividade Recente</h2>';
     html += '        </div>';

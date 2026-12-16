@@ -13,14 +13,14 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('#app-content .mb-8{margin-bottom:12px!important}');
   });
   it('menu compacto e FAB menor', () => {
-    expect(html).toContain('min-height:50px');
-    expect(layer).toContain('width:48px!important;height:48px!important');
-    expect(layer).toContain('--st-scroll-end-clearance:calc(152px');
+    expect(html).toContain('min-height:44px');
+    expect(layer).toContain('width:44px!important;height:44px!important');
+    expect(layer).toContain('--st-scroll-end-clearance:calc(112px');
   });
   it('performance: sem blur pesado nem will-change', () => {
     expect(layer).toContain('backdrop-filter:none!important');
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v4.9.0-20261216-compacto-performance'); });
+  it('cache novo', () => { expect(sw).toContain('v5.0.0-20261216-compacto-visivel'); });
 });
