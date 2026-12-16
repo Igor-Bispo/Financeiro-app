@@ -50,6 +50,6 @@ describe('modais inteiros acima do menu (print 20:03)', () => {
   });
 
   it('cache novo preservando o escudo', () => {
-    expect(sw).toContain('v6.15.0-20261216-modal-inteiro-icone-escudo');
+    expect(sw).toContain('v6.16.0-20261216-convite-aceitar');
   });
 });

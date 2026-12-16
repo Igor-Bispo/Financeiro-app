@@ -34,7 +34,7 @@ describe('fluxo de notificações entre membros', () => {
   });
   it('listener inicia no login e aba compacta sem botões de teste', () => {
     const boot = read('src/app/bootstrap.js');
-    expect(boot.match(/startNotificationsFor\(user\.uid\)/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(boot.match(/startNotificationsFor\(user\.uid, user\.email\)/g)?.length).toBeGreaterThanOrEqual(2);
     const page = read('src/features/notifications/NotificationsPage.js');
     expect(page).not.toContain('Teste →');
     expect(page).toContain('notif-summary-grid');
@@ -42,7 +42,7 @@ describe('fluxo de notificações entre membros', () => {
     expect(css).toContain('NOTIFICACOES COMPACTO');
     expect(css).toContain('grid-template-columns:repeat(4');
     const sw = read('public/service-worker.js');
-    expect(sw).toContain('v6.15.0-20261216-modal-inteiro-icone-escudo');
+    expect(sw).toContain('v6.16.0-20261216-convite-aceitar');
     const svc = read('src/features/transactions/service.js');
     expect(svc).toContain('sendTransactionNotification');
     expect(svc).toContain('sendTransactionUpdatedNotification');

@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.15.0-20261216-modal-inteiro-icone-escudo");
+    expect(sw).toContain("v6.16.0-20261216-convite-aceitar");
   });
 });

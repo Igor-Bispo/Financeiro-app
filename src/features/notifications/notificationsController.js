@@ -128,6 +128,9 @@ function makeToastMessage(n) {
     if (t === 'test_notification') {
       return `Teste de notificação${budget}: ${n.message || ''}`;
     }
+    if (t === 'budget_invitation') {
+      return n.message || `📩 ${who} convidou você para o orçamento "${n.budgetName || 'Orçamento'}". Toque para aceitar.`;
+    }
     return `Nova atividade${budget}`;
   } catch { return 'Nova atividade'; }
 }
@@ -141,18 +144,19 @@ function getState() {
   return w.__notifCtl;
 }
 
-export async function startNotificationsFor(userId) {
+export async function startNotificationsFor(userId, userEmail = '') {
   const st = getState();
   if (!userId) {
     return () => {};
   }
-  if (st.unsub && st.uid === userId) {
+  const emailLower = String(userEmail || window.appState?.currentUser?.email || '').toLowerCase();
+  if (st.unsub && st.uid === userId && st.email === emailLower) {
     return st.unsub;
   }
   if (st.unsub) { try { st.unsub(); } catch {} }
 
   const { listenByRecipient } = await import('@data/repositories/notificationsRepo.js');
-  st.uid = userId;
+  st.uid = userId; st.email = emailLower;
   st.initialized = false;
   st.lastIds = new Set(Array.isArray(window.appState?.notifications) ? window.appState.notifications.map(n => n.id) : []);
   st.lastSeenAt = Math.max(0, ...(Array.isArray(window.appState?.notifications) ? window.appState.notifications.map(n => toMillis(n.createdAt)) : [0]));
@@ -186,7 +190,8 @@ export async function startNotificationsFor(userId) {
             const message = makeToastMessage(n);
             try {
               // Preferir integração por eventBus
-              eventBus.emit('snackbar:show', { message, type: 'info', duration: 3500, action: { label: 'Ver', onClick: () => { try { window.location.hash = '#/notifications'; } catch {} } } });
+              const isInvite = n.type === 'budget_invitation';
+            eventBus.emit('snackbar:show', { message, type: 'info', duration: isInvite ? 8000 : 3500, action: { label: isInvite ? 'Aceitar' : 'Ver', onClick: () => { try { window.location.hash = isInvite ? '#/settings' : '#/notifications'; } catch {} } } });
             } catch {
               try { window.Snackbar?.({ message, type: 'info', duration: 3500 }); } catch {}
             }
@@ -211,7 +216,7 @@ export async function startNotificationsFor(userId) {
     // Atualiza marcadores para próxima rodada
     st.lastIds = new Set(items.map(n => n.id));
     st.lastSeenAt = Math.max(0, ...items.map(n => toMillis(n.createdAt)));
-  }, 100);
+  }, 100, emailLower);
 
   return st.unsub;
 }
@@ -219,7 +224,7 @@ export async function startNotificationsFor(userId) {
 export function stopNotifications() {
   const st = getState();
   if (st.unsub) { try { st.unsub(); } catch {} }
-  st.unsub = null; st.uid = null; st.initialized = false; updateNotificationBadge([]);
+  st.unsub = null; st.uid = null; st.email = ''; st.initialized = false; updateNotificationBadge([]);
 }
 
 export async function markAllAsRead() {

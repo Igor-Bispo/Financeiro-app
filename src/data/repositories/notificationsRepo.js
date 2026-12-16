@@ -12,24 +12,42 @@ function sortByCreatedAtDesc(items) {
   return items.sort((a, b) => toDate(b.createdAt) - toDate(a.createdAt));
 }
 
-export async function listByRecipient(recipientUid, max = 50) {
-  if (!recipientUid) { return []; }
-  const q = query(collection(db, COL), where('recipientUid', '==', recipientUid));
-  const snap = await getDocs(q);
-  let items = snap.docs.map(mapDoc);
-  items = sortByCreatedAtDesc(items).slice(0, max);
-  return items;
+// Destinatário por UID e também por e-mail: convite de orçamento é
+// endereçado ao e-mail antes de o UID do convidado ser conhecido.
+function recipientQueries(recipientUid, recipientEmail) {
+  const queries = [];
+  if (recipientUid) queries.push(query(collection(db, COL), where('recipientUid', '==', recipientUid)));
+  const emailLower = String(recipientEmail || '').trim().toLowerCase();
+  if (emailLower) queries.push(query(collection(db, COL), where('recipientEmailLower', '==', emailLower)));
+  return queries;
 }
 
-export function listenByRecipient(recipientUid, onData, max = 50) {
-  if (!recipientUid || typeof onData !== 'function') { return () => {}; }
-  const q = query(collection(db, COL), where('recipientUid', '==', recipientUid));
-  return onSnapshot(q, (snap) => {
-    let items = [];
-    snap.forEach((d) => items.push(mapDoc(d)));
-    items = sortByCreatedAtDesc(items).slice(0, max);
-    onData(items);
-  });
+export async function listByRecipient(recipientUid, max = 50, recipientEmail = '') {
+  const queries = recipientQueries(recipientUid, recipientEmail);
+  if (!queries.length) { return []; }
+  const byId = new Map();
+  for (const q of queries) {
+    const snap = await getDocs(q);
+    snap.docs.forEach((d) => byId.set(d.id, mapDoc(d)));
+  }
+  return sortByCreatedAtDesc([...byId.values()]).slice(0, max);
+}
+
+export function listenByRecipient(recipientUid, onData, max = 50, recipientEmail = '') {
+  const queries = recipientQueries(recipientUid, recipientEmail);
+  if (!queries.length || typeof onData !== 'function') { return () => {}; }
+  const buckets = queries.map(() => new Map());
+  const emit = () => {
+    const byId = new Map();
+    buckets.forEach((bucket) => bucket.forEach((item, id) => byId.set(id, item)));
+    onData(sortByCreatedAtDesc([...byId.values()]).slice(0, max));
+  };
+  const unsubs = queries.map((q, i) => onSnapshot(q, (snap) => {
+    buckets[i] = new Map();
+    snap.forEach((d) => buckets[i].set(d.id, mapDoc(d)));
+    emit();
+  }, () => emit()));
+  return () => unsubs.forEach((unsub) => { try { unsub(); } catch {} });
 }
 
 // Cria uma notificação (documento único) e retorna o ID

@@ -23,6 +23,7 @@ const DEFAULT_TYPES = [
   'category_added',
   'category_updated',
   'category_deleted',
+  'budget_invitation',
 ];
 
 // Shims/Fallbacks
@@ -37,7 +38,7 @@ function getNotifFilters() {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
-        types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : DEFAULT_TYPES.slice(),
+        types: Array.isArray(parsed.types) && parsed.types.length ? [...new Set([...parsed.types, 'budget_invitation'])] : DEFAULT_TYPES.slice(),
         period: parsed.period || 'all',
         unreadOnly: !!parsed.unreadOnly,
       };
@@ -204,7 +205,9 @@ function clearOldNotificationsWithToast(daysOverride) {
 }
 
 function openNotificationTarget(id, type) {
-  if (type && type.startsWith('category_')) {
+  if (type === 'budget_invitation') {
+    window.location.hash = '#/settings';
+  } else if (type && type.startsWith('category_')) {
     window.location.hash = '#/categories';
   } else if (type && type.includes('transaction')) {
     window.location.hash = '#/transactions';
@@ -230,6 +233,7 @@ export async function renderNotifications() {
     category_added: 'Cat Criada',
     category_updated: 'Cat Atualizada',
     category_deleted: 'Cat Excluída',
+    budget_invitation: 'Convite',
   };
 
   const typeButtonsHtml = DEFAULT_TYPES.map((t) => {
@@ -535,7 +539,7 @@ async function loadNotifications() {
       // First, try to fetch a fresh snapshot so the UI shows items immediately
       try {
         const { listByRecipient } = await import('@data/repositories/notificationsRepo.js');
-        const items = await listByRecipient(u.uid, 100);
+        const items = await listByRecipient(u.uid, 100, u.email);
         window.appState = window.appState || {};
         window.appState.notifications = items || [];
       } catch (e) {
@@ -544,7 +548,7 @@ async function loadNotifications() {
       }
 
       // Then start realtime listener (will update UI on changes)
-      await startNotificationsFor(u.uid);
+      await startNotificationsFor(u.uid, u.email);
     }
   } catch (error) {
     console.error('Erro ao carregar notificações:', error);

@@ -217,9 +217,19 @@ Você vai entrar nele agora.`,
   document.getElementById('sharing-invite')?.addEventListener('click', async () => {
     try {
       const { inviteToBudget } = await loadSharing();
-      const email = document.getElementById('share-email')?.value || '';
-      await inviteToBudget({ budget: activeBudget(), user, email });
-      say('Convite enviado. A pessoa aceita em Configurações, na conta dela.');
+      const emailInput = document.getElementById('share-email');
+      const email = emailInput?.value || '';
+      const budget = activeBudget();
+      await inviteToBudget({ budget, user, email });
+      if (emailInput) emailInput.value = '';
+      say(`Convite enviado para ${email.trim()}.`);
+      await showMessageModal({
+        title: 'Convite enviado 📩',
+        message: `Avise ${email.trim()} para abrir o Servo Finanças e entrar com esse mesmo e-mail do Google.\n\nLogo ao entrar, aparece um aviso na tela com “Aceitar e entrar”. Também fica em Configurações → Orçamentos → Convites recebidos.\n\nAo aceitar, a pessoa entra direto em "${budgetName(budget)}".`,
+        buttonText: 'Entendi',
+        icon: '✅',
+        variant: 'success',
+      });
     } catch (e) { say(e.message || 'Não foi possível enviar o convite.'); }
   });
 
@@ -242,42 +252,67 @@ Você vai entrar nele agora.`,
     leaveOne(budget).catch((e) => say(e.message || 'Não foi possível sair do orçamento.'));
   });
 
-  // Convites recebidos (aceitar/recusar)
+  // Convites recebidos (aceitar/recusar) — destaque no topo de Orçamentos
   const box = document.getElementById('sharing-invitations');
   if (box && user?.uid) {
-    loadSharing().then(async ({ listReceivedInvitations, acceptInvitation, declineInvitation }) => {
+    loadSharing().then(async ({ listReceivedInvitations, acceptInvitation, declineInvitation, markInvitationNotificationRead }) => {
       const invitations = await listReceivedInvitations(user);
       if (!invitations.length) { box.textContent = 'Nenhum convite pendente para você.'; return; }
       box.innerHTML = '';
       invitations.forEach((inv) => {
         const row = document.createElement('div');
-        row.style.display = 'flex'; row.style.gap = '8px'; row.style.alignItems = 'center';
-        const label = document.createElement('span');
-        label.textContent = `Convite para "${inv.budgetName || 'orçamento'}"`;
+        row.className = 'received-invitation-row';
+        const label = document.createElement('div');
+        label.className = 'received-invitation-label';
+        const title = document.createElement('strong');
+        title.textContent = `📩 Convite para "${inv.budgetName || 'orçamento'}"`;
+        const from = document.createElement('span');
+        const inviter = String(inv.invitedByUserName || '').trim()
+          || String(inv.invitedByUserEmail || '').trim() || 'Alguém';
+        from.textContent = `${inviter} convidou você. Toque em Aceitar para entrar neste orçamento.`;
+        label.append(title, from);
+        const actions = document.createElement('div');
+        actions.className = 'received-invitation-actions';
         const accept = document.createElement('button');
-        accept.type = 'button'; accept.textContent = 'Aceitar';
+        accept.type = 'button'; accept.className = 'received-invitation-accept';
+        accept.textContent = 'Aceitar e entrar';
         accept.addEventListener('click', async () => {
+          accept.disabled = true; decline.disabled = true;
           try {
             await acceptInvitation(inv.id, user);
+            await markInvitationNotificationRead?.(inv.id, user);
             row.remove();
+            if (!box.querySelector('.received-invitation-row')) box.textContent = 'Nenhum convite pendente para você.';
             await refreshBudgets();
             const joined = budgets.find((b) => b.id === inv.budgetId);
             say(`Convite aceito: "${inv.budgetName || 'orçamento'}".`);
             if (joined) await switchTo(joined);
-          } catch (e) { say(e.message || 'Não foi possível aceitar o convite.'); }
+          } catch (e) {
+            accept.disabled = false; decline.disabled = false;
+            say(e.message || 'Não foi possível aceitar o convite.');
+          }
         });
         const decline = document.createElement('button');
-        decline.type = 'button'; decline.textContent = 'Recusar';
+        decline.type = 'button'; decline.className = 'received-invitation-decline';
+        decline.textContent = 'Recusar';
         decline.addEventListener('click', async () => {
-          try { await declineInvitation(inv.id, user); say('Convite recusado.'); row.remove(); }
-          catch (e) { say(e.message || 'Não foi possível recusar o convite.'); }
+          accept.disabled = true; decline.disabled = true;
+          try {
+            await declineInvitation(inv.id, user);
+            await markInvitationNotificationRead?.(inv.id, user);
+            say('Convite recusado.'); row.remove();
+            if (!box.querySelector('.received-invitation-row')) box.textContent = 'Nenhum convite pendente para você.';
+          } catch (e) {
+            accept.disabled = false; decline.disabled = false;
+            say(e.message || 'Não foi possível recusar o convite.');
+          }
         });
-        row.append(label, accept, decline);
+        actions.append(accept, decline);
+        row.append(label, actions);
         box.appendChild(row);
       });
     }).catch((e) => { box.textContent = e.message || 'Não foi possível carregar os convites.'; });
   }
-
   refreshBudgets();
 }
 
@@ -396,6 +431,11 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👥 Orçamentos</h2></div>
       <div class="u-card settings-card" id="sharing-section">
+        <div class="received-invitations-box">
+          <h3>📩 Convites recebidos</h3>
+          <p>Se alguém convidar você, o convite aparece aqui e também num aviso logo ao entrar no app. Toque em “Aceitar e entrar”.</p>
+          <div id="sharing-invitations">Carregando convites…</div>
+        </div>
         <p id="sharing-current"></p>
         <div id="budgets-list" aria-label="Seus orçamentos"></div>
         <button id="budget-create" type="button">➕ Criar novo orçamento</button>
@@ -403,7 +443,7 @@ export function renderSettings(container) {
         <button id="sharing-copy-id" type="button">Copiar ID do orçamento atual</button>
         <label>E-mail para convidar<input id="share-email" type="email" placeholder="email@exemplo.com" /></label>
         <button id="sharing-invite" type="button">Convidar para o orçamento atual</button>
-        <div id="sharing-invitations"></div>
+        <p>Depois de convidar, a outra pessoa abre o Servo Finanças, entra com esse mesmo e-mail do Google e aceita no aviso que aparece logo ao entrar — ou em Configurações → Orçamentos → Convites recebidos.</p>
         <label>Entrar em orçamento pelo ID<input id="sharing-enter-id" type="text" placeholder="Cole o ID recebido" /></label>
         <button id="sharing-enter" type="button">Entrar pelo ID</button>
         <button id="sharing-leave" type="button">Sair do orçamento atual</button>

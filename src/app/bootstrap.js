@@ -86,8 +86,9 @@ export async function initializeApp() {
       // Notificações em tempo real desde o login (badge + toast em qualquer aba)
       try {
         const { startNotificationsFor } = await import('@features/notifications/notificationsController.js');
-        await startNotificationsFor(user.uid);
+        await startNotificationsFor(user.uid, user.email);
       } catch (e) { logger.warn('Listener de notificações falhou:', e?.message || e); }
+      showPendingInvitations(user);
       // Iniciar listeners em tempo real
       try {
         startRealtimeListeners(user.uid);
@@ -108,6 +109,15 @@ export async function initializeApp() {
     appState.error = error.message;
     eventBus.emit('app:error', error);
   }
+}
+
+
+// Convite pendente aparece logo ao entrar, com Aceitar/Recusar.
+async function showPendingInvitations(user) {
+  try {
+    const { checkPendingInvitations } = await import('@features/budgets/invitationBanner.js');
+    await checkPendingInvitations(user);
+  } catch (e) { logger.warn('Convites pendentes falhou:', e?.message || e); }
 }
 
 // Carregar dados iniciais
@@ -223,8 +233,9 @@ export async function activateRealtimeAfterLogin(user) {
       // Notificações em tempo real desde o login
       try {
         const { startNotificationsFor } = await import('@features/notifications/notificationsController.js');
-        await startNotificationsFor(user.uid);
+        await startNotificationsFor(user.uid, user.email);
       } catch (e) { logger.warn('Listener de notificações falhou:', e?.message || e); }
+      showPendingInvitations(user);
       // Iniciar listeners em tempo real
       startRealtimeListeners(user.uid);
     }

@@ -7,22 +7,25 @@ export function renderNotificationCard(notification) {
       ? 'bg-yellow-100 dark:bg-yellow-900'
       : (notification.type && notification.type.startsWith('category_'))
         ? 'bg-purple-100 dark:bg-purple-900'
+        : (notification.type === 'budget_invitation'
+          ? 'bg-emerald-100 dark:bg-emerald-900'
         : (notification.type === 'test_notification'
           ? 'bg-emerald-100 dark:bg-emerald-900'
-          : 'bg-blue-100 dark:bg-blue-900');
+          : 'bg-blue-100 dark:bg-blue-900'));
   const icon = notification.type === 'deleted_transaction'
     ? '🗑️'
     : notification.type === 'updated_transaction'
       ? '✏️'
       : (notification.type && notification.type.startsWith('category_'))
         ? '📂'
-        : (notification.type === 'test_notification' ? '📣' : '💰');
+        : (notification.type === 'budget_invitation' ? '📩' : (notification.type === 'test_notification' ? '📣' : '💰'));
   const title = (notification.type === 'deleted_transaction' && 'Transação Excluída')
     || (notification.type === 'updated_transaction' && 'Transação Atualizada')
     || (notification.type === 'new_transaction' && 'Nova Transação')
     || (notification.type === 'category_added' && 'Categoria Criada')
     || (notification.type === 'category_updated' && 'Categoria Atualizada')
     || (notification.type === 'category_deleted' && 'Categoria Excluída')
+    || (notification.type === 'budget_invitation' && 'Convite de Orçamento')
     || (notification.type === 'test_notification' && 'Notificação de Teste')
     || 'Notificação';
   const createdAtText = notification.createdAt?.toDate ? notification.createdAt.toDate().toLocaleString('pt-BR') : 'Data não disponível';
@@ -109,6 +112,11 @@ export function renderNotificationCard(notification) {
               <span class="text-sm text-gray-600 dark:text-gray-400">Limite:</span>
               <span class="font-medium text-gray-900 dark:text-gray-100">${notification.categoryLimite !== null && notification.categoryLimite !== undefined ? fmtCurrency(notification.categoryLimite) : '-'}</span>
             </div>
+          ` : notification.type === 'budget_invitation' ? `
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600 dark:text-gray-400">Convite:</span>
+              <span class="font-medium text-gray-900 dark:text-gray-100">${notification.message || 'Toque em Aceitar convite para entrar neste orçamento.'}</span>
+            </div>
           ` : notification.type === 'test_notification' ? `
             <div class="flex items-center justify-between">
               <span class="text-sm text-gray-600 dark:text-gray-400">Mensagem:</span>
@@ -143,7 +151,7 @@ export function renderNotificationCard(notification) {
           ` : ''}
           <button onclick="window.__pinNotification && window.__pinNotification('${notification.id}', ${!notification.pinned})" class="flex-1 u-btn ${notification.pinned ? 'u-btn--danger' : 'u-btn--outline'} text-sm flex items-center justify-center gap-2">${notification.pinned ? '📌 Desfixar' : '📍 Fixar'}</button>
           <button onclick="window.__archiveNotification && window.__archiveNotification('${notification.id}', ${!notification.archivedAt})" class="flex-1 u-btn u-btn--outline text-sm flex items-center justify-center gap-2">${notification.archivedAt ? '📂 Restaurar' : '🗃️ Arquivar'}</button>
-          <button onclick="window.openNotificationTarget && window.openNotificationTarget('${notification.id}','${notification.type || ''}')" class="flex-1 u-btn u-btn--outline text-sm flex items-center justify-center gap-2">🔗 Ver no app</button>
+          <button onclick="window.openNotificationTarget && window.openNotificationTarget('${notification.id}','${notification.type || ''}')" class="flex-1 u-btn ${notification.type === 'budget_invitation' ? 'u-btn--primary' : 'u-btn--outline'} text-sm flex items-center justify-center gap-2">${notification.type === 'budget_invitation' ? '📩 Aceitar convite' : '🔗 Ver no app'}</button>
         </div>
       </div>
     </div>

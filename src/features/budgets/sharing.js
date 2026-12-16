@@ -48,6 +48,7 @@ export async function inviteToBudget({ budget, user, email }) {
       invitedUserEmailLower: emailLower,
       invitedByUserId: user.uid,
       invitedByUserEmail: user.email || '',
+      invitedByUserName: user.displayName || '',
       status: 'pending',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
@@ -61,6 +62,26 @@ export async function inviteToBudget({ budget, user, email }) {
       convitesEmailsLower: arrayUnion(emailLower),
       updatedAt: serverTimestamp()
     });
+    // Notificação dentro do app para quem foi convidado. O UID ainda é
+    // desconhecido: endereça pelo e-mail; feed/contador ouvem UID + e-mail.
+    try {
+      await addDoc(collection(db, 'notifications'), {
+        type: 'budget_invitation',
+        invitationId: ref.id,
+        budgetId: budget.id,
+        budgetName: budget.nome || 'Orçamento sem nome',
+        senderUid: user.uid,
+        senderName: user.displayName || user.email || 'Alguém',
+        recipientUid: null,
+        recipientEmail: emailTrim,
+        recipientEmailLower: emailLower,
+        message: `${user.displayName || user.email || 'Alguém'} convidou você para o orçamento "${budget.nome || 'Orçamento sem nome'}". Toque para aceitar.`,
+        actionRoute: '#/settings',
+        read: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    } catch { /* convite vale mesmo se a notificação falhar; banner cobre */ }
     return ref.id;
   } catch (error) {
     if (error?.message && !error.code) throw error;
@@ -195,4 +216,47 @@ export async function leaveBudget(budget, user) {
   } catch (error) {
     throw new Error(mensagemErroAcesso(error, 'sair do orçamento'));
   }
+}
+
+// Convite antigo (enviado antes da notificação existir): ao ver o convite
+// pendente, garante a notificação no feed/contador, sem duplicar.
+export async function ensureInvitationNotification(inv, user) {
+  if (!inv?.id || !user?.uid) return;
+  const emailLower = String(user.email || '').toLowerCase();
+  try {
+    const snap = await getDocs(query(collection(db, 'notifications'),
+      where('invitationId', '==', inv.id),
+      where('recipientEmailLower', '==', emailLower)));
+    if (!snap.empty) return;
+    await addDoc(collection(db, 'notifications'), {
+      type: 'budget_invitation',
+      invitationId: inv.id,
+      budgetId: inv.budgetId,
+      budgetName: inv.budgetName || 'Orçamento',
+      senderUid: inv.invitedByUserId || '',
+      senderName: inv.invitedByUserName || inv.invitedByUserEmail || 'Alguém',
+      recipientUid: user.uid,
+      recipientEmail: user.email || '',
+      recipientEmailLower: emailLower,
+      message: `${inv.invitedByUserName || inv.invitedByUserEmail || 'Alguém'} convidou você para o orçamento "${inv.budgetName || 'Orçamento'}". Toque para aceitar.`,
+      actionRoute: '#/settings',
+      read: false,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  } catch { /* banner e Configurações continuam mostrando o convite */ }
+}
+
+// Ao aceitar/recusar, a notificação do convite sai do contador.
+export async function markInvitationNotificationRead(invitationId, user) {
+  if (!invitationId || !user?.uid) return;
+  try {
+    const emailLower = String(user.email || '').toLowerCase();
+    const snap = await getDocs(query(collection(db, 'notifications'),
+      where('invitationId', '==', invitationId),
+      where('recipientEmailLower', '==', emailLower)));
+    await Promise.all(snap.docs.map((d) => updateDoc(d.ref, {
+      read: true, recipientUid: user.uid, updatedAt: serverTimestamp()
+    })));
+  } catch { /* não bloqueia aceitar/recusar */ }
 }
