@@ -6,7 +6,9 @@ import { setupCategoryButtons } from '../config/ConfigService.js';
 import { loadRecorrentes as loadRecorrentesService } from '../recorrentes/service.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 
-// (helper getTransactionYearMonth não é necessário aqui)
+// Valores sempre pt-BR: R$ 50.000,00 (vírgula e milhar)
+const fmtBRL = (n) => (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtPct = (n) => (Number(n) || 0).toFixed(1).replace('.', ',');
 
 export async function render(container) {
   const root = document.createElement('div');
@@ -29,7 +31,7 @@ export async function render(container) {
       <div class="flex justify-between items-center mb-6">
         <h3 class="text-lg font-bold text-gray-900 dark:text-white">📁 Gerenciar Categorias</h3>
   <button onclick="window.showAddCategoryModal()" class="u-btn u-btn--primary mobile-btn">
-          âž• Nova Categoria
+          ➕ Nova Categoria
         </button>
       </div>
       
@@ -236,89 +238,88 @@ export async function renderCategories() {
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📊 Visão Geral</h2>
+              <h2 class="cat-total-value text-gray-900 dark:text-gray-100">📊 Visão Geral</h2>
             </div>
             
-            <div class="bg-gradient-to-br from-purple-500 via-pink-500 to-indigo-600 rounded-2xl shadow-xl p-6 md:p-8 text-white mb-6">
+            <div class="cat-summary bg-gradient-to-br from-purple-500 via-pink-500 to-indigo-600 rounded-2xl shadow-xl text-white">
               <!-- Header do Card -->
-                <div class="flex items-center justify-between mb-6">
+                <div class="cat-summary-head flex items-center justify-between">
                 <div>
                   <div class="flex items-center gap-2">
-                    <h3 class="text-xl md:text-2xl font-bold">Controle de Categorias</h3>
+                    <h3 class="cat-total-value">Controle de Categorias</h3>
                   </div>
-                  <p class="text-sm opacity-90">${totalCategorias} categorias cadastradas</p>
-                  <p class="text-xs opacity-90 mt-1">Período: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
+                  <p class="cat-stat-label">${totalCategorias} categorias cadastradas</p>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl md:text-3xl font-bold ${categoriasEmAlerta > 0 ? 'text-red-200' : 'text-green-200'}">
                     ${categoriasEmAlerta}
                   </div>
-                  <p class="text-xs opacity-90">${categoriasEmAlerta > 0 ? '⚠️ Alertas' : '✅ Sem Alertas'}</p>
+                  <p class="cat-total-label">${categoriasEmAlerta > 0 ? '⚠️ Alertas' : '✅ Sem Alertas'}</p>
                 </div>
               </div>
               
               <!-- Grid de Métricas -->
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">📂</div>
-                  <div class="text-2xl md:text-3xl font-bold">${totalCategorias}</div>
-                  <div class="text-sm opacity-90">Total</div>
+              <div class="cat-metrics-grid">
+                <div class="cat-stat">
+                  <div class="cat-stat-icon">📂</div>
+                  <div class="cat-stat-num">${totalCategorias}</div>
+                  <div class="cat-stat-label">Total</div>
                 </div>
                 
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">🎯</div>
-                  <div class="text-2xl md:text-3xl font-bold text-blue-200">${categoriasComLimite}</div>
-                  <div class="text-sm opacity-90">Com Limite</div>
+                <div class="cat-stat">
+                  <div class="cat-stat-icon">🎯</div>
+                  <div class="cat-stat-num text-blue-200">${categoriasComLimite}</div>
+                  <div class="cat-stat-label">Com Limite</div>
                 </div>
                 
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">💚</div>
-                  <div class="text-2xl md:text-3xl font-bold text-green-200">${categoriasReceita}</div>
-                  <div class="text-sm opacity-90">Receitas</div>
+                <div class="cat-stat">
+                  <div class="cat-stat-icon">💚</div>
+                  <div class="cat-stat-num text-green-200">${categoriasReceita}</div>
+                  <div class="cat-stat-label">Receitas</div>
                 </div>
                 
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-2xl mb-2">💸</div>
-                  <div class="text-2xl md:text-3xl font-bold text-red-200">${categoriasDespesa}</div>
-                  <div class="text-sm opacity-90">Despesas</div>
+                <div class="cat-stat">
+                  <div class="cat-stat-icon">💸</div>
+                  <div class="cat-stat-num text-red-200">${categoriasDespesa}</div>
+                  <div class="cat-stat-label">Despesas</div>
                 </div>
               </div>
 
               <!-- Totais agregados de Despesas (Limite, Gasto do mês e Saldo) -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-xs opacity-90">Limite Total (Despesas)</div>
-                  <div class="text-xl md:text-2xl font-bold">R$ ${totalLimiteDespesas.toFixed(2)}</div>
+              <div class="cat-totals-grid">
+                <div class="cat-stat">
+                  <div class="cat-total-label">Limite Total (Despesas)</div>
+                  <div class="cat-total-value">R$ ${fmtBRL(totalLimiteDespesas)}</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-xs opacity-90">Gasto do Mês</div>
-                  <div class="text-xl md:text-2xl font-bold text-red-200">R$ ${totalGastoDespesas.toFixed(2)}</div>
+                <div class="cat-stat">
+                  <div class="cat-total-label">Gasto do Mês</div>
+                  <div class="cat-total-value text-red-200">R$ ${fmtBRL(totalGastoDespesas)}</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="cat-stat">
                   <div class="flex items-center justify-center gap-2">
-                    <div class="text-xs opacity-90">Saldo</div>
+                    <div class="cat-total-label">Saldo</div>
                     ${saldoDespesas < 0 ? '<span class="px-2 py-0.5 text-[10px] rounded-full bg-red-500/80 text-white">negativo</span>' : ''}
                   </div>
-                  <div class="text-xl md:text-2xl font-bold ${saldoDespesas < 0 ? 'text-red-200' : 'text-green-200'}">R$ ${saldoDespesas.toFixed(2)}</div>
+                  <div class="cat-total-value ${saldoDespesas < 0 ? 'text-red-200' : 'text-green-200'}">R$ ${fmtBRL(saldoDespesas)}</div>
                 </div>
               </div>
 
               <!-- Totais agregados de Receitas (Meta, Recebido do mês e Saldo) -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2">
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-xs opacity-90">Meta Total (Receitas)</div>
-                  <div class="text-xl md:text-2xl font-bold">R$ ${totalMetaReceitas.toFixed(2)}</div>
+              <div class="cat-totals-grid">
+                <div class="cat-stat">
+                  <div class="cat-total-label">Meta Total (Receitas)</div>
+                  <div class="cat-total-value">R$ ${fmtBRL(totalMetaReceitas)}</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
-                  <div class="text-xs opacity-90">Recebido do Mês</div>
-                  <div class="text-xl md:text-2xl font-bold text-green-200">R$ ${totalRecebidoReceitas.toFixed(2)}</div>
+                <div class="cat-stat">
+                  <div class="cat-total-label">Recebido do Mês</div>
+                  <div class="cat-total-value text-green-200">R$ ${fmtBRL(totalRecebidoReceitas)}</div>
                 </div>
-                <div class="bg-white bg-opacity-15 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="cat-stat">
                   <div class="flex items-center justify-center gap-2">
-                    <div class="text-xs opacity-90">Saldo</div>
+                    <div class="cat-total-label">Saldo</div>
                     ${saldoReceitas < 0 ? '<span class="px-2 py-0.5 text-[10px] rounded-full bg-red-500/80 text-white">negativo</span>' : ''}
                   </div>
-                  <div class="text-xl md:text-2xl font-bold ${saldoReceitas < 0 ? 'text-red-200' : 'text-green-200'}">R$ ${saldoReceitas.toFixed(2)}</div>
+                  <div class="cat-total-value ${saldoReceitas < 0 ? 'text-red-200' : 'text-green-200'}">R$ ${fmtBRL(saldoReceitas)}</div>
                 </div>
               </div>
             </div>
@@ -328,7 +329,7 @@ export async function renderCategories() {
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">🔧 Ações & Filtros</h2>
+              <h2 class="cat-total-value text-gray-900 dark:text-gray-100">🔧 Ações & Filtros</h2>
             </div>
             
             <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -374,7 +375,7 @@ export async function renderCategories() {
           <div class="mb-8" id="categories-grid">
             <div class="flex items-center gap-2 mb-4">
               <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
-              <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📋 Todas as Categorias</h2>
+              <h2 class="cat-total-value text-gray-900 dark:text-gray-100">📋 Todas as Categorias</h2>
               </div>
             
 ${categorias.length === 0 ? `
@@ -389,16 +390,16 @@ ${categorias.length === 0 ? `
                   </div>
                   </div>
             ` : `
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="cat-list">
                 ${categoriasComGastos.map(cat => {
     const isReceita = cat.tipo === 'receita';
     const temLimite = cat.limite > 0;
     const excedeuLimite = temLimite && cat.totalGasto > cat.limite;
 
     return `
-                    <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-2xl transition-all duration-300 group ${excedeuLimite ? 'ring-2 ring-red-200 dark:ring-red-800' : ''}">
+                    <div class="cat-item ${excedeuLimite ? 'cat-item--alert' : ''}">
                       <!-- Header da Categoria -->
-                      <div class="bg-gradient-to-r ${isReceita ? 'from-green-50 to-emerald-50 dark:from-gray-800 dark:to-gray-800' : 'from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-800'} p-4 border-b border-gray-200 dark:border-gray-700">
+                      <div class="cat-item-head">
                         <div class="flex items-center justify-between">
                           <div class="flex items-center gap-3">
                             <div class="w-12 h-12 rounded-full flex items-center justify-center text-2xl" style="background-color: ${cat.cor || '#4F46E5'}20; color: ${cat.cor || '#4F46E5'}">
@@ -414,13 +415,13 @@ ${categorias.length === 0 ? `
                   </div>
                       
                       <!-- Conteúdo da Categoria -->
-                      <div class="p-4">
+                      <div class="cat-item-body">
                         ${temLimite ? `
-                          <div class="mb-4">
-                            <div class="flex justify-between items-center mb-2">
-                              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Limite: R$ ${cat.limite.toFixed(2)}</span>
+                          <div class="cat-limit">
+                            <div class="cat-row">
+                              <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Limite: R$ ${fmtBRL(cat.limite)}</span>
                               <span class="text-sm font-medium ${excedeuLimite ? 'text-red-600 dark:text-red-400' : cat.porcentagem >= 90 ? 'text-yellow-600 dark:text-yellow-400' : 'text-green-600 dark:text-green-400'}">
-                                ${cat.porcentagem.toFixed(1)}%
+                                ${fmtPct(cat.porcentagem)}%
                               </span>
                             </div>
                             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -428,41 +429,41 @@ ${categorias.length === 0 ? `
                             </div>
                             <div class="flex justify-between items-center mt-2 text-xs text-gray-600 dark:text-gray-400">
                               <span>R$ 0</span>
-                              <span>R$ ${cat.limite.toFixed(2)}</span>
+                              <span>R$ ${fmtBRL(cat.limite)}</span>
                             </div>
                           </div>
                           
-                          <div class="space-y-2 mb-4">
+                          <div class="cat-lines">
                             <div class="flex justify-between items-center">
                               <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mês:</span>
-                              <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
+                              <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${fmtBRL(cat.totalGasto)}</span>
                             </div>
                             ${
   cat.totalGasto > 0
     ? `
                                   <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                                    • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                                    ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                                    • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${fmtBRL(cat.totalGastoTransacoes)}
+                                    ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${fmtBRL(cat.totalGastoRecorrentes)}` : ''}
                                   </div>
                                 `
     : ''
 }
                             <div class="text-xs text-gray-500 dark:text-gray-400">
-                              ${excedeuLimite ? `🚨 Excedeu em R$ ${Math.abs(cat.saldo).toFixed(2)}` : `Saldo: R$ ${cat.saldo.toFixed(2)}`}
+                              ${excedeuLimite ? `🚨 Excedeu em R$ ${fmtBRL(Math.abs(cat.saldo))}` : `Saldo: R$ ${fmtBRL(cat.saldo)}`}
                             </div>
                           </div>
                         ` : `
-                          <div class="space-y-2 mb-4">
+                          <div class="cat-lines">
                             <div class="flex justify-between items-center">
                               <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mês:</span>
-                              <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
+                              <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${fmtBRL(cat.totalGasto)}</span>
                             </div>
                             ${
   cat.totalGasto > 0
     ? `
                                   <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                                    • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                                    ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                                    • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${fmtBRL(cat.totalGastoTransacoes)}
+                                    ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${fmtBRL(cat.totalGastoRecorrentes)}` : ''}
                                   </div>
                                 `
     : ''
@@ -471,16 +472,16 @@ ${categorias.length === 0 ? `
                           </div>
                         `}
                         
-                        <div class="flex flex-wrap justify-end gap-1 sm:gap-2 mt-4">
-                          <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
+                        <div class="cat-actions">
+                          <button onclick="editCategory('${cat.id}')" class="cat-action" aria-label="Editar">
                             <span class="icon-standard">✏️</span>
                             <span class="hidden sm:inline">Editar</span>
                           </button>
-                          <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="u-btn u-btn--danger mobile-btn">
+                          <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir">
                             <span class="icon-standard">🗑️</span>
                             <span class="hidden sm:inline">Excluir</span>
                           </button>
-                          <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
+                          <button onclick="showCategoryHistory('${cat.id}')" class="cat-action" aria-label="Histórico">
                             <span class="icon-standard">📊</span>
                             <span class="hidden sm:inline">Histórico</span>
                           </button>
@@ -879,31 +880,31 @@ export function renderAllCategories() {
             <div class="mt-3 space-y-2">
               <div class="flex justify-between text-xs md:text-sm">
                 <span class="text-gray-600 dark:text-gray-400">Limite:</span>
-                <span class="font-medium text-gray-900 dark:text-gray-100">R$ ${cat.limite.toFixed(2)}</span>
+                <span class="font-medium text-gray-900 dark:text-gray-100">R$ ${fmtBRL(cat.limite)}</span>
               </div>
               <div class="flex justify-between text-xs md:text-sm">
                 <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'}:</span>
-                <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : cat.totalGasto > cat.limite ? 'text-red-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
+                <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : cat.totalGasto > cat.limite ? 'text-red-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${fmtBRL(cat.totalGasto)}</span>
               </div>
               ${
   cat.totalGasto > 0
     ? `
                     <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                      • Transações: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                      ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                      • Transações: R$ ${fmtBRL(cat.totalGastoTransacoes)}
+                      ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${fmtBRL(cat.totalGastoRecorrentes)}` : ''}
                     </div>
                   `
     : ''
 }
               <div class="flex justify-between text-xs md:text-sm">
                 <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Falta para meta' : 'Saldo'}:</span>
-                <span class="font-medium ${cat.tipo === 'receita' ? (cat.saldo <= 0 ? 'text-green-600' : cat.saldo < cat.limite * 0.25 ? 'text-yellow-600' : 'text-red-600') : cat.saldo < 0 ? 'text-red-600' : cat.saldo < cat.limite * 0.25 ? 'text-yellow-600' : 'text-green-600'}">R$ ${cat.saldo.toFixed(2)}</span>
+                <span class="font-medium ${cat.tipo === 'receita' ? (cat.saldo <= 0 ? 'text-green-600' : cat.saldo < cat.limite * 0.25 ? 'text-yellow-600' : 'text-red-600') : cat.saldo < 0 ? 'text-red-600' : cat.saldo < cat.limite * 0.25 ? 'text-yellow-600' : 'text-green-600'}">R$ ${fmtBRL(cat.saldo)}</span>
               </div>
               
               <!-- Barra de Progresso -->
               <div class="mt-2">
                 <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                  <span>${cat.porcentagem.toFixed(1)}% ${cat.tipo === 'receita' ? 'atingido' : 'usado'}</span>
+                  <span>${fmtPct(cat.porcentagem)}% ${cat.tipo === 'receita' ? 'atingido' : 'usado'}</span>
                   <span>${cat.porcentagem >= 100 ? (cat.tipo === 'receita' ? 'Meta atingida!' : 'Limite excedido!') : ''}</span>
                 </div>
                 <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
@@ -916,14 +917,14 @@ export function renderAllCategories() {
             <div class="mt-3">
               <div class="flex justify-between text-xs md:text-sm">
                 <span class="text-gray-600 dark:text-gray-400">${cat.tipo === 'receita' ? 'Receita' : 'Gasto'} do mês:</span>
-                <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${cat.totalGasto.toFixed(2)}</span>
+                <span class="font-medium ${cat.tipo === 'receita' ? 'text-green-600' : 'text-gray-900 dark:text-gray-100'}">R$ ${fmtBRL(cat.totalGasto)}</span>
               </div>
               ${
   cat.totalGasto > 0
     ? `
                     <div class="text-xs text-gray-500 dark:text-gray-400 pl-2">
-                      • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${cat.totalGastoTransacoes.toFixed(2)}
-                      ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${cat.totalGastoRecorrentes.toFixed(2)}` : ''}
+                      • ${cat.tipo === 'receita' ? 'Receitas' : 'Transações'}: R$ ${fmtBRL(cat.totalGastoTransacoes)}
+                      ${cat.totalGastoRecorrentes > 0 ? `<br>• Recorrentes: R$ ${fmtBRL(cat.totalGastoRecorrentes)}` : ''}
                     </div>
                   `
     : ''
@@ -933,12 +934,12 @@ export function renderAllCategories() {
           `
 }
       
-      <div class="flex flex-wrap justify-end gap-1 sm:gap-2 mt-4">
+      <div class="cat-actions">
         <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">✏️</span>
           <span class="hidden sm:inline">Editar</span>
         </button>
-  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="u-btn u-btn--danger mobile-btn">
+  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir">
           <span class="icon-standard">🗑️</span>
           <span class="hidden sm:inline">Excluir</span>
         </button>
@@ -970,14 +971,14 @@ export function renderFilteredCategories(filteredCategories) {
         <span class="list-item-title">${cat.nome}</span>
       </div>
       <p class="list-item-subtitle">Tipo: ${cat.tipo}</p>
-      ${cat.limite ? `<p class="text-xs text-gray-500 dark:text-gray-400">Limite: R$ ${cat.limite.toFixed(2)}</p>` : '<p class="text-xs text-gray-500 dark:text-gray-400">Sem limite definido</p>'}
+      ${cat.limite ? `<p class="text-xs text-gray-500 dark:text-gray-400">Limite: R$ ${fmtBRL(cat.limite)}</p>` : '<p class="text-xs text-gray-500 dark:text-gray-400">Sem limite definido</p>'}
       
-      <div class="flex flex-wrap justify-end gap-1 sm:gap-2 mt-4">
+      <div class="cat-actions">
         <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">✏️</span>
           <span class="hidden sm:inline">Editar</span>
         </button>
-  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="u-btn u-btn--danger mobile-btn">
+  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir">
           <span class="icon-standard">🗑️</span>
           <span class="hidden sm:inline">Excluir</span>
         </button>
