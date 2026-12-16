@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v5.8.0-20261216-escuro-corrigido');
+    expect(sw).toContain('v5.9.0-20261216-servo-financas');
   });
 });

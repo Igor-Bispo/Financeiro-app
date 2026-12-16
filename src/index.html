@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-    <title>Controle Financeiro</title>
+    <title>Servo Finanças</title>
   <meta name="theme-color" content="#040b1a" />
   <meta name="theme-color" content="#eef4fb" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#040b1a" media="(prefers-color-scheme: dark)" />
@@ -18,34 +18,35 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-          <meta name="apple-mobile-web-app-title" content="Controle Financeiro" />
+          <meta name="apple-mobile-web-app-title" content="Servo Finanças" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
     <meta name="apple-touch-fullscreen" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Aplicativo PWA de controle financeiro pessoal com reconhecimento de voz, categorização inteligente e orçamentos compartilhados. Funciona offline." />
+  <meta name="description" content="Servo Finanças: aplicativo PWA de controle financeiro pessoal com reconhecimento de voz, categorização inteligente e orçamentos compartilhados. Funciona offline." />
   <meta name="keywords" content="finanças, controle financeiro, orçamento, despesas, receitas, PWA, planejamento, recorrentes" />
-          <meta name="author" content="Controle Financeiro" />
+          <meta name="author" content="Servo Finanças" />
   <!-- SEO: permitir indexação (ajuste conforme ambiente) -->
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://controle-financeiro-b98ec.web.app/" />
   <!-- Open Graph / Twitter -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Controle Financeiro" />
+  <meta property="og:title" content="Servo Finanças" />
   <meta property="og:description" content="Gerencie suas finanças de forma inteligente. PWA rápido, offline e com voz." />
   <meta property="og:url" content="https://controle-financeiro-b98ec.web.app/" />
   <meta property="og:image" content="/icon-512.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Controle Financeiro" />
+  <meta name="twitter:title" content="Servo Finanças" />
   <meta name="twitter:description" content="Gerencie suas finanças de forma inteligente no seu navegador." />
   <meta name="twitter:image" content="/icon-512.png" />
     <meta name="apple-itunes-app" content="app-argument=controle-financeiro-b98ec.web.app" />
     <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="icon" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" sizes="512x512" href="/icon-512.png" />
-  <link rel="icon" type="image/png" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="mask-icon" href="/icon-512.png" color="#4F46E5" />
     <!-- Performance: preconnect for Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -103,8 +104,10 @@
       id="loading-page"
       class="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-400 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 z-[9998] hidden pointer-events-auto"
     >
-      <div class="text-center">
-        <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4"></div>
+      <div class="text-center servo-abertura">
+        <img class="servo-emblema" src="/emblema-servo.png" alt="Emblema Servo" width="112" height="96" />
+        <p class="servo-nome">Servo Finanças</p>
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-white mx-auto mb-4"></div>
         <p class="text-white text-lg">Carregando...</p>
       </div>
     </div>
@@ -118,15 +121,11 @@
         class="u-card bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-12 flex flex-col items-center gap-8 max-w-sm w-full mx-6 border border-white/20"
       >
         <div class="text-center space-y-4">
-          <div
-            class="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4"
-          >
-            <span class="text-2xl text-white">💰</span>
-          </div>
+          <img class="servo-emblema" src="/emblema-servo.png" alt="Emblema Servo" width="128" height="109" />
           <h1
             class="text-2xl md:text-3xl font-extrabold text-gray-800 dark:text-white text-center"
           >
-            Bem-vindo ao Controle Financeiro
+            Servo Finanças
           </h1>
           <p
             class="text-gray-600 dark:text-gray-300 text-center text-base md:text-lg"

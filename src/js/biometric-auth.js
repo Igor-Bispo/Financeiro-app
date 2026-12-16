@@ -68,7 +68,7 @@ export class BiometricAuth {
       const publicKeyOptions = {
         challenge: challenge,
         rp: {
-          name: 'Servo Tech Finanças',
+          name: 'Servo Finanças',
           id: window.location.hostname
         },
         user: {

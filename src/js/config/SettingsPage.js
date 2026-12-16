@@ -196,7 +196,7 @@ export function renderSettings(container) {
   if (testBtn) testBtn.addEventListener('click', async () => {
     try {
       if (window.__notifCtl?.showTestNotification) return window.__notifCtl.showTestNotification();
-      if ('Notification' in window && Notification.permission === 'granted') return new Notification('Servo Tech Finanças', { body: 'Notificação de teste funcionando.' });
+      if ('Notification' in window && Notification.permission === 'granted') return new Notification('Servo Finanças', { body: 'Notificação de teste funcionando.' });
       if (typeof window.Snackbar === 'function') window.Snackbar({ message: 'Ative a permissão de notificações para testar.', type: 'info' });
     } catch {}
   });
@@ -272,7 +272,7 @@ export function renderSettings(container) {
     appSay('Novidades: análise financeira avançada mensal, abas padronizadas, menu inferior fixo e compartilhamento por ID e convite.');
   };
   if (changelogBtn) changelogBtn.addEventListener('click', () => window.openChangelogModal());
-  document.getElementById('btn-about')?.addEventListener('click', () => appSay('Servo Tech Controle Financeiro. Seus dados ficam no seu orçamento compartilhado; a análise é feita no próprio aparelho.'));
+  document.getElementById('btn-about')?.addEventListener('click', () => appSay('Servo Finanças. Seus dados ficam no seu orçamento compartilhado; a análise é feita no próprio aparelho.'));
   document.getElementById('btn-update')?.addEventListener('click', async () => {
     appSay('Buscando a versão mais nova…');
     try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}

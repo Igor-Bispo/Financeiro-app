@@ -346,7 +346,7 @@ export function exportReadmePDF() {
     doc.setFillColor(79, 70, 229);
     doc.rect(0, 0, 210, 40, 'F');
     doc.setTextColor(255, 255, 255);
-    doc.text('Controle Financeiro', 20, 25);
+    doc.text('Servo Finanças', 20, 25);
     doc.setFontSize(14);
     doc.text('Guia Completo de Uso', 20, 35);
     y = 50;

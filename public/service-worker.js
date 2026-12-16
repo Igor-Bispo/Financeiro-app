@@ -1,7 +1,7 @@
 // Service Worker avançado para PWA (produção)
 // Versão do Service Worker - atualize sempre que modificar este arquivo
 // 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v5.8.0-20261216-escuro-corrigido';
+const VERSION = 'v5.9.0-20261216-servo-financas';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
@@ -21,6 +21,9 @@ const ASSETS = [
   '/favicon.ico',
   '/icon-192.png',
   '/icon-512.png',
+  '/emblema-servo.png',
+  '/apple-touch-icon.png',
+  '/favicon-32.png',
   '/offline.html'
 ];
 

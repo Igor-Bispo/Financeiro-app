@@ -7041,3 +7041,14 @@ html[data-theme="dark"] #login-page #biometric-login-btn *{color:#7dd3fc!importa
 html[data-theme="dark"] #loading-page p{color:#bae6fd!important}
 html[data-theme="dark"] #loading-page .animate-spin{border-color:rgba(56,189,248,.30)!important;border-bottom-color:#19e68c!important}
 html[data-theme="dark"] .tab-title-highlight{color:#fff!important}
+
+/* IDENTIDADE SERVO FINANÇAS: emblema da Servo no início e no topo */
+.servo-emblema{display:block;width:128px;height:auto;margin:0 auto 4px;border-radius:20px;
+  box-shadow:0 14px 34px rgba(2,17,38,.45)}
+#loading-page .servo-emblema{width:112px}
+.servo-abertura .servo-nome{color:#fff;font-size:26px;font-weight:800;letter-spacing:.01em;margin:10px 0 18px;
+  text-shadow:0 2px 14px rgba(0,0,0,.45)}
+html[data-theme="light"] #loading-page .servo-nome{color:#0a2144;text-shadow:none}
+.tab-title-highlight.servo-topo{display:flex;align-items:center;justify-content:center;gap:8px}
+.servo-emblema-topo{width:30px;height:auto;border-radius:7px;flex:0 0 auto;
+  box-shadow:0 4px 12px rgba(0,0,0,.35)}
