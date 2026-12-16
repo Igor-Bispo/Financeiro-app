@@ -102,7 +102,10 @@ function ensureBottomNavContainer() {
   }
   // Fora de .app-container/#app-content: nenhum overflow/transform de tela
   // pode prender ou cortar a barra fixa no iOS.
-  if (bottomNav.parentElement !== document.body) document.body.appendChild(bottomNav);
+  // Sempre último item do body (flex column): rodapé no fim do fluxo,
+  // mesmo se FAB/snackbar/banner foram anexados depois dele.
+  document.body.appendChild(bottomNav);
+  bottomNav.classList.remove('hidden');
   bottomNav.style.removeProperty('display');
   bottomNav.style.removeProperty('visibility');
   bottomNav.style.removeProperty('opacity');

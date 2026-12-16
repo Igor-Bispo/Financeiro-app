@@ -17,8 +17,15 @@ describe('app shell iPhone (print real)', () => {
     expect(css).toMatch(/#bottom-nav\.bottom-nav-container\{position:static!important;flex:0 0 auto!important/);
     expect(css).toMatch(/#fab-container\{position:absolute!important/);
   });
+  it('rodapé dentro da altura visível real (print 13:00, sem rodapé)', () => {
+    const entry = readFileSync(resolve(process.cwd(),'src/app/entry.js'),'utf8');
+    expect(entry).toContain('visualViewport');
+    expect(entry).toContain('--app-height');
+    expect(css).toContain('height:var(--app-height,100dvh)!important');
+    expect(css).toMatch(/#bottom-nav\.bottom-nav-container\{order:999!important;flex:0 0 calc\(64px/);
+  });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v4.4.0-20261216-shell");
+    expect(sw).toContain("v4.4.1-20261216-rodape");
   });
 });

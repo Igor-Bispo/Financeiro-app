@@ -7,6 +7,26 @@ import { logger } from '@core/logger/logger.js';
 import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeService.js';
 import { eventBus } from '@core/events/eventBus.js';
 
+
+// Altura visível real (iPhone/navegador embutido): 100dvh pode ser maior
+// que a área visível com as barras do navegador, empurrando o rodapé
+// para abaixo da dobra. Medir o visualViewport e fixar o shell nele.
+function syncAppHeight() {
+  try {
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (h > 0) document.documentElement.style.setProperty('--app-height', `${Math.round(h)}px`);
+  } catch {}
+}
+syncAppHeight();
+try {
+  window.addEventListener('resize', syncAppHeight);
+  window.addEventListener('orientationchange', syncAppHeight);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncAppHeight);
+    window.visualViewport.addEventListener('scroll', syncAppHeight);
+  }
+} catch {}
+
 // Inicializar aplicação quando DOM estiver pronto
 document.addEventListener('DOMContentLoaded', async () => {
   try {

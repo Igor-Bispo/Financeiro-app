@@ -5856,3 +5856,18 @@ body{height:100vh!important;height:100svh!important;height:100dvh!important;
   bottom:calc(64px + env(safe-area-inset-bottom,0px) + 14px)!important;transform:none!important}
 input,select,textarea{font-size:16px!important}
 .tab-header,.period-indicator,.card,.u-card,.list-item{max-width:100%!important}
+
+/* ============================================================
+   RODAPÉ SUMIDO (print 13:00) — altura visível real
+   Laterais ok e FAB inteiro, mas nenhum rodapé: o shell em
+   100dvh ficou mais alto que a área visível do navegador do
+   iPhone e o rodapé no fluxo caiu abaixo da dobra.
+   Correção: body na altura medida do visualViewport
+   (--app-height, sincronizada em entry.js), rodapé como
+   último item flex, altura mínima garantida.
+   ============================================================ */
+body{height:var(--app-height,100dvh)!important;max-height:var(--app-height,100dvh)!important}
+.app-container{flex:1 1 0!important;min-height:0!important}
+#bottom-nav.bottom-nav-container{order:999!important;flex:0 0 calc(64px + env(safe-area-inset-bottom,0px))!important;
+  min-height:calc(64px + env(safe-area-inset-bottom,0px))!important}
+body.app-authenticated #bottom-nav.bottom-nav-container{display:block!important;visibility:visible!important;opacity:1!important}
