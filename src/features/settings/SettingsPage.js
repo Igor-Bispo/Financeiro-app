@@ -7,14 +7,14 @@ export async function render(container) {
 
   // If already present on window, use it
   if (typeof window !== 'undefined' && typeof window.renderSettings === 'function') {
-    return window.renderSettings();
+    return window.renderSettings(container);
   }
 
   try {
     // Load the legacy Settings page which renders into #app-content
     const mod = await import('../../js/config/SettingsPage.js');
     if (mod && typeof mod.renderSettings === 'function') {
-      return mod.renderSettings();
+      return mod.renderSettings(container);
     }
   } catch (err) {
     console.error('Settings shim: failed to load legacy SettingsPage:', err);
