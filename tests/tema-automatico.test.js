@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
+    expect(sw).toContain('v6.12.0-20261216-whatsapp-dashboard');
   });
 });

@@ -42,7 +42,7 @@ describe('fluxo de notificações entre membros', () => {
     expect(css).toContain('NOTIFICACOES COMPACTO');
     expect(css).toContain('grid-template-columns:repeat(4');
     const sw = read('public/service-worker.js');
-    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
+    expect(sw).toContain('v6.12.0-20261216-whatsapp-dashboard');
     const svc = read('src/features/transactions/service.js');
     expect(svc).toContain('sendTransactionNotification');
     expect(svc).toContain('sendTransactionUpdatedNotification');

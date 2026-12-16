@@ -31,7 +31,7 @@ describe('notificações em Configurações', () => {
     expect(settings).not.toContain("if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') { paintPerm(); return; }");
   });
   it('cache novo e trava biométrica preservada', () => {
-    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
+    expect(sw).toContain('v6.12.0-20261216-whatsapp-dashboard');
     expect(settings).toContain('1 minuto');
   });
 });

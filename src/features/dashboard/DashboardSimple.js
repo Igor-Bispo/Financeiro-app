@@ -3,6 +3,7 @@ import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 import { showMessageModal } from '../ui/confirmModal.js';
+import { buildWhatsAppReport, shareWhatsAppReport } from './whatsappReport.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -231,6 +232,7 @@ export function renderDashboard(container) {
   html += '              <span>' + (totalTransacoes === 0 ? 'Sem lançamentos no período' : saldo >= 0 ? '📈 Saldo do período positivo' : '📉 Revisar gastos') + '</span>';
   html += '            </div>';
   html += '          </div>';
+  html += '          <button type="button" id="dash-whatsapp-report" class="dash-whatsapp-btn" aria-label="Enviar relatório atual no WhatsApp">💬 Enviar relatório no WhatsApp</button>';
   html += '        </div>';
   html += '      </div>';
 
@@ -514,6 +516,24 @@ export function renderDashboard(container) {
     if(_contas.length){ var _total=_contas.reduce(function(s,c){return s+Number(c.valor||0)},0); html='<div style="background:#FEF3C7;color:#92400E;padding:14px;border-radius:14px;margin:12px;font-weight:700">⚠️ '+_contas.length+' conta(s) vencendo, total R$ '+_total.toFixed(2).replace('.',',')+'</div>'+html; }
   } catch {}
   target.innerHTML = html;
+
+  // Botão WhatsApp: gera o relatório atual na hora do clique e compartilha
+  try {
+    var waBtn = target.querySelector('#dash-whatsapp-report');
+    if (waBtn) {
+      waBtn.addEventListener('click', async function() {
+        try {
+          waBtn.disabled = true;
+          var texto = buildWhatsAppReport(window.appState || {}, getSelectedPeriod());
+          await shareWhatsAppReport(texto);
+        } catch (err) {
+          try { showMessageModal({ title: 'Não foi possível compartilhar', variant: 'error', message: 'Não consegui abrir o WhatsApp neste aparelho. Tente de novo.' }); } catch {}
+        } finally {
+          waBtn.disabled = false;
+        }
+      });
+    }
+  } catch {}
 
   // Mount or update period indicator (reutilizável)
   try { mountPeriodIndicator('#dash-period-indicator'); } catch {}

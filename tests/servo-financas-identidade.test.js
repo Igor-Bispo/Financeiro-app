@@ -50,7 +50,7 @@ describe('identidade Servo Finanças', () => {
   });
 
   it('cache novo sem pré-cache de arquivo inexistente', () => {
-    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
+    expect(sw).toContain('v6.12.0-20261216-whatsapp-dashboard');
     expect(sw).toContain("'/icon-192.png'");
     expect(sw).toContain("'/icon-512.png'");
     expect(sw).toContain("'/favicon.ico'");

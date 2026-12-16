@@ -19,6 +19,6 @@ describe('redesign futurista dark', () => {
     expect(html).toContain('content="#040b1a"');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v6.11.0-20261216-notificacoes-botoes');
+    expect(sw).toContain('v6.12.0-20261216-whatsapp-dashboard');
   });
 });
