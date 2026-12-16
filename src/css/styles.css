@@ -5529,3 +5529,9 @@ input,select{border-radius:14px!important;padding:14px!important}
  button{padding:10px 14px!important;min-height:44px}
  input,select{padding:10px 12px!important;font-size:16px}
 }
+
+/* === Sem containers espremendo === */
+@media (max-width:768px){
+ #app-content,.app-container,.content-area,main{padding:0!important;margin:0!important;max-width:100%!important;width:100%!important}
+ .card,.rounded-xl,.rounded-2xl{margin-left:8px!important;margin-right:8px!important}
+}
