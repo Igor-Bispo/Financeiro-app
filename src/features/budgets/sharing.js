@@ -5,9 +5,13 @@
 import { db } from '@data/firebase/client.js';
 import {
   collection, doc, addDoc, getDoc, getDocs, query, where, updateDoc,
-  arrayUnion, arrayRemove, serverTimestamp
+  arrayUnion, arrayRemove, serverTimestamp, limit
 } from 'firebase/firestore';
 import { mensagemErroAcesso } from '@core/errors/accessError.js';
+import {
+  assertCanRemoveMember, buildBudgetMembers, identitiesFromInvitations,
+  identitiesFromNotifications, mergeMemberIdentities,
+} from './members.js';
 
 const closed = (s) => ['accepted', 'declined', 'cancelled', 'canceled', 'revoked']
   .includes(String(s || '').toLowerCase());
@@ -215,6 +219,81 @@ export async function leaveBudget(budget, user) {
     });
   } catch (error) {
     throw new Error(mensagemErroAcesso(error, 'sair do orçamento'));
+  }
+}
+
+// Com quem cada orçamento está compartilhado, com nome/e-mail quando
+// dá para saber sem ler perfil alheio (regra fechada): convites que eu
+// enviei ou recebi e notificações que eu recebi. Consultas exatas que
+// a regra fechada permite; falha de uma fonte não esconde a lista.
+export async function loadBudgetMembers(budgets, user) {
+  const list = Array.isArray(budgets) ? budgets.filter((b) => b?.id) : [];
+  const byBudget = new Map(list.map((b) => [b.id, buildBudgetMembers(b, user)]));
+  if (!list.length || !user?.uid) return byBudget;
+  const emailLower = String(user.email || '').trim().toLowerCase();
+  const queries = [
+    query(collection(db, 'budgetInvitations'), where('invitedByUserId', '==', user.uid)),
+    query(collection(db, 'budgetInvitations'), where('invitedUserId', '==', user.uid)),
+  ];
+  if (emailLower) {
+    queries.push(query(collection(db, 'budgetInvitations'),
+      where('invitedUserEmailLower', '==', emailLower)));
+  }
+  const [invitationSnaps, notificationSnap] = await Promise.all([
+    Promise.all(queries.map((q) => getDocs(q).catch(() => null))),
+    getDocs(query(collection(db, 'notifications'),
+      where('recipientUid', '==', user.uid), limit(200))).catch(() => null),
+  ]);
+  const invitations = [];
+  const seen = new Set();
+  invitationSnaps.forEach((snap) => snap?.docs.forEach((d) => {
+    if (!seen.has(d.id)) { seen.add(d.id); invitations.push({ id: d.id, ...d.data() }); }
+  }));
+  const notifications = notificationSnap
+    ? notificationSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+  list.forEach((budget) => {
+    const identities = mergeMemberIdentities(
+      identitiesFromInvitations(invitations, budget.id),
+      identitiesFromNotifications(notifications, budget.id),
+    );
+    byBudget.set(budget.id, buildBudgetMembers(budget, user, identities));
+  });
+  return byBudget;
+}
+
+// Remover uma pessoa do orçamento: só o dono, nunca o dono nem a si
+// mesmo (trava aqui, na tela e na regra fechada). Confere o orçamento
+// fresco antes de escrever e limpa também a lista legada e um convite
+// pendente para o mesmo e-mail, para a pessoa não voltar pelo convite.
+// Quem tiver o ID ainda pode entrar de novo: decisão do Igor Bispo de
+// manter a entrada pelo ID, avisada na confirmação da tela.
+export async function removeBudgetMember(budget, member, user) {
+  const memberUid = String(member?.uid || member || '').trim();
+  assertCanRemoveMember(budget, memberUid, user);
+  try {
+    const ref = doc(db, 'budgets', budget.id);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) throw new Error('Orçamento não encontrado.');
+    const fresh = { id: snap.id, ...snap.data() };
+    assertCanRemoveMember(fresh, memberUid, user);
+    const emailLower = String(member?.email || '').trim().toLowerCase();
+    const payload = { updatedAt: serverTimestamp() };
+    if (Array.isArray(fresh.usuariosPermitidos)) {
+      payload.usuariosPermitidos = arrayRemove(memberUid);
+    }
+    if (Array.isArray(fresh.membros)) payload.membros = arrayRemove(memberUid);
+    if (Array.isArray(fresh.convidadosPendentes)) {
+      payload.convidadosPendentes = emailLower
+        ? arrayRemove(memberUid, emailLower) : arrayRemove(memberUid);
+    }
+    if (emailLower && Array.isArray(fresh.convitesEmailsLower)) {
+      payload.convitesEmailsLower = arrayRemove(emailLower);
+    }
+    await updateDoc(ref, payload);
+    return fresh;
+  } catch (error) {
+    if (error?.message && !error.code) throw error;
+    throw new Error(mensagemErroAcesso(error, 'remover a pessoa do orçamento'));
   }
 }
 

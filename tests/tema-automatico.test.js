@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.19.0-20261217-modal-teclado');
+    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
   });
 });

@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.19.0-20261217-modal-teclado');
+    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
   });
 });

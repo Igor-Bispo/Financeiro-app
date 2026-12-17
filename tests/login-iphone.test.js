@@ -97,7 +97,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.19.0-20261217-modal-teclado');
+    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {

@@ -5,6 +5,7 @@ import * as authService from '@features/auth/service.js';
 import { logout as authLogout } from '@features/auth/service.js';
 import { getThemePreference, getResolvedTheme, setThemePreference } from '@features/theme/ThemeService.js';
 import { showConfirmationModal, showMessageModal, showInputModal } from '@features/ui/confirmModal.js';
+import { buildBudgetMembers } from '@features/budgets/members.js';
 
 // Orçamentos: lista com nome + ID, criar, trocar, renomear, sair e
 // compartilhar. Serviços importados sob demanda para não pesar a tela.
@@ -20,6 +21,7 @@ function setupSharing() {
   const budgetName = (b) => String(b?.nome || '').trim() || 'Orçamento sem nome';
   const isOwner = (b) => !!user?.uid && (b?.userId === user.uid || b?.criadoPor === user.uid || b?.isOwner === true);
   let budgets = Array.isArray(window?.appState?.budgets) ? [...window.appState.budgets] : [];
+  let membersByBudget = new Map();
 
   const paintCurrent = () => {
     const budget = activeBudget();
@@ -108,6 +110,99 @@ function setupSharing() {
     } catch (e) { say(e.message || 'Não foi possível renomear o orçamento.'); }
   };
 
+  // Remover uma pessoa: só o dono, nunca o dono nem a si mesmo.
+  // Confirmação bonita nomeando a pessoa e o orçamento.
+  const removeOne = async (budget, member, btn) => {
+    const quem = member.email && member.name ? `${member.name} (${member.email})` : member.label;
+    const remover = await showConfirmationModal({
+      title: `Remover ${member.label}?`,
+      message: `${quem} perde o acesso a "${budgetName(budget)}" e para de receber as notificações deste orçamento.\n\nAtenção: se a pessoa tiver o ID deste orçamento, ela pode entrar de novo pelo ID.`,
+      confirmText: 'Remover pessoa',
+      variant: 'danger',
+      icon: '👤',
+    });
+    if (!remover) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Removendo…'; }
+    try {
+      const { removeBudgetMember } = await loadSharing();
+      await removeBudgetMember(budget, member, user);
+      budget.usuariosPermitidos = (budget.usuariosPermitidos || []).filter((id) => id !== member.uid);
+      budget.membros = (budget.membros || []).filter((id) => id !== member.uid);
+      membersByBudget.set(budget.id,
+        (membersByBudget.get(budget.id) || []).filter((m) => m.uid !== member.uid));
+      paintList();
+      say(`${member.label} foi removido(a) de "${budgetName(budget)}".`);
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Remover'; }
+      say(e.message || 'Não foi possível remover essa pessoa.');
+    }
+  };
+
+  // Com quem este orçamento está compartilhado: dono identificado,
+  // nome/e-mail quando dá para saber e botão Remover só para o dono.
+  function paintMembers(budget) {
+    const members = membersByBudget.get(budget.id) || buildBudgetMembers(budget, user);
+    const section = document.createElement('div');
+    section.className = 'budget-members';
+    const title = document.createElement('div');
+    title.className = 'budget-members-title';
+    title.textContent = members.length > 1
+      ? `👥 Compartilhado com (${members.length} pessoas)`
+      : '👥 Só o dono tem acesso';
+    section.appendChild(title);
+    members.forEach((member) => {
+      const row = document.createElement('div');
+      row.className = 'budget-member-row';
+      row.dataset.memberUid = member.uid;
+      const info = document.createElement('div');
+      info.className = 'budget-member-info';
+      const nameLine = document.createElement('div');
+      nameLine.className = 'budget-member-name';
+      const name = document.createElement('strong');
+      name.textContent = member.label;
+      nameLine.appendChild(name);
+      if (member.isOwner) {
+        const badge = document.createElement('span');
+        badge.className = 'budget-row-badge';
+        badge.textContent = 'Dono';
+        nameLine.appendChild(badge);
+      }
+      if (member.isCurrentUser) {
+        const badge = document.createElement('span');
+        badge.className = 'budget-row-badge';
+        badge.textContent = 'Você';
+        nameLine.appendChild(badge);
+      }
+      info.appendChild(nameLine);
+      if (member.detail) {
+        const detail = document.createElement('div');
+        detail.className = 'budget-member-detail';
+        detail.textContent = member.detail;
+        info.appendChild(detail);
+      }
+      row.appendChild(info);
+      if (member.canRemove) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'budget-member-remove';
+        btn.textContent = 'Remover';
+        btn.setAttribute('aria-label', `Remover ${member.label} de "${budgetName(budget)}"`);
+        btn.addEventListener('click', () => {
+          removeOne(budget, member, btn).catch((e) => say(e.message || 'Algo não deu certo.'));
+        });
+        row.appendChild(btn);
+      }
+      section.appendChild(row);
+    });
+    const note = document.createElement('p');
+    note.className = 'budget-members-note';
+    note.textContent = isOwner(budget)
+      ? 'Você é o dono: pode remover quem não deve mais acessar.'
+      : 'Só o dono do orçamento pode remover pessoas.';
+    section.appendChild(note);
+    return section;
+  }
+
   function paintList() {
     if (!listBox) return;
     listBox.innerHTML = '';
@@ -148,6 +243,7 @@ function setupSharing() {
       idLine.className = 'budget-row-id';
       idLine.textContent = `ID: ${budget.id}`;
       row.appendChild(idLine);
+      row.appendChild(paintMembers(budget));
 
       const actions = document.createElement('div');
       actions.className = 'budget-row-actions';
@@ -176,6 +272,12 @@ function setupSharing() {
       const { loadUserBudgets } = await loadBudgets();
       budgets = await loadUserBudgets(user.uid);
       paintCurrent(); paintList();
+      // Nome/e-mail de quem compartilha: enriquece a lista já pintada.
+      try {
+        const { loadBudgetMembers } = await loadSharing();
+        membersByBudget = await loadBudgetMembers(budgets, user);
+        paintList();
+      } catch { /* lista com dono/você continua visível */ }
     } catch (e) {
       say(e.message || 'Não foi possível carregar seus orçamentos.');
     }
