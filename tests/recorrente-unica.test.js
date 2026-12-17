@@ -7,5 +7,5 @@ describe('recorrente única',()=>{
  it('bloqueia duplo envio',()=>{expect(form).toContain('if (salvando) return');expect(form).toContain("btnSalvar.textContent = 'Salvando…'");expect(modal).toContain('if (salvandoRecorrente) return')});
  it('confirma sucesso em modal',()=>{expect(modal).toContain('Recorrente salva');expect(modal).toContain('uma única vez')});
  it('textos limpos e status separado',()=>{expect(page).not.toContain('âž');expect(page).not.toContain('âš');expect(page).toContain('Aplicada neste mês')});
- it('cache novo',()=>{expect(sw).toContain('escuro-corrigido')});
+ it('cache novo',()=>{expect(sw).toContain('v6.19.0-20261217-modal-teclado')});
 });

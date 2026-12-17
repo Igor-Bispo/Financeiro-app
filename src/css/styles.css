@@ -7107,6 +7107,23 @@ html[data-theme="dark"] .budget-row{background:rgba(56,189,248,.08);border-color
 html[data-theme="dark"] .budget-row--active{border-color:#19e68c}
 html[data-theme="dark"] .budget-row-badge{color:#7dffc4}
 html[data-theme="dark"] .settings-card .budget-row-actions .budget-row-leave{color:#ff8fa5!important;border-color:#ff8fa5!important}
+/* MEMBROS DO ORCAMENTO: com quem esta compartilhado + remover (so dono) */
+.budget-members{margin-top:10px;border-top:1px solid rgba(11,92,255,.22);padding-top:10px}
+.budget-members-title{font-size:14px;font-weight:800;margin-bottom:6px}
+.budget-member-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.budget-member-row + .budget-member-row{border-top:1px solid rgba(11,92,255,.14)}
+.budget-member-info{flex:1 1 auto;min-width:0}
+.budget-member-name{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:15px}
+.budget-member-name strong{overflow-wrap:anywhere}
+.budget-member-detail{font-size:13px;opacity:.82;overflow-wrap:anywhere;margin-top:2px}
+.settings-card .budget-member-remove{width:auto;flex:0 0 auto;min-height:44px;margin:0;
+  padding:8px 14px;font-size:14px;font-weight:800;color:#d81b45!important;
+  border:1.5px solid #d81b45!important;background:transparent!important}
+.settings-card .budget-member-remove:disabled{opacity:.6}
+.budget-members-note{font-size:13px;opacity:.85;margin:6px 0 0}
+html[data-theme="dark"] .budget-members{border-top-color:rgba(56,189,248,.30)}
+html[data-theme="dark"] .budget-member-row + .budget-member-row{border-top-color:rgba(56,189,248,.18)}
+html[data-theme="dark"] .settings-card .budget-member-remove{color:#ff8fa5!important;border-color:#ff8fa5!important}
 
 /* BIOMETRIA SERVO FINANÇAS: desbloqueio local com Face ID/digital */
 #biometric-login-hint{margin:2px 4px 0;line-height:1.45}
@@ -7309,3 +7326,52 @@ html[data-theme="dark"] #transactions-list .tx-month-count,html[data-theme="dark
   #app-content #transactions-list .tx-item-value{font-size:12.5px!important}
   #app-content #transactions-list .tx-action{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 }
+
+/* MODAL COM TECLADO ABERTO (print 2026-12-17, Editar Categoria):
+   o teclado do iPhone encolhe E desloca a área visível
+   (visualViewport.offsetTop). O modal acompanha essa área
+   (--app-height/--app-offset-top sincronizados em
+   visualViewportModal.js), em vez de ficar ancorado no topo do
+   layout e ser jogado para cima atrás da barra de endereço.
+   Com o teclado aberto o menu inferior fica coberto por ele,
+   então a folga de 68px do menu sai e o cartão usa toda a
+   área acima do teclado, rolando por dentro. */
+#app-modal,.modal-overlay:not(#voice-modal),
+[id*="modal-overlay"]:not(#voice-modal),
+[class*="modal-overlay"]:not(#voice-modal),
+.servo-confirm-overlay,body.voice-modal-open #voice-modal{
+  top:var(--app-offset-top,0px)!important;
+  left:var(--app-offset-left,0px)!important;
+  right:auto!important;bottom:auto!important;
+  width:var(--app-width,100%)!important;
+  height:var(--app-height,100dvh)!important;
+  max-height:var(--app-height,100dvh)!important}
+html.keyboard-open{--servo-modal-bottom-clearance:10px}
+html.keyboard-open #app-modal,
+html.keyboard-open .modal-overlay:not(#voice-modal),
+html.keyboard-open [id*="modal-overlay"]:not(#voice-modal),
+html.keyboard-open [class*="modal-overlay"]:not(#voice-modal),
+html.keyboard-open .servo-confirm-overlay,
+html.keyboard-open body.voice-modal-open #voice-modal{
+  align-items:flex-end!important;
+  transition:none!important;
+  padding-top:10px!important;
+  padding-bottom:10px!important}
+html.keyboard-open #app-modal>div,
+html.keyboard-open .modal-overlay:not(#voice-modal)>div,
+html.keyboard-open [id*="modal-overlay"]:not(#voice-modal)>div,
+html.keyboard-open [class*="modal-overlay"]:not(#voice-modal)>div,
+html.keyboard-open .servo-confirm-card,
+html.keyboard-open body.voice-modal-open #voice-modal .voice-content{
+  max-height:100%!important;min-height:0!important}
+html.keyboard-open .servo-confirm-card{
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important}
+html.keyboard-open .servo-confirm-actions{
+  position:sticky!important;bottom:0!important;z-index:5!important;
+  background:var(--servo-modal-action-bg)!important;
+  padding-top:10px!important;padding-bottom:2px!important}
+#app-modal .modal-body,.servo-confirm-card,
+.modal-overlay:not(#voice-modal)>div{
+  scroll-padding-top:14px!important;
+  scroll-padding-bottom:84px!important}

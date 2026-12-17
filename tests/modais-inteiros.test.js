@@ -50,6 +50,6 @@ describe('modais inteiros acima do menu (print 20:03)', () => {
   });
 
   it('cache novo preservando o escudo', () => {
-    expect(sw).toContain('v6.17.0-20261216-historico-linha');
+    expect(sw).toContain('v6.19.0-20261217-modal-teclado');
   });
 });

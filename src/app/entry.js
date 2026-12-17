@@ -7,29 +7,17 @@ import { logger } from '@core/logger/logger.js';
 import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeService.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { installConfirmModalGlobals, showConfirmationModal } from '@features/ui/confirmModal.js';
+import { installVisualViewportModalFix } from '@features/ui/visualViewportModal.js';
 
 // Modal bonito do app no lugar de confirm()/alert() nativos, desde o início.
 installConfirmModalGlobals();
 
-
-// Altura visível real (iPhone/navegador embutido): 100dvh pode ser maior
+// Área visível real (iPhone/navegador embutido): 100dvh pode ser maior
 // que a área visível com as barras do navegador, empurrando o rodapé
-// para abaixo da dobra. Medir o visualViewport e fixar o shell nele.
-function syncAppHeight() {
-  try {
-    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    if (h > 0) document.documentElement.style.setProperty('--app-height', `${Math.round(h)}px`);
-  } catch {}
-}
-syncAppHeight();
-try {
-  window.addEventListener('resize', syncAppHeight);
-  window.addEventListener('orientationchange', syncAppHeight);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncAppHeight);
-    window.visualViewport.addEventListener('scroll', syncAppHeight);
-  }
-} catch {}
+// para abaixo da dobra. Medir o visualViewport (altura --app-height
+// E deslocamento --app-offset-top: com o teclado aberto o Safari desloca a área visível) e fixar o shell
+// e os modais nela, sem jogar o modal para cima atrás da barra.
+installVisualViewportModalFix();
 
 // Inicializar aplicação quando DOM estiver pronto
 document.addEventListener('DOMContentLoaded', async () => {

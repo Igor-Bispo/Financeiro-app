@@ -22,6 +22,6 @@ describe('período coerente e legibilidade',()=>{
    expect(css).toContain('LEGIBILIDADE TOTAL');
  });
  it('cache novo',()=>{
-   expect(read('public/service-worker.js')).toContain('legibilidade');
+   expect(read('public/service-worker.js')).toContain('v6.19.0-20261217-modal-teclado');
  });
 });

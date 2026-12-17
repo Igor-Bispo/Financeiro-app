@@ -58,6 +58,6 @@ describe('orçamentos com nome, ID e troca', () => {
   it('visual da lista nos dois temas e cache novo', () => {
     expect(css).toContain('.budget-row--active');
     expect(css).toContain('html[data-theme="dark"] .budget-row');
-    expect(sw).toContain('v6.17.0-20261216-historico-linha');
+    expect(sw).toContain('v6.19.0-20261217-modal-teclado');
   });
 });

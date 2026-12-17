@@ -20,5 +20,5 @@ describe('categorias compacto', () => {
     expect(page).toContain('cat-actions');
     expect(css).toContain('.cat-action{width:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('escuro-corrigido'); });
+  it('cache novo', () => { expect(sw).toContain('v6.19.0-20261217-modal-teclado'); });
 });
