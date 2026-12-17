@@ -31,7 +31,7 @@ describe('notificações em Configurações', () => {
     expect(settings).not.toContain("if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') { paintPerm(); return; }");
   });
   it('cache novo e trava biométrica preservada', () => {
-    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
+    expect(sw).toContain('v6.21.0-20261217-dono-orcamento');
     expect(settings).toContain('1 minuto');
   });
 });

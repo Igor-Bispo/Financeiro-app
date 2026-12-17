@@ -31,6 +31,6 @@ describe('tema escuro corrigido (print 16/12: cards brancos)', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
+    expect(sw).toContain('v6.21.0-20261217-dono-orcamento');
   });
 });

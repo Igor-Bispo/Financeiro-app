@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
+    expect(sw).toContain('v6.21.0-20261217-dono-orcamento');
   });
 });

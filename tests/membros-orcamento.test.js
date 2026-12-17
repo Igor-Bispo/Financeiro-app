@@ -99,6 +99,56 @@ describe('membros do orçamento em Configurações', () => {
     expect([...removes].every((b) => b.textContent === 'Remover')).toBe(true);
   });
 
+  it('isOwner gravado no documento não faz dono: selo, texto e Remover seguem userId/criadoPor', () => {
+    // Print de 2026-12-17: orçamento dizia "Dono"/"Você é o dono" mas
+    // sem botão Remover, porque o dono real era outra conta e um
+    // isOwner legado gravado mandava no selo e no texto.
+    const contaAtual = { uid: 'conta-atual', displayName: 'Igor Atual', email: 'atual@exemplo.com' };
+    const alheio = {
+      id: 'b-alheio', nome: 'Igor Bispo', userId: 'dono-real', isOwner: true,
+      usuariosPermitidos: ['dono-real', 'conta-atual', 'outro-membro'],
+    };
+    document.body.innerHTML = '<div id="app-content"></div>';
+    window.appState = { currentUser: contaAtual, budgets: [alheio], currentBudget: alheio };
+    renderSettings();
+    const row = document.querySelector('[data-budget-id="b-alheio"]');
+    const headBadges = [...row.querySelectorAll('.budget-row-head .budget-row-badge')]
+      .map((b) => b.textContent);
+    expect(headBadges).toContain('Compartilhado');
+    expect(headBadges).not.toContain('Dono');
+    expect(row.querySelector('.budget-members-note').textContent)
+      .toBe('Só o dono do orçamento pode remover pessoas.');
+    expect(row.querySelectorAll('.budget-member-remove')).toHaveLength(0);
+    expect([...row.querySelectorAll('button')].some((b) => b.textContent.startsWith('Sair de'))).toBe(true);
+    const donoRow = [...row.querySelectorAll('.budget-member-row')]
+      .find((r) => r.dataset.memberUid === 'dono-real');
+    expect(donoRow.textContent).toContain('Dono');
+    const voceRow = [...row.querySelectorAll('.budget-member-row')]
+      .find((r) => r.dataset.memberUid === 'conta-atual');
+    expect(voceRow.textContent).toContain('Você');
+    expect(voceRow.textContent).not.toContain('Dono');
+
+    // Inverso: dono real por criadoPor, mesmo com isOwner:false gravado,
+    // ganha selo Dono, texto de dono e Remover em cada membro removível.
+    const meu = {
+      id: 'b-meu', nome: 'Meu', criadoPor: 'conta-atual', isOwner: false,
+      usuariosPermitidos: ['conta-atual', 'outro-membro'],
+    };
+    document.body.innerHTML = '<div id="app-content"></div>';
+    window.appState = { currentUser: contaAtual, budgets: [meu], currentBudget: meu };
+    renderSettings();
+    const meuRow = document.querySelector('[data-budget-id="b-meu"]');
+    const meuBadges = [...meuRow.querySelectorAll('.budget-row-head .budget-row-badge')]
+      .map((b) => b.textContent);
+    expect(meuBadges).toContain('Dono');
+    expect(meuRow.querySelector('.budget-members-note').textContent)
+      .toBe('Você é o dono: pode remover quem não deve mais acessar.');
+    const removes = meuRow.querySelectorAll('.budget-member-remove');
+    expect(removes).toHaveLength(1);
+    expect(removes[0].closest('.budget-member-row').dataset.memberUid).toBe('outro-membro');
+    expect([...meuRow.querySelectorAll('button')].some((b) => b.textContent.startsWith('Sair de'))).toBe(false);
+  });
+
   it('remover pede confirmação bonita e cancelar não remove', async () => {
     document.body.innerHTML = '<div id="app-content"></div>';
     window.appState = { currentUser: igor, budgets: [casa], currentBudget: casa };
@@ -128,6 +178,6 @@ describe('membros do orçamento em Configurações', () => {
     expect(settings).toContain('Só o dono do orçamento pode remover pessoas.');
     expect(css).toContain('.budget-member-remove');
     expect(css).toContain('html[data-theme="dark"] .settings-card .budget-member-remove');
-    expect(sw).toContain('v6.20.0-20261217-membros-orcamento');
+    expect(sw).toContain('v6.21.0-20261217-dono-orcamento');
   });
 });

@@ -25,12 +25,14 @@ export async function loadUserBudgets(userId) {
       budgetsRepo.listShared(userId)
     ]);
 
-    // Anotar propriedade de dono; desduplicar por id e ordenar por createdAt desc
-    const normalize = (arr, _isOwnerFlag) =>
-      (arr || []).map(b => ({ ...b, isOwner: typeof b.isOwner === 'boolean' ? b.isOwner : (b.userId === userId) }));
+    // Anotar propriedade de dono; desduplicar por id e ordenar por createdAt desc.
+    // Dono é só userId/criadoPor (igual à regra fechada): um isOwner
+    // gravado no documento é legado e não pode marcar dono errado.
+    const normalize = (arr) =>
+      (arr || []).map(b => ({ ...b, isOwner: b.userId === userId || b.criadoPor === userId }));
 
-    const ownNorm = normalize(own, true);
-    const sharedNorm = normalize(shared, false);
+    const ownNorm = normalize(own);
+    const sharedNorm = normalize(shared);
 
     const byId = new Map();
     [...ownNorm, ...sharedNorm].forEach(b => {

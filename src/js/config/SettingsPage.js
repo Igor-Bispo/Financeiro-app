@@ -5,7 +5,7 @@ import * as authService from '@features/auth/service.js';
 import { logout as authLogout } from '@features/auth/service.js';
 import { getThemePreference, getResolvedTheme, setThemePreference } from '@features/theme/ThemeService.js';
 import { showConfirmationModal, showMessageModal, showInputModal } from '@features/ui/confirmModal.js';
-import { buildBudgetMembers } from '@features/budgets/members.js';
+import { buildBudgetMembers, isBudgetOwner } from '@features/budgets/members.js';
 
 // Orçamentos: lista com nome + ID, criar, trocar, renomear, sair e
 // compartilhar. Serviços importados sob demanda para não pesar a tela.
@@ -19,7 +19,11 @@ function setupSharing() {
   const loadBudgets = () => import('../../features/budgets/service.js');
   const activeBudget = () => window?.appState?.currentBudget || null;
   const budgetName = (b) => String(b?.nome || '').trim() || 'Orçamento sem nome';
-  const isOwner = (b) => !!user?.uid && (b?.userId === user.uid || b?.criadoPor === user.uid || b?.isOwner === true);
+  // Dono de verdade é só userId/criadoPor, igual à regra fechada e à
+  // lista de membros. Um campo isOwner gravado no documento (legado)
+  // não manda: era ele que dizia "Você é o dono" sem botão Remover
+  // quando o dono real era outra conta (print de 2026-12-17).
+  const isOwner = (b) => isBudgetOwner(b, user?.uid);
   let budgets = Array.isArray(window?.appState?.budgets) ? [...window.appState.budgets] : [];
   let membersByBudget = new Map();
 
