@@ -10,11 +10,20 @@ import { getAnalytics } from 'firebase/analytics';
 // App em *.web.app com authDomain em *.firebaseapp.com: o Safari/iPhone
 // (ITP/particionamento de armazenamento) bloqueia o iframe/retorno do
 // Firebase Auth e o login volta para a tela inicial sem entrar.
-// O Firebase Hosting serve /__/auth/handler nos dois domínios do projeto,
-// então usamos o próprio hostname quando ele é um domínio do projeto.
+// O Firebase Hosting serve /__/auth/handler nos dois domínios do projeto
+// e também no domínio personalizado financas.servotechservicos.com.br
+// (CNAME para o Hosting; origem e URI de retorno já autorizadas no OAuth
+// e domínio autorizado no Firebase Auth em 2026-12-17). Com authDomain
+// em outro domínio, o app instalado na Tela de Início (standalone)
+// voltava do Google sem usuário (retorno-sem-usuario, print 2026-12-17):
+// o retorno precisa ser do MESMO domínio do app instalado.
 export function resolveAuthDomain(hostname) {
   const host = String(hostname || '').toLowerCase();
-  if (host === 'controle-financeiro-b98ec.web.app' || host === 'controle-financeiro-b98ec.firebaseapp.com') {
+  if (
+    host === 'controle-financeiro-b98ec.web.app' ||
+    host === 'controle-financeiro-b98ec.firebaseapp.com' ||
+    host === 'financas.servotechservicos.com.br'
+  ) {
     return host;
   }
   return 'controle-financeiro-b98ec.web.app';

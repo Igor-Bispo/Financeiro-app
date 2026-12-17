@@ -27,7 +27,14 @@ export function isEmbeddedIOSBrowser(userAgent) {
 
 export function shouldUseRedirectFirst(env = {}) {
   const ua = env.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
-  const standalone = env.standalone ?? (typeof navigator !== 'undefined' && navigator.standalone === true);
+  let standalone = env.standalone;
+  if (standalone === undefined && typeof window !== 'undefined') {
+    // App instalado na Tela de Início: navigator.standalone (iOS) ou
+    // display-mode standalone (manifest). Os dois contam.
+    standalone = (typeof navigator !== 'undefined' && navigator.standalone === true)
+      || (typeof window.matchMedia === 'function'
+        && window.matchMedia('(display-mode: standalone)').matches);
+  }
   return isEmbeddedIOSBrowser(ua) || standalone === true;
 }
 
@@ -67,14 +74,34 @@ export function loginErrorMessagePT(code) {
 // sem usuário, é loop de login: avisar em português em vez de só mostrar
 // a tela de login de novo, em silêncio.
 const REDIRECT_MARKER = 'servo-login-redirect-pending';
+// No app instalado (standalone), sair para o Google pode descartar o
+// sessionStorage; o marcador também vai para o localStorage, com prazo,
+// para o retorno ser reconhecido sem virar aviso eterno em aberturas
+// seguintes.
+const REDIRECT_MARKER_TTL_MS = 15 * 60 * 1000;
 function markRedirectPending() {
-  try { sessionStorage.setItem(REDIRECT_MARKER, '1'); } catch {}
+  const value = String(Date.now());
+  try { sessionStorage.setItem(REDIRECT_MARKER, value); } catch {}
+  try { localStorage.setItem(REDIRECT_MARKER, value); } catch {}
 }
 function clearRedirectPending() {
   try { sessionStorage.removeItem(REDIRECT_MARKER); } catch {}
+  try { localStorage.removeItem(REDIRECT_MARKER); } catch {}
 }
 function wasRedirectPending() {
-  try { return sessionStorage.getItem(REDIRECT_MARKER) === '1'; } catch { return false; }
+  for (const store of [
+    typeof sessionStorage !== 'undefined' ? sessionStorage : null,
+    typeof localStorage !== 'undefined' ? localStorage : null,
+  ]) {
+    try {
+      const raw = store && store.getItem(REDIRECT_MARKER);
+      if (!raw) continue;
+      if (raw === '1') return true; // marcador antigo, sem prazo
+      const started = Number(raw);
+      if (Number.isFinite(started) && Date.now() - started < REDIRECT_MARKER_TTL_MS) return true;
+    } catch {}
+  }
+  return false;
 }
 
 function showLoginError(error) {
@@ -149,7 +176,25 @@ export function processRedirectLogin() {
     try {
       try { await authReady; } catch {}
       const result = await getRedirectResult(auth);
-      const user = (result && result.user) || auth.currentUser || null;
+      let user = (result && result.user) || auth.currentUser || null;
+      if (!user && pending) {
+        // Retorno no app instalado: a sessão pode restaurar do
+        // IndexedDB um instante depois do getRedirectResult voltar
+        // vazio. Aguardar o estado inicial e conferir de novo antes
+        // de declarar "retorno sem usuário".
+        try {
+          if (typeof auth.authStateReady === 'function') {
+            await Promise.race([
+              auth.authStateReady(),
+              new Promise((resolve) => { setTimeout(resolve, 3000); }),
+            ]);
+          }
+        } catch {}
+        for (let i = 0; i < 6 && !auth.currentUser; i += 1) {
+          await new Promise((resolve) => { setTimeout(resolve, 250); });
+        }
+        user = auth.currentUser || null;
+      }
       if (user) {
         clearRedirectPending();
         return user;
@@ -157,7 +202,7 @@ export function processRedirectLogin() {
       if (pending) {
         clearRedirectPending();
         Snackbar({
-          message: 'O Google confirmou, mas o navegador não concluiu a entrada (código: retorno-sem-usuario). Toque em “Tentar de novo” ou abra o link no Safari.',
+          message: 'O Google confirmou, mas não concluiu a entrada neste aparelho (código: retorno-sem-usuario). Toque em “Tentar de novo”; se repetir no app da Tela de Início, feche o app, abra de novo pelo ícone e tente outra vez.',
           type: 'error',
           duration: 12000,
           action: { label: 'Tentar de novo', onClick: () => { loginWithGoogle().catch(() => {}); } },

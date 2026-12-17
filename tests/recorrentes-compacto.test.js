@@ -17,5 +17,5 @@ describe('recorrentes compacto', () => {
     expect(page).toContain('rec-item-actions');
     expect(css).toContain('.rec-action{width:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.21.0-20261217-dono-orcamento'); });
+  it('cache novo', () => { expect(sw).toContain('v6.22.0-20261217-login-tela-inicial'); });
 });

@@ -50,6 +50,6 @@ describe('modais inteiros acima do menu (print 20:03)', () => {
   });
 
   it('cache novo preservando o escudo', () => {
-    expect(sw).toContain('v6.21.0-20261217-dono-orcamento');
+    expect(sw).toContain('v6.22.0-20261217-login-tela-inicial');
   });
 });

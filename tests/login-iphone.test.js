@@ -22,7 +22,7 @@ const sw = fs.readFileSync('public/service-worker.js', 'utf8');
 const authService = fs.readFileSync('src/features/auth/AuthService.js', 'utf8');
 
 describe('login Google confiável no iPhone', () => {
-  beforeEach(() => { popup.mockReset(); redirect.mockReset(); redirectResult.mockReset(); snackbar.mockReset(); resetRedirectLoginCache(); try { sessionStorage.clear(); } catch {} });
+  beforeEach(() => { popup.mockReset(); redirect.mockReset(); redirectResult.mockReset(); snackbar.mockReset(); resetRedirectLoginCache(); try { sessionStorage.clear(); localStorage.clear(); } catch {} });
 
   it('auth/internal-error cai para redirecionamento, sem repetir popup', async () => {
     popup.mockRejectedValue(Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }));
@@ -97,7 +97,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.21.0-20261217-dono-orcamento');
+    expect(sw).toContain('v6.22.0-20261217-login-tela-inicial');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {
@@ -112,6 +112,36 @@ describe('login Google confiável no iPhone', () => {
     expect(client).toContain('resolveAuthDomain');
     expect(client).toContain("host === 'controle-financeiro-b98ec.web.app'");
     expect(client).not.toContain("|| 'controle-financeiro-b98ec.firebaseapp.com'");
+  });
+
+  it('domínio financas usa authDomain próprio (app instalado na Tela de Início)', () => {
+    // Print 2026-12-17: app instalado de financas.servotechservicos.com.br
+    // voltava do Google com retorno-sem-usuario porque o authDomain era
+    // outro domínio (web.app) e o standalone bloqueia esse retorno.
+    const client = fs.readFileSync('src/data/firebase/client.js', 'utf8');
+    expect(client).toContain("host === 'financas.servotechservicos.com.br'");
+    const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+    const all = cfg.hosting.headers.find((h) => h.source === '**');
+    const csp = all.headers.find((h) => h.key === 'Content-Security-Policy').value;
+    expect(csp).toContain('frame-src');
+    expect(csp).toContain('https://financas.servotechservicos.com.br');
+    const authRule = cfg.hosting.headers.find((h) => h.source === '/__/auth/**');
+    const authCsp = authRule.headers.find((h) => h.key === 'Content-Security-Policy').value;
+    expect(authCsp).toContain('https://financas.servotechservicos.com.br');
+  });
+
+  it('standalone por display-mode também usa redirecionamento e marcador sobrevive', async () => {
+    const authJs = fs.readFileSync('src/js/auth.js', 'utf8');
+    expect(authJs).toContain("matchMedia('(display-mode: standalone)')");
+    expect(authJs).toContain('localStorage.setItem(REDIRECT_MARKER');
+    // Marcador só no localStorage (sessionStorage descartado no
+    // standalone) ainda reconhece o retorno e avisa em português.
+    localStorage.setItem('servo-login-redirect-pending', String(Date.now()));
+    redirectResult.mockResolvedValue(null);
+    await expect(processRedirectLogin()).resolves.toBeNull();
+    expect(snackbar).toHaveBeenCalled();
+    expect(snackbar.mock.calls[0][0].message).toContain('retorno-sem-usuario');
+    expect(snackbar.mock.calls[0][0].message).toContain('Tela de Início');
   });
 
   it('regra /__/auth/** vem DEPOIS de ** e vence o DENY (iframe do Auth)', () => {
