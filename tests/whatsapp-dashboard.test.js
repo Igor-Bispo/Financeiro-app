@@ -77,6 +77,6 @@ describe('relatório WhatsApp do Dashboard', () => {
     expect(dash).toContain('buildWhatsAppReport(window.appState');
     expect(dash).toContain('shareWhatsAppReport(texto)');
     const sw = fs.readFileSync('public/service-worker.js', 'utf8');
-    expect(sw).toContain('v6.23.0-20261217-voz-inteligente');
+    expect(sw).toContain('v6.24.0-20261217-voz-repetida');
   });
 });

@@ -75,6 +75,6 @@ describe('tema automático seguindo o celular', () => {
   });
 
   it('cache novo', () => {
-    expect(sw).toContain('v6.23.0-20261217-voz-inteligente');
+    expect(sw).toContain('v6.24.0-20261217-voz-repetida');
   });
 });

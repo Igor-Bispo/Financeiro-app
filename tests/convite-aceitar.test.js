@@ -70,6 +70,6 @@ describe('convite de orçamento fácil de aceitar', () => {
     expect(css).toContain('#pending-invitation-banner');
     expect(css).toContain('z-index:9200!important');
     expect(css).toContain('.received-invitation-accept');
-    expect(sw).toContain('v6.23.0-20261217-voz-inteligente');
+    expect(sw).toContain('v6.24.0-20261217-voz-repetida');
   });
 });
