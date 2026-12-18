@@ -22,5 +22,5 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.26.0-20261217-padronizacao'); });
+  it('cache novo', () => { expect(sw).toContain('v6.27.0-20261217-fim-abas'); });
 });

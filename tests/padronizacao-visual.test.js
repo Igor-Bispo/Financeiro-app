@@ -56,6 +56,6 @@ describe('padronização visual única', () => {
   });
 
   it('publica cache novo da padronização', () => {
-    expect(sw).toContain('v6.26.0-20261217-padronizacao');
+    expect(sw).toContain('v6.27.0-20261217-fim-abas');
   });
 });

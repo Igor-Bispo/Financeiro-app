@@ -77,6 +77,6 @@ describe('relatório WhatsApp do Dashboard', () => {
     expect(dash).toContain('buildWhatsAppReport(window.appState');
     expect(dash).toContain('shareWhatsAppReport(texto)');
     const sw = fs.readFileSync('public/service-worker.js', 'utf8');
-    expect(sw).toContain('v6.26.0-20261217-padronizacao');
+    expect(sw).toContain('v6.27.0-20261217-fim-abas');
   });
 });

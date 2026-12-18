@@ -7,7 +7,7 @@ const sw = readFileSync(resolve(process.cwd(), 'public/service-worker.js'), 'utf
 describe('respiro final acima do menu + FAB', () => {
   it('espaçador real no fim da rolagem, maior que menu+FAB', () => {
     expect(html).toContain('#app-content::after');
-    expect(html).toContain('112px + env(safe-area-inset-bottom');
+    expect(html).toContain('152px + env(safe-area-inset-bottom');
     expect(css).toContain('--st-scroll-end-clearance:calc(112px');
     expect(css).toContain('#app-content::after');
     // camada final vence o padding de 104px do app-shell
@@ -18,6 +18,6 @@ describe('respiro final acima do menu + FAB', () => {
     expect(css).toContain('.modal-content,.modal>div');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v6.26.0-20261217-padronizacao');
+    expect(sw).toContain('v6.27.0-20261217-fim-abas');
   });
 });

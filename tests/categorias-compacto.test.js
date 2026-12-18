@@ -20,5 +20,5 @@ describe('categorias compacto', () => {
     expect(page).toContain('cat-actions');
     expect(css).toContain('.cat-action{width:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.26.0-20261217-padronizacao'); });
+  it('cache novo', () => { expect(sw).toContain('v6.27.0-20261217-fim-abas'); });
 });

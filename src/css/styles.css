@@ -7913,3 +7913,76 @@ html[data-theme="dark"] #app-content .tab-title-highlight .header-unread-badge{c
 #app-content .tx-history-head,#app-content .content-spacing .flex.items-center.gap-2.mb-4{
   justify-content:flex-start!important;text-align:left!important;width:100%!important;
 }
+
+/* ==========================================================================
+   FIM DAS ABAS ACIMA DO MENU (2026-12-17, regressão pós-padronização)
+   Igor Bispo: ao rolar até o fim, o menu inferior cobria o final das abas.
+   Causa: a reserva antiga (112px) era da era compacta, quando o menu tinha
+   ~46px e o FAB 44px; a padronização subiu o menu para 52px e o FAB para
+   56px (topo do FAB a 120px + safe-area da base), sem aumentar a reserva —
+   e o espaçador ::after sozinho é frágil no Safari do iPhone.
+   Correção única para as 7 abas, na camada final: espaçador maior que
+   menu + FAB + respiro, MAIS padding inferior real dentro do conteúdo
+   (.content-spacing), que entra na altura rolável em qualquer navegador.
+   Reserva total no fim: 152px + safe-area (espaçador) + 16px (conteúdo)
+   + 16px (padding do rolador) = 184px + safe-area acima da base.
+   ========================================================================== */
+:root{--sv-scroll-end-clearance:calc(152px + env(safe-area-inset-bottom,0px))}
+#app-content{
+  padding-bottom:16px!important;
+  scroll-padding-bottom:var(--sv-scroll-end-clearance)!important;
+}
+#app-content::after{
+  content:""!important;display:block!important;
+  height:var(--sv-scroll-end-clearance)!important;
+  flex:0 0 auto!important;pointer-events:none!important;
+}
+#app-content .content-spacing{padding-bottom:16px!important}
+
+/* ==========================================================================
+   CONFIGURAÇÕES DEFORMADA (2026-12-17, print/relato de Igor Bispo)
+   Na lista "Compartilhado com", a regra geral .settings-card button
+   {width:100%} fazia o botão Remover ocupar a linha inteira e espremer
+   nome/e-mail do membro numa coluna de ~40px, letra por letra na vertical.
+   Correção só de layout, sem tocar lógica: membro à esquerda com largura
+   flexível, Remover compacto à direita; convite com Aceitar/Recusar em
+   colunas iguais; ações do orçamento em grade 2 colunas alinhada.
+   ========================================================================== */
+#app-content .budget-member-row{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  padding:8px 0!important;
+}
+#app-content .budget-member-info{flex:1 1 auto!important;min-width:0!important}
+#app-content .budget-member-name{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;
+  overflow-wrap:anywhere!important;
+}
+#app-content .budget-member-detail{overflow-wrap:anywhere!important}
+#app-content .settings-card button.budget-member-remove{
+  width:auto!important;flex:0 0 auto!important;min-height:40px!important;height:40px!important;
+  padding:0 12px!important;margin:0!important;white-space:nowrap!important;
+}
+#app-content .received-invitation-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+}
+#app-content .received-invitation-actions button{width:100%!important;margin:0!important}
+#app-content .budget-row-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;align-items:stretch!important;
+}
+#app-content .budget-row-actions button{
+  width:100%!important;height:100%!important;min-height:44px!important;margin:0!important;
+}
+#app-content .budget-row-leave{grid-column:1/-1!important}
+#app-content .budget-row-head{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;
+}
+#app-content .budget-row-id,#app-content #sharing-current{overflow-wrap:anywhere!important}
+#app-content .received-invitations-box,#app-content .budget-row{
+  padding:10px!important;border-radius:var(--sv-radius-inner)!important;box-shadow:none!important;
+}
+#app-content .settings-card label{width:100%!important}
+#app-content .settings-card label input{width:100%!important;box-sizing:border-box!important}
+@media (max-width:380px){
+  #app-content .budget-row-actions button{font-size:13px!important;padding:0 6px!important}
+}

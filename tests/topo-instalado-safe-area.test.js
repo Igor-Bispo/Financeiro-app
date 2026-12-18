@@ -53,6 +53,6 @@ describe('topo cortado no app instalado (print 20:00)', () => {
   it('menu inferior intacto e cache novo', () => {
     expect(html).toContain('calc(2px + env(safe-area-inset-bottom,0px))');
     expect(css).toContain('#static-bottom-nav{padding:1px 1px calc(1px + env(safe-area-inset-bottom,0px))!important}');
-    expect(sw).toContain('v6.26.0-20261217-padronizacao');
+    expect(sw).toContain('v6.27.0-20261217-fim-abas');
   });
 });
