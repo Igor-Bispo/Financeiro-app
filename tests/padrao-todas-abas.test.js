@@ -15,5 +15,5 @@ describe('padrão compacto em todas as abas', () => {
     expect(layer).toContain('.settings-card button');
     expect(layer).toContain('min-height:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.27.0-20261217-fim-abas'); });
+  it('cache novo', () => { expect(sw).toContain('v6.28.0-20261217-padrao-revisado'); });
 });

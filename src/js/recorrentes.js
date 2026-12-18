@@ -7,5 +7,5 @@ export {
   updateRecorrente as updateDespesaRecorrente,
   deleteRecorrente as deleteDespesaRecorrente,
   aplicarRecorrentesDoMes,
-  limparLogsAntigos,
+  limpiarLogsAntigos as limparLogsAntigos,
 } from '@features/recorrentes/service.js';

@@ -7986,3 +7986,74 @@ html[data-theme="dark"] #app-content .tab-title-highlight .header-unread-badge{c
 @media (max-width:380px){
   #app-content .budget-row-actions button{font-size:13px!important;padding:0 6px!important}
 }
+
+/* ==========================================================================
+   REVISÃO DE PADRONIZAÇÃO v6.28 (2026-12-17)
+   Desvios medidos na revisão completa das 7 abas/modais:
+   - título "Ações & Filtros" de Recorrentes deslocado do alinhamento esquerdo;
+   - barra de seção fina (3px) com aparência cortada;
+   - ações dos cards de Notificações com 53px e quebra de texto;
+   - valores de resumo com tamanhos fracionários (14.04px/14.82px);
+   - pesos fora da escala (650/750);
+   - modal de voz com margem lateral de 10px em vez dos 12px do sistema.
+   Correção somente de layout, na camada final.
+   ========================================================================== */
+#app-content .settings-section-head,#app-content .dash-section-head,#app-content .notif-section-head,
+#app-content .tx-history-head,#app-content .content-spacing .flex.items-center.gap-2.mb-4{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:8px!important;text-align:left!important;width:100%!important;
+}
+#app-content .settings-section-head h2,#app-content .dash-section-head h2,#app-content .notif-section-head h2,
+#app-content .tx-history-title h2,#app-content .content-spacing .flex.items-center.gap-2.mb-4 h2{
+  flex:0 1 auto!important;margin:0!important;text-align:left!important;
+  font-size:15px!important;font-weight:700!important;line-height:1.3!important;
+}
+#app-content .settings-section-bar,#app-content .w-1.h-6{
+  flex:0 0 4px!important;width:4px!important;height:18px!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#0b5cff,#00a86b)!important;
+}
+#app-content label{font-weight:600!important}
+#app-content .settings-card label{font-weight:700!important}
+#app-content .tx-older-months-btn,#transactions-list .tx-month-load-btn{font-weight:700!important}
+#app-content .tx-summary-value{font-size:15px!important;font-weight:800!important;white-space:nowrap!important}
+#app-content .cat-total-value{font-size:15px!important;font-weight:800!important;white-space:nowrap!important}
+#app-content .notifications-page .notif-card .flex.flex-wrap.gap-2{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;width:100%!important;
+}
+#app-content .notifications-page .notif-card .flex.flex-wrap.gap-2>button{
+  width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;
+  padding:0 6px!important;white-space:nowrap!important;font-size:13px!important;line-height:1.1!important;
+}
+#voice-modal .voice-content{
+  width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;
+  margin-left:12px!important;margin-right:12px!important;border-radius:14px!important;
+}
+#login-page .u-card{border-radius:14px!important}
+
+#app-content .flex.items-center.gap-2.mb-4:has(>.w-1.h-6){
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:8px!important;text-align:left!important;width:100%!important;
+}
+#app-content .flex.items-center.gap-2.mb-4:has(>.w-1.h-6)>h2{flex:0 1 auto!important;margin:0!important;text-align:left!important}
+body.voice-modal-open #voice-modal{padding-left:12px!important;padding-right:12px!important;box-sizing:border-box!important}
+body.voice-modal-open #voice-modal .voice-content{
+  width:100%!important;max-width:366px!important;margin-left:auto!important;margin-right:auto!important;
+  border-radius:14px!important;box-sizing:border-box!important;
+}
+.snackbar{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;padding:8px 8px 8px 12px!important;box-sizing:border-box!important}
+.snackbar>div{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important}
+.snackbar .flex-1{flex:1 1 auto!important;min-width:0!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important}
+.snackbar-close{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:12px!important}
+
+#fab-actions{align-items:flex-end!important}
+#fab-actions button{width:auto!important;min-width:140px!important;max-width:calc(100vw - 24px)!important;padding:0 14px!important;white-space:nowrap!important;box-sizing:border-box!important}
+.servo-confirm-overlay{padding-left:12px!important;padding-right:12px!important;box-sizing:border-box!important}
+.servo-confirm-card{width:100%!important;max-width:366px!important;margin-left:auto!important;margin-right:auto!important;border-radius:14px!important;box-sizing:border-box!important}
+.servo-confirm-card input,.servo-confirm-card textarea,.servo-confirm-card select{font-size:16px!important;height:46px!important;min-height:46px!important;box-sizing:border-box!important}
+@media (max-width:380px){
+  #app-content .tx-summary-value{font-size:13px!important}
+  #app-content .cat-total-value{font-size:12px!important}
+  #app-content .notifications-page .notif-card .flex.flex-wrap.gap-2>button{font-size:12px!important;padding:0 4px!important}
+}
+

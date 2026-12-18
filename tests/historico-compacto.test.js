@@ -28,5 +28,5 @@ describe('histórico compacto de verdade', () => {
     expect(css).toContain('html[data-theme="light"] #transactions-list .tx-month-count');
     expect(css).toContain('html[data-theme="dark"] #transactions-list .tx-month-count');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.27.0-20261217-fim-abas'); });
+  it('cache novo', () => { expect(sw).toContain('v6.28.0-20261217-padrao-revisado'); });
 });

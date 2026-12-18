@@ -92,6 +92,6 @@ describe('confirmação bonita do Servo Finanças (sem confirm/alert nativos)', 
     expect(css).toContain('html[data-theme="dark"] .servo-confirm-card');
     expect(css).toContain('html[data-theme="light"] .servo-confirm-card');
     expect(css).toContain('.servo-confirm-btn--danger');
-    expect(sw).toContain('v6.27.0-20261217-fim-abas');
+    expect(sw).toContain('v6.28.0-20261217-padrao-revisado');
   });
 });

@@ -50,6 +50,6 @@ describe('modais inteiros acima do menu (print 20:03)', () => {
   });
 
   it('cache novo preservando o escudo', () => {
-    expect(sw).toContain('v6.27.0-20261217-fim-abas');
+    expect(sw).toContain('v6.28.0-20261217-padrao-revisado');
   });
 });

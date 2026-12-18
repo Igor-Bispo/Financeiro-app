@@ -31,7 +31,7 @@ describe('padronização visual única', () => {
     expect(css).toContain('background:rgba(255,255,255,.14)!important');
     expect(css).toContain('input[type="checkbox"]');
     expect(css).toContain('width:22px!important');
-    expect(css).toContain('#app-content .tx-summary-value{font-size:clamp(13px,4.2vw,17px)!important}');
+    expect(css).toContain('#app-content .tx-summary-value{font-size:15px!important');
   });
 
   it('menu inferior usa Inter, 10/600 e item de 52px', () => {
@@ -55,7 +55,18 @@ describe('padronização visual única', () => {
     expect(analytics).toContain("eventBus.on('period:changed'");
   });
 
+  it('revisão v6.28 corrige desvios medidos sem sair da escala', () => {
+    expect(css).toContain('REVISÃO DE PADRONIZAÇÃO v6.28');
+    expect(css).toContain('flex:0 0 4px!important;width:4px!important;height:18px!important');
+    expect(css).toContain('#app-content .cat-total-value{font-size:15px!important');
+    expect(css).toContain('#app-content .notifications-page .notif-card .flex.flex-wrap.gap-2>button');
+    expect(css).toContain('height:44px!important;min-height:44px!important');
+    expect(css).toContain('#voice-modal .voice-content');
+    expect(css).toContain('margin-left:12px!important;margin-right:12px!important');
+    expect(read('src/js/recorrentes.js')).toContain('limpiarLogsAntigos as limparLogsAntigos');
+  });
+
   it('publica cache novo da padronização', () => {
-    expect(sw).toContain('v6.27.0-20261217-fim-abas');
+    expect(sw).toContain('v6.28.0-20261217-padrao-revisado');
   });
 });

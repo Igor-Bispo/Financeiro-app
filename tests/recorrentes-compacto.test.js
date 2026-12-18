@@ -17,5 +17,5 @@ describe('recorrentes compacto', () => {
     expect(page).toContain('rec-item-actions');
     expect(css).toContain('.rec-action{width:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.27.0-20261217-fim-abas'); });
+  it('cache novo', () => { expect(sw).toContain('v6.28.0-20261217-padrao-revisado'); });
 });
