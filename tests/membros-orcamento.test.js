@@ -178,6 +178,6 @@ describe('membros do orçamento em Configurações', () => {
     expect(settings).toContain('Só o dono do orçamento pode remover pessoas.');
     expect(css).toContain('.budget-member-remove');
     expect(css).toContain('html[data-theme="dark"] .settings-card .budget-member-remove');
-    expect(sw).toContain('v6.24.0-20261217-voz-repetida');
+    expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria');
   });
 });

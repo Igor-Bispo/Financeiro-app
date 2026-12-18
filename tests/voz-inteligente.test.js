@@ -75,6 +75,25 @@ describe('interpretador inteligente de voz', () => {
       .toMatchObject({ intent: 'category', nome: 'Material de Escritório', limite: 1200 });
   });
 
+  it.each([
+    // Frase exata do print de Igor Bispo em 2026-12-17 22:00.
+    ['crie uma categoria de transporte de 100 reais', { nome: 'Transporte', tipo: 'despesa', limite: 100 }],
+    ['criar uma categoria chamada Transporte com limite de cem reais', { nome: 'Transporte', tipo: 'despesa', limite: 100 }],
+    ['adicione uma nova categoria de alimentação de quinhentos reais', { nome: 'Alimentação', tipo: 'despesa', limite: 500 }],
+    ['crie uma categoria de receita de vendas com limite de dois mil reais', { nome: 'Vendas', tipo: 'receita', limite: 2000 }],
+    ['nova categoria Material de Escritório limite mil e duzentos', { nome: 'Material de Escritório', tipo: 'despesa', limite: 1200 }],
+    ['por favor, crie pra mim uma categoria com o nome Material de Escritório, do tipo despesa, com limite de mil e duzentos reais', { nome: 'Material de Escritório', tipo: 'despesa', limite: 1200 }],
+    ['crie por favor uma categoria chamada Transporte de despesa limite cem reais', { nome: 'Transporte', tipo: 'despesa', limite: 100 }],
+    ['crie uma categoria Transporte do tipo despesa com limite de cem reais', { nome: 'Transporte', tipo: 'despesa', limite: 100 }],
+    ['crie uma categoria com limite de cem reais chamada Transporte', { nome: 'Transporte', tipo: 'despesa', limite: 100 }],
+    ['crie com limite de dois mil reais uma categoria de receita chamada Vendas', { nome: 'Vendas', tipo: 'receita', limite: 2000 }],
+    ['quero uma categoria de transporte sem limite', { nome: 'Transporte', tipo: 'despesa', limite: null }],
+    ['uma categoria de transporte de 100 reais', { nome: 'Transporte', tipo: 'despesa', limite: 100 }],
+    ['crie categoria Limite de Crédito com limite de mil reais', { nome: 'Limite de Crédito', tipo: 'despesa', limite: 1000 }]
+  ])('nome limpo da categoria: %s', (phrase, expected) => {
+    expect(interpret(phrase)).toMatchObject({ intent: 'category', ...expected, faltantes: [] });
+  });
+
   it('retorna confiança e faltantes sem inventar valor', () => {
     const result = interpret('gastei no mercado ontem');
     expect(result.valor).toBeNull();

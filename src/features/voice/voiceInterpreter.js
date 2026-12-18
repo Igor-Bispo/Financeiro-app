@@ -589,22 +589,102 @@ function buildDescription(tokens, consumed, categoryMatch) {
 }
 
 function buildCategoryName(tokens, consumed) {
-  const remove = new Set([
-    'por', 'favor', 'cria', 'criar', 'crie', 'adiciona', 'adicionar', 'adicione',
-    'nova', 'novo', 'categoria', 'limite', 'com', 'sem', 'de', 'receita', 'despesa'
+  const normAt = (index) => tokens[index]?.norm || '';
+  const isType = (word) => word === 'receita' || word === 'despesa';
+  const isConnector = (word) => ['de', 'da', 'do', 'das', 'dos'].includes(word);
+
+  // Uma frase de limite antes do nome é estrutural somente quando aponta
+  // para um valor já consumido (ex.: "com limite de cem reais chamada X").
+  // Assim, um nome legítimo como "Limite de Crédito" não é apagado.
+  const isStructuralLimit = (index) => {
+    if (normAt(index) !== 'limite') return false;
+    let cursor = index + 1;
+    if (isConnector(normAt(cursor)) || normAt(cursor) === 'valor') cursor += 1;
+    if (isConnector(normAt(cursor))) cursor += 1;
+    return !!consumed[cursor] || normAt(cursor) === 'r$' ||
+      /^\d/.test(tokens[cursor]?.raw || '') || isNumberWord(normAt(cursor));
+  };
+
+  const prefixWords = new Set([
+    'por', 'favor', 'pra', 'para', 'mim', 'eu', 'quero', 'preciso', 'ai',
+    'cria', 'criar', 'crie', 'adiciona', 'adicionar', 'adicione', 'inclui',
+    'incluir', 'inclua', 'cadastra', 'cadastrar', 'cadastre', 'coloca',
+    'colocar', 'coloque', 'faz', 'fazer', 'faca', 'nova', 'novo', 'uma',
+    'um', 'a', 'o', 'categoria', 'com', 'sem', 'valor'
   ]);
+
+  let start = 0;
+  while (start < tokens.length) {
+    if (consumed[start]) {
+      start += 1;
+      continue;
+    }
+    const word = normAt(start);
+    const next = normAt(start + 1);
+    const afterNext = normAt(start + 2);
+
+    // "chamada X" / "com o nome X": tudo depois do marcador é o nome,
+    // mesmo que comece com palavra que também poderia ser comando.
+    if (word === 'chamada' || word === 'chamado') {
+      start += 1;
+      if (isConnector(normAt(start))) start += 1;
+      break;
+    }
+    if (word === 'com' && next === 'o' && afterNext === 'nome') {
+      start += 3;
+      if (isConnector(normAt(start))) start += 1;
+      break;
+    }
+    if (word === 'com' && next === 'nome') {
+      start += 2;
+      if (isConnector(normAt(start))) start += 1;
+      break;
+    }
+    if (word === 'nome' && (next === 'e' || isConnector(next))) {
+      start += 2;
+      break;
+    }
+
+    if (word === 'por' && next === 'favor') { start += 2; continue; }
+    if ((word === 'pra' || word === 'para') && next === 'mim') { start += 2; continue; }
+    if (isConnector(word) && next === 'tipo' && isType(afterNext)) { start += 3; continue; }
+    if (word === 'tipo' && isType(next)) { start += 2; continue; }
+    if (isConnector(word) && isType(next)) { start += 2; continue; }
+    if (word === 'sem' && next === 'limite') { start += 2; continue; }
+    if (isStructuralLimit(start)) { start += 1; continue; }
+    if (isConnector(word)) { start += 1; continue; }
+    if (isType(word)) { start += 1; continue; }
+    if (prefixWords.has(word)) { start += 1; continue; }
+    break;
+  }
+
   const words = [];
-  let removingPrefix = true;
-  for (let i = 0; i < tokens.length; i += 1) {
-    if (consumed[i]) continue;
-    const norm = tokens[i].norm;
-    if (removingPrefix && remove.has(norm)) continue;
-    if (norm === 'limite' || norm === 'sem') break;
-    removingPrefix = false;
-    if (norm === 'receita' || norm === 'despesa') continue;
+  for (let i = start; i < tokens.length; i += 1) {
+    if (consumed[i]) break;
+    const word = normAt(i);
+    const next = normAt(i + 1);
+    const afterNext = normAt(i + 2);
+
+    if (word === 'por' && next === 'favor') break;
+    if ((word === 'pra' || word === 'para') && next === 'mim') break;
+    if (word === 'limite' && (words.length || isStructuralLimit(i))) break;
+    if (word === 'sem' && next === 'limite' && words.length) break;
+    if (word === 'com' && (next === 'limite' || next === 'valor')) break;
+    if (isConnector(word) && next === 'tipo' && isType(afterNext)) break;
+    if (word === 'tipo' && isType(next)) break;
+    if (isConnector(word) && isType(next) &&
+        (i + 2 >= tokens.length || consumed[i + 2] || ['limite', 'com', 'sem'].includes(afterNext))) break;
+    if (isType(word) && words.length &&
+        (i + 1 >= tokens.length || consumed[i + 1] || ['limite', 'com', 'sem'].includes(next))) break;
+    // Conector solto antes do valor/fim: "Transporte de 100 reais".
+    if (['de', 'da', 'do', 'com', 'para', 'por'].includes(word) &&
+        (i + 1 >= tokens.length || consumed[i + 1])) break;
+
     words.push(tokens[i].raw);
   }
-  while (words.length && ['de', 'da', 'do', 'com', 'para'].includes(normalizeVoiceText(words[words.length - 1]))) words.pop();
+
+  while (words.length && ['de', 'da', 'do', 'das', 'dos', 'com', 'para', 'por', 'e']
+    .includes(normalizeVoiceText(words[words.length - 1]))) words.pop();
   return titleCase(words.join(' '));
 }
 
@@ -635,9 +715,10 @@ export function interpretVoiceCommand(transcript, options = {}) {
   }
 
   const categoryCreation = hint === 'category' ||
-    /\b(cria|criar|crie|adiciona|adicionar|adicione|nova|novo)\b[^.]*\bcategoria\b/.test(normalized) ||
-    /^categoria\b/.test(normalized) ||
-    /^nova categoria\b/.test(normalized);
+    /\b(cria|criar|crie|adiciona|adicionar|adicione|inclui|incluir|inclua|cadastra|cadastrar|cadastre|quero|preciso|nova|novo)\b[^.]*\bcategoria\b/.test(normalized) ||
+    /^(uma |um )?categoria\b/.test(normalized) ||
+    /^nova categoria\b/.test(normalized) ||
+    /\bcategoria\b[^.]*\b(chamada|chamado|com o nome|com limite|sem limite)\b/.test(normalized);
   const transactionVerb = /\b(gastei|paguei|comprei|recebi|ganhei|entrou|caiu|vendi)\b/.test(normalized);
   const intent = categoryCreation && !transactionVerb ? 'category' : 'transaction';
 

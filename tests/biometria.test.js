@@ -298,6 +298,6 @@ describe('biometria: desbloqueio local após login Google', () => {
 
   it('cache novo da biometria', () => {
     const sw = fs.readFileSync('public/service-worker.js', 'utf8');
-    expect(sw).toContain('v6.24.0-20261217-voz-repetida');
+    expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria');
   });
 });

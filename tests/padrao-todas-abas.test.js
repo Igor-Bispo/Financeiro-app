@@ -15,5 +15,5 @@ describe('padrão compacto em todas as abas', () => {
     expect(layer).toContain('.settings-card button');
     expect(layer).toContain('min-height:40px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.24.0-20261217-voz-repetida'); });
+  it('cache novo', () => { expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria'); });
 });

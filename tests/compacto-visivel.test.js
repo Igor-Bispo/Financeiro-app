@@ -20,5 +20,5 @@ describe('compacto visível', () => {
     expect(layer).toContain('width:44px!important;height:44px!important');
     expect(layer).toContain('--st-scroll-end-clearance:calc(112px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.24.0-20261217-voz-repetida'); });
+  it('cache novo', () => { expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria'); });
 });
