@@ -95,13 +95,13 @@ export function FAB() {
     // Estilos inline para evitar conflitos
     container.style.cssText = `
       position: fixed !important;
-      bottom: 120px !important;
-      right: 20px !important;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+      right: 12px !important;
       z-index: 9999 !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: flex-end !important;
-      gap: 12px !important;
+      gap: 8px !important;
       pointer-events: auto !important;
       overflow: visible !important;
       visibility: visible !important;
@@ -117,20 +117,20 @@ export function FAB() {
   function createMainButton() {
     const button = document.createElement('button');
     button.id = 'fab-main';
-    button.innerHTML = '+';
+    button.innerHTML = '<span class="fab-main-icon" aria-hidden="true">+</span>';
     button.type = 'button';
     button.setAttribute('aria-label', 'Abrir menu de ações');
 
     // Estilos inline para evitar conflitos, usando variáveis CSS do tema
     button.style.cssText = `
-      width: 64px !important;
-      height: 64px !important;
+      width: 56px !important;
+      height: 56px !important;
       border-radius: 50% !important;
       background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
       color: white !important;
       border: none !important;
-      font-size: 32px !important;
-      font-weight: bold !important;
+      font-size: 28px !important;
+      font-weight: 700 !important;
       cursor: pointer !important;
       display: flex !important;
       align-items: center !important;
@@ -138,8 +138,8 @@ export function FAB() {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
       z-index: 10000 !important;
-      min-width: 64px !important;
-      min-height: 64px !important;
+      min-width: 56px !important;
+      min-height: 56px !important;
       touch-action: manipulation !important;
       -webkit-tap-highlight-color: transparent !important;
       user-select: none !important;
@@ -151,14 +151,14 @@ export function FAB() {
     // Hover effects
     const hoverEffect = () => {
       if (!isOpen && !isAnimating) {
-        button.style.transform = 'scale(1.1) rotate(0deg)';
+        button.style.transform = 'rotate(0deg)';
         button.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.3)';
       }
     };
 
     const leaveEffect = () => {
       if (!isOpen && !isAnimating) {
-        button.style.transform = 'scale(1) rotate(0deg)';
+        button.style.transform = 'rotate(0deg)';
         button.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
       }
     };
@@ -187,9 +187,9 @@ export function FAB() {
     container.style.cssText = `
       display: none !important;
       flex-direction: column !important;
-      gap: 12px !important;
+      gap: 8px !important;
       z-index: 9999 !important;
-      margin-bottom: 12px !important;
+      margin-bottom: 0 !important;
       overflow: visible !important;
       opacity: 0 !important;
       transform: translateY(20px) !important;
@@ -215,16 +215,17 @@ export function FAB() {
     button.style.cssText = `
       background: linear-gradient(135deg, ${color}, ${adjustColor(color, -20)}) !important;
       color: var(--text-white) !important;
-      padding: 12px 16px !important;
-      border-radius: var(--border-radius-lg) !important;
+      padding: 0 14px !important;
+      border-radius: 12px !important;
       border: none !important;
-      font-size: var(--font-size-sm) !important;
-      font-weight: 600 !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
       cursor: pointer !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
       gap: 8px !important;
+      height: 48px !important;
       min-height: 48px !important;
       min-width: 140px !important;
       max-width: 160px !important;
@@ -244,7 +245,7 @@ export function FAB() {
     // Hover effects usando variáveis CSS do tema
     const hoverEffect = () => {
       if (!isAnimating) {
-        button.style.transform = 'scale(1.05)';
+        button.style.transform = 'scale(1)';
         button.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.3)';
       }
     };
@@ -372,7 +373,7 @@ export function FAB() {
     });
 
     // Rotacionar botão principal
-    mainButton.style.transform = 'rotate(45deg)';
+    mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(45deg)');
 
     isOpen = true;
 
@@ -391,7 +392,7 @@ export function FAB() {
     actionsContainer.style.pointerEvents = 'none';
 
     // Rotacionar botão principal de volta
-    mainButton.style.transform = 'rotate(0deg)';
+    mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(0deg)');
 
     isOpen = false;
 
@@ -595,7 +596,7 @@ window.closeFAB = function() {
       actionsContainer.style.opacity = '0';
       actionsContainer.style.visibility = 'hidden';
       actionsContainer.style.pointerEvents = 'none';
-      mainButton.style.transform = 'rotate(0deg)';
+      mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(0deg)');
     }
   }
 };
@@ -612,7 +613,7 @@ window.openFAB = function() {
       actionsContainer.style.opacity = '1';
       actionsContainer.style.transform = 'translateY(0)';
       actionsContainer.style.pointerEvents = 'auto';
-      mainButton.style.transform = 'rotate(45deg)';
+      mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(45deg)');
     }
   }
 };

@@ -13,7 +13,7 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('#app-content .mb-8{margin-bottom:12px!important}');
   });
   it('menu compacto e FAB menor', () => {
-    expect(html).toContain('min-height:44px');
+    expect(html).toContain('min-height:52px');
     expect(layer).toContain('width:44px!important;height:44px!important');
     expect(layer).toContain('--st-scroll-end-clearance:calc(112px');
   });
@@ -22,5 +22,5 @@ describe('compacto + performance celular', () => {
     expect(layer).toContain('will-change:auto!important');
     expect(layer).toContain('content-visibility:auto');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria'); });
+  it('cache novo', () => { expect(sw).toContain('v6.26.0-20261217-padronizacao'); });
 });

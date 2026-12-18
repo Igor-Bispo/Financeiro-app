@@ -1,5 +1,7 @@
 ﻿// Minimal, clean AnalyticsPage implementation
 import perf from '@core/telemetry/perf.js';
+import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
+import { eventBus } from '@core/events/eventBus.js';
 
 export function renderTelemetrySection(container, { _year, _month } = {}) {
   try {
@@ -123,7 +125,7 @@ export async function renderResumoMensal(holder) {
     </div>`).join('');
 
   secao.innerHTML = `
-    <div class="tab-header"><h2 class="tab-title-highlight">📈 Análises</h2></div>
+    <div class="tab-header"><h2 class="tab-title-highlight">📈 Análises</h2><div id="analytics-period-indicator"></div></div>
     <div class="tab-content"><div class="content-spacing">
     <div class="analytics-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📊 Resumo do mês</h2></div>
@@ -177,6 +179,7 @@ export async function renderResumoMensal(holder) {
       <button id="analytics-imprimir" class="u-btn u-btn--outline">Imprimir / PDF</button>
     </div></div></div>`;
   holder.appendChild(secao);
+  try { mountPeriodIndicator(secao.querySelector('#analytics-period-indicator')); } catch {}
 
   secao.querySelector('#analytics-exportar-csv')?.addEventListener('click', () => {
     const blob = new Blob([csvDoMes(r, categorias)], { type: 'text/csv;charset=utf-8' });
@@ -203,8 +206,19 @@ export async function renderResumoMensal(holder) {
   return secao;
 }
 
+let analyticsPeriodListener = false;
 export async function renderAnalytics(container) {
   const root = container || document.getElementById('app-root') || document.body;
+  if (!analyticsPeriodListener) {
+    analyticsPeriodListener = true;
+    eventBus.on('period:changed', () => {
+      try {
+        if ((window.location.hash || '').startsWith('#/analytics')) {
+          queueMicrotask(() => renderAnalytics(root));
+        }
+      } catch {}
+    });
+  }
   root.innerHTML = '';
   const holder = document.createElement('div'); holder.id = 'analytics-sections'; root.appendChild(holder);
   await renderResumoMensal(holder);

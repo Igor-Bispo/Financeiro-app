@@ -358,7 +358,7 @@ export async function renderCategories() {
               <input 
                 type="text" 
                 id="category-search" 
-                    placeholder="🔍 Pesquisar por nome, tipo ou limite..." 
+                    placeholder="Pesquisar por nome, tipo ou limite..." 
                     class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">

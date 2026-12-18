@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.25.0-20261217-voz-nome-categoria");
+    expect(sw).toContain("v6.26.0-20261217-padronizacao");
   });
 });

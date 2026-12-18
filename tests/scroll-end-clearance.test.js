@@ -18,6 +18,6 @@ describe('respiro final acima do menu + FAB', () => {
     expect(css).toContain('.modal-content,.modal>div');
   });
   it('cache novo', () => {
-    expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria');
+    expect(sw).toContain('v6.26.0-20261217-padronizacao');
   });
 });

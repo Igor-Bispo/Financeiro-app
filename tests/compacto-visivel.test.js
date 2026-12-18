@@ -16,9 +16,9 @@ describe('compacto visível', () => {
   it('listas baixas, menu e FAB menores, toque preservado', () => {
     expect(layer).toContain('.tx-item{padding:5px 8px!important');
     expect(layer).toContain('.tx-action{min-width:40px!important;min-height:40px!important');
-    expect(html).toContain('min-height:44px');
+    expect(html).toContain('min-height:52px');
     expect(layer).toContain('width:44px!important;height:44px!important');
     expect(layer).toContain('--st-scroll-end-clearance:calc(112px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.25.0-20261217-voz-nome-categoria'); });
+  it('cache novo', () => { expect(sw).toContain('v6.26.0-20261217-padronizacao'); });
 });

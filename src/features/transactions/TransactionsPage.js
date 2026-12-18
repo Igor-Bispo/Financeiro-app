@@ -329,7 +329,7 @@ export function renderTransactions() {
       <input 
                 type="text" 
                 id="transaction-search" 
-                    placeholder="🔍 Pesquisar por descrição, categoria ou valor..." 
+                    placeholder="Pesquisar por descrição, categoria ou valor..." 
         class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
