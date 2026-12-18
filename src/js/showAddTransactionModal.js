@@ -9,6 +9,9 @@ window.showAddTransactionModal = function (initialData = {}) {
 
   // Edita apenas quando houver um id (ou sinalizador explícito). Prefills sem id = adicionar.
   const isEdicao = !!(initialData && (initialData.id || initialData._mode === 'edit'));
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const NOVA_CATEGORIA_VALUE = '__nova_categoria_voz__';
+  let categoriaCriadaId = null;
 
   try {
     // Formata uma data para o formato aceito por <input type="date"> usando horário local
@@ -107,15 +110,19 @@ window.showAddTransactionModal = function (initialData = {}) {
 
     const renderCategoryOptionsForMonth = (targetDate) => {
       const cats = (window.appState?.categories || []);
-      const sel = initialData.categoriaId || '';
+      const sel = categoriaCriadaId || initialData.categoriaId || (initialData.categoriaNovaNome ? NOVA_CATEGORIA_VALUE : '');
+      const novaOption = initialData.categoriaNovaNome && !categoriaCriadaId
+        ? [`<option value="${NOVA_CATEGORIA_VALUE}" ${sel === NOVA_CATEGORIA_VALUE ? 'selected' : ''}>Criar categoria ${escapeHtml(initialData.categoriaNovaNome)}</option>`]
+        : [];
       return [
         '<option value="">Sem categoria</option>',
+        ...novaOption,
         ...cats.map(cat => {
           const limite = cat.limite ? parseFloat(cat.limite) : 0;
           const gastoMes = computeMonthlySpent(cat.id, targetDate);
           const disponivel = limite - gastoMes;
           const disponivelText = limite > 0 ? ` (R$ ${disponivel.toFixed(2)} disponível)` : '';
-          return `<option value="${cat.id}" ${sel === cat.id ? 'selected' : ''}>${cat.nome}${disponivelText}</option>`;
+          return `<option value="${escapeHtml(cat.id)}" ${sel === cat.id ? 'selected' : ''}>${escapeHtml(cat.nome)}${disponivelText}</option>`;
         })
       ].join('');
     };
@@ -132,7 +139,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             type="text" 
             id="descricao" 
             name="descricao" 
-            value="${initialData.descricao || ''}"
+            value="${escapeHtml(initialData.descricao || '')}"
             class="u-input w-full"
             placeholder="Ex: Salário, Aluguel, Compras..."
             required
@@ -227,8 +234,13 @@ window.showAddTransactionModal = function (initialData = {}) {
 
     // Adicionar evento de submit
     const form = modal.querySelector('#transaction-form');
+    let salvando = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (salvando) return;
+      salvando = true;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
 
       const formData = new FormData(form);
       const transactionData = {
@@ -252,21 +264,38 @@ window.showAddTransactionModal = function (initialData = {}) {
         } else {
           // Confirmação + inclusão desacopladas de app.js
           const valorFmt = Number(transactionData.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const criarCategoria = transactionData.categoriaId === NOVA_CATEGORIA_VALUE && initialData.categoriaNovaNome && !categoriaCriadaId;
           const proceed = await showConfirmationModal({
             title: 'Adicionar esta transação?',
-            message: `"${transactionData.descricao}" no valor de R$ ${valorFmt} será lançada no orçamento.`,
+            message: `"${transactionData.descricao}" no valor de R$ ${valorFmt} será lançada no orçamento.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
             confirmText: 'Adicionar transação',
             icon: '💰',
           });
 
-          if (!proceed) return; // usuário cancelou
+          if (!proceed) return; // usuário cancelou; modal continua aberto
 
-          // Remover modal antes de salvar
-          modal.remove();
+          if (criarCategoria) {
+            const { createCategory } = await import('@features/categories/service.js');
+            const criada = await createCategory({
+              nome: initialData.categoriaNovaNome,
+              tipo: transactionData.tipo,
+              limite: null
+            });
+            categoriaCriadaId = criada.id;
+            transactionData.categoriaId = criada.id;
+            const select = modal.querySelector('#categoriaId');
+            if (select) {
+              select.innerHTML = renderCategoryOptionsForMonth(getSelectedMonthDate());
+              select.value = criada.id;
+            }
+          } else if (transactionData.categoriaId === NOVA_CATEGORIA_VALUE) {
+            transactionData.categoriaId = categoriaCriadaId;
+          }
 
-          // Chamar serviço moderno diretamente
+          // Só fecha depois de salvar: se falhar, o lançamento não se perde.
           const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
           await addTransactionWithNotifications(transactionData);
+          modal.remove();
 
           if (window.Snackbar) {
             Snackbar.show ? Snackbar.show('Transação adicionada com sucesso', 'success') : Snackbar({ message: 'Transação adicionada com sucesso', type: 'success' });
@@ -278,8 +307,11 @@ window.showAddTransactionModal = function (initialData = {}) {
       } catch (error) {
         console.error('Erro ao salvar transação:', error);
         if (error.message !== 'Operação cancelada pelo usuário') {
-          Snackbar.show('Erro ao salvar transação', 'error');
+          Snackbar.show('Erro ao salvar transação. Seus dados continuam no formulário.', 'error');
         }
+      } finally {
+        salvando = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 

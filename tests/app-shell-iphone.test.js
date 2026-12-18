@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.22.0-20261217-login-tela-inicial");
+    expect(sw).toContain("v6.23.0-20261217-voz-inteligente");
   });
 });

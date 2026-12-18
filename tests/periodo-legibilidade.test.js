@@ -22,6 +22,6 @@ describe('período coerente e legibilidade',()=>{
    expect(css).toContain('LEGIBILIDADE TOTAL');
  });
  it('cache novo',()=>{
-   expect(read('public/service-worker.js')).toContain('v6.22.0-20261217-login-tela-inicial');
+   expect(read('public/service-worker.js')).toContain('v6.23.0-20261217-voz-inteligente');
  });
 });

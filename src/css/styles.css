@@ -7375,3 +7375,11 @@ html.keyboard-open .servo-confirm-actions{
 .modal-overlay:not(#voice-modal)>div{
   scroll-padding-top:14px!important;
   scroll-padding-bottom:84px!important}
+
+/* Voz inteligente: cartão compacto, rolável e utilizável com teclado. */
+body.voice-modal-open #voice-modal .voice-content{
+  max-height:calc(var(--app-height,100dvh) - 24px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important}
+#voice-manual-input{min-height:58px!important;resize:vertical!important}
+#voice-transcript,#voice-summary{overflow-wrap:anywhere!important}

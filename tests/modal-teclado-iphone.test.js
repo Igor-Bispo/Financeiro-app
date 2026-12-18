@@ -109,7 +109,7 @@ describe('modal com teclado aberto no iPhone (print 2026-12-17)', () => {
   });
 
   it('cache novo para o iPhone pegar a correcao', () => {
-    expect(sw).toContain('v6.22.0-20261217-login-tela-inicial');
+    expect(sw).toContain('v6.23.0-20261217-voz-inteligente');
   });
 
   it('acoes do modal de confirmacao ficam grudadas acima do teclado', () => {

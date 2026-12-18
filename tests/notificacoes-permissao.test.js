@@ -31,7 +31,7 @@ describe('notificações em Configurações', () => {
     expect(settings).not.toContain("if (st === 'ios-not-installed' || st === 'unsupported' || st === 'denied') { paintPerm(); return; }");
   });
   it('cache novo e trava biométrica preservada', () => {
-    expect(sw).toContain('v6.22.0-20261217-login-tela-inicial');
+    expect(sw).toContain('v6.23.0-20261217-voz-inteligente');
     expect(settings).toContain('1 minuto');
   });
 });

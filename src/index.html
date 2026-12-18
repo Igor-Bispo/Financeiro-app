@@ -191,90 +191,63 @@
 
       <!-- Drawer removido - funcionalidades movidas para as abas do rodapé -->
 
-      <!-- Modal de Voz Super Amigável -->
-      <div 
-        id="voice-modal" 
+      <!-- Modal de Voz inteligente -->
+      <div
+        id="voice-modal"
         class="voice-modal fixed inset-0 z-50 flex items-center justify-center pointer-events-none transition-all duration-300 ease-in-out voice-modal-overlay"
+        aria-hidden="true"
       >
-        <div 
-          class="voice-content bg-white/98 dark:bg-gray-800/98 backdrop-blur-xl rounded-3xl shadow-2xl p-6 max-w-md w-full mx-4 pointer-events-auto transform scale-95 opacity-0 transition-all duration-300 ease-in-out voice-content-styles"
+        <div
+          class="voice-content bg-white/98 dark:bg-gray-800/98 backdrop-blur-xl rounded-3xl shadow-2xl p-4 max-w-md w-full mx-4 pointer-events-auto transform scale-95 opacity-0 transition-all duration-300 ease-in-out voice-content-styles"
         >
           <div class="text-center">
-            <!-- Ícone de Microfone Animado -->
-            <div class="voice-icon mb-4">
-              <div class="w-16 h-16 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center mx-auto animate-pulse shadow-lg">
-                <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-white">
+            <div class="voice-icon mb-2">
+              <div class="w-12 h-12 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center mx-auto animate-pulse shadow-lg">
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-white" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                 </svg>
               </div>
             </div>
-            
-            <!-- Título Principal -->
-            <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
-              🎤 Estou te ouvindo!
-            </h3>
-            
-            <!-- Descrição Amigável -->
-            <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm leading-relaxed">
-              Fale naturalmente como você gastou ou recebeu dinheiro
+            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-1">Fale naturalmente</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-3 text-sm leading-snug">
+              Eu entendo valor, data e categoria. Nada é salvo sem você revisar.
             </p>
-            
-            <!-- Status Visual -->
-            <div class="voice-status mb-4">
-              <div class="flex justify-center space-x-1 mb-2">
+            <div class="voice-status mb-3">
+              <div class="flex justify-center space-x-1 mb-1" aria-hidden="true">
                 <div class="w-2 h-2 bg-green-500 rounded-full animate-bounce"></div>
                 <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce anim-delay-100"></div>
                 <div class="w-2 h-2 bg-green-500 rounded-full animate-bounce anim-delay-200"></div>
               </div>
-              <p class="text-xs text-green-600 dark:text-green-400 font-medium">Microfone ativo</p>
-            </div>
-            
-            <!-- Exemplos Práticos e Claros -->
-            <div class="voice-commands bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 rounded-2xl p-4 mb-4 text-left">
-              <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3 text-center">
-                💡 Exemplos do que você pode falar:
-              </p>
-              
-              <div class="space-y-2 text-xs">
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-2 border-l-4 border-red-400">
-                  <p class="text-red-600 dark:text-red-400 font-medium">💸 Para gastos:</p>
-                  <p class="text-gray-600 dark:text-gray-400">"Gastei cem reais com alimentação"</p>
-                  <p class="text-gray-600 dark:text-gray-400">"Paguei cinquenta reais de gasolina"</p>
-                </div>
-                
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-2 border-l-4 border-green-400">
-                  <p class="text-green-600 dark:text-green-400 font-medium">💰 Para receitas:</p>
-                  <p class="text-gray-600 dark:text-gray-400">"Recebi mil reais de salário"</p>
-                  <p class="text-gray-600 dark:text-gray-400">"Ganhei duzentos reais freelance"</p>
-                </div>
-                
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-2 border-l-4 border-blue-400">
-                  <p class="text-blue-600 dark:text-blue-400 font-medium">📝 Formato simples:</p>
-                  <p class="text-gray-600 dark:text-gray-400">"Cem reais supermercado"</p>
-                  <p class="text-gray-600 dark:text-gray-400">"Trezentos reais farmácia"</p>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Dicas Importantes -->
-            <div class="bg-yellow-50 dark:bg-yellow-900/30 rounded-xl p-3 mb-4">
-              <p class="text-xs text-yellow-700 dark:text-yellow-300 font-medium mb-1">
-                ⚡ Dicas importantes:
-              </p>
-              <ul class="text-xs text-yellow-600 dark:text-yellow-400 text-left space-y-1">
-                <li>• Fale o valor por extenso (cem, mil, etc.)</li>
-                <li>• Mencione a categoria (alimentação, transporte...)</li>
-                <li>• Fale de forma natural e clara</li>
-              </ul>
+              <p class="text-xs text-green-600 dark:text-green-400 font-medium">Preparando o microfone…</p>
             </div>
 
-            <!-- Botão de Cancelar -->
-            <button
-              id="close-voice-modal"
-              class="u-btn u-btn--ghost w-full"
-            >
-              ❌ Cancelar
-            </button>
+            <div id="voice-transcript" class="hidden text-left text-sm rounded-xl p-3 mb-2 bg-blue-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100"></div>
+            <div id="voice-summary" class="hidden text-left text-sm font-medium rounded-xl p-3 mb-3 bg-green-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100"></div>
+
+            <div class="voice-commands bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 rounded-2xl p-3 mb-3 text-left">
+              <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mb-2 text-center">Exemplos</p>
+              <div class="space-y-1 text-xs text-gray-700 dark:text-gray-200">
+                <p>“Gastei cento e vinte e cinco reais e cinquenta centavos no mercado ontem”</p>
+                <p>“Recebi dois mil e quinhentos do cliente João pelo serviço”</p>
+                <p>“Cria categoria Transporte de despesa com limite de oitocentos reais”</p>
+              </div>
+            </div>
+
+            <label for="voice-manual-input" class="block text-left text-xs font-semibold text-gray-700 dark:text-gray-200 mb-1">
+              Se o microfone não abrir, dite pelo microfone do teclado ou digite a frase
+            </label>
+            <textarea
+              id="voice-manual-input"
+              class="u-input w-full text-base"
+              rows="2"
+              placeholder="Ex.: paguei cinquenta e dois e noventa de gasolina"
+              autocomplete="off"
+            ></textarea>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button id="voice-listen-button" type="button" class="u-btn u-btn--primary">Falar</button>
+              <button id="voice-manual-submit" type="button" class="u-btn u-btn--outline">Interpretar frase</button>
+            </div>
+            <button id="close-voice-modal" type="button" class="u-btn u-btn--ghost w-full mt-2">Cancelar</button>
           </div>
         </div>
       </div>

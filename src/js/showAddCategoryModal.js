@@ -6,7 +6,9 @@ window.showAddCategoryModal = function (initialData = {}) {
   console.log('🔧 showAddCategoryModal chamada com:', initialData);
   console.log('🔧 window.Modal disponível:', !!window.Modal);
 
-  const isEdicao = !!initialData && Object.keys(initialData).length > 0;
+  // Prefill de voz (sem id) é categoria nova; só edita com id ou _mode explícito.
+  const isEdicao = !!(initialData && (initialData.id || initialData._mode === 'edit'));
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   try {
     const modal = Modal({
@@ -21,7 +23,7 @@ window.showAddCategoryModal = function (initialData = {}) {
             type="text" 
             id="nome" 
             name="nome" 
-            value="${initialData.nome || ''}"
+            value="${escapeHtml(initialData.nome || '')}"
             class="u-input w-full"
             placeholder="Ex: Alimentação, Transporte..."
             required
@@ -51,7 +53,7 @@ window.showAddCategoryModal = function (initialData = {}) {
             type="number" 
             id="limite" 
             name="limite" 
-            value="${initialData.limite || ''}"
+            value="${initialData.limite ?? ''}"
             step="0.01" 
             min="0"
             class="u-input w-full"
@@ -85,8 +87,13 @@ window.showAddCategoryModal = function (initialData = {}) {
 
     // Adicionar evento de submit
     const form = modal.querySelector('#category-form');
+    let salvando = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (salvando) return;
+      salvando = true;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
 
       const formData = new FormData(form);
       const categoryData = {
@@ -123,6 +130,9 @@ window.showAddCategoryModal = function (initialData = {}) {
         if (error?.message !== 'Operação cancelada pelo usuário') {
           try { Snackbar.show('Erro ao salvar categoria', 'error'); } catch {}
         }
+      } finally {
+        salvando = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   } catch (error) {
