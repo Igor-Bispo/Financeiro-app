@@ -4,10 +4,15 @@ import fs from 'node:fs';
 const popup = vi.fn();
 const redirect = vi.fn();
 const redirectResult = vi.fn();
+const credentialSignIn = vi.fn();
 vi.mock('firebase/auth', () => ({
-  GoogleAuthProvider: class { setCustomParameters(v) { globalThis.__providerParams = v; } },
+  GoogleAuthProvider: class {
+    setCustomParameters(v) { globalThis.__providerParams = v; }
+    static credential(idToken) { return { providerId: 'google.com', idToken }; }
+  },
   signInWithPopup: (...a) => popup(...a),
   signInWithRedirect: (...a) => redirect(...a),
+  signInWithCredential: (...a) => credentialSignIn(...a),
   getRedirectResult: (...a) => redirectResult(...a),
   getAuth: () => ({}),
   onAuthStateChanged: (a, cb) => { cb(null); return () => {}; },
@@ -248,33 +253,58 @@ describe('caminho alternativo como padrão (2026-12-26)', () => {
     expect(shouldAutoStartAlternativeLogin('?entrar=google', 'financas.servotechservicos.com.br')).toBe(false);
     const html = fs.readFileSync('src/index.html', 'utf8');
     expect(html).toContain('https://controle-financeiro-b98ec.web.app/?entrar=google');
-    expect(sw).toContain('login-sem-campo-email');
+    expect(sw).toContain('login-google-botao-oficial');
   });
 });
 
-describe('Chrome iPhone pula seletor com login_hint (2026-12-26)', () => {
-  beforeEach(() => { redirect.mockReset(); });
+describe('Chrome iPhone: botao oficial do Google, sem prompt de e-mail (2026-12-26)', () => {
+  beforeEach(() => { redirect.mockReset(); credentialSignIn.mockReset(); localStorage.clear(); });
   const chromeIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120 Mobile/15E148 Safari/604.1';
-  it('sem e-mail nao vai para o seletor que congela', async () => {
-    localStorage.clear();
-    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', promptEmail: () => null })).rejects.toMatchObject({ code: 'auth/chrome-ios-email-needed' });
+
+  it('sem e-mail guardado nao pede e-mail nem vai para o seletor que congela', async () => {
+    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br' }))
+      .rejects.toMatchObject({ code: 'auth/chrome-ios-use-google-button' });
     expect(redirect).not.toHaveBeenCalled();
+    const authJs = fs.readFileSync('src/js/auth.js', 'utf8');
+    expect(authJs).not.toContain('window.prompt');
+    expect(authJs).not.toContain('promptEmail');
   });
-  it('aparelho novo pede e-mail so no toque e entra direto', async () => {
-    localStorage.clear();
-    redirect.mockResolvedValue(undefined);
-    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', promptEmail: () => 'Nova@Gmail.com' })).resolves.toBeNull();
-    expect(globalThis.__providerParams).toEqual({ login_hint: 'nova@gmail.com' });
-    expect(redirect).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem('servo-login-email-hint')).toBe('nova@gmail.com');
-  });
-  it('com e-mail usa login_hint e redirect no dominio atual', async () => {
+
+  it('com e-mail guardado o botao reserva entra em silencio via login_hint', async () => {
     redirect.mockResolvedValue(undefined);
     await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', loginHint: 'Pessoa@Gmail.com' })).resolves.toBeNull();
     expect(globalThis.__providerParams).toEqual({ login_hint: 'pessoa@gmail.com' });
     expect(redirect).toHaveBeenCalledTimes(1);
+  });
+
+  it('botao oficial renderiza e o ID token entra no Firebase', async () => {
+    const { renderGoogleIdentityButton, GOOGLE_WEB_CLIENT_ID } = await import('../src/js/auth.js');
+    let initConfig = null;
+    let buttonConfig = null;
+    const googleApi = { accounts: { id: {
+      initialize: (cfg) => { initConfig = cfg; },
+      renderButton: (el, cfg) => { buttonConfig = cfg; el.innerHTML = '<button>Entrar com Google</button>'; },
+    } } };
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 340 });
+    const onUser = vi.fn();
+    credentialSignIn.mockResolvedValue({ user: { uid: 'u-gis', email: 'Pessoa@Gmail.com' } });
+    await expect(renderGoogleIdentityButton(container, { googleApi, onUser })).resolves.toBe(true);
+    expect(initConfig.client_id).toBe(GOOGLE_WEB_CLIENT_ID);
+    expect(initConfig.ux_mode).toBe('popup');
+    expect(initConfig.itp_support).toBe(true);
+    expect(buttonConfig.text).toBe('signin_with');
+    expect(buttonConfig.locale).toBe('pt-BR');
+    await initConfig.callback({ credential: 'id-token-de-teste' });
+    expect(credentialSignIn).toHaveBeenCalledTimes(1);
+    expect(credentialSignIn.mock.calls[0][1]).toEqual({ providerId: 'google.com', idToken: 'id-token-de-teste' });
+    expect(onUser).toHaveBeenCalledWith(expect.objectContaining({ uid: 'u-gis' }));
+    expect(localStorage.getItem('servo-login-email-hint')).toBe('pessoa@gmail.com');
     const html = fs.readFileSync('src/index.html', 'utf8');
+    expect(html).toContain('id="google-signin-button"');
     expect(html).not.toContain('login-email-input');
-    expect(html).not.toContain('login-email-hint');
+    const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+    const csp = cfg.hosting.headers.find((h) => h.source === '**').headers.find((h) => h.key === 'Content-Security-Policy').value;
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://accounts.google.com");
   });
 });

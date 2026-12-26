@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, getAuth, onAuthStateChanged } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult, getAuth, onAuthStateChanged } from 'firebase/auth';
 import { auth, authReady } from './firebase.js';
 import { Snackbar } from './ui/Snackbar.js';
 
@@ -32,10 +32,15 @@ export function isIOSDevice(userAgent) {
 }
 
 // Chrome no iPhone (CriOS): a tela "Escolha uma conta" do Google
-// congela ao tocar em qualquer conta (prints 2026-12-25/26, nos dois
-// dominios), enquanto no Safari o mesmo fluxo conclui. A saida e nao
-// passar pelo seletor: com login_hint o Google vai direto para a
-// conta informada (ja logada no aparelho = entra sem escolher).
+// (accounts.google.com, fluxo OAuth do Firebase) congela ao tocar em
+// qualquer conta (prints 2026-12-25/26, nos dois dominios), enquanto
+// no Safari o mesmo fluxo conclui. Pedir o e-mail para usar
+// login_hint funcionou, mas e estranho para o usuario (2026-12-26).
+// A saida definitiva e o botao oficial "Sign in with Google"
+// (Google Identity Services) na propria tela de login: ele abre a
+// escolha de conta do Google em janela propria, sem passar pela
+// pagina que congela e sem pedir e-mail; o ID token volta para ca e
+// entra no Firebase com signInWithCredential (mesmo usuario/dados).
 export function isChromeIOS(userAgent) {
   const ua = String(userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : ''));
   return isIOSDevice(ua) && /CriOS\//.test(ua);
@@ -50,6 +55,103 @@ export function storeLoginHint(email) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return '';
   try { localStorage.setItem(LOGIN_HINT_KEY, value); } catch {}
   return value;
+}
+
+// Client ID web (publico) do projeto Firebase controle-financeiro-b98ec,
+// o mesmo que o fluxo OAuth ja usa; origens autorizadas incluem
+// financas.servotechservicos.com.br e os dominios do Hosting.
+export const GOOGLE_WEB_CLIENT_ID = '418109336597-mi7u3efmc2g9854r7uboupcc9iru3v5h.apps.googleusercontent.com';
+export const GOOGLE_IDENTITY_SCRIPT = 'https://accounts.google.com/gsi/client';
+
+let googleIdentityScriptPromise = null;
+export function loadGoogleIdentityScript(options = {}) {
+  const existing = options.googleApi
+    || (typeof window !== 'undefined' ? window.google : undefined);
+  if (existing && existing.accounts && existing.accounts.id) return Promise.resolve(existing);
+  if (googleIdentityScriptPromise) return googleIdentityScriptPromise;
+  googleIdentityScriptPromise = new Promise((resolve, reject) => {
+    if (typeof document === 'undefined') { reject(new Error('sem documento')); return; }
+    const script = document.createElement('script');
+    script.src = GOOGLE_IDENTITY_SCRIPT;
+    script.async = true;
+    script.defer = true;
+    const timer = setTimeout(() => reject(Object.assign(new Error('google identity timeout'), { code: 'auth/google-identity-timeout' })), 8000);
+    if (timer && typeof timer.unref === 'function') timer.unref();
+    script.onload = () => {
+      clearTimeout(timer);
+      const api = typeof window !== 'undefined' ? window.google : undefined;
+      if (api && api.accounts && api.accounts.id) resolve(api);
+      else reject(Object.assign(new Error('google identity indisponivel'), { code: 'auth/google-identity-unavailable' }));
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      googleIdentityScriptPromise = null;
+      reject(Object.assign(new Error('google identity bloqueado'), { code: 'auth/google-identity-unavailable' }));
+    };
+    document.head.appendChild(script);
+  });
+  return googleIdentityScriptPromise;
+}
+
+let googleIdentityInitialized = false;
+let googleIdentityHandlers = { onUser: null, onError: null };
+
+// Renderiza o botao oficial do Google no container. Retorna true se o
+// botao foi renderizado; false se a biblioteca nao carregou (quem
+// chama mostra o botao proprio de reserva, sem prompt de e-mail).
+export async function renderGoogleIdentityButton(container, options = {}) {
+  if (!container) return false;
+  googleIdentityHandlers = {
+    onUser: typeof options.onUser === 'function' ? options.onUser : null,
+    onError: typeof options.onError === 'function' ? options.onError : null,
+  };
+  let api;
+  try {
+    api = await loadGoogleIdentityScript(options);
+  } catch {
+    return false;
+  }
+  try {
+    if (!googleIdentityInitialized) {
+      api.accounts.id.initialize({
+        client_id: GOOGLE_WEB_CLIENT_ID,
+        ux_mode: 'popup',
+        itp_support: true,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        callback: async (response) => {
+          try {
+            const idToken = response && response.credential;
+            if (!idToken) throw Object.assign(new Error('sem credential'), { code: 'auth/google-identity-empty' });
+            const result = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+            const user = result && result.user;
+            if (user && user.email) storeLoginHint(user.email);
+            clearRedirectPending();
+            if (googleIdentityHandlers.onUser) await googleIdentityHandlers.onUser(user);
+          } catch (error) {
+            showLoginError(error);
+            if (googleIdentityHandlers.onError) googleIdentityHandlers.onError(error);
+          }
+        },
+      });
+      googleIdentityInitialized = true;
+    }
+    const width = Math.max(240, Math.min(400, Math.floor(container.clientWidth || 320)));
+    container.innerHTML = '';
+    api.accounts.id.renderButton(container, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      text: 'signin_with',
+      shape: 'pill',
+      logo_alignment: 'left',
+      locale: 'pt-BR',
+      width,
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function shouldUseRedirectFirst(env = {}) {
@@ -115,8 +217,8 @@ export function loginErrorMessagePT(code) {
     case 'auth/redirect-timeout':
       base = 'O Google demorou para concluir a entrada e a tela ficou travada. Toque em “Tentar de novo”; se repetir, abra o Servo Finanças no Safari e entre por lá uma vez.';
       break;
-    case 'auth/chrome-ios-email-needed':
-      base = 'No Chrome do iPhone, informe seu e-mail do Google ao tocar em “Entrar com Google” para entrar direto, sem travar na escolha da conta.';
+    case 'auth/chrome-ios-use-google-button':
+      base = 'No Chrome do iPhone, toque no botão “Entrar com Google” da tela para escolher sua conta. Se ele não aparecer, abra o Servo Finanças no Safari e entre por lá uma vez.';
       break;
     case 'auth/internal-error':
       base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, toque em “Abrir no Safari” abaixo do botão de login.';
@@ -219,21 +321,14 @@ export function loginWithGoogle(options = {}) {
   // Caminho alternativo como padrao no iOS/dominio personalizado
   // (ver ALT_LOGIN_URL): navegar direto, sem popup/redirect local.
   const chromeIOS = isChromeIOS(options.userAgent);
-  let loginHint = storeLoginHint(options.loginHint) || getStoredLoginHint();
-  // Chrome iPhone sem e-mail guardado (aparelho novo): pedir so no
-  // toque, no dialogo do navegador -- sem campo fixo na tela de login
-  // (Igor Bispo achou estranho, 2026-12-26). Cancelar nao manda para
-  // o seletor que congela.
+  const loginHint = storeLoginHint(options.loginHint) || getStoredLoginHint();
+  // Chrome iPhone: o caminho principal e o botao oficial do Google
+  // (renderGoogleIdentityButton), com escolha de conta sem prompt de
+  // e-mail. Este botao proprio e so reserva: com e-mail guardado entra
+  // em silencio via login_hint; sem e-mail guardado NAO pede e-mail
+  // (estranho, 2026-12-26) nem manda para o seletor que congela.
   if (chromeIOS && !loginHint) {
-    const ask = options.promptEmail
-      || (typeof window !== 'undefined' && typeof window.prompt === 'function'
-        ? (msg) => window.prompt(msg) : null);
-    let typed = null;
-    try { typed = ask ? ask('Seu e-mail do Google para entrar direto, sem travar na escolha da conta:') : null; } catch { typed = null; }
-    loginHint = storeLoginHint(typed);
-  }
-  if (chromeIOS && !loginHint) {
-    const error = Object.assign(new Error('chrome ios sem login hint'), { code: 'auth/chrome-ios-email-needed' });
+    const error = Object.assign(new Error('chrome ios usar botao oficial google'), { code: 'auth/chrome-ios-use-google-button' });
     showLoginError(error);
     return Promise.reject(error);
   }

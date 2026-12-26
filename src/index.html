@@ -200,6 +200,11 @@
         </div>
 
         <div class="w-full hero-actions">
+          <!-- Botao oficial "Sign in with Google" (Chrome iPhone):
+               escolha de conta sem passar pela pagina que congela e
+               sem pedir e-mail. Renderizado por auth.js; nos demais
+               navegadores fica escondido e vale o botao abaixo. -->
+          <div id="google-signin-button" class="hidden" style="display:none;justify-content:center;width:100%"></div>
           <button
             id="btn-entrar"
             class="u-btn u-btn--primary w-full text-lg md:text-xl flex items-center justify-center gap-3 btn-login-google"
@@ -213,7 +218,7 @@
             <span class="btn-login-text">Entrar com Google</span>
           </button>
 
-          <p class="text-center" style="margin:10px 0 0">
+          <p id="login-alt-link" class="text-center" style="margin:10px 0 0">
             <a href="https://controle-financeiro-b98ec.web.app/?entrar=google" style="color:#93b6e2;font-size:13px;font-weight:700;text-decoration:underline">Travou na escolha da conta? Entrar pelo caminho alternativo</a>
           </p>
 

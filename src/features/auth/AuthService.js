@@ -1,7 +1,7 @@
 // features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
-import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, shouldAutoStartAlternativeLogin } from '../../js/auth.js';
+import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, isChromeIOS, renderGoogleIdentityButton, shouldAutoStartAlternativeLogin } from '../../js/auth.js';
 import {
   authenticateBiometric,
   biometricErrorMessagePT,
@@ -255,6 +255,68 @@ function setupBiometricRelock() {
   scheduleIdleLock();
 }
 
+// Entrada apos login Google concluido (botao proprio ou botao oficial
+// do Google no Chrome iPhone): mesmo caminho nos dois casos.
+async function enterAfterGoogleLogin(user) {
+  if (!user) return;
+  // Entrar com Google já desbloqueia: não pedir biometria em seguida.
+  markBiometricUnlocked(user.uid);
+  try {
+    const { ensureUserProfile } = await import('./service.js');
+    await ensureUserProfile(user);
+  } catch {}
+  window.appState = window.appState || {};
+  window.appState.currentUser = user;
+  toggleLoginPage(false);
+  try {
+    console.log('📊 Carregando dados do usuário após login...');
+    await activateRealtimeAfterLogin(user);
+    console.log('✅ Dados carregados com sucesso após login');
+  } catch (error) {
+    console.error('❌ Erro ao carregar dados após login:', error);
+  }
+  try {
+    const { renderPage } = await import('@app/routes.js');
+    window.location.hash = '#/dashboard';
+    await renderPage('/dashboard');
+  } catch {
+    console.warn('⚠️ Router não disponível, usando fallback');
+    window.location.hash = '#/dashboard';
+  }
+}
+
+// Chrome iPhone: botao oficial "Sign in with Google" como caminho
+// principal (escolha de conta sem a pagina que congela e sem pedir
+// e-mail). Se a biblioteca do Google nao carregar, o botao proprio
+// continua visivel como reserva.
+function setupGoogleIdentityButton() {
+  try {
+    if (!isChromeIOS(navigator.userAgent)) return;
+    const container = document.getElementById('google-signin-button');
+    if (!container || container.dataset.gisBound === '1') return;
+    container.dataset.gisBound = '1';
+    const altLink = document.getElementById('login-alt-link');
+    if (altLink) altLink.style.display = 'none';
+    renderGoogleIdentityButton(container, {
+      onUser: async (user) => {
+        googleLoginInFlight = true;
+        try { await enterAfterGoogleLogin(user); }
+        finally { googleLoginInFlight = false; }
+      },
+      onError: () => {
+        const hint = document.getElementById('login-safari-hint');
+        if (hint) hint.classList.remove('hidden');
+      },
+    }).then((rendered) => {
+      if (!rendered) return;
+      container.classList.remove('hidden');
+      container.style.display = 'flex';
+      const loginBtn = document.getElementById('btn-entrar');
+      if (loginBtn) loginBtn.style.display = 'none';
+    }).catch(() => {});
+  } catch {}
+}
+
 // Função para configurar botão de login
 export function setupLoginButton() {
   // Navegador embutido (app Muse etc.): mostrar saída clara para o Safari
@@ -264,9 +326,10 @@ export function setupLoginButton() {
       const hint = document.getElementById('login-safari-hint');
       if (hint) hint.classList.remove('hidden');
     }
-    // Chrome iPhone: sem campo na tela; e-mail guardado entra em
-    // silencio e aparelho novo pede so no toque (auth.js).
+    // Chrome iPhone: botao oficial do Google com escolha de conta,
+    // sem prompt de e-mail (auth.js).
   } catch {}
+  setupGoogleIdentityButton();
   setupBiometricButton();
   setupBiometricRelock();
   // Chegou pelo caminho alternativo (?entrar=google no dominio
@@ -316,38 +379,7 @@ export function setupLoginButton() {
           window.showLoading(true);
         }
         const user = await loginWithGoogle();
-        if (user) {
-          // Entrar com Google já desbloqueia: não pedir biometria em seguida.
-          markBiometricUnlocked(user.uid);
-          // Garantir documento do usuário no Firestore
-          try {
-            const { ensureUserProfile } = await import('./service.js');
-            await ensureUserProfile(user);
-          } catch {}
-          window.appState = window.appState || {};
-          window.appState.currentUser = user;
-          toggleLoginPage(false);
-
-          // Carregar dados e listeners via bootstrap moderno
-          try {
-            console.log('📊 Carregando dados do usuário após login...');
-            await activateRealtimeAfterLogin(user);
-            console.log('✅ Dados carregados com sucesso após login');
-          } catch (error) {
-            console.error('❌ Erro ao carregar dados após login:', error);
-          }
-
-          // Navegar para o dashboard
-          try {
-            const { renderPage } = await import('@app/routes.js');
-            window.location.hash = '#/dashboard';
-            // Re-render explicitamente para garantir UI pronta
-            await renderPage('/dashboard');
-          } catch {
-            console.warn('⚠️ Router não disponível, usando fallback');
-            window.location.hash = '#/dashboard';
-          }
-        }
+        if (user) await enterAfterGoogleLogin(user);
       } catch (error) {
         console.error('Erro no login:', error);
         if (typeof window.showLoading === 'function') {
