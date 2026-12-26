@@ -106,6 +106,54 @@
     html[data-theme="light"] #static-bottom-nav a.active{background:linear-gradient(135deg,#dbeafe,#bbf7d0);color:#06204a;box-shadow:inset 0 0 0 1px rgba(0,168,107,.55)}
     html[data-theme="light"] #static-bottom-nav .notification-badge{box-shadow:0 0 0 2px #fff}
   </style>
+
+  <!-- Hero animado do login Servo Finanças: só visual, IDs/handlers intactos -->
+  <style id="servo-hero-login">
+    #login-page{overflow:hidden;overflow-y:auto;background:radial-gradient(120% 90% at 50% -10%,#0b3b8f 0%,#06265e 42%,#021126 78%)!important;font-family:Inter,system-ui,-apple-system,sans-serif}
+    #login-page .hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    #login-page .hero-bg::before{content:"";position:absolute;inset:0;background:
+      radial-gradient(420px 260px at 85% 8%,rgba(25,230,140,.28),transparent 65%),
+      radial-gradient(380px 300px at 8% 88%,rgba(11,92,255,.45),transparent 65%),
+      repeating-linear-gradient(90deg,rgba(120,180,255,.07) 0 1px,transparent 1px 56px),
+      repeating-linear-gradient(0deg,rgba(120,180,255,.07) 0 1px,transparent 1px 56px)}
+    #login-page .hero-chart{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;opacity:.95}
+    #login-page .hero-line{fill:none;stroke:#19e68c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(25,230,140,.8));stroke-dasharray:1200;stroke-dashoffset:1200;animation:heroDraw 3.2s ease forwards .3s}
+    #login-page .hero-area{fill:url(#heroGrad);opacity:0;animation:heroFade 1.6s ease forwards 1.4s}
+    #login-page .hero-bar{fill:rgba(56,150,255,.55);transform-origin:bottom;transform-box:fill-box;animation:heroBar 2.6s ease-in-out infinite alternate}
+    #login-page .hero-dot{fill:#d9ffe9;filter:drop-shadow(0 0 6px #19e68c);animation:heroPulse 1.8s ease-in-out infinite}
+    #login-page .hero-coin{position:absolute;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#ffe27a,#f5b301);color:#7a5200;font-weight:800;font-size:17px;box-shadow:0 8px 22px rgba(245,179,1,.45),inset 0 2px 3px rgba(255,255,255,.7);animation:heroFloat 5s ease-in-out infinite}
+    #login-page .hero-coin.c1{top:9%;left:7%}
+    #login-page .hero-coin.c2{top:16%;right:8%;width:30px;height:30px;font-size:14px;animation-delay:1.2s}
+    #login-page .hero-coin.c3{bottom:20%;left:5%;width:26px;height:26px;font-size:12px;animation-delay:2.1s}
+    #login-page .hero-card{position:relative;z-index:2;background:rgba(4,20,48,.72)!important;border:1px solid rgba(25,230,140,.45)!important;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin:auto 16px;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px))!important;gap:18px!important;max-width:380px!important;animation:heroUp .8s ease both}
+    #login-page .servo-emblema{width:104px!important;filter:drop-shadow(0 10px 24px rgba(11,92,255,.55));animation:heroFloat 6s ease-in-out infinite}
+    #login-page h1{color:#fff!important;letter-spacing:.2px}
+    #login-page .hero-slogan{color:#7CFC00!important;font-weight:800;font-size:16px;line-height:1.35;text-shadow:0 0 14px rgba(124,252,0,.45)}
+    #login-page .hero-sub{color:#bcd6f7!important;font-size:14px!important;line-height:1.45}
+    #login-page .hero-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    #login-page .hero-chips span{font-size:11.5px;font-weight:700;color:#d9ffe9;background:rgba(25,230,140,.14);border:1px solid rgba(25,230,140,.4);padding:5px 10px;border-radius:999px}
+    #login-page #btn-entrar{min-height:56px;border-radius:16px!important;background:linear-gradient(135deg,#0b5cff,#19e68c)!important;border:0!important;font-size:18px!important}
+    #login-page #biometric-login-btn{min-height:52px;border-radius:16px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(188,214,247,.5)!important}
+    #login-page #biometric-login-hint,#login-page #login-safari-hint p{color:#9fc0e8!important;font-size:12.5px!important;line-height:1.45}
+    #login-page .hero-rodape{color:#7fa6d6;font-size:11.5px;font-weight:600;letter-spacing:.4px}
+    @keyframes heroDraw{to{stroke-dashoffset:0}}
+    @keyframes heroFade{to{opacity:1}}
+    @keyframes heroBar{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+    @keyframes heroPulse{0%,100%{opacity:.55}50%{opacity:1}}
+    @keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes heroUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+    #login-page{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center}
+    #login-page.hidden,#loading-page.hidden,#login-page .hidden{display:none!important}
+    #login-page #login-safari-link{color:#7CFC00;font-weight:700}
+    #login-page .hero-card{width:calc(100% - 32px);box-sizing:border-box;text-align:center}
+    #login-page h1{font-size:30px;margin:10px 0 6px}
+    #login-page .hero-slogan,#login-page .hero-sub{margin:6px 0}
+    #login-page #btn-entrar,#login-page #biometric-login-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+    #login-page .w-full{width:100%}
+    #login-page .space-y-4>*+*{margin-top:14px}
+    @media (max-height:700px){#login-page .servo-emblema{width:78px!important}#login-page .hero-card{gap:12px!important;padding-top:18px!important}}
+    @media (prefers-reduced-motion:reduce){#login-page *{animation:none!important}#login-page .hero-line{stroke-dashoffset:0}#login-page .hero-area{opacity:1}}
+  </style>
   <!-- App Principal -->
   <script type="module" src="./app/entry.js"></script>
   
@@ -129,10 +177,34 @@
     <!-- Página de Login dedicada -->
     <div
       id="login-page"
-      class="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-400 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 z-[9999] pointer-events-auto"
+      class="fixed inset-0 flex items-center justify-center z-[9999] pointer-events-auto"
     >
+      <div class="hero-bg" aria-hidden="true">
+        <svg class="hero-chart" viewBox="0 0 400 220" preserveAspectRatio="none">
+          <defs><linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#19e68c" stop-opacity=".38"/>
+            <stop offset="1" stop-color="#19e68c" stop-opacity="0"/>
+          </linearGradient></defs>
+          <rect class="hero-bar" x="18" y="150" width="26" height="70" rx="6"/>
+          <rect class="hero-bar" x="66" y="128" width="26" height="92" rx="6" style="animation-delay:.3s"/>
+          <rect class="hero-bar" x="114" y="140" width="26" height="80" rx="6" style="animation-delay:.6s"/>
+          <rect class="hero-bar" x="162" y="104" width="26" height="116" rx="6" style="animation-delay:.9s"/>
+          <rect class="hero-bar" x="210" y="116" width="26" height="104" rx="6" style="animation-delay:1.2s"/>
+          <rect class="hero-bar" x="258" y="78" width="26" height="142" rx="6" style="animation-delay:1.5s"/>
+          <rect class="hero-bar" x="306" y="58" width="26" height="162" rx="6" style="animation-delay:1.8s"/>
+          <rect class="hero-bar" x="354" y="30" width="26" height="190" rx="6" style="animation-delay:2.1s"/>
+          <path class="hero-area" d="M0,190 L60,160 L120,172 L180,128 L240,140 L300,92 L360,64 L400,34 L400,220 L0,220 Z"/>
+          <path class="hero-line" d="M0,190 L60,160 L120,172 L180,128 L240,140 L300,92 L360,64 L400,34"/>
+          <circle class="hero-dot" cx="180" cy="128" r="5"/>
+          <circle class="hero-dot" cx="300" cy="92" r="5"/>
+          <circle class="hero-dot" cx="392" cy="38" r="6"/>
+        </svg>
+        <span class="hero-coin c1">R$</span>
+        <span class="hero-coin c2">%</span>
+        <span class="hero-coin c3">R$</span>
+      </div>
       <div
-        class="u-card bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-12 flex flex-col items-center gap-8 max-w-sm w-full mx-6 border border-white/20"
+        class="u-card hero-card rounded-3xl flex flex-col items-center w-full"
       >
         <div class="text-center space-y-4">
           <span class="servo-emblema" role="img" aria-label="Emblema Servo"></span>
@@ -141,11 +213,13 @@
           >
             Servo Finanças
           </h1>
-          <p
-            class="text-gray-600 dark:text-gray-300 text-center text-base md:text-lg"
-          >
-            Gerencie suas finanças de forma inteligente
+          <p class="hero-slogan text-center">Seu dinheiro subindo, com todo o cuidado</p>
+          <p class="hero-sub text-center">
+            Controle financeiro pessoal e compartilhado, do Grupo Servo
           </p>
+          <div class="hero-chips" aria-hidden="true">
+            <span>Orçamentos compartilhados</span><span>Análise mensal</span><span>Por voz</span>
+          </div>
         </div>
 
         <div class="w-full space-y-4">
@@ -188,6 +262,7 @@
             A biometria desbloqueia o app neste aparelho depois do login com Google. Ative em Configurações → Segurança.
           </p>
         </div>
+        <p class="hero-rodape">Servo Finanças · by Grupo Servo</p>
       </div>
     </div>
     <div
