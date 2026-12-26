@@ -18,6 +18,6 @@ describe('revisão de todas as abas (2026-12-26)', () => {
     expect(dash).toContain('formatBR(_total)');
   });
   it('service worker novo', () => {
-    expect(sw).toContain('v6.78.0-20261226-selecionado-visivel');
+    expect(sw).toContain('v6.79.0-20261226-espacamentos');
   });
 });

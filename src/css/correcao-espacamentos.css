@@ -1,0 +1,117 @@
+/* ============================================================
+   AUDITORIA DE ESPAÇAMENTOS ABA POR ABA (2026-12-26)
+   Camada final, depois de todas as correções anteriores.
+   Defeitos medidos renderizando o app (390/360, claro/escuro):
+   1. Radio total/parcela continuava branco: a regra
+      html[data-theme] #app-modal input{background:#fff!important}
+      tem ID e vencia body input[type=radio]:checked da camada
+      anterior. Aqui a especificidade é maior que a dela.
+   2. Linha de transação reservava margin-right:52px em toda
+      linha, espremendo nome/categoria ("Compra grand...").
+   3. Chips do login em nowrap cortavam "Por voz" na borda.
+   4. Cabeçalho de Recorrentes espremia o título em 2 linhas
+      estreitas ao lado do botão largo, card com padding 24px
+      fora do padrão de 14px das outras abas.
+   ============================================================ */
+
+/* 1. Selecionado inequívoco, vencendo a regra do modal */
+html body #app-modal input[type="radio"],
+html body #app-modal input[type="checkbox"],
+html body .modal-content input[type="radio"],
+html body .modal-content input[type="checkbox"],
+html body [role="dialog"] input[type="radio"],
+html body [role="dialog"] input[type="checkbox"],
+html body #app-content input[type="radio"],
+html body #app-content input[type="checkbox"]{
+  -webkit-appearance:none!important;appearance:none!important;
+  width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;
+  flex:0 0 22px!important;margin:0!important;padding:0!important;cursor:pointer!important;
+  border:2.5px solid #64748b!important;background:#ffffff!important;
+  position:relative!important;vertical-align:middle!important;accent-color:#00a86b!important;
+}
+html body #app-modal input[type="radio"],html body .modal-content input[type="radio"],
+html body [role="dialog"] input[type="radio"],html body #app-content input[type="radio"]{border-radius:50%!important}
+html body #app-modal input[type="checkbox"],html body .modal-content input[type="checkbox"],
+html body [role="dialog"] input[type="checkbox"],html body #app-content input[type="checkbox"]{border-radius:6px!important}
+html[data-theme="dark"] body #app-modal input[type="radio"],
+html[data-theme="dark"] body #app-modal input[type="checkbox"],
+html[data-theme="dark"] body .modal-content input[type="radio"],
+html[data-theme="dark"] body [role="dialog"] input[type="radio"],
+html[data-theme="dark"] body #app-content input[type="radio"],
+html[data-theme="dark"] body #app-content input[type="checkbox"]{
+  background:#0b1e3a!important;border-color:#94a3b8!important;
+}
+html body #app-modal input[type="radio"]:checked,
+html body #app-modal input[type="checkbox"]:checked,
+html body .modal-content input[type="radio"]:checked,
+html body .modal-content input[type="checkbox"]:checked,
+html body [role="dialog"] input[type="radio"]:checked,
+html body [role="dialog"] input[type="checkbox"]:checked,
+html body #app-content input[type="radio"]:checked,
+html body #app-content input[type="checkbox"]:checked{
+  background-color:#00a86b!important;border-color:#007a4d!important;
+  box-shadow:0 0 0 3px rgba(0,168,107,.28)!important;
+}
+html body #app-modal input[type="radio"]:checked,
+html body .modal-content input[type="radio"]:checked,
+html body [role="dialog"] input[type="radio"]:checked,
+html body #app-content input[type="radio"]:checked{
+  background-image:radial-gradient(circle,#ffffff 0 4.5px,transparent 5.5px)!important;
+}
+html body #app-modal input[type="checkbox"]:checked::after,
+html body .modal-content input[type="checkbox"]:checked::after,
+html body [role="dialog"] input[type="checkbox"]:checked::after,
+html body #app-content input[type="checkbox"]:checked::after{
+  content:"✓"!important;position:absolute!important;inset:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  color:#ffffff!important;font-size:15px!important;font-weight:900!important;line-height:1!important;
+}
+
+/* 2. Transações: nome com largura de verdade */
+#app-content .tx-item-side{margin-right:0!important}
+#app-content .tx-item{gap:8px!important;padding:8px 10px!important}
+#app-content .tx-item-title{
+  white-space:normal!important;display:-webkit-box!important;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;
+  overflow-wrap:anywhere!important;
+}
+#app-content .tx-item-actions{gap:6px!important}
+
+/* 3. Login: chips inteiros dentro do card */
+#login-page .hero-chips{flex-wrap:wrap!important;row-gap:5px!important;max-width:100%!important;box-sizing:border-box!important}
+#login-page .hero-card{max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+
+/* 4. Recorrentes: mesmo respiro e cabeçalho das outras abas */
+#app-content .recorrentes-content>div{padding:14px!important}
+#app-content .recorrentes-content .flex.justify-between.items-center{
+  gap:10px!important;margin-bottom:14px!important;
+}
+#app-content .recorrentes-content h3{
+  flex:1 1 auto!important;min-width:0!important;font-size:16px!important;
+  line-height:1.25!important;text-align:left!important;
+}
+#app-content .recorrentes-content .u-btn--primary{
+  flex:0 0 auto!important;white-space:nowrap!important;padding:0 14px!important;
+}
+
+/* Padrão único de respiro entre seções e cards */
+#app-content .content-spacing>*+*{margin-top:14px!important}
+#app-content .analytics-section+.analytics-section{margin-top:14px!important}
+
+/* Ajuste pos-conferencia visual: botao de Recorrentes nao pode
+   ocupar a largura toda e espremer o titulo numa coluna. */
+#app-content .recorrentes-content .u-btn--primary{
+  width:auto!important;max-width:58%!important;min-width:0!important;
+}
+html body #app-content .tx-item-title{
+  white-space:normal!important;display:-webkit-box!important;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;
+  text-overflow:clip!important;line-height:1.25!important;
+}
+#app-content .tx-action{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+#app-content .tx-item-icon{width:30px!important;height:30px!important;flex:0 0 30px!important}
+#app-content .tx-item-value{font-size:13.5px!important}
+html body #app-content #transactions-list .tx-item-title{
+  white-space:normal!important;display:-webkit-box!important;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip!important;
+}

@@ -116,8 +116,8 @@ export async function renderResumoMensal(holder) {
   const barras = a.categoriasAnalise.slice(0, 8).map((c) => `
     <div style="margin:10px 0">
       <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px">
-        <span style="min-width:0;overflow-wrap:anywhere">${escapar(c.categoria)}</span>
-        <strong style="flex:0 1 auto;text-align:right">${formatarReais(c.total)} · ${c.percentual.toFixed(0)}% dos gastos${c.percentualRenda !== null ? ` · ${c.percentualRenda.toFixed(0)}% da renda` : ''}</strong>
+        <span style="flex:1 1 52%;min-width:0;overflow-wrap:anywhere">${escapar(c.categoria)}</span>
+        <strong style="flex:0 1 44%;text-align:right">${formatarReais(c.total)} · ${c.percentual.toFixed(0)}% dos gastos${c.percentualRenda !== null ? ` · ${c.percentualRenda.toFixed(0)}% da renda` : ''}</strong>
       </div>
       <div style="height:8px;border-radius:4px;background:rgba(127,127,127,.25)">
         <div style="height:8px;border-radius:4px;width:${Math.min(100, c.percentual)}%;background:#2563eb"></div>
