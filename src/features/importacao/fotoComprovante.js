@@ -154,7 +154,7 @@ export async function abrirDespesaPorFoto() {
   if (!user || !budget) throw new Error('Entre e selecione um orçamento antes de adicionar por foto.');
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = 'image/*';
+  input.accept = 'image/jpeg,image/png,image/webp,image/heic,image/*,application/pdf,.pdf,.jpg,.jpeg';
   input.style.display = 'none';
   document.body.appendChild(input);
   const file = await new Promise((resolve) => {
@@ -180,7 +180,7 @@ export async function fotoDaAreaTransferencia(clipboard = globalThis.navigator?.
     throw new Error('Não consegui colar. Copie a foto no WhatsApp de novo e toque em colar, aceitando o aviso do iPhone.');
   }
   for (const item of itens || []) {
-    const tipo = (item.types || []).find((t) => t.startsWith('image/'));
+    const tipo = (item.types || []).find((t) => t.startsWith('image/') || t === 'application/pdf');
     if (!tipo) continue;
     const blob = await item.getType(tipo);
     const ext = tipo.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
@@ -200,8 +200,29 @@ export async function abrirDespesaPorFotoColada() {
 // Núcleo comum: foto escolhida no aparelho, colada da área de transferência,
 // compartilhada do WhatsApp (share target) ou vinda do Atalho do iPhone.
 // Prévia sempre antes de salvar.
+export const ehPDF = (file) => file?.type === 'application/pdf' || /\.pdf$/i.test(file?.name || '');
+
+// PDF de comprovante: desenha a 1ª página como imagem JPEG no aparelho
+// (pdf.js sob demanda) e segue o mesmo fluxo de foto/OCR/prévia.
+export async function pdfParaImagem(file) {
+  const pdfjs = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+  const dados = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjs.getDocument({ data: dados }).promise;
+  const pagina = await pdf.getPage(1);
+  const viewport = pagina.getViewport({ scale: 2 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.min(viewport.width, 1800);
+  canvas.height = Math.round(viewport.height * (canvas.width / viewport.width));
+  await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: pagina.getViewport({ scale: 2 * (canvas.width / viewport.width) }) }).promise;
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  if (!blob) throw new Error('Não consegui abrir o PDF.');
+  return new File([blob], 'comprovante-pdf.jpg', { type: 'image/jpeg' });
+}
+
 export async function processarFotoComprovante(file, budget = window.appState?.currentBudget) {
   if (!file || !budget) throw new Error('Entre e selecione um orçamento antes de adicionar por foto.');
+  if (ehPDF(file)) file = await pdfParaImagem(file);
 
   const fotoUrl = URL.createObjectURL(file);
   let dados = { descricao: '', valor: null, data: dataISO(new Date()), tipo: 'despesa' };

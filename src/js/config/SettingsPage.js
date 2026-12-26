@@ -559,9 +559,9 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
       <div class="u-card settings-card">
-        <button id="btn-foto-comprovante" type="button">📸 Adicionar por foto (comprovante)</button>
+        <button id="btn-foto-comprovante" type="button">📸 Adicionar por foto, JPEG ou PDF (comprovante)</button>
         <button id="btn-foto-colada" type="button">📋 Colar foto copiada do WhatsApp</button>
-        <p><strong>Foto do WhatsApp no iPhone (grátis, sem Atalho):</strong> 1) no WhatsApp, abra a foto do comprovante; 2) toque em Compartilhar e depois em <strong>Copiar</strong>; 3) volte aqui e toque em <strong>“Colar foto copiada do WhatsApp”</strong> — se o iPhone perguntar, aceite colar. A prévia abre para você conferir e salvar. No Android, abra a foto, toque em Compartilhar e escolha <strong>Servo Finanças</strong>.</p>
+        <p><strong>Foto do WhatsApp no iPhone (grátis, sem Atalho):</strong> 1) no WhatsApp, abra a foto do comprovante; 2) toque em Compartilhar e depois em <strong>Copiar</strong>; 3) volte aqui e toque em <strong>“Colar foto copiada do WhatsApp”</strong> — se o iPhone perguntar, aceite colar. A prévia abre para você conferir e salvar. JPEG e PDF também entram pelo botão de foto acima. No Android, abra a foto, toque em Compartilhar e escolha <strong>Servo Finanças</strong>.</p>
         <button id="btn-import-extrato" type="button">📥 Importar extrato OFX/CSV</button>
         <button id="btn-export" type="button">Backup e exportar</button>
         <button id="btn-update" type="button">Atualizar aplicativo</button>

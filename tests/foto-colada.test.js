@@ -36,3 +36,22 @@ describe('colar foto copiada do WhatsApp no iPhone (sem Atalho)', () => {
     expect(src).toContain('processarFotoComprovante(file, budget)');
   });
 });
+
+describe('JPEG e PDF no comprovante', () => {
+  it('aceita JPEG colado e reconhece PDF', async () => {
+    const { ehPDF } = await import('../src/features/importacao/fotoComprovante.js');
+    const clipboard = { read: async () => [{ types: ['image/jpeg'], getType: async (t) => new Blob(['jpg'], { type: t }) }] };
+    const file = await fotoDaAreaTransferencia(clipboard);
+    expect(file.type).toBe('image/jpeg');
+    expect(file.name).toBe('comprovante-colado.jpg');
+    expect(ehPDF({ type: 'application/pdf', name: 'x' })).toBe(true);
+    expect(ehPDF({ type: '', name: 'comprovante.PDF' })).toBe(true);
+    expect(ehPDF(file)).toBe(false);
+    const src = fs.readFileSync('src/features/importacao/fotoComprovante.js', 'utf8');
+    expect(src).toContain('application/pdf');
+    expect(src).toContain('image/jpeg');
+    expect(src).toContain('pdfParaImagem');
+    const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
+    expect(settings).toContain('JPEG ou PDF');
+  });
+});
