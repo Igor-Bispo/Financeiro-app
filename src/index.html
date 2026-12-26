@@ -146,6 +146,27 @@
     @keyframes heroBtnGlow{from{box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 0 rgba(25,230,140,0)}to{box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 0 5px rgba(25,230,140,.26)}}
     @media (max-height:720px){#login-page .servo-emblema{width:56px!important}#login-page #hero-canvas{height:72px}#login-page .hero-card{padding-top:14px!important}}
     @media (max-width:380px){#login-page .hero-chips span{font-size:10px;padding:4px 7px}}
+
+    /* Modo claro do sistema: contraste de verdade (vídeo 26/12) */
+    html[data-theme="light"] #login-page{background:radial-gradient(120% 75% at 50% -12%,#cfe6ff 0%,#e8f1fd 48%,#f7fbff 100%)!important}
+    html[data-theme="light"] #login-page .hero-bg{background:repeating-linear-gradient(90deg,rgba(11,92,255,.07) 0 1px,transparent 1px 54px),repeating-linear-gradient(0deg,rgba(11,92,255,.07) 0 1px,transparent 1px 54px)}
+    html[data-theme="light"] #login-page .hero-aurora-a{background:radial-gradient(circle,rgba(0,168,107,.28) 0%,rgba(0,168,107,0) 68%)}
+    html[data-theme="light"] #login-page .hero-aurora-b{background:radial-gradient(circle,rgba(11,92,255,.30) 0%,rgba(11,92,255,0) 68%)}
+    html[data-theme="light"] #login-page .hero-card{background:linear-gradient(180deg,#ffffff,#eef5fe)!important;border:1px solid rgba(11,92,255,.38)!important;box-shadow:0 24px 60px rgba(7,26,61,.22),inset 0 1px 0 #fff!important}
+    html[data-theme="light"] #login-page .hero-card::after{background:linear-gradient(105deg,transparent,rgba(11,92,255,.07),transparent)}
+    html[data-theme="light"] #login-page .hero-card h1{color:#07182e!important}
+    html[data-theme="light"] #login-page .hero-card .hero-slogan{background:linear-gradient(90deg,#007a4d,#00a86b,#007a4d);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#007a4d}
+    html[data-theme="light"] #login-page .hero-card .hero-sub{color:#33517a!important}
+    html[data-theme="light"] #login-page .hero-panel{border:1px solid rgba(11,92,255,.34);background:linear-gradient(180deg,#eaf3ff,#dbeafe);box-shadow:inset 0 1px 0 #fff}
+    html[data-theme="light"] #login-page .hero-panel-title{color:#0a3d91}
+    html[data-theme="light"] #login-page .hero-badge{color:#fff;background:linear-gradient(90deg,#007a4d,#00a86b);box-shadow:0 4px 14px rgba(0,122,77,.35)}
+    html[data-theme="light"] #login-page .hero-chips span{color:#065f46;background:#d1fae5;border:1px solid rgba(0,122,77,.45)}
+    html[data-theme="light"] #login-page #btn-entrar{border:1.5px solid rgba(11,92,255,.5)!important;box-shadow:0 10px 24px rgba(7,26,61,.16)}
+    html[data-theme="light"] #login-page #biometric-login-btn{background:#e3eeff!important;color:#0b4fd6!important;border:1.5px solid rgba(11,92,255,.55)!important}
+    html[data-theme="light"] #login-page #biometric-login-hint,html[data-theme="light"] #login-page #login-safari-hint p{color:#33517a!important}
+    html[data-theme="light"] #login-page #login-safari-link{color:#007a4d}
+    html[data-theme="light"] #login-page .hero-rodape{color:#33517a}
+    html[data-theme="light"] #login-page #login-alt-link a{color:#0b4fd6!important}
     @media (prefers-reduced-motion:reduce){#login-page *,#login-page .hero-card::after{animation:none!important}}
   </style>
   <!-- App Principal -->
@@ -346,7 +367,7 @@
           var intro=easeOut(Math.min(1,t/1.5));
           ctx.clearRect(0,0,W,H);
           /* Grade */
-          ctx.strokeStyle='rgba(150,200,255,.13)';ctx.lineWidth=1;
+          var claro=document.documentElement.dataset.theme==='light';ctx.strokeStyle=claro?'rgba(11,92,255,.22)':'rgba(150,200,255,.13)';ctx.lineWidth=1;
           for(var g=0;g<3;g++){
             var gy=top+(base-top)*g/2;
             ctx.beginPath();ctx.moveTo(6,gy);ctx.lineTo(W-6,gy);ctx.stroke();
@@ -360,8 +381,8 @@
             bars[b]+=(vals[b]*.8-bars[b])*k;
             var bh=Math.max(3,bars[b]*(base-top))*intro;
             var grad=ctx.createLinearGradient(0,base-bh,0,base);
-            grad.addColorStop(0,'rgba(56,189,248,.75)');
-            grad.addColorStop(1,'rgba(11,92,255,.18)');
+            grad.addColorStop(0,claro?'rgba(2,132,199,.85)':'rgba(56,189,248,.75)');
+            grad.addColorStop(1,claro?'rgba(11,92,255,.45)':'rgba(11,92,255,.18)');
             ctx.fillStyle=grad;
             roundBar(p[b].x-bw/2,base-bh,bw,bh,5);ctx.fill();
           }
@@ -369,20 +390,20 @@
           traceCurve(p);
           ctx.lineTo(p[p.length-1].x,base);ctx.lineTo(p[0].x,base);ctx.closePath();
           var ag=ctx.createLinearGradient(0,top,0,base);
-          ag.addColorStop(0,'rgba(25,230,140,.34)');
+          ag.addColorStop(0,claro?'rgba(0,168,107,.38)':'rgba(25,230,140,.34)');
           ag.addColorStop(1,'rgba(25,230,140,0)');
           ctx.fillStyle=ag;ctx.fill();
           /* Linha principal com brilho */
           traceCurve(p);
           var lg=ctx.createLinearGradient(0,0,W,0);
-          lg.addColorStop(0,'#19e68c');lg.addColorStop(.7,'#7CFC00');lg.addColorStop(1,'#c6ff7a');
+          if(claro){lg.addColorStop(0,'#007a4d');lg.addColorStop(.7,'#00a86b');lg.addColorStop(1,'#007a4d');}else{lg.addColorStop(0,'#19e68c');lg.addColorStop(.7,'#7CFC00');lg.addColorStop(1,'#c6ff7a');}
           ctx.strokeStyle=lg;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
-          ctx.shadowColor='rgba(124,252,0,.65)';ctx.shadowBlur=9;
+          ctx.shadowColor=claro?'rgba(0,122,77,.45)':'rgba(124,252,0,.65)';ctx.shadowBlur=9;
           ctx.stroke();ctx.shadowBlur=0;
           /* Pontos dos dados */
           for(var d=0;d<p.length;d++){
             ctx.beginPath();ctx.arc(p[d].x,p[d].y,2.6,0,6.283);
-            ctx.fillStyle='#eafff2';ctx.fill();
+            ctx.fillStyle=claro?'#007a4d':'#eafff2';ctx.fill();
           }
           /* Ponto luminoso viajando pela curva */
           if(intro>=1){
@@ -390,10 +411,10 @@
             var tp=curvePoint(p,easeInOut(tt));
             var pulse=.5+.5*Math.sin(t*5);
             ctx.beginPath();ctx.arc(tp.x,tp.y,9+pulse*4,0,6.283);
-            ctx.fillStyle='rgba(124,252,0,'+(0.16-pulse*0.07)+')';ctx.fill();
+            ctx.fillStyle=(claro?'rgba(0,168,107,':'rgba(124,252,0,')+(0.16-pulse*0.07)+')';ctx.fill();
             ctx.beginPath();ctx.arc(tp.x,tp.y,4.2,0,6.283);
             ctx.fillStyle='#ffffff';
-            ctx.shadowColor='#7CFC00';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
+            ctx.shadowColor=claro?'#007a4d':'#7CFC00';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
           }
           ctx.restore();
           /* Partículas subindo, discretas */
@@ -403,7 +424,7 @@
             var tw=.35+.65*(.5+.5*Math.sin(t*2+pt.ph));
             ctx.beginPath();
             ctx.arc(pt.x*W+Math.sin(t+pt.ph)*4,pt.y*H,pt.rad,0,6.283);
-            ctx.fillStyle='rgba(160,255,200,'+(0.34*tw*intro)+')';ctx.fill();
+            ctx.fillStyle=(claro?'rgba(0,122,77,':'rgba(160,255,200,')+(0.34*tw*intro)+')';ctx.fill();
           }
           /* Contador do selo */
           if(badge&&!badgeDone){

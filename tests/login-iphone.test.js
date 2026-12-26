@@ -335,7 +335,7 @@ describe('Chrome iPhone: GIS redirect oficial com endpoint no service worker (20
     expect(sw).toContain("url.pathname === '/auth/google-callback'");
     expect(sw).toContain('g_csrf_token');
     expect(sw).toContain("Response.redirect('/?entrar=callback', 303)");
-    expect(sw).toContain('v6.60.0-20261226-login-google-redirect');
+    expect(sw).toContain('v6.61.0-20261226-login-modo-claro');
   });
 
   function jwtDeTeste(payload) {
