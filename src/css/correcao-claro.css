@@ -1,0 +1,94 @@
+/* ============================================================
+   PARIDADE CLARO x ESCURO (2026-12-26, relato do iPhone)
+   "No modo escuro fica bem alinhado, no claro alguns ficam
+   distorcidos."
+   Medição elemento a elemento (390/360, todas as abas, login
+   e modal): a geometria já era idêntica nos dois temas
+   (0 diferenças > 1px). O que distorcia era só visual, e só
+   no claro:
+   1. Moldura dupla: card branco dentro de card branco, cada
+      um com borda e sombra própria — no escuro as molduras
+      se fundem, no claro desenham um segundo retângulo
+      deslocado dentro do primeiro.
+   2. Sombra do claro pesada e assimétrica (0 10px 26px +
+      anel), empurrando o olho para baixo/direita do card.
+   3. Borda de 1,5px em botão/campo só no claro (escuro usa
+      1px): o conteúdo encolhe e o texto parece fora do eixo.
+   4. Linha de transação com barra lateral de 4px só no
+      claro, engrossando a borda esquerda da lista.
+   Correção só no tema claro; o escuro aprovado não muda.
+   ============================================================ */
+
+/* 1+2. Uma moldura só, sombra leve e simétrica no claro */
+html[data-theme="light"]{
+  --st-shadow:0 2px 10px rgba(7,24,46,.08)!important;
+}
+html[data-theme="light"] #app-content .u-card .u-card,
+html[data-theme="light"] #app-content .u-card .card,
+html[data-theme="light"] #app-content .card .u-card,
+html[data-theme="light"] #app-content .card .card,
+html[data-theme="light"] #app-content .settings-card .settings-card,
+html[data-theme="light"] #app-content .u-card .settings-card,
+html[data-theme="light"] #app-content .settings-card .u-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+/* 3. Mesma espessura de borda do escuro: 1px */
+html[data-theme="light"] .btn-secondary,
+html[data-theme="light"] .u-btn--outline,
+html[data-theme="light"] .settings-card button,
+html[data-theme="light"] input:not([type="radio"]):not([type="checkbox"]),
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .input,
+html[data-theme="light"] .u-input,
+html[data-theme="light"] .empty-state,
+html[data-theme="light"] #app-modal input:not([type="radio"]):not([type="checkbox"]),
+html[data-theme="light"] #app-modal select,
+html[data-theme="light"] #app-modal textarea,
+html[data-theme="light"] #login-page #btn-entrar,
+html[data-theme="light"] #login-page .btn-login-google,
+html[data-theme="light"] #login-page #biometric-login-btn{
+  border-width:1px!important;
+}
+
+/* 4. Lista de transações: borda uniforme, sem barra de 4px */
+html[data-theme="light"] .tx-item--pos,
+html[data-theme="light"] .tx-item--neg{
+  border-left:1px solid rgba(11,92,255,.24)!important;
+}
+
+/* Valor resumido inteiro nos mini-cards (ex.: R$ 74.003,00
+   truncava para "R$ 74.00..." nos dois temas; no claro o
+   corte ficava ainda mais visível sobre o azul). */
+#app-content .u-card .grid .font-bold,
+#app-content .u-card .grid .text-lg,
+#app-content .u-card .grid .text-xl{
+  font-size:clamp(12.5px,3.9vw,17px)!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+}
+
+/* Moldura interna real (medida no DOM): o bloco de ações é um
+   div com gradiente claro e sombra azul forte dentro do card
+   branco — é esse segundo retângulo que parece deslocado.
+   No claro ele vira superfície plana, sem sombra própria. */
+html[data-theme="light"] #app-content .u-card>div[class*="bg-gradient"],
+html[data-theme="light"] #app-content .card>div[class*="bg-gradient"],
+html[data-theme="light"] #app-content .settings-card>div[class*="bg-gradient"]{
+  box-shadow:none!important;
+  background:transparent!important;
+}
+
+/* Valor do resumo de Transações inteiro: .tx-summary-value
+   a 15px em 81px truncava "R$ 74.003,00". */
+#app-content .tx-summary-stat{padding:10px 6px!important}
+#app-content .tx-summary-value{
+  font-size:13.5px!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+}
