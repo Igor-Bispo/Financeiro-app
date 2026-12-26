@@ -411,13 +411,14 @@
           return;
         }
         function loop(now){
-          if(!document.hidden&&!login.classList.contains('hidden')&&login.style.display!=='none'&&login.offsetParent!==null){
+          if(!document.hidden&&!login.classList.contains('hidden')&&login.style.display!=='none'&&canvas.getClientRects().length){
             draw(now);
           }else{
             last=now;
           }
           requestAnimationFrame(loop);
         }
+        draw(performance.now());
         requestAnimationFrame(loop);
       }catch(e){/* animação é decorativa: nunca quebra o login */}
     })();
