@@ -36,13 +36,20 @@ describe('botão + arrastável', () => {
     expect(fab).toContain("window.addEventListener('orientationchange', onResize);");
   });
 
-  it('menu abre visível perto do botão, em qualquer lateral/altura', () => {
-    expect(fab).toContain("onLeft ? 'flex-start' : 'flex-end'");
-    expect(fab).toContain("'column-reverse' : 'column'");
+  it('menu ancorado ao botão e inteiro na tela, em qualquer lateral/altura', () => {
+    // Menu fora do fluxo: posição do retângulo real do botão + clamp x/y.
+    expect(fab).toContain('function positionMenu()');
+    expect(fab).toContain('position: fixed !important;');
+    expect(fab).toContain('let x = onLeft ? btn.left : btn.right - menuW;');
+    expect(fab).toContain('const fitsAbove = btn.top - GAP - menuH >= EDGE;');
+    expect(fab).toContain('const fitsBelow = btn.bottom + GAP + menuH <= bottomLimit;');
+    expect(fab).toContain('Math.max(EDGE, w - menuW - EDGE)');
+    expect(fab).toContain('Math.max(EDGE, bottomLimit - menuH)');
+    expect(fab).toContain('positionMenu();');
     expect(css).toContain('#fab-actions{max-height:calc(100dvh - 140px)!important');
   });
 
-  it('cache novo do botão arrastável', () => {
-    expect(sw).toContain('v6.72.0-20261226-botao-arrastavel');
+  it('cache novo do menu do + na tela', () => {
+    expect(sw).toContain('v6.73.0-20261226-menu-mais-na-tela');
   });
 });

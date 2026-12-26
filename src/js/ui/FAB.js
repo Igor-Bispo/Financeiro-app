@@ -29,7 +29,7 @@ export function FAB() {
   // abre o menu; arrastar move; ao soltar encosta na lateral mais
   // próxima dentro da área segura e a posição fica lembrada no aparelho.
   const FAB_POS_KEY = 'servo-fab-pos';
-  const FAB_SIZE = 52;
+  const FAB_SIZE = 56;
   const FAB_MARGIN = 14;
   const FAB_NAV_CLEAR = 66; // menu inferior (56) + respiro
   const DRAG_THRESHOLD = 8;
@@ -190,7 +190,10 @@ export function FAB() {
       transform: translateY(20px) !important;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
       visibility: hidden !important;
-      position: relative !important;
+      position: fixed !important;
+      left: 8px !important;
+      top: 8px !important;
+      width: max-content !important;
       pointer-events: none !important;
       max-height: none !important;
       max-width: 230px !important;
@@ -353,7 +356,7 @@ export function FAB() {
 
     // Posição lembrada + reajuste ao girar/redimensionar a tela
     applySavedFabPos();
-    const onResize = () => applySavedFabPos();
+    const onResize = () => { applySavedFabPos(); if (isOpen) positionMenu(); };
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
     eventListeners.push(
@@ -417,17 +420,34 @@ export function FAB() {
     fabContainer.style.setProperty('top', cy + 'px', 'important');
     fabContainer.style.setProperty('right', 'auto', 'important');
     fabContainer.style.setProperty('bottom', 'auto', 'important');
-    const { w, h } = fabViewport();
+    const { w } = fabViewport();
     const onLeft = cx + FAB_SIZE / 2 < w / 2;
-    fabContainer.style.setProperty('align-items', onLeft ? 'flex-start' : 'flex-end', 'important');
-    // Menu tem ~7 itens; se não cabe acima, abre abaixo do botão.
-    const menuH = 7 * 44 + 6 * 8 + 8;
-    const fitsAbove = cy >= menuH + FAB_MARGIN;
-    const fitsBelow = h - FAB_NAV_CLEAR - (cy + FAB_SIZE) >= menuH;
-    fabContainer.style.setProperty(
-      'flex-direction', (!fitsAbove && fitsBelow) ? 'column-reverse' : 'column', 'important'
-    );
+    if (isOpen) positionMenu();
     return { x: cx, y: cy, onLeft };
+  }
+
+  // Menu ancorado ao botão e sempre inteiro na tela (2026-12-26):
+  // fora do fluxo do container, posição calculada do retângulo real
+  // do botão e do tamanho real do menu, com clamp final x/y.
+  function positionMenu() {
+    const btn = mainButton.getBoundingClientRect();
+    const menuW = actionsContainer.offsetWidth || 220;
+    const menuH = actionsContainer.offsetHeight || 384;
+    const { w, h } = fabViewport();
+    const GAP = 10, EDGE = 8;
+    const bottomLimit = h - FAB_NAV_CLEAR;
+    const onLeft = btn.left + btn.width / 2 < w / 2;
+    let x = onLeft ? btn.left : btn.right - menuW;
+    x = Math.min(Math.max(x, EDGE), Math.max(EDGE, w - menuW - EDGE));
+    const fitsAbove = btn.top - GAP - menuH >= EDGE;
+    const fitsBelow = btn.bottom + GAP + menuH <= bottomLimit;
+    let y = (fitsAbove || !fitsBelow) ? btn.top - GAP - menuH : btn.bottom + GAP;
+    y = Math.min(Math.max(y, EDGE), Math.max(EDGE, bottomLimit - menuH));
+    actionsContainer.style.setProperty('left', x + 'px', 'important');
+    actionsContainer.style.setProperty('top', y + 'px', 'important');
+    actionsContainer.style.setProperty('right', 'auto', 'important');
+    actionsContainer.style.setProperty('bottom', 'auto', 'important');
+    return { x, y, menuW, menuH };
   }
 
   function snapFab() {
@@ -476,7 +496,8 @@ export function FAB() {
     console.log('🔧 Abrindo FAB...');
 
     // Mostrar container de ações
-    actionsContainer.style.display = 'flex';
+    actionsContainer.style.setProperty('display', 'flex', 'important');
+    positionMenu();
     actionsContainer.style.visibility = 'visible';
     actionsContainer.style.pointerEvents = 'auto';
     actionsContainer.style.opacity = '0';
@@ -727,36 +748,13 @@ window.toggleFAB = function() {
 };
 
 window.closeFAB = function() {
-  const fabContainer = document.getElementById('fab-container-main');
-  if (fabContainer) {
-    const actionsContainer = fabContainer.querySelector('#fab-actions');
-    const mainButton = fabContainer.querySelector('#fab-main');
-
-    if (actionsContainer && mainButton) {
-      actionsContainer.style.display = 'none';
-      actionsContainer.style.opacity = '0';
-      actionsContainer.style.visibility = 'hidden';
-      actionsContainer.style.pointerEvents = 'none';
-      mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(0deg)');
-    }
-  }
+  const mainButton = document.querySelector('#fab-container-main #fab-main');
+  if (mainButton && mainButton.getAttribute('aria-expanded') === 'true') mainButton.click();
 };
 
 window.openFAB = function() {
-  const fabContainer = document.getElementById('fab-container-main');
-  if (fabContainer) {
-    const actionsContainer = fabContainer.querySelector('#fab-actions');
-    const mainButton = fabContainer.querySelector('#fab-main');
-
-    if (actionsContainer && mainButton) {
-      actionsContainer.style.display = 'flex';
-      actionsContainer.style.visibility = 'visible';
-      actionsContainer.style.opacity = '1';
-      actionsContainer.style.transform = 'translateY(0)';
-      actionsContainer.style.pointerEvents = 'auto';
-      mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(45deg)');
-    }
-  }
+  const mainButton = document.querySelector('#fab-container-main #fab-main');
+  if (mainButton && mainButton.getAttribute('aria-expanded') !== 'true') mainButton.click();
 };
 
 window.cleanupFAB = function() {
