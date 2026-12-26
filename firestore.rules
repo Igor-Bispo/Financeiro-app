@@ -1,19 +1,282 @@
 rules_version = '2';
+// Regra fechada publicada em 2026-12-17, sincronizada no GitHub em
+// 2026-12-26 e reforcada na rodada de seguranca: o ID do orcamento nao
+// entra sozinho; ele gera pedido em budgetAccessRequests e so o dono
+// aprova. Convite por e-mail continua com aceite da pessoa convidada.
+// Publicar regra e passo separado do codigo, com backup e teste.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Notificações: criar pelo remetente, ler/atualizar/apagar pelo destinatário
-    match /notifications/{notificationId} {
-      // Ler apenas se for o destinatário
-      allow get, list: if request.auth != null && request.auth.uid == resource.data.recipientUid;
-      // Criar apenas se o remetente for o usuário autenticado
-      allow create: if request.auth != null && request.resource.data.senderUid == request.auth.uid;
-      // Atualizar/Excluir apenas se for o destinatário
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.recipientUid;
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function emailLower() {
+      return signedIn() && request.auth.token.email != null
+        ? request.auth.token.email.lower() : '';
     }
-    
-    // Regras existentes para outras coleções
+    function memberOfData(b) {
+      return signedIn() && (
+        b.get('userId', '') == uid() ||
+        b.get('criadoPor', '') == uid() ||
+        uid() in b.get('usuariosPermitidos', [])
+      );
+    }
+    function budgetData(budgetId) {
+      return get(/databases/$(database)/documents/budgets/$(budgetId)).data;
+    }
+    function isMember(budgetId) {
+      return budgetId is string && budgetId != '' &&
+        exists(/databases/$(database)/documents/budgets/$(budgetId)) &&
+        memberOfData(budgetData(budgetId));
+    }
+    function isBudgetOwnerData(b) {
+      return signedIn() && (b.get('userId', '') == uid() || b.get('criadoPor', '') == uid());
+    }
+    function isBudgetOwner(budgetId) {
+      return budgetId is string && budgetId != '' &&
+        exists(/databases/$(database)/documents/budgets/$(budgetId)) &&
+        isBudgetOwnerData(budgetData(budgetId));
+    }
+    function isPendingInvitee(b) {
+      return signedIn() && (
+        uid() in b.get('convidadosPendentes', []) ||
+        (emailLower() != '' && emailLower() in b.get('convitesEmailsLower', []))
+      );
+    }
+    // Documento financeiro: membro do orcamento dele; legado sem
+    // budgetId so o dono (userId) acessa.
+    function canAccessDoc(d) {
+      return signedIn() && (
+        (d.get('budgetId', '') != '' && isMember(d.budgetId)) ||
+        (d.get('budgetId', '') == '' && d.get('userId', '') == uid())
+      );
+    }
+
+    match /budgets/{budgetId} {
+      // Quem conhece o ID nao consulta nem entra sozinho: pede acesso
+      // em budgetAccessRequests e o dono aprova. Membro e convidado
+      // pendente por e-mail continuam lendo o orcamento.
+      allow get: if memberOfData(resource.data) || isPendingInvitee(resource.data);
+      allow list: if memberOfData(resource.data) || isPendingInvitee(resource.data);
+      allow create: if signedIn()
+        && (request.resource.data.get('userId', '') == uid()
+            || request.resource.data.get('criadoPor', '') == uid())
+        && uid() in request.resource.data.get('usuariosPermitidos', []);
+      // Membro edita o orcamento; mexer em membros/dono, so o dono,
+      // exceto sair do orcamento (remover a si mesmo).
+      allow update: if memberOfData(resource.data) && (
+        resource.data.get('userId', '') == uid()
+        || resource.data.get('criadoPor', '') == uid()
+        || !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['usuariosPermitidos', 'userId', 'criadoPor'])
+        || (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['usuariosPermitidos', 'updatedAt'])
+            && !(uid() in request.resource.data.get('usuariosPermitidos', []))
+            && request.resource.data.get('usuariosPermitidos', []).hasAll(
+                 resource.data.get('usuariosPermitidos', []).removeAll([uid()])))
+      );
+      // Aceite de convite: convidado pendente so adiciona a si mesmo.
+      allow update: if isPendingInvitee(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['usuariosPermitidos', 'convidadosPendentes',
+                       'convitesEmailsLower', 'updatedAt'])
+        && uid() in request.resource.data.get('usuariosPermitidos', [])
+        && request.resource.data.get('usuariosPermitidos', [])
+             .hasAll(resource.data.get('usuariosPermitidos', []))
+        && request.resource.data.get('usuariosPermitidos', []).size()
+             <= resource.data.get('usuariosPermitidos', []).size() + 1;
+      // Recusa de convite: pendente so remove a si mesmo das listas.
+      allow update: if isPendingInvitee(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['convidadosPendentes', 'convitesEmailsLower', 'updatedAt'])
+        && !(uid() in request.resource.data.get('convidadosPendentes', []))
+        && !(emailLower() in request.resource.data.get('convidadosPendentes', []))
+        && !(emailLower() in request.resource.data.get('convitesEmailsLower', []))
+        && request.resource.data.get('convidadosPendentes', [])
+             .hasAll(resource.data.get('convidadosPendentes', [])
+               .removeAll([uid(), emailLower()]))
+        && request.resource.data.get('convitesEmailsLower', [])
+             .hasAll(resource.data.get('convitesEmailsLower', []).removeAll([emailLower()]));
+      allow delete: if signedIn()
+        && (resource.data.get('userId', '') == uid()
+            || resource.data.get('criadoPor', '') == uid());
+    }
+
+    match /transactions/{id} {
+      allow get, delete: if canAccessDoc(resource.data);
+      // Listagem so por orcamento do membro: sem isso, consulta por
+      // userId vazava documentos de orcamento alheio (validado no
+      // emulador 2026-12-16). Legado sem budgetId: so get do dono.
+      allow list: if signedIn()
+        && resource.data.get('budgetId', '') != ''
+        && isMember(resource.data.budgetId);
+      allow create: if canAccessDoc(request.resource.data);
+      allow update: if canAccessDoc(resource.data)
+        && canAccessDoc(request.resource.data);
+    }
+    match /categories/{id} {
+      allow get, delete: if canAccessDoc(resource.data);
+      // Listagem so por orcamento do membro: sem isso, consulta por
+      // userId vazava documentos de orcamento alheio (validado no
+      // emulador 2026-12-16). Legado sem budgetId: so get do dono.
+      allow list: if signedIn()
+        && resource.data.get('budgetId', '') != ''
+        && isMember(resource.data.budgetId);
+      allow create: if canAccessDoc(request.resource.data);
+      allow update: if canAccessDoc(resource.data)
+        && canAccessDoc(request.resource.data);
+    }
+    match /recorrentes/{id} {
+      allow get, delete: if canAccessDoc(resource.data);
+      // Listagem so por orcamento do membro: sem isso, consulta por
+      // userId vazava documentos de orcamento alheio (validado no
+      // emulador 2026-12-16). Legado sem budgetId: so get do dono.
+      allow list: if signedIn()
+        && resource.data.get('budgetId', '') != ''
+        && isMember(resource.data.budgetId);
+      allow create: if canAccessDoc(request.resource.data);
+      allow update: if canAccessDoc(resource.data)
+        && canAccessDoc(request.resource.data);
+    }
+
+
+    // Pedido de acesso pelo ID: documento deterministico por orcamento
+    // e solicitante, sem duplicar. Solicitante cria/consulta o proprio;
+    // dono do orcamento lista e aprova/recusa. Aprovar adiciona o membro
+    // no documento do orcamento (regra do dono acima); removido que
+    // guardar o ID antigo so volta com nova aprovacao.
+    match /budgetAccessRequests/{requestId} {
+      allow get, list: if signedIn() && (
+        resource.data.get('requesterUid', '') == uid()
+        || isBudgetOwner(resource.data.get('budgetId', ''))
+      );
+      allow create: if signedIn()
+        && requestId == request.resource.data.get('budgetId', '') + '_' + uid()
+        && request.resource.data.get('requesterUid', '') == uid()
+        && request.resource.data.get('requesterEmailLower', '') == emailLower()
+        && request.resource.data.get('status', '') == 'pending'
+        && request.resource.data.keys().hasOnly([
+             'budgetId', 'requesterUid', 'requesterEmail',
+             'requesterEmailLower', 'requesterName', 'status',
+             'createdAt', 'updatedAt']);
+      // Dono decide; solicitante pode pedir de novo apos recusa ou
+      // remocao (status aprovado/recusado volta a pendente, sem acesso).
+      allow update: if isBudgetOwner(resource.data.get('budgetId', ''))
+        && resource.data.get('status', '') == 'pending'
+        && request.resource.data.get('status', '') in ['approved', 'denied']
+        && request.resource.data.get('decidedByUid', '') == uid()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'decidedByUid', 'decidedAt', 'updatedAt']);
+      allow update: if signedIn()
+        && resource.data.get('requesterUid', '') == uid()
+        && resource.data.get('status', '') in ['denied', 'approved']
+        && request.resource.data.get('status', '') == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'requesterName', 'updatedAt']);
+      allow delete: if signedIn() && (
+        resource.data.get('requesterUid', '') == uid()
+        || isBudgetOwner(resource.data.get('budgetId', ''))
+      );
+    }
+
+    match /budgetInvitations/{id} {
+      function isInvitee(d) {
+        return signedIn() && (
+          d.get('invitedUserId', '') == uid() ||
+          (emailLower() != '' &&
+            (d.get('invitedUserEmailLower', '') == emailLower() ||
+             d.get('invitedUserEmail', '').lower() == emailLower()))
+        );
+      }
+      allow get, list: if isInvitee(resource.data)
+        || (signedIn() && resource.data.get('invitedByUserId', '') == uid());
+      allow create: if signedIn()
+        && request.resource.data.get('invitedByUserId', '') == uid()
+        && isMember(request.resource.data.get('budgetId', ''));
+      allow update: if isInvitee(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['invitedUserId', 'status', 'acceptedAt', 'declinedAt', 'updatedAt'])
+        && (request.resource.data.get('invitedUserId', '') == uid()
+            || request.resource.data.get('invitedUserId', '') == resource.data.get('invitedUserId', ''));
+      allow update: if signedIn()
+        && resource.data.get('invitedByUserId', '') == uid()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'cancelledAt', 'canceledAt', 'updatedAt']);
+      allow delete: if signedIn()
+        && resource.data.get('invitedByUserId', '') == uid();
+    }
+
+    // Notificacao entre compartilhados: remetente e destinatario
+    // precisam ser membros do mesmo orcamento.
+    match /notifications/{id} {
+      // Convite: destinatario ainda nao e membro; e enderecado pelo e-mail.
+      allow get, list, delete: if signedIn()
+        && (resource.data.get('recipientUid', '') == uid()
+            || (emailLower() != ''
+                && resource.data.get('recipientEmailLower', '') == emailLower()));
+      // Destinatario so marca lida/fixa/arquiva e assume o proprio UID;
+      // nao reescreve remetente, orcamento nem mensagem.
+      allow update: if signedIn()
+        && (resource.data.get('recipientUid', '') == uid()
+            || (emailLower() != ''
+                && resource.data.get('recipientEmailLower', '') == emailLower()))
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['read', 'pinned', 'archivedAt', 'recipientUid', 'updatedAt'])
+        && (request.resource.data.get('recipientUid', '') == uid()
+            || request.resource.data.get('recipientUid', '')
+                 == resource.data.get('recipientUid', ''));
+      allow create: if signedIn()
+        && request.resource.data.get('senderUid', '') == uid()
+        && isMember(request.resource.data.get('budgetId', ''))
+        && ((request.resource.data.get('type', '') == 'budget_invitation'
+             && request.resource.data.get('recipientEmailLower', '') != ''
+             && request.resource.data.get('recipientEmailLower', '') in
+                  budgetData(request.resource.data.budgetId)
+                    .get('convitesEmailsLower', []))
+            || (request.resource.data.get('recipientUid', '') in
+              budgetData(request.resource.data.budgetId)
+                .get('usuariosPermitidos', [])
+            || budgetData(request.resource.data.budgetId).get('userId', '')
+                 == request.resource.data.get('recipientUid', '')
+            || budgetData(request.resource.data.budgetId).get('criadoPor', '')
+                 == request.resource.data.get('recipientUid', '')));
+      // Convite antigo sem notificacao: o proprio convidado cria a
+      // notificacao dele (ensureInvitationNotification), provando pelo
+      // documento do convite que ele e o destinatario e quem convidou.
+      allow create: if signedIn()
+        && request.resource.data.get('type', '') == 'budget_invitation'
+        && request.resource.data.get('recipientUid', '') == uid()
+        && emailLower() != ''
+        && request.resource.data.get('recipientEmailLower', '') == emailLower()
+        && request.resource.data.get('invitationId', '') is string
+        && exists(/databases/$(database)/documents/budgetInvitations/$(request.resource.data.invitationId))
+        && get(/databases/$(database)/documents/budgetInvitations/$(request.resource.data.invitationId)).data.get('budgetId', '')
+             == request.resource.data.get('budgetId', '')
+        && get(/databases/$(database)/documents/budgetInvitations/$(request.resource.data.invitationId)).data.get('invitedByUserId', '')
+             == request.resource.data.get('senderUid', '')
+        && (get(/databases/$(database)/documents/budgetInvitations/$(request.resource.data.invitationId)).data.get('invitedUserId', '') == uid()
+            || get(/databases/$(database)/documents/budgetInvitations/$(request.resource.data.invitationId)).data.get('invitedUserEmailLower', '') == emailLower());
+    }
+
+    match /users/{userId} {
+      allow get, create, update, delete: if signedIn() && uid() == userId;
+      match /{sub=**} {
+        allow read, write: if signedIn() && uid() == userId;
+      }
+    }
+    match /userSettings/{userId} {
+      allow get, create, update, delete: if signedIn() && uid() == userId;
+    }
+    match /logAplicacoes/{id} {
+      allow get, list, delete: if signedIn()
+        && resource.data.get('userId', '') == uid();
+      allow create: if signedIn()
+        && request.resource.data.get('userId', '') == uid();
+      allow update: if signedIn()
+        && resource.data.get('userId', '') == uid()
+        && request.resource.data.get('userId', '') == uid();
+    }
+    // Todo o resto: fechado (sem o curinga aberto atual).
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
-} 
+}

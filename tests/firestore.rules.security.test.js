@@ -85,20 +85,62 @@ if (EMULATOR_AVAILABLE) {
       await assertSucceeds(ctx('member').collection('budgets').where('usuariosPermitidos', 'array-contains', 'member').get());
     });
 
-    it('entry by ID: can get that budget and add only self', async () => {
+    it('ID alone does not enter: request, owner approval, removed cannot return alone', async () => {
       const db = ctx('joiner');
-      await assertSucceeds(db.collection('budgets').doc('b1').get());
+      // Estranho com o ID nao le o orcamento nem se adiciona.
+      await assertFails(db.collection('budgets').doc('b1').get());
       await assertFails(db.collection('budgets').doc('b1').update({
-        usuariosPermitidos: ['owner', 'joiner'], updatedAt: new Date()
-      }));
-      await assertFails(db.collection('budgets').doc('b1').update({
-        usuariosPermitidos: ['owner', 'member', 'joiner', 'extra'], updatedAt: new Date()
-      }));
-      await assertFails(db.collection('budgets').doc('b1').update({ nome: 'Invadido' }));
-      await assertSucceeds(db.collection('budgets').doc('b1').update({
         usuariosPermitidos: ['owner', 'member', 'joiner'], updatedAt: new Date()
       }));
+      await assertFails(db.collection('transactions').where('budgetId', '==', 'b1').get());
+      // Pedido deterministico do proprio solicitante.
+      await assertFails(db.collection('budgetAccessRequests').doc('b1_outro').set({
+        budgetId: 'b1', requesterUid: 'joiner', requesterEmail: 'joiner@example.com',
+        requesterEmailLower: 'joiner@example.com', requesterName: 'Joiner',
+        status: 'pending', createdAt: new Date(), updatedAt: new Date()
+      }));
+      await assertSucceeds(db.collection('budgetAccessRequests').doc('b1_joiner').set({
+        budgetId: 'b1', requesterUid: 'joiner', requesterEmail: 'joiner@example.com',
+        requesterEmailLower: 'joiner@example.com', requesterName: 'Joiner',
+        status: 'pending', createdAt: new Date(), updatedAt: new Date()
+      }));
+      // Pedido pendente nao libera nada; membro comum nao decide.
+      await assertFails(db.collection('transactions').where('budgetId', '==', 'b1').get());
+      await assertFails(ctx('member').collection('budgetAccessRequests')
+        .where('budgetId', '==', 'b1').where('status', '==', 'pending').get());
+      await assertSucceeds(ctx('owner').collection('budgetAccessRequests')
+        .where('budgetId', '==', 'b1').where('status', '==', 'pending').get());
+      // Dono aprova: adiciona membro e marca o pedido.
+      await assertSucceeds(ctx('owner').collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'member', 'joiner'], updatedAt: new Date()
+      }));
+      await assertSucceeds(ctx('owner').collection('budgetAccessRequests').doc('b1_joiner').update({
+        status: 'approved', decidedByUid: 'owner', decidedAt: new Date(), updatedAt: new Date()
+      }));
       await assertSucceeds(db.collection('transactions').where('budgetId', '==', 'b1').get());
+      // Dono remove: guardar o ID antigo nao volta sozinho.
+      await assertSucceeds(ctx('owner').collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'member'], updatedAt: new Date()
+      }));
+      await assertFails(db.collection('budgets').doc('b1').update({
+        usuariosPermitidos: ['owner', 'member', 'joiner'], updatedAt: new Date()
+      }));
+      await assertFails(db.collection('transactions').where('budgetId', '==', 'b1').get());
+      // So um novo pedido, aguardando nova aprovacao.
+      await assertSucceeds(db.collection('budgetAccessRequests').doc('b1_joiner').update({
+        status: 'pending', updatedAt: new Date()
+      }));
+      await assertFails(db.collection('transactions').where('budgetId', '==', 'b1').get());
+    });
+
+    it('new account sees only own budget; stranger cannot read other budget doc', async () => {
+      await assertSucceeds(ctx('newuser').collection('budgets').doc('b-new').set({
+        nome: 'Meu', userId: 'newuser', criadoPor: 'newuser', usuariosPermitidos: ['newuser']
+      }));
+      await assertSucceeds(ctx('newuser').collection('budgets')
+        .where('usuariosPermitidos', 'array-contains', 'newuser').get());
+      await assertFails(ctx('newuser').collection('budgets').doc('b1').get());
+      await assertFails(ctx('newuser').collection('transactions').where('budgetId', '==', 'b1').get());
     });
 
     it('pending invitee accepts by adding only self and leaving pending lists', async () => {

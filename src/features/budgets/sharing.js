@@ -1,11 +1,11 @@
-// Compartilhamento de orçamento (Fase 0).
+// Compartilhamento de orçamento.
 // Convite é por e-mail: não buscamos em /users (regra fechada nega ler
 // perfil de outra conta). O UID do convidado é associado no aceite.
-// Entrada pelo ID adiciona somente a própria conta.
+// O ID sozinho não entra: gera pedido de acesso e o dono aprova.
 import { db } from '@data/firebase/client.js';
 import {
   collection, doc, addDoc, getDoc, getDocs, query, where, updateDoc,
-  arrayUnion, arrayRemove, serverTimestamp, limit
+  arrayUnion, arrayRemove, serverTimestamp, limit, setDoc
 } from 'firebase/firestore';
 import { mensagemErroAcesso } from '@core/errors/accessError.js';
 import {
@@ -183,27 +183,125 @@ export async function declineInvitation(invitationId, user) {
   }
 }
 
-export async function enterBudgetById(budgetId, user) {
+export async function requestBudgetAccessById(budgetId, user) {
   const id = String(budgetId || '').trim();
   if (!id) throw new Error('Cole o ID do orçamento.');
-  if (!user?.uid) throw new Error('Entre com sua conta Google para entrar no orçamento.');
+  if (!user?.uid) throw new Error('Entre com sua conta Google para pedir acesso.');
   try {
-    const ref = doc(db, 'budgets', id);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) throw new Error('Orçamento não encontrado. Confira o ID.');
-    const data = snap.data();
-    const members = Array.isArray(data.usuariosPermitidos) ? data.usuariosPermitidos : [];
-    if (!members.includes(user.uid) && data.userId !== user.uid && data.criadoPor !== user.uid) {
-      // Somente a própria conta é adicionada.
+    // Quem já é membro/dono entra direto, sem pedido.
+    try {
+      const snap = await getDoc(doc(db, 'budgets', id));
+      if (snap.exists()) {
+        const data = snap.data();
+        const members = Array.isArray(data.usuariosPermitidos) ? data.usuariosPermitidos : [];
+        if (members.includes(user.uid) || data.userId === user.uid || data.criadoPor === user.uid) {
+          return { status: 'member', budget: { id: snap.id, ...data } };
+        }
+      }
+    } catch { /* sem acesso ao documento: segue para o pedido */ }
+    const requestId = `${id}_${user.uid}`;
+    const ref = doc(db, 'budgetAccessRequests', requestId);
+    const existing = await getDoc(ref).catch(() => null);
+    if (existing?.exists() && existing.data()?.status === 'pending') {
+      return { status: 'pending', requestId, budgetId: id, already: true };
+    }
+    if (existing?.exists()) {
       await updateDoc(ref, {
-        usuariosPermitidos: arrayUnion(user.uid),
+        status: 'pending',
+        requesterName: user.displayName || '',
+        updatedAt: serverTimestamp()
+      });
+    } else {
+      await setDoc(ref, {
+        budgetId: id,
+        requesterUid: user.uid,
+        requesterEmail: user.email || '',
+        requesterEmailLower: String(user.email || '').toLowerCase(),
+        requesterName: user.displayName || '',
+        status: 'pending',
+        createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
     }
-    return { id: snap.id, ...data };
+    return { status: 'pending', requestId, budgetId: id, already: false };
   } catch (error) {
     if (error?.message && !error.code) throw error;
-    throw new Error(mensagemErroAcesso(error, 'entrar no orçamento pelo ID'));
+    throw new Error(mensagemErroAcesso(error, 'pedir acesso ao orçamento pelo ID'));
+  }
+}
+
+// Compatibilidade: o nome antigo agora pede acesso, não entra sozinho.
+export const enterBudgetById = requestBudgetAccessById;
+
+export async function listPendingAccessRequests(budgets, user) {
+  const owned = (Array.isArray(budgets) ? budgets : [])
+    .filter((b) => b?.id && (b.userId === user?.uid || b.criadoPor === user?.uid));
+  const out = [];
+  for (const budget of owned) {
+    const snap = await getDocs(query(
+      collection(db, 'budgetAccessRequests'),
+      where('budgetId', '==', budget.id),
+      where('status', '==', 'pending')
+    )).catch(() => null);
+    snap?.docs.forEach((d) => out.push({
+      id: d.id, ...d.data(), budgetName: budget.nome || 'Orçamento sem nome'
+    }));
+  }
+  return out;
+}
+
+export async function approveAccessRequest(request, budget, user) {
+  if (!request?.id || !request?.requesterUid || !budget?.id) {
+    throw new Error('Pedido de acesso inválido.');
+  }
+  if (budget.userId !== user?.uid && budget.criadoPor !== user?.uid) {
+    throw new Error('Só o dono pode aprovar pedidos de acesso.');
+  }
+  try {
+    await updateDoc(doc(db, 'budgets', budget.id), {
+      usuariosPermitidos: arrayUnion(request.requesterUid),
+      updatedAt: serverTimestamp()
+    });
+    await updateDoc(doc(db, 'budgetAccessRequests', request.id), {
+      status: 'approved', decidedByUid: user.uid,
+      decidedAt: serverTimestamp(), updatedAt: serverTimestamp()
+    });
+    try {
+      await addDoc(collection(db, 'notifications'), {
+        type: 'budget_access_approved',
+        budgetId: budget.id,
+        budgetName: budget.nome || 'Orçamento sem nome',
+        senderUid: user.uid,
+        senderName: user.displayName || user.email || 'Dono do orçamento',
+        recipientUid: request.requesterUid,
+        recipientEmail: request.requesterEmail || '',
+        recipientEmailLower: request.requesterEmailLower || '',
+        message: `Seu pedido foi aprovado. Você já tem acesso ao orçamento "${budget.nome || 'Orçamento sem nome'}".`,
+        actionRoute: '#/settings',
+        read: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    } catch { /* acesso vale mesmo se a notificação falhar */ }
+  } catch (error) {
+    if (error?.message && !error.code) throw error;
+    throw new Error(mensagemErroAcesso(error, 'aprovar o pedido de acesso'));
+  }
+}
+
+export async function denyAccessRequest(request, budget, user) {
+  if (!request?.id || !budget?.id) throw new Error('Pedido de acesso inválido.');
+  if (budget.userId !== user?.uid && budget.criadoPor !== user?.uid) {
+    throw new Error('Só o dono pode recusar pedidos de acesso.');
+  }
+  try {
+    await updateDoc(doc(db, 'budgetAccessRequests', request.id), {
+      status: 'denied', decidedByUid: user.uid,
+      decidedAt: serverTimestamp(), updatedAt: serverTimestamp()
+    });
+  } catch (error) {
+    if (error?.message && !error.code) throw error;
+    throw new Error(mensagemErroAcesso(error, 'recusar o pedido de acesso'));
   }
 }
 
@@ -265,8 +363,7 @@ export async function loadBudgetMembers(budgets, user) {
 // mesmo (trava aqui, na tela e na regra fechada). Confere o orçamento
 // fresco antes de escrever e limpa também a lista legada e um convite
 // pendente para o mesmo e-mail, para a pessoa não voltar pelo convite.
-// Quem tiver o ID ainda pode entrar de novo: decisão do Igor Bispo de
-// manter a entrada pelo ID, avisada na confirmação da tela.
+// Quem guardar o ID antigo só volta com novo pedido aprovado pelo dono.
 export async function removeBudgetMember(budget, member, user) {
   const memberUid = String(member?.uid || member || '').trim();
   assertCanRemoveMember(budget, memberUid, user);

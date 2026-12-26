@@ -158,7 +158,7 @@ describe('membros do orçamento em Configurações', () => {
     expect(modal).toBeTruthy();
     expect(modal.textContent).toContain('perde o acesso a "Casa"');
     expect(modal.textContent).toContain('para de receber as notificações');
-    expect(modal.textContent).toContain('pode entrar de novo pelo ID');
+    expect(modal.textContent).toContain('só volta se pedir acesso de novo e você aprovar');
     expect(modal.textContent).toContain('Remover pessoa');
     document.querySelector('[data-servo-cancel]').click();
     await Promise.resolve();

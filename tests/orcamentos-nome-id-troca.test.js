@@ -16,12 +16,12 @@ describe('orçamentos com nome, ID e troca', () => {
     expect(settings).toContain('Você está em:');
   });
 
-  it('criar com nome gera ID, avisa que ID é senha e entra nele', () => {
+  it('criar com nome gera ID, avisa que ID sozinho não entra e entra nele', () => {
     expect(settings).toContain('id="budget-create"');
     expect(settings).toContain('createNamedBudget');
     expect(service).toContain('export async function createNamedBudget');
     expect(service).toContain('usuariosPermitidos: [user.uid]');
-    expect(settings).toContain('O ID funciona como senha');
+    expect(settings).toContain('O ID sozinho não entra');
   });
 
   it('trocar sem sair da conta recarrega o app no outro orçamento', () => {
@@ -36,9 +36,9 @@ describe('orçamentos com nome, ID e troca', () => {
     expect(settings).toContain('sharing-leave');
   });
 
-  it('compartilhar copia ID com aviso e entrar pelo ID continua', () => {
-    expect(settings).toContain('o ID funciona como senha — quem tem o ID entra');
-    expect(settings).toContain('enterBudgetById');
+  it('compartilhar copia ID com aviso e pedir acesso pelo ID continua', () => {
+    expect(settings).toContain('só entra depois que o dono aprovar');
+    expect(settings).toContain('requestBudgetAccessById');
     expect(settings).toContain('inviteToBudget');
   });
 

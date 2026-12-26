@@ -48,7 +48,7 @@ function setupSharing() {
     if (!budget?.id) return say('Selecione um orçamento primeiro.');
     try {
       await navigator.clipboard.writeText(budget.id);
-      say(`ID de "${budgetName(budget)}" copiado. Lembre: o ID funciona como senha — quem tem o ID entra.`);
+      say(`ID de "${budgetName(budget)}" copiado. Quem tiver o ID pode pedir acesso; só entra depois que o dono aprovar.`);
     } catch { say(`ID de "${budgetName(budget)}": ${budget.id}`); }
   };
 
@@ -70,7 +70,7 @@ function setupSharing() {
     }
     const sair = await showConfirmationModal({
       title: `Sair de "${budgetName(budget)}"?`,
-      message: `Você perde o acesso a "${budgetName(budget)}". Para voltar, precisará de um novo convite ou do ID deste orçamento. Os outros orçamentos continuam na sua conta.`,
+      message: `Você perde o acesso a "${budgetName(budget)}". Para voltar, precisará de um novo convite ou pedir acesso pelo ID e o dono aprovar. Os outros orçamentos continuam na sua conta.`,
       confirmText: `Sair de "${budgetName(budget)}"`,
       variant: 'danger',
       icon: '🚪',
@@ -176,7 +176,7 @@ function setupSharing() {
     const quem = member.email && member.name ? `${member.name} (${member.email})` : member.label;
     const remover = await showConfirmationModal({
       title: `Remover ${member.label}?`,
-      message: `${quem} perde o acesso a "${budgetName(budget)}" e para de receber as notificações deste orçamento.\n\nAtenção: se a pessoa tiver o ID deste orçamento, ela pode entrar de novo pelo ID.`,
+      message: `${quem} perde o acesso a "${budgetName(budget)}" e para de receber as notificações deste orçamento.\n\nSe a pessoa guardar o ID, ela só volta se pedir acesso de novo e você aprovar.`,
       confirmText: 'Remover pessoa',
       variant: 'danger',
       icon: '👤',
@@ -326,6 +326,56 @@ function setupSharing() {
     });
   }
 
+
+  async function paintAccessRequests() {
+    const box = document.getElementById('sharing-access-requests');
+    if (!box || !user?.uid) return;
+    const { listPendingAccessRequests, approveAccessRequest, denyAccessRequest } = await loadSharing();
+    const requests = await listPendingAccessRequests(budgets, user);
+    if (!requests.length) { box.textContent = 'Nenhum pedido aguardando aprovação.'; return; }
+    box.innerHTML = '';
+    requests.forEach((req) => {
+      const budget = budgets.find((b) => b.id === req.budgetId);
+      const row = document.createElement('div');
+      row.className = 'received-invitation-row';
+      const label = document.createElement('div');
+      label.className = 'received-invitation-label';
+      const title = document.createElement('strong');
+      title.textContent = `🔐 ${req.requesterName || req.requesterEmail || 'Alguém'} pediu acesso`;
+      const from = document.createElement('span');
+      from.textContent = `${req.requesterEmail || ''} quer entrar em "${req.budgetName}". Aprove só se for pessoa da sua confiança.`;
+      label.append(title, from);
+      const actions = document.createElement('div');
+      actions.className = 'received-invitation-actions';
+      const approve = document.createElement('button');
+      approve.type = 'button'; approve.className = 'received-invitation-accept';
+      approve.textContent = 'Aprovar e liberar';
+      approve.addEventListener('click', async () => {
+        approve.disabled = true; deny.disabled = true;
+        try {
+          await approveAccessRequest(req, budget, user);
+          say(`Acesso aprovado para ${req.requesterEmail || 'a pessoa'} em "${req.budgetName}".`);
+          toast('Acesso aprovado');
+          await refreshBudgets();
+        } catch (e) { approve.disabled = false; deny.disabled = false; say(e.message || 'Não foi possível aprovar.'); }
+      });
+      const deny = document.createElement('button');
+      deny.type = 'button'; deny.className = 'received-invitation-decline';
+      deny.textContent = 'Recusar';
+      deny.addEventListener('click', async () => {
+        approve.disabled = true; deny.disabled = true;
+        try {
+          await denyAccessRequest(req, budget, user);
+          say(`Pedido de ${req.requesterEmail || 'acesso'} recusado.`);
+          await refreshBudgets();
+        } catch (e) { approve.disabled = false; deny.disabled = false; say(e.message || 'Não foi possível recusar.'); }
+      });
+      actions.append(approve, deny);
+      row.append(label, actions);
+      box.appendChild(row);
+    });
+  }
+
   const refreshBudgets = async () => {
     paintCurrent(); paintList();
     if (!user?.uid) return;
@@ -339,6 +389,7 @@ function setupSharing() {
         membersByBudget = await loadBudgetMembers(budgets, user);
         paintList();
       } catch { /* lista com dono/você continua visível */ }
+      paintAccessRequests().catch(() => {});
     } catch (e) {
       say(e.message || 'Não foi possível carregar seus orçamentos.');
     }
@@ -364,7 +415,7 @@ function setupSharing() {
         title: `Orçamento "${created.nome}" criado`,
         message: `ID: ${created.id}
 
-O ID funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.
+O ID sozinho não entra: quem tiver o ID pode pedir acesso, e só entra depois que você aprovar em Configurações → Orçamentos → Pedidos de acesso.
 
 Você vai entrar nele agora.`,
         buttonText: `Entrar em "${created.nome}"`,
@@ -398,15 +449,22 @@ Você vai entrar nele agora.`,
 
   document.getElementById('sharing-enter')?.addEventListener('click', async () => {
     try {
-      const { enterBudgetById } = await loadSharing();
+      const { requestBudgetAccessById } = await loadSharing();
       const id = document.getElementById('sharing-enter-id')?.value || '';
-      const entered = await enterBudgetById(id, user);
-      budgets = [entered, ...budgets.filter((b) => b.id !== entered.id)];
-      if (window.appState) window.appState.budgets = budgets;
-      paintList();
-      say(`Você entrou em "${budgetName(entered)}".`);
-      await switchTo(entered);
-    } catch (e) { say(e.message || 'Não foi possível entrar pelo ID.'); }
+      const result = await requestBudgetAccessById(id, user);
+      if (result.status === 'member' && result.budget) {
+        budgets = [result.budget, ...budgets.filter((b) => b.id !== result.budget.id)];
+        if (window.appState) window.appState.budgets = budgets;
+        paintList();
+        say(`Você já tem acesso a "${budgetName(result.budget)}".`);
+        await switchTo(result.budget);
+        return;
+      }
+      say(result.already
+        ? 'Seu pedido já está aguardando aprovação do dono deste orçamento.'
+        : 'Pedido enviado. Você só entra depois que o dono aprovar em Configurações → Orçamentos → Pedidos de acesso.');
+      toast('Pedido de acesso enviado', 'info');
+    } catch (e) { say(e.message || 'Não foi possível pedir acesso pelo ID.'); }
   });
 
   document.getElementById('sharing-leave')?.addEventListener('click', () => {
@@ -600,16 +658,21 @@ export function renderSettings(container) {
           <p>Se alguém convidar você, o convite aparece aqui e também num aviso logo ao entrar no app. Toque em “Aceitar e entrar”.</p>
           <div id="sharing-invitations">Carregando convites…</div>
         </div>
+        <div class="received-invitations-box">
+          <h3>🔐 Pedidos de acesso</h3>
+          <p>Quem colar o ID do seu orçamento aparece aqui. Só entra depois que você aprovar.</p>
+          <div id="sharing-access-requests">Carregando pedidos…</div>
+        </div>
         <p id="sharing-current"></p>
         <div id="budgets-list" aria-label="Seus orçamentos"></div>
         <button id="budget-create" type="button">➕ Criar novo orçamento</button>
-        <p>O ID do orçamento funciona como senha: quem tem o ID entra e vê tudo. Compartilhe só com quem você confia.</p>
+        <p>O ID sozinho não dá acesso: quem tiver o ID pode pedir para entrar, e só entra depois que o dono aprovar.</p>
         <button id="sharing-copy-id" type="button">Copiar ID do orçamento atual</button>
         <label>E-mail para convidar<input id="share-email" type="email" placeholder="email@exemplo.com" /></label>
         <button id="sharing-invite" type="button">Convidar para o orçamento atual</button>
         <p>Depois de convidar, a outra pessoa abre o Servo Finanças, entra com esse mesmo e-mail do Google e aceita no aviso que aparece logo ao entrar — ou em Configurações → Orçamentos → Convites recebidos.</p>
-        <label>Entrar em orçamento pelo ID<input id="sharing-enter-id" type="text" placeholder="Cole o ID recebido" /></label>
-        <button id="sharing-enter" type="button">Entrar pelo ID</button>
+        <label>Pedir acesso pelo ID do orçamento<input id="sharing-enter-id" type="text" placeholder="Cole o ID recebido" /></label>
+        <button id="sharing-enter" type="button">Pedir acesso pelo ID</button>
         <button id="sharing-leave" type="button">Sair do orçamento atual</button>
         <p id="sharing-status" role="status"></p>
       </div>
