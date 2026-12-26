@@ -8153,3 +8153,128 @@ html[data-theme="dark"] .servo-meta-item small{color:#a9bcd6}
 .servo-metas-cta{width:100%;min-height:46px;margin-top:10px}
 .servo-metas-status{margin:8px 0 0;font-size:13px;min-height:18px;color:var(--text-primary)}
 .servo-metas-form-actions button[hidden]{display:none!important}
+
+/* ============================================================
+   DASHBOARD NA MEDIDA (2026-12-26, print do Igor Bispo)
+   Categorias & Limites no iPhone: cards encostando/cortando nas
+   laterais, título colado na borda, botão + cobrindo valor e
+   conteúdo passando atrás do menu inferior.
+   Causas: grade/flex com min-width automático (nome longo +
+   valor sem quebra forçam a coluna além do container), card
+   width:100% somando padding em camadas antigas e reserva
+   final curta para menu + FAB. Correção só de layout, na
+   camada final: tudo dentro do respiro lateral, grade e flex
+   encolhíveis, valor inteiro à direita, respiro final maior
+   que menu + FAB. Vale claro e escuro (sem cor nova).
+   ============================================================ */
+html,body{overflow-x:clip!important;max-width:100%!important}
+#app-content{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  padding-left:max(14px,env(safe-area-inset-left,0px))!important;
+  padding-right:max(14px,env(safe-area-inset-right,0px))!important;
+  overflow-x:clip!important;
+}
+#app-content .dash-compact,#app-content .tab-container,#app-content .tab-content,
+#app-content .content-spacing,#app-content .dash-summary-wrap,
+#app-content .dash-overview,#app-content .servo-metas-card{
+  box-sizing:border-box!important;width:auto!important;max-width:100%!important;
+  min-width:0!important;margin-left:0!important;margin-right:0!important;
+}
+/* Título de seção dentro do respiro, sem encostar na borda */
+#app-content .dash-section-head{padding-left:2px!important;padding-right:2px!important;min-width:0!important}
+#app-content .dash-section-head h2{min-width:0!important;overflow-wrap:anywhere!important}
+/* Grade de Categorias & Limites: uma coluna encolhível no celular */
+#app-content .dash-summary-wrap>.grid{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+}
+@media (min-width:1024px){
+  #app-content .dash-summary-wrap>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+#app-content .dash-summary-wrap>.grid>*{min-width:0!important;max-width:100%!important}
+/* Cards dentro da margem: largura automática, padding não soma */
+#app-content .dash-summary-wrap .u-card{
+  box-sizing:border-box!important;width:auto!important;max-width:100%!important;
+  min-width:0!important;margin-left:0!important;margin-right:0!important;
+  overflow:clip!important;
+}
+#app-content .dash-summary-wrap .u-card .bg-gray-50,
+#app-content .dash-summary-wrap .u-card .dark\:bg-gray-800{
+  box-sizing:border-box!important;width:auto!important;max-width:100%!important;
+  min-width:0!important;margin-left:0!important;margin-right:0!important;
+}
+/* Linha nome + valor: nome encolhe/quebra, valor inteiro à direita */
+#app-content .dash-summary-wrap .u-card .flex.items-center.justify-between{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-width:0!important;max-width:100%!important;
+}
+#app-content .dash-summary-wrap .u-card .flex.items-center.gap-2{
+  display:flex!important;align-items:center!important;gap:7px!important;
+  flex:1 1 auto!important;min-width:0!important;
+}
+#app-content .dash-summary-wrap .u-card .font-medium{
+  min-width:0!important;overflow-wrap:anywhere!important;line-height:1.25!important;
+}
+#app-content .dash-summary-wrap .u-card .font-bold{
+  flex:0 0 auto!important;white-space:nowrap!important;text-align:right!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#app-content .dash-summary-wrap .u-card .rounded-full{flex:0 0 auto!important}
+/* Linha limite + percentual e barra dentro do card */
+#app-content .dash-summary-wrap .u-card .flex.justify-between.text-xs{
+  display:flex!important;justify-content:space-between!important;gap:10px!important;
+  min-width:0!important;max-width:100%!important;
+}
+#app-content .dash-summary-wrap .u-card .flex.justify-between.text-xs>span:last-child{
+  flex:0 0 auto!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+}
+#app-content .dash-summary-wrap .u-card .w-full{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#app-content .dash-summary-wrap .u-card .w-full>div{max-width:100%!important}
+/* Cabeçalho do painel (título + botão Nova) sem estourar */
+#app-content .dash-summary-wrap .u-card .flex.justify-between.items-center{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;min-width:0!important;max-width:100%!important;
+}
+#app-content .dash-summary-wrap .u-card .flex.justify-between.items-center>div:first-child{
+  flex:1 1 auto!important;min-width:0!important;
+}
+#app-content .dash-summary-wrap .u-card button{flex:0 0 auto!important;white-space:nowrap!important}
+/* Resumo e metas: valores longos não empurram a tela */
+#app-content .dash-overview-head{min-width:0!important;max-width:100%!important}
+#app-content .dash-overview-head>div{min-width:0!important}
+#app-content .dash-overview-head .text-2xl{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app-content .dash-money-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:100%!important}
+#app-content .dash-money-card{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#app-content .servo-meta-top{min-width:0!important;max-width:100%!important}
+#app-content .servo-meta-top strong{min-width:0!important;overflow-wrap:anywhere!important}
+#app-content .servo-meta-top span{white-space:normal!important;text-align:right!important;font-variant-numeric:tabular-nums!important}
+#app-content .servo-meta-bar{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+/* Fim da rolagem acima do menu e do botão + (não cobre valor) */
+:root{--sv-scroll-end-clearance:calc(184px + env(safe-area-inset-bottom,0px))}
+#app-content{
+  padding-bottom:20px!important;
+  scroll-padding-bottom:var(--sv-scroll-end-clearance)!important;
+}
+#app-content::after{
+  content:""!important;display:block!important;
+  height:var(--sv-scroll-end-clearance)!important;
+  flex:0 0 auto!important;pointer-events:none!important;
+}
+#app-content .content-spacing{padding-bottom:20px!important}
+#fab-container,#fab-container-main{
+  right:max(14px,env(safe-area-inset-right,0px))!important;
+  bottom:calc(66px + env(safe-area-inset-bottom,0px))!important;
+}
+#fab-main{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;font-size:26px!important}
+/* Telas estreitas (360px): mesmo respiro, valor um pouco menor */
+@media (max-width:380px){
+  #app-content{
+    padding-left:max(12px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(12px,env(safe-area-inset-right,0px))!important;
+  }
+  #app-content .dash-summary-wrap .u-card .font-bold{font-size:13px!important}
+  #app-content .dash-summary-wrap .u-card .font-medium{font-size:13px!important}
+  #app-content .dash-overview-head .text-2xl{font-size:19px!important}
+}
