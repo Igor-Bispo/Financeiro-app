@@ -253,7 +253,7 @@ describe('caminho alternativo como padrão (2026-12-26)', () => {
     expect(shouldAutoStartAlternativeLogin('?entrar=google', 'financas.servotechservicos.com.br')).toBe(false);
     const html = fs.readFileSync('src/index.html', 'utf8');
     expect(html).toContain('https://controle-financeiro-b98ec.web.app/?entrar=google');
-    expect(sw).toContain('login-google-botao-oficial');
+    expect(sw).toContain('login-google-redirect');
   });
 });
 
@@ -306,5 +306,85 @@ describe('Chrome iPhone: botao oficial do Google, sem prompt de e-mail (2026-12-
     const cfg = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
     const csp = cfg.hosting.headers.find((h) => h.source === '**').headers.find((h) => h.key === 'Content-Security-Policy').value;
     expect(csp).toContain("script-src 'self' 'unsafe-inline' https://accounts.google.com");
+  });
+});
+
+describe('Chrome iPhone: GIS redirect oficial com endpoint no service worker (2026-12-26)', () => {
+  beforeEach(() => { credentialSignIn.mockReset(); snackbar.mockReset(); localStorage.clear(); });
+
+  it('com service worker ativo usa ux_mode redirect e login_uri do endpoint', async () => {
+    const { renderGoogleIdentityButton, GOOGLE_WEB_CLIENT_ID } = await import('../src/js/auth.js');
+    let initConfig = null;
+    const googleApi = { accounts: { id: {
+      initialize: (cfg) => { initConfig = cfg; },
+      renderButton: (el) => { el.innerHTML = '<button>Entrar com Google</button>'; },
+    } } };
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 340 });
+    await expect(renderGoogleIdentityButton(container, {
+      googleApi,
+      serviceWorkerActive: true,
+      origin: 'https://financas.servotechservicos.com.br',
+    })).resolves.toBe(true);
+    expect(initConfig.client_id).toBe(GOOGLE_WEB_CLIENT_ID);
+    expect(initConfig.ux_mode).toBe('redirect');
+    expect(initConfig.login_uri).toBe('https://financas.servotechservicos.com.br/auth/google-callback');
+    expect(initConfig.nonce).toBeTruthy();
+    expect(localStorage.getItem('servo-login-nonce')).toBe(initConfig.nonce);
+    // Endpoint no service worker: POST, CSRF e volta para o app.
+    expect(sw).toContain("url.pathname === '/auth/google-callback'");
+    expect(sw).toContain('g_csrf_token');
+    expect(sw).toContain("Response.redirect('/?entrar=callback', 303)");
+    expect(sw).toContain('v6.60.0-20261226-login-google-redirect');
+  });
+
+  function jwtDeTeste(payload) {
+    const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+    return `${b64({ alg: 'RS256' })}.${b64(payload)}.assinatura`;
+  }
+  function cacheFalso(data) {
+    const store = new Map(data ? [['/google-credential-pendente', data]] : []);
+    return {
+      store,
+      open: async () => ({
+        match: async (key) => (store.has(key) ? { json: async () => store.get(key) } : undefined),
+        delete: async (key) => store.delete(key),
+      }),
+    };
+  }
+
+  it('callback guardado pelo SW confere nonce e entra no Firebase uma vez so', async () => {
+    const { processGoogleIdentityCallback, GOOGLE_WEB_CLIENT_ID } = await import('../src/js/auth.js');
+    localStorage.setItem('servo-login-nonce', 'nonce-123');
+    const token = jwtDeTeste({
+      aud: GOOGLE_WEB_CLIENT_ID,
+      iss: 'https://accounts.google.com',
+      exp: Math.floor(Date.now() / 1000) + 600,
+      nonce: 'nonce-123',
+      email: 'Pessoa@Gmail.com',
+    });
+    const cacheStorage = cacheFalso({ credential: token });
+    credentialSignIn.mockResolvedValue({ user: { uid: 'u-redirect', email: 'Pessoa@Gmail.com' } });
+    await expect(processGoogleIdentityCallback({ cacheStorage })).resolves.toEqual({ uid: 'u-redirect', email: 'Pessoa@Gmail.com' });
+    expect(credentialSignIn.mock.calls[0][1]).toEqual({ providerId: 'google.com', idToken: token });
+    expect(cacheStorage.store.size).toBe(0);
+    expect(localStorage.getItem('servo-login-nonce')).toBeNull();
+    expect(localStorage.getItem('servo-login-email-hint')).toBe('pessoa@gmail.com');
+  });
+
+  it('callback com nonce errado nao entra e apaga o token guardado', async () => {
+    const { processGoogleIdentityCallback, GOOGLE_WEB_CLIENT_ID } = await import('../src/js/auth.js');
+    localStorage.setItem('servo-login-nonce', 'nonce-certo');
+    const token = jwtDeTeste({
+      aud: GOOGLE_WEB_CLIENT_ID,
+      iss: 'accounts.google.com',
+      exp: Math.floor(Date.now() / 1000) + 600,
+      nonce: 'nonce-forjado',
+    });
+    const cacheStorage = cacheFalso({ credential: token });
+    await expect(processGoogleIdentityCallback({ cacheStorage })).resolves.toBeNull();
+    expect(credentialSignIn).not.toHaveBeenCalled();
+    expect(cacheStorage.store.size).toBe(0);
+    expect(snackbar.mock.calls[0][0].message).toContain('código: auth/google-callback-invalido');
   });
 });

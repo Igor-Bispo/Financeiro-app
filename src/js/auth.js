@@ -36,11 +36,20 @@ export function isIOSDevice(userAgent) {
 // qualquer conta (prints 2026-12-25/26, nos dois dominios), enquanto
 // no Safari o mesmo fluxo conclui. Pedir o e-mail para usar
 // login_hint funcionou, mas e estranho para o usuario (2026-12-26).
-// A saida definitiva e o botao oficial "Sign in with Google"
-// (Google Identity Services) na propria tela de login: ele abre a
-// escolha de conta do Google em janela propria, sem passar pela
-// pagina que congela e sem pedir e-mail; o ID token volta para ca e
-// entra no Firebase com signInWithCredential (mesmo usuario/dados).
+// O botao oficial "Sign in with Google" (Google Identity Services)
+// em modo POPUP tambem congelou ao tocar no usuario (2026-12-26
+// 01:44): a janela do Google nao devolve a resposta no CriOS.
+// Saida: modo REDIRECT oficial do GIS (ux_mode:'redirect'): a
+// escolha de conta e navegacao de pagina inteira e o Google faz
+// POST do ID token (campo credential + g_csrf_token) para o nosso
+// endpoint login_uri /auth/google-callback. Como nao ha servidor
+// (Firebase Functions exigiria Blaze), o endpoint e o service
+// worker do proprio app (mesmo padrao do share target de foto):
+// ele intercepta o POST, confere o CSRF, guarda o token no aparelho
+// e redireciona para /?entrar=callback; o app confere o nonce,
+// apaga o token guardado e entra no Firebase com
+// signInWithCredential (mesmo usuario/dados). Sem service worker
+// ativo (primeira visita), cai para o popup como reserva.
 export function isChromeIOS(userAgent) {
   const ua = String(userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : ''));
   return isIOSDevice(ua) && /CriOS\//.test(ua);
@@ -62,6 +71,106 @@ export function storeLoginHint(email) {
 // financas.servotechservicos.com.br e os dominios do Hosting.
 export const GOOGLE_WEB_CLIENT_ID = '418109336597-mi7u3efmc2g9854r7uboupcc9iru3v5h.apps.googleusercontent.com';
 export const GOOGLE_IDENTITY_SCRIPT = 'https://accounts.google.com/gsi/client';
+// Endpoint do modo redirect oficial do GIS (POST do Google). Quem
+// responde e o service worker (public/service-worker.js), que guarda
+// o credential neste cache e volta para /?entrar=callback.
+export const GOOGLE_LOGIN_CALLBACK_PATH = '/auth/google-callback';
+export const LOGIN_CALLBACK_CACHE = 'servo-login-callback';
+export const LOGIN_CALLBACK_KEY = '/google-credential-pendente';
+export const LOGIN_NONCE_KEY = 'servo-login-nonce';
+
+function newLoginNonce() {
+  let nonce = '';
+  try {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    nonce = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    nonce = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  }
+  try { localStorage.setItem(LOGIN_NONCE_KEY, nonce); } catch {}
+  return nonce;
+}
+function storedLoginNonce() {
+  try { return String(localStorage.getItem(LOGIN_NONCE_KEY) || ''); } catch { return ''; }
+}
+function clearLoginNonce() {
+  try { localStorage.removeItem(LOGIN_NONCE_KEY); } catch {}
+}
+
+export function decodeJwtPayload(token) {
+  try {
+    const part = String(token || '').split('.')[1];
+    if (!part) return null;
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const json = decodeURIComponent(
+      atob(padded).split('').map((c) => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`).join(''),
+    );
+    return JSON.parse(json);
+  } catch { return null; }
+}
+
+// Conferencia local antes de usar o token do callback: audiencia,
+// emissor, validade e o nonce que este aparelho gerou ao renderizar
+// o botao (sem nonce guardado, nao aceita: POST forjado de outro
+// site nao sabe o nonce). A assinatura quem verifica e o Firebase
+// no signInWithCredential.
+export function isValidGoogleIdTokenPayload(payload, options = {}) {
+  if (!payload) return false;
+  const nonce = options.nonce ?? storedLoginNonce();
+  const nowSeconds = Math.floor((options.now ?? Date.now()) / 1000);
+  return payload.aud === GOOGLE_WEB_CLIENT_ID
+    && (payload.iss === 'accounts.google.com' || payload.iss === 'https://accounts.google.com')
+    && Number(payload.exp) > nowSeconds
+    && Boolean(nonce)
+    && payload.nonce === nonce;
+}
+
+// Retorno do modo redirect: o service worker guardou o credential
+// do POST do Google neste aparelho. Le uma vez, apaga, confere e
+// entra no Firebase. Sem token guardado, retorna null em silencio.
+export async function processGoogleIdentityCallback(options = {}) {
+  const cacheStorage = options.cacheStorage
+    || (typeof caches !== 'undefined' ? caches : null);
+  if (!cacheStorage) return null;
+  let cache;
+  let stored = null;
+  try {
+    cache = await cacheStorage.open(LOGIN_CALLBACK_CACHE);
+    stored = await cache.match(LOGIN_CALLBACK_KEY);
+  } catch { return null; }
+  if (!stored) return null;
+  let data = null;
+  try { data = await stored.json(); } catch {}
+  // Apagar antes de usar: token guardado nao pode ser reusado.
+  try { await cache.delete(LOGIN_CALLBACK_KEY); } catch {}
+  const idToken = data && data.credential;
+  const payload = decodeJwtPayload(idToken);
+  const valid = Boolean(idToken) && isValidGoogleIdTokenPayload(payload, options);
+  clearLoginNonce();
+  if (!valid) {
+    showLoginError(Object.assign(new Error('callback google invalido'), { code: 'auth/google-callback-invalido' }));
+    return null;
+  }
+  try {
+    const result = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+    const user = result && result.user;
+    if (user && user.email) storeLoginHint(user.email);
+    clearRedirectPending();
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('entrar') === 'callback') {
+        url.searchParams.delete('entrar');
+        window.history.replaceState(null, '', url.toString());
+      }
+    } catch {}
+    return user || null;
+  } catch (error) {
+    showLoginError(error);
+    return null;
+  }
+}
 
 let googleIdentityScriptPromise = null;
 export function loadGoogleIdentityScript(options = {}) {
@@ -93,8 +202,24 @@ export function loadGoogleIdentityScript(options = {}) {
   return googleIdentityScriptPromise;
 }
 
-let googleIdentityInitialized = false;
+let googleIdentityMode = null;
 let googleIdentityHandlers = { onUser: null, onError: null };
+
+// O modo redirect precisa do service worker ativo para responder o
+// POST do Google em /auth/google-callback. Sem ele, o POST cairia
+// no Hosting estatico e o token se perderia: ai usa popup.
+async function serviceWorkerAtivo(options = {}) {
+  if (typeof options.serviceWorkerActive === 'boolean') return options.serviceWorkerActive;
+  try {
+    if (typeof navigator === 'undefined' || !navigator.serviceWorker) return false;
+    if (navigator.serviceWorker.controller) return true;
+    const registration = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((resolve) => { const t = setTimeout(() => resolve(null), 3000); if (t && typeof t.unref === 'function') t.unref(); }),
+    ]);
+    return Boolean(registration && registration.active);
+  } catch { return false; }
+}
 
 // Renderiza o botao oficial do Google no container. Retorna true se o
 // botao foi renderizado; false se a biblioteca nao carregou (quem
@@ -112,10 +237,19 @@ export async function renderGoogleIdentityButton(container, options = {}) {
     return false;
   }
   try {
-    if (!googleIdentityInitialized) {
+    // Redirect oficial e o padrao (popup congela no CriOS ao tocar
+    // no usuario); popup so como reserva sem service worker ativo.
+    const useRedirect = await serviceWorkerAtivo(options);
+    const mode = useRedirect ? 'redirect' : 'popup';
+    if (googleIdentityMode !== mode) {
+      const origin = String(options.origin
+        || (typeof window !== 'undefined' && window.location ? window.location.origin : ''));
       api.accounts.id.initialize({
         client_id: GOOGLE_WEB_CLIENT_ID,
-        ux_mode: 'popup',
+        ux_mode: mode,
+        ...(useRedirect
+          ? { login_uri: `${origin}${GOOGLE_LOGIN_CALLBACK_PATH}`, nonce: newLoginNonce() }
+          : {}),
         itp_support: true,
         auto_select: false,
         cancel_on_tap_outside: true,
@@ -134,7 +268,7 @@ export async function renderGoogleIdentityButton(container, options = {}) {
           }
         },
       });
-      googleIdentityInitialized = true;
+      googleIdentityMode = mode;
     }
     const width = Math.max(240, Math.min(400, Math.floor(container.clientWidth || 320)));
     container.innerHTML = '';
@@ -216,6 +350,9 @@ export function loginErrorMessagePT(code) {
     case 'auth/login-timeout':
     case 'auth/redirect-timeout':
       base = 'O Google demorou para concluir a entrada e a tela ficou travada. Toque em “Tentar de novo”; se repetir, abra o Servo Finanças no Safari e entre por lá uma vez.';
+      break;
+    case 'auth/google-callback-invalido':
+      base = 'O retorno do Google não pôde ser confirmado neste aparelho. Toque em “Entrar com Google” para tentar de novo.';
       break;
     case 'auth/chrome-ios-use-google-button':
       base = 'No Chrome do iPhone, toque no botão “Entrar com Google” da tela para escolher sua conta. Se ele não aparecer, abra o Servo Finanças no Safari e entre por lá uma vez.';
@@ -410,6 +547,11 @@ export function processRedirectLogin() {
   redirectResultPromise = (async () => {
     const pending = wasRedirectPending();
     try {
+      // Retorno do GIS em modo redirect: token guardado pelo service
+      // worker no POST /auth/google-callback. Tem prioridade sobre o
+      // retorno OAuth do Firebase.
+      const callbackUser = await processGoogleIdentityCallback();
+      if (callbackUser) return callbackUser;
       try { await authReady; } catch {}
       const result = await withLoginTimeout(
         getRedirectResult(auth),

@@ -1,8 +1,9 @@
 // Service Worker avançado para PWA (produção)
 // Versão do Service Worker - atualize sempre que modificar este arquivo
 // 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v6.59.0-20261226-login-google-botao-oficial';
+const VERSION = 'v6.60.0-20261226-login-google-redirect';
 const FOTO_CACHE = 'servo-financas-foto-compartilhada';
+const LOGIN_CACHE = 'servo-login-callback';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
@@ -116,7 +117,7 @@ self.addEventListener('activate', (e) => {
     caches.keys().then(keys => {
       return Promise.all(
         keys.map(key => {
-          if (![STATIC_CACHE, DYNAMIC_CACHE, FALLBACK_CACHE, FOTO_CACHE].includes(key)) {
+          if (![STATIC_CACHE, DYNAMIC_CACHE, FALLBACK_CACHE, FOTO_CACHE, LOGIN_CACHE].includes(key)) {
             log('Removendo cache antigo:', key);
             return caches.delete(key);
           }
@@ -142,6 +143,40 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   const url = new URL(request.url);
+
+  // Login Google em modo redirect oficial (GIS ux_mode:'redirect'):
+  // o Google faz POST (credential + g_csrf_token) para este endpoint
+  // apos a escolha de conta em pagina inteira, sem popup. Nao ha
+  // servidor (Functions exigiria Blaze), entao o service worker e o
+  // endpoint: confere o CSRF double-submit quando o cookie vem no
+  // request, guarda o token no aparelho e volta para o app, que
+  // confere o nonce, apaga o token e entra no Firebase
+  // (src/js/auth.js processGoogleIdentityCallback).
+  if (request.method === 'POST' && url.pathname === '/auth/google-callback') {
+    e.respondWith((async () => {
+      try {
+        const form = await request.formData();
+        const credential = form.get('credential');
+        const csrfBody = form.get('g_csrf_token');
+        const cookie = request.headers.get('cookie') || '';
+        const csrfCookie = (cookie.match(/(?:^|;\s*)g_csrf_token=([^;]+)/) || [])[1];
+        if (csrfCookie && csrfBody && decodeURIComponent(csrfCookie) !== csrfBody) {
+          return Response.redirect('/?entrar=erro-csrf', 303);
+        }
+        if (credential) {
+          const cache = await caches.open(LOGIN_CACHE);
+          await cache.put('/google-credential-pendente', new Response(JSON.stringify({
+            credential: String(credential),
+            selectBy: String(form.get('select_by') || ''),
+            em: Date.now(),
+          }), { headers: { 'Content-Type': 'application/json' } }));
+          return Response.redirect('/?entrar=callback', 303);
+        }
+      } catch {}
+      return Response.redirect('/?entrar=erro', 303);
+    })());
+    return;
+  }
 
   // Foto compartilhada do WhatsApp (share target do manifest): guarda a
   // imagem no aparelho e volta para o app, que abre a prévia ao entrar.
