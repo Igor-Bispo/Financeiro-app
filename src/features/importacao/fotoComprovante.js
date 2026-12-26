@@ -9,8 +9,37 @@ const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const MESES = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+// Nota fiscal (NFC-e/cupom): o total certo é o "valor a pagar/pago"
+// (já com desconto), não o valor do item nem o "valor total" bruto.
+// Na NFC-e os valores vêm sem "R$" e às vezes com ponto decimal (22.90).
+function valorRotuladoNota(linhas) {
+  const rotulos = [
+    /valor a pagar|total a pagar|valor pago|total pago/,
+    /valor total(?! de itens)|total geral|total da nota|total r\$/,
+  ];
+  for (const rotulo of rotulos) {
+    for (let i = 0; i < linhas.length; i++) {
+      if (!rotulo.test(semAcento(linhas[i]))) continue;
+      if (/qtd|quantidade|itens/.test(semAcento(linhas[i]))) continue;
+      for (const trecho of [linhas[i], linhas[i + 1] || '', linhas[i + 2] || '']) {
+        const nums = [...String(trecho).matchAll(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2}|\d+,\d{2})\b/g)];
+        // Último número da linha é o total (antes pode vir desconto/troco).
+        const ultimo = nums[nums.length - 1];
+        if (ultimo) {
+          const v = parseValor(ultimo[1]);
+          if (isFinite(v) && v > 0) return Math.round(v * 100) / 100;
+        }
+        if (trecho !== linhas[i] && /\d/.test(trecho)) break;
+      }
+    }
+  }
+  return null;
+}
+
 export function extrairValor(texto) {
   const linhas = String(texto || '').split(/\r?\n/);
+  const daNota = valorRotuladoNota(linhas);
+  if (daNota) return daNota;
   const candidatos = [];
   linhas.forEach((linha, i) => {
     const rotulo = /(valor|total|quantia|montante)/i.test(linha);
@@ -40,6 +69,90 @@ export function extrairData(texto) {
   return dataISO(new Date());
 }
 
+const tituloLoja = (s) => {
+  const limpa = String(s || '').replace(/\s+/g, ' ').trim();
+  if (limpa !== limpa.toUpperCase()) return limpa;
+  return limpa.toLowerCase().replace(/(^|\s)([a-zà-ÿ])/g, (m, p, c) => p + c.toUpperCase())
+    .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, (m) => m.toLowerCase());
+};
+
+// Loja = primeira linha da nota, sem razão social comprida
+// ("LEROY MERLIN COMPANHIA BRASILEIRA DE BRICOLAGEM LT" -> "Leroy Merlin").
+export function extrairLoja(texto) {
+  const linhas = String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const l of linhas.slice(0, 6)) {
+    const n = semAcento(l);
+    if (/cnpj|documento auxiliar|nota fiscal|detalhe da venda|pix|comprovante/.test(n)) continue;
+    if ((l.match(/[A-Za-zÀ-ÿ]/g) || []).length < 3) continue;
+    const corte = l.split(/\b(COMPANHIA|LTDA|LT|EIRELI|MEI|S\.?A\.?|COMERCIO|INDUSTRIA|DISTRIBUIDORA)\b/i)[0]
+      .replace(/[\s\-–—,]+$/, '').trim();
+    if (corte.length >= 3) return tituloLoja(corte.slice(0, 50));
+  }
+  return '';
+}
+
+const fmtQtd = (q) => {
+  const n = Math.round(Number(q) * 1000) / 1000;
+  return String(n).replace('.', ',');
+};
+
+// Itens da NFC-e/cupom: tabela "ITEM CODIGO DESCRICAO QTD UN VL.UNIT VL.TOTAL".
+// O item vem em duas linhas: código+descrição, depois "1,000 UN x 24,36 ... 24,36".
+// Também aceita item numa linha só e cupom sem cabeçalho da tabela.
+export function extrairItensNota(texto) {
+  const linhas = String(texto || '').split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const fim = /qtd\.? total|quantidade total|valor total|desconto r\$|valor a pagar|forma de pagamento|total de itens/;
+  const cab = linhas.findIndex((l) => /descricao/.test(semAcento(l)) && /(qtd|item|codigo|un\.?|valor|vl)/.test(semAcento(l)));
+  const inicio = cab >= 0 ? cab + 1 : 0;
+  const itens = [];
+  let atual = null;
+  const fechar = () => { if (atual?.descricao) itens.push(atual); atual = null; };
+
+  for (let i = inicio; i < linhas.length; i++) {
+    const l = linhas[i];
+    const n = semAcento(l);
+    if (cab >= 0 && fim.test(n)) break;
+    if (/^desconto sobre/.test(n) || /^-{3,}/.test(l)) continue;
+
+    // Linha de quantidade/preço do item anterior: "1,000 UN x 24,36 (4,99) 24,36"
+    const mq = l.match(/^(\d+(?:[.,]\d+)?)\s*(UN|UND|KG|G|L|ML|PC|PCT|CX|M|MT)?\s*[xX]\s*([\d.,]+)(?:\s*\([\d.,]+\))?(?:\s+([\d.,]+))?\s*$/i);
+    if (mq && atual) {
+      atual.quantidade = parseValor(mq[1]);
+      atual.unidade = (mq[2] || 'UN').toUpperCase();
+      atual.valorUnitario = parseValor(mq[3]);
+      atual.valorTotal = mq[4] ? parseValor(mq[4]) : Math.round(atual.quantidade * atual.valorUnitario * 100) / 100;
+      fechar();
+      continue;
+    }
+
+    // Início de item: "001 03276000591696 Jogo Bits PH2 Dexter Pro"
+    // ou "001 Jogo Bits PH2 Dexter Pro" (sem código de barras).
+    const mi = l.match(/^(\d{1,3})\s+(?:\d{6,}\s+)?(.+)$/);
+    if (mi && cab >= 0 && /[A-Za-zÀ-ÿ]{2,}/.test(mi[2]) && !fim.test(n)) {
+      fechar();
+      let desc = mi[2].trim();
+      // Item numa linha só: "... DESCRICAO 2,000 UN x 10,00 20,00"
+      const mesma = desc.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(UN|UND|KG|G|L|ML|PC|PCT|CX|M|MT)?\s*[xX]\s*([\d.,]+)(?:\s+([\d.,]+))?\s*$/i);
+      atual = { descricao: (mesma ? mesma[1] : desc).replace(/[\s\-–—,]+$/, '').trim(), quantidade: null, unidade: 'UN', valorUnitario: null, valorTotal: null };
+      if (mesma) {
+        atual.quantidade = parseValor(mesma[2]);
+        atual.unidade = (mesma[3] || 'UN').toUpperCase();
+        atual.valorUnitario = parseValor(mesma[4]);
+        atual.valorTotal = mesma[5] ? parseValor(mesma[5]) : Math.round(atual.quantidade * atual.valorUnitario * 100) / 100;
+        fechar();
+      }
+      continue;
+    }
+
+    // Continuação da descrição quebrada em duas linhas.
+    if (atual && !atual.quantidade && /[A-Za-zÀ-ÿ]{2,}/.test(l) && !/\d+[.,]\d{2}/.test(l)) {
+      atual.descricao = `${atual.descricao} ${l}`.trim();
+    }
+  }
+  fechar();
+  return itens.filter((it) => it.descricao.length >= 2).slice(0, 30);
+}
+
 export function extrairDescricao(texto) {
   const linhas = String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const ruido = /^(pix|comprovante|valor|data|banco|agencia|conta|codigo|chave|cpf|cnpj|central|sac|ouvidoria|em caso|conta de origem|fazer login|escolha)/i;
@@ -62,12 +175,44 @@ export function extrairDescricao(texto) {
 export function parseComprovante(texto) {
   const t = semAcento(texto);
   const receita = /(pix recebido|valor recebido|recebido de|credito recebido|deposito recebido)/.test(t);
+  const itens = extrairItensNota(texto);
+  const loja = itens.length ? extrairLoja(texto) : '';
+  // Nota fiscal: descrição é o que foi comprado (com quantidade), não o topo.
+  // Ex.: "1x Jogo Bits PH2 Dexter Pro — Leroy Merlin".
+  let descricao = extrairDescricao(texto);
+  if (itens.length) {
+    const lista = itens.map((it) => `${it.quantidade ? `${fmtQtd(it.quantidade)}${it.unidade && it.unidade !== 'UN' ? ` ${it.unidade.toLowerCase()}` : 'x'} ` : ''}${it.descricao}`).join('; ');
+    descricao = (loja ? `${lista} — ${loja}` : lista).slice(0, 160);
+  }
   return {
-    descricao: extrairDescricao(texto),
+    descricao,
     valor: extrairValor(texto),
     data: extrairData(texto),
     tipo: receita ? 'receita' : 'despesa',
+    loja,
+    itens,
   };
+}
+
+// Foto de nota costuma vir pequena/torta no quadro: amplia e reforça o
+// contraste em tons de cinza antes do OCR (tudo no aparelho). Se algo
+// falhar, usa a foto original.
+async function prepararImagemOCR(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const escala = Math.min(2, 2000 / Math.max(bmp.width, 1));
+    if (escala <= 1 && bmp.width >= 1200) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * escala);
+    canvas.height = Math.round(bmp.height * escala);
+    const ctx = canvas.getContext('2d');
+    ctx.filter = 'grayscale(1) contrast(1.25) brightness(1.05)';
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    return blob || file;
+  } catch {
+    return file;
+  }
 }
 
 async function lerFotoOCR(file, progresso) {
@@ -85,7 +230,10 @@ async function lerFotoOCR(file, progresso) {
     logger: (m) => { if (m.status === 'recognizing text') progresso?.(Math.round((m.progress || 0) * 100)); },
   });
   try {
-    const { data } = await worker.recognize(file);
+    // Nota fiscal é bloco de linhas: PSM 6 lê linha a linha (item, qtd, total)
+    // melhor que o modo automático, que costuma pegar só o topo da nota.
+    await worker.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+    const { data } = await worker.recognize(await prepararImagemOCR(file));
     return data?.text || '';
   } finally {
     await worker.terminate().catch(() => {});
@@ -106,6 +254,10 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
       <p style="margin:0 0 10px;font-size:13px;opacity:.85;">Li a foto e preenchi abaixo. Corrija o que precisar — nada é salvo até você confirmar.</p>
       ${fotoUrl ? `<img src="${esc(fotoUrl)}" alt="Foto do comprovante" style="width:100%;max-height:180px;object-fit:contain;border-radius:12px;margin-bottom:10px;" />` : ''}
       ${duplicada ? `<p style="margin:0 0 10px;font-size:13px;color:#f59e0b;"><strong>Atenção:</strong> já existe lançamento igual no orçamento (${esc(motivo)}). Salve só se for outra compra mesmo.</p>` : ''}
+      ${dados?.itens?.length ? `<div id="foto-itens" style="margin:0 0 10px;font-size:13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;padding:10px;">
+        <strong>${esc(dados.loja ? `Itens da nota — ${dados.loja}` : 'Itens da nota')}</strong>
+        <ul style="margin:6px 0 0;padding-left:18px;">${dados.itens.map((it) => `<li>${esc(`${it.quantidade ? `${fmtQtd(it.quantidade)}${it.unidade && it.unidade !== 'UN' ? ` ${it.unidade.toLowerCase()}` : 'x'} ` : ''}${it.descricao}`)}${it.valorTotal ? ` — R$ ${esc(it.valorTotal.toFixed(2).replace('.', ','))}` : ''}</li>`).join('')}</ul>
+      </div>` : ''}
       <label style="display:block;font-size:13px;margin-bottom:8px;">Descrição<input id="foto-descricao" type="text" value="${esc(dados?.descricao || '')}" style="${campo}" /></label>
       <div style="display:flex;gap:10px;">
         <label style="flex:1;font-size:13px;">Valor (R$)<input id="foto-valor" type="text" inputmode="decimal" value="${dados?.valor ? String(dados.valor).replace('.', ',') : ''}" placeholder="0,00" style="${campo}" /></label>

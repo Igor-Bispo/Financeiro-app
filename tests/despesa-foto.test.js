@@ -1,7 +1,25 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
-import { parseComprovante, mostrarPreviaFoto } from '../src/features/importacao/fotoComprovante.js';
+import { parseComprovante, mostrarPreviaFoto, extrairItensNota, extrairLoja } from '../src/features/importacao/fotoComprovante.js';
+
+const NFCE_LEROY = `LEROY MERLIN COMPANHIA BRASILEIRA DE BRICOLAGEM LT
+AL EUVALDO LUZ, S/N
+CNPJ:01438784006480 IE:144931080
+Documento Auxiliar da Nota Fiscal
+de Consumidor Eletronica
+Detalhe da Venda
+ITEM CODIGO DESCRICAO QTD. UN. VL.UNIT(R$) VL.TOTAL(R$)
+001 03276000591696 Jogo Bits PH2 Dexter Pro
+1,000 UN x 24,36 (4,99) 24,36
+Desconto sobre item 001 -1,46
+QTD. TOTAL DE ITENS 1
+VALOR TOTAL R$ 24.36
+DESCONTO R$ 1.46
+VALOR A PAGAR R$ 22.90
+FORMA DE PAGAMENTO VALOR PAGO
+PIX 22.90
+NFC-e n. 32019 Serie 304 Emissao 22/12/2026 20:44:43`;
 
 const PIX = `Pix em andamento
 Pix realizado!
@@ -15,9 +33,9 @@ sexta-feira, 25 de dezembro de 2026, 13:37:41`;
 
 describe('despesa por foto de comprovante', () => {
   it('lê valor, data, descrição e tipo de comprovante Pix', () => {
-    expect(parseComprovante(PIX)).toEqual({
+    expect(parseComprovante(PIX)).toMatchObject({
       descricao: 'Daniele Carli Oliveira Guimaraes',
-      valor: 360, data: '2026-12-25', tipo: 'despesa',
+      valor: 360, data: '2026-12-25', tipo: 'despesa', itens: [],
     });
   });
 
@@ -26,6 +44,56 @@ describe('despesa por foto de comprovante', () => {
     expect(r.tipo).toBe('receita');
     expect(r.valor).toBe(1234.56);
     expect(r.data).toBe('2026-12-01');
+  });
+
+  it('nota fiscal: item com quantidade, loja limpa e valor a pagar (com desconto)', () => {
+    const r = parseComprovante(NFCE_LEROY);
+    expect(r.loja).toBe('Leroy Merlin');
+    expect(extrairLoja(NFCE_LEROY)).toBe('Leroy Merlin');
+    expect(r.itens).toEqual([{
+      descricao: 'Jogo Bits PH2 Dexter Pro', quantidade: 1, unidade: 'UN',
+      valorUnitario: 24.36, valorTotal: 24.36,
+    }]);
+    expect(r.descricao).toBe('1x Jogo Bits PH2 Dexter Pro — Leroy Merlin');
+    expect(r.valor).toBe(22.9); // valor a pagar, não 24,36 do item
+    expect(r.data).toBe('2026-12-22');
+    expect(r.tipo).toBe('despesa');
+  });
+
+  it('nota com vários itens e quantidade fracionada', () => {
+    const itens = extrairItensNota(`MERCADO TESTE LTDA
+ITEM CODIGO DESCRICAO QTD UN VL.UNIT VL.TOTAL
+001 7891234567890 Arroz Tipo 1 5kg
+2,000 UN x 21,90 43,80
+002 7891234567891 Banana Prata
+0,500 KG x 8,00 4,00
+003 Cafe Torrado 500g 3,000 UN x 15,00 45,00
+QTD. TOTAL DE ITENS 3
+VALOR A PAGAR R$ 92,80`);
+    expect(itens.map((i) => [i.descricao, i.quantidade, i.unidade])).toEqual([
+      ['Arroz Tipo 1 5kg', 2, 'UN'],
+      ['Banana Prata', 0.5, 'KG'],
+      ['Cafe Torrado 500g', 3, 'UN'],
+    ]);
+    const r = parseComprovante(`MERCADO TESTE LTDA
+ITEM CODIGO DESCRICAO QTD UN VL.UNIT VL.TOTAL
+001 7891234567890 Arroz Tipo 1 5kg
+2,000 UN x 21,90 43,80
+002 7891234567891 Banana Prata
+0,500 KG x 8,00 4,00
+VALOR A PAGAR R$ 47,80
+Emissao 20/12/2026`);
+    expect(r.descricao).toBe('2x Arroz Tipo 1 5kg; 0,5 kg Banana Prata — Mercado Teste');
+    expect(r.valor).toBe(47.8);
+  });
+
+  it('prévia da nota mostra itens e loja', () => {
+    const overlay = mostrarPreviaFoto({ fotoUrl: '', dados: parseComprovante(NFCE_LEROY), onConfirmar: async () => ({}) });
+    expect(overlay.querySelector('#foto-itens').textContent).toContain('Leroy Merlin');
+    expect(overlay.querySelector('#foto-itens').textContent).toContain('1x Jogo Bits PH2 Dexter Pro');
+    expect(overlay.querySelector('#foto-descricao').value).toBe('1x Jogo Bits PH2 Dexter Pro — Leroy Merlin');
+    expect(overlay.querySelector('#foto-valor').value).toBe('22,9');
+    overlay.remove();
   });
 
   it('prévia editável só salva após confirmar; cancelar não salva', async () => {
