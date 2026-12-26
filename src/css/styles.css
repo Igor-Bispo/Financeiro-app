@@ -8278,3 +8278,12 @@ html,body{overflow-x:clip!important;max-width:100%!important}
   #app-content .dash-summary-wrap .u-card .font-medium{font-size:13px!important}
   #app-content .dash-overview-head .text-2xl{font-size:19px!important}
 }
+
+/* Botão + arrastável (2026-12-26): arrasto sem selecionar texto nem
+   rolar a página a partir do botão, snap suave na lateral e menu
+   sempre dentro da tela, rolável se a altura for curta. */
+#fab-main{touch-action:none!important;cursor:grab!important;-webkit-user-select:none!important;user-select:none!important}
+#fab-container-main.fab-dragging{transition:none!important}
+#fab-container-main.fab-dragging #fab-main{cursor:grabbing!important;transform:scale(1.06)!important}
+#fab-container-main.fab-snapping{transition:left .18s ease,top .18s ease!important}
+#fab-actions{max-height:calc(100dvh - 140px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}

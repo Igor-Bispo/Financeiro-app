@@ -25,6 +25,16 @@ export function FAB() {
   // Estado interno do FAB
   let isOpen = false;
   let isAnimating = false;
+  // Botão + arrastável (2026-12-26, pedido do Igor Bispo): toque curto
+  // abre o menu; arrastar move; ao soltar encosta na lateral mais
+  // próxima dentro da área segura e a posição fica lembrada no aparelho.
+  const FAB_POS_KEY = 'servo-fab-pos';
+  const FAB_SIZE = 52;
+  const FAB_MARGIN = 14;
+  const FAB_NAV_CLEAR = 66; // menu inferior (56) + respiro
+  const DRAG_THRESHOLD = 8;
+  let drag = null;
+  let suppressClickUntil = 0;
   let eventListeners = [];
   let fabInstance = null;
 
@@ -101,7 +111,7 @@ export function FAB() {
     button.id = 'fab-main';
     button.innerHTML = '<span class="fab-main-icon" aria-hidden="true">+</span>';
     button.type = 'button';
-    button.setAttribute('aria-label', 'Adicionar');
+    button.setAttribute('aria-label', 'Adicionar. Toque para abrir, arraste para mover o botão.');
     button.setAttribute('aria-expanded', 'false');
 
     // Estilos inline para evitar conflitos, usando variáveis CSS do tema
@@ -123,11 +133,13 @@ export function FAB() {
       z-index: 10000 !important;
       min-width: 56px !important;
       min-height: 56px !important;
-      touch-action: manipulation !important;
+      touch-action: none !important;
       -webkit-tap-highlight-color: transparent !important;
       user-select: none !important;
+      -webkit-user-select: none !important;
       outline: none !important;
       position: relative !important;
+      cursor: grab !important;
       transform: rotate(0deg) !important;
     `;
 
@@ -288,11 +300,66 @@ export function FAB() {
     const toggleHandler = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (Date.now() < suppressClickUntil) return;
       toggleFAB();
     };
 
     mainButton.addEventListener('click', toggleHandler);
     eventListeners.push({ element: mainButton, type: 'click', handler: toggleHandler });
+
+    // Arrasto com Pointer Events: limiar de 8px separa toque de arrasto,
+    // então toque curto continua abrindo o menu e arrastar não abre.
+    const onPointerDown = (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const rect = mainButton.getBoundingClientRect();
+      drag = {
+        id: e.pointerId, startX: e.clientX, startY: e.clientY,
+        dx: e.clientX - rect.left, dy: e.clientY - rect.top,
+        moved: false
+      };
+    };
+    const onPointerMove = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+      if (!drag.moved && dist < DRAG_THRESHOLD) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        if (isOpen) closeFAB();
+        fabContainer.classList.add('fab-dragging');
+        try { mainButton.setPointerCapture(e.pointerId); } catch {}
+      }
+      e.preventDefault();
+      placeFab(e.clientX - drag.dx, e.clientY - drag.dy);
+    };
+    const onPointerUp = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const wasDrag = drag.moved;
+      drag = null;
+      fabContainer.classList.remove('fab-dragging');
+      if (!wasDrag) return;
+      suppressClickUntil = Date.now() + 350;
+      snapFab();
+    };
+    mainButton.addEventListener('pointerdown', onPointerDown);
+    mainButton.addEventListener('pointermove', onPointerMove);
+    mainButton.addEventListener('pointerup', onPointerUp);
+    mainButton.addEventListener('pointercancel', onPointerUp);
+    eventListeners.push(
+      { element: mainButton, type: 'pointerdown', handler: onPointerDown },
+      { element: mainButton, type: 'pointermove', handler: onPointerMove },
+      { element: mainButton, type: 'pointerup', handler: onPointerUp },
+      { element: mainButton, type: 'pointercancel', handler: onPointerUp }
+    );
+
+    // Posição lembrada + reajuste ao girar/redimensionar a tela
+    applySavedFabPos();
+    const onResize = () => applySavedFabPos();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    eventListeners.push(
+      { element: window, type: 'resize', handler: onResize },
+      { element: window, type: 'orientationchange', handler: onResize }
+    );
 
     // Fechar ao clicar fora
     const outsideClickHandler = (e) => {
@@ -320,6 +387,73 @@ export function FAB() {
     });
 
     eventListeners.push({ element: fabContainer, type: 'click', handler: (e) => e.stopPropagation() });
+  }
+
+  function fabViewport() {
+    const vv = window.visualViewport;
+    return {
+      w: (vv && vv.width) || window.innerWidth || 390,
+      h: (vv && vv.height) || window.innerHeight || 844
+    };
+  }
+
+  function fabLimits() {
+    const { w, h } = fabViewport();
+    return {
+      minX: FAB_MARGIN,
+      maxX: Math.max(FAB_MARGIN, w - FAB_SIZE - FAB_MARGIN),
+      minY: FAB_MARGIN,
+      maxY: Math.max(FAB_MARGIN, h - FAB_NAV_CLEAR - FAB_SIZE)
+    };
+  }
+
+  // Posiciona o container por left/top (menu acompanha o botão) e
+  // decide se o menu abre para cima ou para baixo e alinhado a qual lado.
+  function placeFab(x, y) {
+    const lim = fabLimits();
+    const cx = Math.min(Math.max(x, lim.minX), lim.maxX);
+    const cy = Math.min(Math.max(y, lim.minY), lim.maxY);
+    fabContainer.style.setProperty('left', cx + 'px', 'important');
+    fabContainer.style.setProperty('top', cy + 'px', 'important');
+    fabContainer.style.setProperty('right', 'auto', 'important');
+    fabContainer.style.setProperty('bottom', 'auto', 'important');
+    const { w, h } = fabViewport();
+    const onLeft = cx + FAB_SIZE / 2 < w / 2;
+    fabContainer.style.setProperty('align-items', onLeft ? 'flex-start' : 'flex-end', 'important');
+    // Menu tem ~7 itens; se não cabe acima, abre abaixo do botão.
+    const menuH = 7 * 44 + 6 * 8 + 8;
+    const fitsAbove = cy >= menuH + FAB_MARGIN;
+    const fitsBelow = h - FAB_NAV_CLEAR - (cy + FAB_SIZE) >= menuH;
+    fabContainer.style.setProperty(
+      'flex-direction', (!fitsAbove && fitsBelow) ? 'column-reverse' : 'column', 'important'
+    );
+    return { x: cx, y: cy, onLeft };
+  }
+
+  function snapFab() {
+    const rect = mainButton.getBoundingClientRect();
+    const lim = fabLimits();
+    const { w, h } = fabViewport();
+    const onLeft = rect.left + FAB_SIZE / 2 < w / 2;
+    fabContainer.classList.add('fab-snapping');
+    const pos = placeFab(onLeft ? lim.minX : lim.maxX, rect.top);
+    setTimeout(() => fabContainer.classList.remove('fab-snapping'), 220);
+    try {
+      const span = Math.max(1, lim.maxY - lim.minY);
+      localStorage.setItem(FAB_POS_KEY, JSON.stringify({
+        side: onLeft ? 'left' : 'right',
+        yRatio: Math.min(1, Math.max(0, (pos.y - lim.minY) / span))
+      }));
+    } catch {}
+  }
+
+  function applySavedFabPos() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null'); } catch {}
+    if (!saved || (saved.side !== 'left' && saved.side !== 'right')) return;
+    const lim = fabLimits();
+    const ratio = Math.min(1, Math.max(0, Number(saved.yRatio) || 0));
+    placeFab(saved.side === 'left' ? lim.minX : lim.maxX, lim.minY + ratio * (lim.maxY - lim.minY));
   }
 
   function toggleFAB() {
