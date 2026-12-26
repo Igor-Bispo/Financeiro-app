@@ -272,7 +272,7 @@ export function renderTransactions() {
         <div class="tx-summary-head flex items-center justify-between mb-6">
                 <div>
                   <h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>
-          <p class="text-sm opacity-90">${totalTransacoes} transações registradas</p>
+          <p class="text-sm opacity-90">${totalTransacoes} ${totalTransacoes === 1 ? 'transação registrada' : 'transações registradas'}</p>
           <p class="text-xs opacity-90 mt-1">Período: ${String(selMonth).padStart(2,'0')}/${selYear}</p>
                 </div>
                 <div class="text-right">
@@ -320,7 +320,7 @@ export function renderTransactions() {
               <div class="tx-actions-head bg-gradient-to-r from-purple-50 to-blue-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Transações</h3>
-                  <div class="flex gap-2">
+                  <div class="flex gap-2 tx-actions-buttons">
                     <button id="add-transaction-btn" class="u-btn u-btn--primary mobile-btn">
                       ➕ Nova Transação
             </button>
@@ -340,7 +340,7 @@ export function renderTransactions() {
       <input 
                 type="text" 
                 id="transaction-search" 
-                    placeholder="Buscar em todos os meses: descrição, categoria, valor ou data..." 
+                    placeholder="Buscar descrição, categoria, valor ou data" aria-label="Buscar em todos os meses por descrição, categoria, valor ou data" 
         class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -620,7 +620,7 @@ export function renderAllTransactions() {
           <div class="tx-month-head-row">
             <div class="tx-month-meta">
               <h3 class="tx-month-title">${nomeMes} ${ano}</h3>
-              <p class="tx-month-count">${transacoesMes.length} transações</p>
+              <p class="tx-month-count">${transacoesMes.length} ${transacoesMes.length === 1 ? 'transação' : 'transações'}</p>
             </div>
             <div class="tx-month-totals">
               <div class="tx-month-balance ${saldoMes >= 0 ? 'tx-pos' : 'tx-neg'}">R$ ${fmtBRL(saldoMes)}</div>
@@ -682,7 +682,7 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
         <div class="tx-month-head-row">
           <div class="tx-month-meta">
             <h3 class="tx-month-title">${nomeMes} ${ano} ${isMesAtual ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Mês atual</span>' : ''} ${!isMesAtual && isMesSelecionado ? '<span class="ml-2 align-middle inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Mês selecionado</span>' : ''}</h3>
-            <p class="tx-month-count">${transacoesMes.length} transações</p>
+            <p class="tx-month-count">${transacoesMes.length} ${transacoesMes.length === 1 ? 'transação' : 'transações'}</p>
             <div class="tx-month-actions">
               <button class="hover:underline" onclick="window.expandAllDays && window.expandAllDays('${mesAno}')">Expandir todos</button>
               <span class="text-gray-400">•</span>
