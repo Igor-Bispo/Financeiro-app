@@ -41,9 +41,9 @@ export function FAB() {
   const botoesAdicionar = [
     { id: 'fab-despesa', text: 'Despesa', icon: '💸', color: 'var(--danger-color, #e5484d)', action: () => handleTransactionClick('despesa') },
     { id: 'fab-receita', text: 'Receita', icon: '💰', color: 'var(--success-color)', action: () => handleTransactionClick('receita') },
-    { id: 'fab-foto-pdf', text: 'Foto ou PDF', icon: '📸', color: 'var(--primary-color)', action: handleFotoPdfClick },
+    { id: 'fab-foto-pdf', text: 'Adicionar foto/PDF', icon: '📸', color: 'var(--primary-color)', action: handleFotoPdfClick },
     { id: 'fab-colar-whatsapp', text: 'Colar do WhatsApp', icon: '📋', color: 'var(--primary-color)', action: handleColarWhatsappClick },
-    { id: 'fab-extrato', text: 'Extrato OFX/CSV', icon: '📥', color: 'var(--secondary-color)', action: handleExtratoClick },
+    { id: 'fab-extrato', text: 'Importar OFX/CSV', icon: '📥', color: 'var(--secondary-color)', action: handleExtratoClick },
     { id: 'fab-recorrente', text: 'Recorrente', icon: '🔄', color: 'var(--secondary-color)', action: handleRecorrenteClick },
     { id: 'fab-voice', text: 'Voz', icon: '🎤', color: 'var(--success-color)', action: handleVoiceClick }
   ];

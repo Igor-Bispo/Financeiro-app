@@ -69,7 +69,9 @@ describe('importação de extrato OFX/CSV', () => {
     expect(src).not.toContain('firestore.rules');
     expect(src).not.toContain('usuariosPermitidos');
     const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
-    expect(settings).toContain('btn-import-extrato');
-    expect(settings).toContain('Importar extrato OFX/CSV');
+    expect(settings).not.toContain('btn-import-extrato');
+    const fab = fs.readFileSync('src/js/ui/FAB.js', 'utf8');
+    expect(fab).toContain('fab-extrato');
+    expect(fab).toContain('Importar OFX/CSV');
   });
 });

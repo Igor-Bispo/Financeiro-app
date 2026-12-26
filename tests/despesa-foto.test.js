@@ -114,10 +114,12 @@ Emissao 20/12/2026`);
     expect(onConfirmar).toHaveBeenCalledTimes(1);
   });
 
-  it('botão em Configurações e salvamento pelo fluxo com notificações', () => {
+  it('botão no menu + (fora de Configurações) e salvamento pelo fluxo com notificações', () => {
     const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
-    expect(settings).toContain('btn-foto-comprovante');
-    expect(settings).toContain('Adicionar por foto');
+    expect(settings).not.toContain('btn-foto-comprovante');
+    const fab = fs.readFileSync('src/js/ui/FAB.js', 'utf8');
+    expect(fab).toContain('fab-foto-pdf');
+    expect(fab).toContain('Adicionar foto/PDF');
     const src = fs.readFileSync('src/features/importacao/fotoComprovante.js', 'utf8');
     expect(src).toContain('addTransactionWithNotifications');
     expect(src).not.toContain('firestore.rules');

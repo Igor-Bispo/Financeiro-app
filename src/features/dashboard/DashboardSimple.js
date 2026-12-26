@@ -4,6 +4,7 @@ import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 import { showMessageModal } from '../ui/confirmModal.js';
 import { buildWhatsAppReport, shareWhatsAppReport } from './whatsappReport.js';
+import { metasSectionHtml, setupMetasSection } from '../busca-metas/metasUi.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -239,6 +240,9 @@ export function renderDashboard(container) {
   html += '          <button type="button" id="dash-whatsapp-report" class="dash-whatsapp-btn" aria-label="Enviar relatório atual no WhatsApp">💬 Enviar relatório no WhatsApp</button>';
   html += '        </div>';
   html += '      </div>';
+
+  // Metas de economia aparecendo no Dashboard (gerenciar em Transações)
+  try { html += metasSectionHtml('dashboard'); } catch {}
 
   // Top recorrentes (somente despesas recorrentes)
   try {
@@ -520,6 +524,8 @@ export function renderDashboard(container) {
     if(_contas.length){ var _total=_contas.reduce(function(s,c){return s+Number(c.valor||0)},0); html='<div style="background:#FEF3C7;color:#92400E;padding:14px;border-radius:14px;margin:12px;font-weight:700">⚠️ '+_contas.length+' conta(s) vencendo, total R$ '+_total.toFixed(2).replace('.',',')+'</div>'+html; }
   } catch {}
   target.innerHTML = html;
+
+  try { setupMetasSection(target, 'dashboard'); } catch {}
 
   // Botão WhatsApp: gera o relatório atual na hora do clique e compartilha
   try {

@@ -12,8 +12,8 @@ describe('Botão flutuante + Adicionar', () => {
     main.click();
     const ids = [...document.querySelectorAll('#fab-actions button')].map(b => b.id);
     expect(ids).toEqual(['fab-despesa','fab-receita','fab-foto-pdf','fab-colar-whatsapp','fab-extrato','fab-recorrente','fab-voice']);
-    expect(document.getElementById('fab-foto-pdf').textContent).toContain('Foto ou PDF');
-    expect(document.getElementById('fab-extrato').textContent).toContain('Extrato OFX/CSV');
+    expect(document.getElementById('fab-foto-pdf').textContent).toContain('Adicionar foto/PDF');
+    expect(document.getElementById('fab-extrato').textContent).toContain('Importar OFX/CSV');
   });
 
   it('Despesa e Receita abrem o modal já no tipo certo', () => {

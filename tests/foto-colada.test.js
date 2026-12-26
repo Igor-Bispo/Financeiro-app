@@ -25,11 +25,13 @@ describe('colar foto copiada do WhatsApp no iPhone (sem Atalho)', () => {
     await expect(fotoDaAreaTransferencia(negado)).rejects.toThrow(/Copie a foto no WhatsApp/);
   });
 
-  it('Configurações tem o botão de colar e não manda criar Atalho', () => {
+  it('menu + tem o botão de colar, fora de Configurações, sem mandar criar Atalho', () => {
     const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
-    expect(settings).toContain('btn-foto-colada');
-    expect(settings).toContain('Colar foto copiada do WhatsApp');
-    expect(settings).toContain('abrirDespesaPorFotoColada');
+    expect(settings).not.toContain('btn-foto-colada');
+    const fab = fs.readFileSync('src/js/ui/FAB.js', 'utf8');
+    expect(fab).toContain('fab-colar-whatsapp');
+    expect(fab).toContain('Colar do WhatsApp');
+    expect(fab).toContain('abrirDespesaPorFotoColada');
     expect(settings).not.toContain('crie uma vez o Atalho');
     const src = fs.readFileSync('src/features/importacao/fotoComprovante.js', 'utf8');
     expect(src).toContain('clipboard.read()');
@@ -51,8 +53,8 @@ describe('JPEG e PDF no comprovante', () => {
     expect(src).toContain('application/pdf');
     expect(src).toContain('image/jpeg');
     expect(src).toContain('pdfParaImagem');
-    const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
-    expect(settings).toContain('JPEG ou PDF');
+    const fab = fs.readFileSync('src/js/ui/FAB.js', 'utf8');
+    expect(fab).toContain('Adicionar foto/PDF');
   });
 });
 

@@ -92,6 +92,51 @@ export function downloadBackup() {
   }
 }
 
+export function montarCsvTransacoes(transacoes = [], categorias = []) {
+  const campo = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const dataDe = (t) => {
+    const v = t?.data || t?.date || t?.createdAt;
+    const d = v?.toDate ? v.toDate() : (v ? new Date(v) : null);
+    return d && !isNaN(d) ? d.toLocaleDateString('pt-BR') : '';
+  };
+  const linhas = [['Data', 'Descricao', 'Tipo', 'Categoria', 'Valor'].join(';')];
+  for (const t of transacoes || []) {
+    linhas.push([
+      campo(dataDe(t)), campo(t?.descricao || ''), campo(t?.tipo || ''),
+      campo((categorias || []).find((c) => c.id === t?.categoriaId)?.nome || ''),
+      String(parseFloat(t?.valor) || 0).replace('.', ','),
+    ].join(';'));
+  }
+  return '\uFEFF' + linhas.join('\r\n');
+}
+
+export function exportToCSV() {
+  try {
+    if (!window.appState?.transactions?.length) {
+      showMessageModal({ title: 'Exportação', variant: 'error', message: 'Nenhuma transação disponível para exportar.' });
+      return false;
+    }
+    const blob = new Blob(
+      [montarCsvTransacoes(window.appState.transactions, window.appState.categories || [])],
+      { type: 'text/csv;charset=utf-8' },
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'servo-financas-transacoes.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    try { window.Snackbar?.show?.('Arquivo CSV exportado com sucesso', 'success'); } catch {}
+    return true;
+  } catch (error) {
+    showMessageModal({ title: 'Exportação', variant: 'error', message: 'Erro ao exportar CSV: ' + error.message });
+    return false;
+  }
+}
+
+
 export async function exportToExcel() {
   try {
     // Carregar XLSX sob demanda, se necessário
@@ -441,6 +486,7 @@ export function exportReadmePDF() {
 }
 
 export function showExportOptions() {
+  try { window.exportToCSV = exportToCSV; } catch {}
   console.log('🔍 showExportOptions chamada');
   import('@ui/index.js').then(({ Modal }) => {
     Modal({
@@ -450,6 +496,10 @@ export function showExportOptions() {
           <button onclick="window.downloadBackup && window.downloadBackup()" class="w-full u-btn u-btn--primary">
             <span class="icon-standard">💾</span>
             Backup JSON Completo
+          </button>
+          <button onclick="window.exportToCSV && window.exportToCSV()" class="w-full u-btn u-btn--outline">
+            <span class="icon-standard">🧾</span>
+            Exportar transações em CSV
           </button>
           <button onclick="window.exportToExcel && window.exportToExcel()" class="w-full u-btn u-btn--outline">
             <span class="icon-standard">📊</span>
@@ -468,7 +518,7 @@ export function showExportOptions() {
     });
   }).catch(() => {
     // fallback simples
-    showMessageModal({ title: 'Exportação', variant: 'error', message: 'Abra as opções de exportação nas configurações.' });
+    showMessageModal({ title: 'Exportação', variant: 'error', message: 'Abra as opções de exportação em Transações.' });
   });
 }
 

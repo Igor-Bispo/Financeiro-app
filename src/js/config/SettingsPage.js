@@ -556,74 +556,6 @@ function setupBiometricSettings() {
   paint().catch(() => say('Não foi possível verificar a biometria agora.'));
 }
 
-function setupMetas() {
-  const lista = document.getElementById('metas-lista');
-  const status = document.getElementById('metas-status');
-  if (!lista) return;
-  const budgetId = () => window?.appState?.currentBudget?.id || 'padrao';
-  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const render = async () => {
-    const { lerMetas, progressoMeta, fmtReais } = await import('../../features/busca-metas/buscaMetas.js');
-    const metas = lerMetas(budgetId());
-    lista.innerHTML = metas.length ? metas.map((m, i) => {
-      const p = progressoMeta(m);
-      return `<div style="margin:10px 0;">
-        <strong>${esc(m.nome)}</strong> — ${fmtReais(p.guardado)} de ${fmtReais(p.alvo)} (${p.percentual.toFixed(0)}%)
-        <div style="height:10px;background:rgba(127,127,127,.25);border-radius:6px;overflow:hidden;margin:6px 0;">
-          <div style="height:100%;width:${p.percentual}%;background:#b6ff2e;"></div>
-        </div>
-        <small>${p.concluida ? '🎉 Meta alcançada!' : `Faltam ${fmtReais(p.falta)}${p.porMes ? ` • guarde ${fmtReais(p.porMes)}/mês até o prazo` : ''}`}</small>
-        <div>
-          <button type="button" data-meta-guardar="${i}">➕ Guardar valor</button>
-          <button type="button" data-meta-excluir="${i}">🗑️ Excluir</button>
-        </div>
-      </div>`;
-    }).join('') : '<p>Nenhuma meta ainda. Crie a primeira abaixo.</p>';
-    lista.querySelectorAll('[data-meta-guardar]').forEach((b) => b.addEventListener('click', async () => {
-      const { lerMetas: ler, salvarMetas } = await import('../../features/busca-metas/buscaMetas.js');
-      const metas2 = ler(budgetId());
-      const meta = metas2[Number(b.getAttribute('data-meta-guardar'))];
-      if (!meta) return;
-      const valorTxt = await showInputModal({
-        title: `Guardar em "${meta.nome}"`, label: 'Valor guardado agora (R$)',
-        placeholder: '100', confirmText: 'Guardar',
-      });
-      const valor = parseFloat(String(valorTxt || '').replace(',', '.'));
-      if (!(valor > 0)) return;
-      meta.guardado = (parseFloat(meta.guardado) || 0) + valor;
-      salvarMetas(budgetId(), metas2);
-      if (status) status.textContent = `Guardado! "${meta.nome}" agora tem ${meta.guardado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.`;
-      try { window.Snackbar?.show?.(`Valor guardado na meta "${meta.nome}"`, 'success'); } catch {}
-      render();
-    }));
-    lista.querySelectorAll('[data-meta-excluir]').forEach((b) => b.addEventListener('click', async () => {
-      const { lerMetas: ler, salvarMetas } = await import('../../features/busca-metas/buscaMetas.js');
-      const metas2 = ler(budgetId());
-      const [removida] = metas2.splice(Number(b.getAttribute('data-meta-excluir')), 1);
-      salvarMetas(budgetId(), metas2);
-      if (status && removida) status.textContent = `Meta "${removida.nome}" excluída.`;
-      if (removida) { try { window.Snackbar?.show?.(`Meta "${removida.nome}" excluída`, 'success'); } catch {} }
-      render();
-    }));
-  };
-  document.getElementById('meta-criar')?.addEventListener('click', async () => {
-    const { lerMetas, salvarMetas, validarMeta } = await import('../../features/busca-metas/buscaMetas.js');
-    const meta = {
-      id: `meta-${Date.now()}`,
-      nome: document.getElementById('meta-nome')?.value || '',
-      alvo: parseFloat(document.getElementById('meta-alvo')?.value) || 0,
-      guardado: parseFloat(document.getElementById('meta-guardado')?.value) || 0,
-      prazo: document.getElementById('meta-prazo')?.value || null,
-    };
-    const erro = validarMeta(meta);
-    if (erro) { if (status) status.textContent = erro; return; }
-    salvarMetas(budgetId(), [...lerMetas(budgetId()), meta]);
-    if (status) status.textContent = `Meta "${meta.nome}" criada. 🎯`;
-    try { window.Snackbar?.show?.(`Meta "${meta.nome}" criada com sucesso`, 'success'); } catch {}
-    render();
-  });
-  render();
-}
 
 export function renderSettings(container) {
   const root = container || document.getElementById('app-root') || document.body;
@@ -685,30 +617,12 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
       <div class="u-card settings-card">
-        <button id="btn-foto-comprovante" type="button">📸 Adicionar por foto, JPEG ou PDF (comprovante)</button>
-        <button id="btn-foto-colada" type="button">📋 Colar foto copiada do WhatsApp</button>
-        <p><strong>Foto do WhatsApp no iPhone (grátis, sem Atalho):</strong> 1) no WhatsApp, abra a foto do comprovante; 2) toque em Compartilhar e depois em <strong>Copiar</strong>; 3) volte aqui e toque em <strong>“Colar foto copiada do WhatsApp”</strong> — se o iPhone perguntar, aceite colar. A prévia abre para você conferir e salvar. JPEG e PDF também entram pelo botão de foto acima. No Android, abra a foto, toque em Compartilhar e escolha <strong>Servo Finanças</strong>.</p>
-        <button id="btn-import-extrato" type="button">📥 Importar extrato OFX/CSV</button>
-        <button id="btn-export" type="button">Backup e exportar</button>
         <p id="backup-auto-status">💾 Backup automático: um por dia, guardado neste aparelho.</p>
         <button id="btn-backup-auto" type="button">Baixar último backup automático</button>
         <button id="btn-update" type="button">Atualizar aplicativo</button>
         <button id="btn-changelog" type="button">O que mudou</button>
         <button id="btn-about" type="button">Sobre o app</button>
         <p id="settings-app-status" role="status"></p>
-      </div>
-    </div>
-    <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🎯 Metas</h2></div>
-      <div class="u-card settings-card">
-        <p>Meta de economia com progresso: quanto quer juntar, quanto já guardou e quanto falta por mês até o prazo.</p>
-        <div id="metas-lista"></div>
-        <label>Nome da meta<input id="meta-nome" type="text" placeholder="Ex: Reserva de emergência" /></label>
-        <label>Quanto quer juntar (R$)<input id="meta-alvo" type="number" min="0" step="0.01" placeholder="5000" /></label>
-        <label>Já guardado (R$)<input id="meta-guardado" type="number" min="0" step="0.01" placeholder="0" /></label>
-        <label>Prazo (opcional)<input id="meta-prazo" type="date" /></label>
-        <button id="meta-criar" type="button">🎯 Criar meta</button>
-        <p id="metas-status" role="status"></p>
       </div>
     </div>
     <div class="settings-section">
@@ -754,7 +668,6 @@ export function renderSettings(container) {
   } catch {}
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
-  try { setupMetas(); } catch { /* metas são complementares */ }
   try {
     const dataAuto = localStorage.getItem('servo-backup-automatico-data');
     const elAuto = document.getElementById('backup-auto-status');
@@ -967,32 +880,6 @@ export function renderSettings(container) {
     try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
     location.reload();
   });
-  document.getElementById('btn-foto-comprovante')?.addEventListener('click', async () => {
-    try {
-      const mod = await import('../../features/importacao/fotoComprovante.js');
-      await mod.abrirDespesaPorFoto();
-    } catch (e) { appSay(e?.message || 'Não consegui abrir a foto. Tente de novo.'); }
-  });
-  document.getElementById('btn-foto-colada')?.addEventListener('click', async () => {
-    try {
-      const mod = await import('../../features/importacao/fotoComprovante.js');
-      await mod.abrirDespesaPorFotoColada();
-    } catch (e) { appSay(e?.message || 'Não consegui colar a foto. Copie no WhatsApp e tente de novo.'); }
-  });
-  document.getElementById('btn-import-extrato')?.addEventListener('click', async () => {
-    try {
-      const mod = await import('../../features/importacao/extratoImport.js');
-      await mod.abrirImportacaoExtrato();
-    } catch (e) { appSay(e?.message || 'Não consegui abrir a importação. Tente de novo.'); }
-  });
-  document.getElementById('btn-export')?.addEventListener('click', async () => {
-    try {
-      const mod = await import('../../features/backup/BackupService.js');
-      if (typeof mod.showExportOptions === 'function') return mod.showExportOptions();
-      appSay('Exportação indisponível agora. Tente de novo em instantes.');
-    } catch { appSay('Exportação indisponível agora. Tente de novo em instantes.'); }
-  });
-
   const openNotifBtn = document.getElementById('btn-open-notifications');
   if (openNotifBtn) openNotifBtn.addEventListener('click', () => { try { location.hash = '#/notifications'; localStorage.setItem('settings_last_section', 'notifications'); } catch {} });
 

@@ -8,6 +8,7 @@ import perf from '@core/telemetry/perf.js';
 import { renderFAB } from '../ui/UIService.js';
 import { showConfirmationModal } from '../ui/confirmModal.js';
 import { buscarLancamentos, resumoBusca } from '../busca-metas/buscaMetas.js';
+import { metasSectionHtml, setupMetasSection } from '../busca-metas/metasUi.js';
 // Valores em R$ com vírgula e milhar (pt-BR)
 export function fmtBRL(v){const n=parseFloat(v)||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 
@@ -305,6 +306,8 @@ export function renderTransactions() {
             </div>
           </div>
 
+          ${metasSectionHtml('transacoes')}
+
           <!-- ========== SEÇÃO 2: AÇÕES E FILTROS ========== -->
           <div class="mb-8">
             <div class="flex items-center gap-2 mb-4">
@@ -323,6 +326,9 @@ export function renderTransactions() {
             </button>
                     <button id="voice-btn" class="u-btn u-btn--outline mobile-btn">
                       🎤 Voz
+            </button>
+                    <button id="export-transactions-btn" class="u-btn u-btn--outline mobile-btn" type="button">
+                      📤 Exportar
             </button>
                   </div>
                 </div>
@@ -499,6 +505,20 @@ export function renderTransactions() {
     setTimeout(() => {
       try {
         setupTransactionButtons();
+        try { setupMetasSection(document, 'transacoes'); } catch {}
+        const exportBtn = document.getElementById('export-transactions-btn');
+        if (exportBtn && !exportBtn.dataset.bound) {
+          exportBtn.dataset.bound = '1';
+          exportBtn.addEventListener('click', async () => {
+            try {
+              const mod = await import('../backup/BackupService.js');
+              if (typeof mod.showExportOptions === 'function') return mod.showExportOptions();
+              throw new Error('indisponível');
+            } catch {
+              try { window.Snackbar?.show?.('Exportação indisponível agora. Tente de novo em instantes.', 'error'); } catch {}
+            }
+          });
+        }
         const olderBtn = document.getElementById('load-older-months-btn');
         if (olderBtn && !olderBtn.dataset.bound) {
           olderBtn.dataset.bound = '1';
