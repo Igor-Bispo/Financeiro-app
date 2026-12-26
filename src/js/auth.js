@@ -60,6 +60,10 @@ export function loginErrorMessagePT(code) {
     case 'auth/unauthorized-domain':
       base = 'Este endereço ainda não está autorizado para login no Firebase. Avise o suporte.';
       break;
+    case 'auth/login-timeout':
+    case 'auth/redirect-timeout':
+      base = 'O Google demorou para concluir a entrada e a tela ficou travada. Toque em “Tentar de novo”; se repetir, abra o Servo Finanças no Safari e entre por lá uma vez.';
+      break;
     case 'auth/internal-error':
       base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, toque em “Abrir no Safari” abaixo do botão de login.';
       break;
@@ -114,6 +118,43 @@ function showLoginError(error) {
   });
 }
 
+// Watchdog anti-travamento (2026-12-25): no iPhone o Google pode ficar
+// carregando sem nunca responder (popup/iframe/retorno). Sem prazo, a
+// tela de login ficava travada para sempre, sem erro e sem saida.
+// Com prazo, o login destrava, avisa em portugues e permite tentar de
+// novo. Se a sessao aparecer depois, o onAuthStateChanged entra igual.
+export const LOGIN_POPUP_TIMEOUT_MS = 90 * 1000;
+export const LOGIN_REDIRECT_RESULT_TIMEOUT_MS = 10 * 1000;
+export const LOGIN_REDIRECT_NAV_TIMEOUT_MS = 6 * 1000;
+
+function withLoginTimeout(promise, ms, code) {
+  let timer = null;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(Object.assign(new Error('login timeout'), { code }));
+    }, ms);
+    if (timer && typeof timer.unref === 'function') timer.unref();
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
+// signInWithRedirect resolve e a pagina SAI para o Google. Se 6s depois
+// ainda estamos aqui (navegador embutido bloqueou a navegacao), avisar
+// em vez de deixar a tela parada. Se navegou, esta pagina morreu e o
+// timer nao dispara; se voltou do Google, o marcador ja foi limpo.
+function armRedirectNavigationWatchdog() {
+  const timer = setTimeout(() => {
+    if (!wasRedirectPending()) return;
+    clearRedirectPending();
+    showLoginError(Object.assign(new Error('redirect nao navegou'), { code: 'auth/redirect-timeout' }));
+    const hint = typeof document !== 'undefined' && document.getElementById('login-safari-hint');
+    if (hint) hint.classList.remove('hidden');
+  }, LOGIN_REDIRECT_NAV_TIMEOUT_MS);
+  if (timer && typeof timer.unref === 'function') timer.unref();
+}
+
 let loginInFlight = null;
 
 export function loginWithGoogle() {
@@ -126,6 +167,7 @@ export function loginWithGoogle() {
       try {
         markRedirectPending();
         await signInWithRedirect(auth, provider);
+        armRedirectNavigationWatchdog();
         return null;
       } catch (error) {
         clearRedirectPending();
@@ -138,7 +180,11 @@ export function loginWithGoogle() {
     return loginInFlight;
   }
   // Popup imediato, ainda dentro do gesto do clique (sem await antes).
-  const firstAttempt = signInWithPopup(auth, provider);
+  const firstAttempt = withLoginTimeout(
+    signInWithPopup(auth, provider),
+    LOGIN_POPUP_TIMEOUT_MS,
+    'auth/login-timeout',
+  );
   loginInFlight = (async () => {
     try {
       try {
@@ -150,6 +196,7 @@ export function loginWithGoogle() {
         if (shouldFallbackToRedirect(code)) {
           markRedirectPending();
           await signInWithRedirect(auth, provider);
+          armRedirectNavigationWatchdog();
           return null;
         }
         throw e;
@@ -175,7 +222,11 @@ export function processRedirectLogin() {
     const pending = wasRedirectPending();
     try {
       try { await authReady; } catch {}
-      const result = await getRedirectResult(auth);
+      const result = await withLoginTimeout(
+        getRedirectResult(auth),
+        LOGIN_REDIRECT_RESULT_TIMEOUT_MS,
+        'auth/login-timeout',
+      );
       let user = (result && result.user) || auth.currentUser || null;
       if (!user && pending) {
         // Retorno no app instalado: a sessão pode restaurar do

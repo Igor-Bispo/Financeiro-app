@@ -89,6 +89,15 @@ describe('login Google confiável no iPhone', () => {
     expect(authService).toContain('processRedirectLogin');
   });
 
+  it('travamento do Google tem prazo e mensagem em português', () => {
+    const authJs = fs.readFileSync('src/js/auth.js', 'utf8');
+    expect(authJs).toContain('LOGIN_REDIRECT_RESULT_TIMEOUT_MS');
+    expect(authJs).toContain('armRedirectNavigationWatchdog');
+    expect(loginErrorMessagePT('auth/login-timeout')).toContain('demorou para concluir');
+    expect(loginErrorMessagePT('auth/redirect-timeout')).toContain('código: auth/redirect-timeout');
+    expect(authService).toContain('Abrindo o Google');
+  });
+
   it('códigos de plano B e mensagens em português', () => {
     expect(shouldFallbackToRedirect('auth/internal-error')).toBe(true);
     expect(shouldFallbackToRedirect('auth/popup-blocked')).toBe(true);
@@ -97,7 +106,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.28.0-20261217-padrao-revisado');
+    expect(sw).toContain('v6.36.0-20261225-login-google-watchdog');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {

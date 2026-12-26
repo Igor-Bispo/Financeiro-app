@@ -411,7 +411,7 @@
           return;
         }
         function loop(now){
-          if(!document.hidden&&!login.classList.contains('hidden')){
+          if(!document.hidden&&!login.classList.contains('hidden')&&login.style.display!=='none'&&login.offsetParent!==null){
             draw(now);
           }else{
             last=now;

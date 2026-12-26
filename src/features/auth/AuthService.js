@@ -281,7 +281,19 @@ export function setupLoginButton() {
 
     loginBtn.addEventListener('click', async () => {
       console.log('🔐 Clique no botão de login detectado');
+      if (googleLoginInFlight) return;
       googleLoginInFlight = true;
+      // Feedback imediato no proprio botao: o overlay de loading fica
+      // ATRAS da tela de login (z menor) e o toque parecia nao fazer
+      // nada enquanto o Google carregava/travava (2026-12-25).
+      const loginBtnText = loginBtn.querySelector('.btn-login-text');
+      const originalBtnText = loginBtnText ? loginBtnText.textContent : '';
+      const restoreLoginButton = () => {
+        loginBtn.disabled = false;
+        if (loginBtnText && originalBtnText) loginBtnText.textContent = originalBtnText;
+      };
+      loginBtn.disabled = true;
+      if (loginBtnText) loginBtnText.textContent = 'Abrindo o Google…';
       try {
         // Mostrar loading se a função estiver disponível
         if (typeof window.showLoading === 'function') {
@@ -325,8 +337,24 @@ export function setupLoginButton() {
         if (typeof window.showLoading === 'function') {
           window.showLoading(false);
         }
+        restoreLoginButton();
       } finally {
         googleLoginInFlight = false;
+        // Retorno por redirecionamento: a pagina sai para o Google.
+        // Se em 8s ainda estivermos na tela de login, a navegacao foi
+        // bloqueada: destravar o botao e mostrar a saida pelo Safari
+        // em vez de deixar o botao morto/travado.
+        const loginPage = document.getElementById('login-page');
+        if (loginPage && loginPage.style.display !== 'none' && !currentUser()) {
+          setTimeout(() => {
+            const page = document.getElementById('login-page');
+            if (page && page.style.display !== 'none' && !currentUser()) {
+              restoreLoginButton();
+              const hint = document.getElementById('login-safari-hint');
+              if (hint) hint.classList.remove('hidden');
+            }
+          }, 8000);
+        }
       }
     });
   }
