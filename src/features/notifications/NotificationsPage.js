@@ -227,18 +227,18 @@ export async function renderNotifications() {
   const filters = getNotifFilters();
 
   const typeLabels = {
-    new_transaction: 'Nova Tx',
-    updated_transaction: 'Tx Atualizada',
-    deleted_transaction: 'Tx Excluída',
-    category_added: 'Cat Criada',
-    category_updated: 'Cat Atualizada',
-    category_deleted: 'Cat Excluída',
+    new_transaction: 'Nova transação',
+    updated_transaction: 'Transação atualizada',
+    deleted_transaction: 'Transação excluída',
+    category_added: 'Categoria criada',
+    category_updated: 'Categoria atualizada',
+    category_deleted: 'Categoria excluída',
     budget_invitation: 'Convite',
   };
 
   const typeButtonsHtml = DEFAULT_TYPES.map((t) => {
     const active = filters.types.includes(t);
-    return `<button onclick="window.toggleNotificationTypeFilter && window.toggleNotificationTypeFilter('${t}')" class="px-3 py-1 rounded-full text-xs font-medium ${
+    return `<button onclick="window.toggleNotificationTypeFilter && window.toggleNotificationTypeFilter('${t}')" class="notif-filter-chip px-3 py-1 rounded-full text-xs font-medium ${
       active ? 'bg-blue-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
     }">${typeLabels[t]}</button>`;
   }).join('');
@@ -247,7 +247,7 @@ export async function renderNotifications() {
     .map((p) => {
       const label = p === 'all' ? 'Tudo' : p === 'today' ? 'Hoje' : p === '7d' ? '7 dias' : '30 dias';
       const active = filters.period === p;
-      return `<button onclick="window.setNotificationPeriod && window.setNotificationPeriod('${p}')" class="px-3 py-1 rounded-full text-xs font-medium ${
+      return `<button onclick="window.setNotificationPeriod && window.setNotificationPeriod('${p}')" class="notif-filter-chip px-3 py-1 rounded-full text-xs font-medium ${
         active ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
       }">${label}</button>`;
     })
@@ -287,17 +287,17 @@ export async function renderNotifications() {
     : '';
   const unreadColorClass = notificacoesNaoLidas > 0 ? 'text-yellow-200' : 'text-green-200';
   const inboxSectionHtml = inbox.length
-    ? renderSection('📬 Inbox', groupedInbox)
+    ? renderSection('📬 Caixa de entrada', groupedInbox)
     : `
             <div class="notif-section">
               <div class="notif-section-head flex items-center gap-2">
                 <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
-                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📬 Inbox</h2>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📬 Caixa de entrada</h2>
               </div>
         <div class="u-card bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden p-4">
                 <div class="empty-state">
                   <div class="empty-icon">📬</div>
-                  <div class="empty-text">Inbox vazia</div>
+                  <div class="empty-text">Caixa de entrada vazia</div>
                   <div class="empty-description">Você não tem notificações no momento</div>
                   <p class="text-xs opacity-90">Período: <span class="font-semibold">${monthName} / ${selYear}</span></p>
           <div class="mt-2"><button onclick="window.renderNotifications()" class="u-btn u-btn--primary mobile-btn">🔄 Atualizar</button></div>
@@ -368,7 +368,7 @@ export async function renderNotifications() {
               <div class="bg-gradient-to-r from-green-50 to-teal-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
               <div class="flex flex-wrap justify-between items-center gap-2">
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Notificações</h3>
-                  <div class="flex gap-2 flex-wrap">
+                  <div class="flex gap-2 flex-wrap notif-actions-buttons">
   <button onclick="window.showConfirmationModal({ title: 'Marcar como Lidas', message: 'Deseja marcar todas as notificações como lidas?', confirmText: 'Marcar como lidas', confirmColor: 'bg-blue-500 hover:bg-blue-600', onConfirmFn: 'markAllNotificationsAsRead' })" class="u-btn u-btn--primary mobile-btn">✓ Marcar lidas</button>
   <button onclick="window.showConfirmationModal({ title: 'Arquivar notificações lidas', message: 'Deseja arquivar todas as notificações lidas? Você poderá restaurá-las depois.', confirmText: 'Arquivar lidas', confirmColor: 'bg-indigo-500 hover:bg-indigo-600', onConfirmFn: 'archiveAllReadNotifications' })" class="u-btn u-btn--outline mobile-btn">📦 Arquivar lidas</button>
   <button onclick="window.showConfirmationModal({ title: 'Apagar notificações lidas', message: 'Deseja apagar todas as notificações lidas? Esta ação não pode ser desfeita.', confirmText: 'Apagar lidas', confirmColor: 'bg-red-500 hover:bg-red-600', onConfirmFn: 'deleteAllReadNotifications' })" class="u-btn u-btn--danger mobile-btn">🗑️ Apagar lidas</button>

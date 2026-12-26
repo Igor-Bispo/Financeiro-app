@@ -53,9 +53,18 @@ export function groupNotificationsByDay(list) {
     }
     groups[key].push(n);
   });
+  const hoje = new Date().toDateString();
+  const ontemD = new Date(); ontemD.setDate(ontemD.getDate() - 1);
+  const ontem = ontemD.toDateString();
+  const fmtDia = (k) => {
+    if (k === hoje) return 'Hoje';
+    if (k === ontem) return 'Ontem';
+    const s = new Date(k).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
   return Object.keys(groups)
     .sort((a, b) => new Date(b) - new Date(a))
-    .map((k) => ({ label: k, items: groups[k] }));
+    .map((k) => ({ label: fmtDia(k), items: groups[k] }));
 }
 
 // test hooks
