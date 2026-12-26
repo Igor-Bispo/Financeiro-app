@@ -9,8 +9,11 @@
   "orientation": "portrait",
   "scope": "/",
   "lang": "pt-BR",
-  "categories": ["finance", "productivity", "utilities"],
-  
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
   "shortcuts": [
     {
       "name": "Adicionar Transação",
@@ -52,5 +55,22 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "/compartilhar-foto",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "titulo",
+      "text": "texto",
+      "files": [
+        {
+          "name": "foto",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
 }

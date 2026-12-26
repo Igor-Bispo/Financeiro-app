@@ -12,6 +12,12 @@ import { installVisualViewportModalFix } from '@features/ui/visualViewportModal.
 // Modal bonito do app no lugar de confirm()/alert() nativos, desde o início.
 installConfirmModalGlobals();
 
+// Foto compartilhada do WhatsApp: no iPhone o Atalho abre o app com
+// #foto=<base64>; captura já, antes de o roteador forçar o dashboard.
+try {
+  if (window.location.hash.startsWith('#foto=')) window.__servoFotoHash = window.location.hash;
+} catch {}
+
 // Área visível real (iPhone/navegador embutido): 100dvh pode ser maior
 // que a área visível com as barras do navegador, empurrando o rodapé
 // para abaixo da dobra. Medir o visualViewport (altura --app-height
@@ -67,6 +73,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       logger.warn('Falha ao configurar login/estado de auth:', authWireErr);
     }
     await bootstrap();
+    // Se chegou foto compartilhada (WhatsApp/Atalho), abre a prévia dela.
+    import('@features/importacao/fotoComprovante.js')
+      .then((mod) => mod.consumirFotoCompartilhada())
+      .catch(() => {});
     // Conectar toggle de tema após bootstrap quando o botão existir
     try {
       setupThemeToggle();

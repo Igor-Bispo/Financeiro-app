@@ -163,6 +163,13 @@ export async function abrirDespesaPorFoto() {
   });
   input.remove();
   if (!file) return null;
+  return processarFotoComprovante(file, budget);
+}
+
+// Núcleo comum: foto escolhida no aparelho, compartilhada do WhatsApp
+// (share target) ou vinda do Atalho do iPhone. Prévia sempre antes de salvar.
+export async function processarFotoComprovante(file, budget = window.appState?.currentBudget) {
+  if (!file || !budget) throw new Error('Entre e selecione um orçamento antes de adicionar por foto.');
 
   const fotoUrl = URL.createObjectURL(file);
   let dados = { descricao: '', valor: null, data: dataISO(new Date()), tipo: 'despesa' };
@@ -199,4 +206,80 @@ export async function abrirDespesaPorFoto() {
   });
   if (avisoLeitura) overlay.querySelector('#foto-status').textContent = avisoLeitura;
   return overlay;
+}
+
+// --- Foto compartilhada (WhatsApp -> Servo Finanças, sem custo) ---
+// Android/desktop: share_target do manifest faz POST /compartilhar-foto e o
+// service worker guarda a imagem neste cache. iPhone: o Safari não tem share
+// target; o Atalho (Shortcuts) abre o app com #foto=<base64>. Nos dois casos
+// a foto fica guardada no aparelho até a pessoa entrar e confirmar na prévia.
+export const FOTO_CACHE = 'servo-financas-foto-compartilhada';
+export const FOTO_CACHE_KEY = '/foto-compartilhada-pendente';
+
+export function base64ParaBlob(base64, tipo = 'image/jpeg') {
+  const limpo = String(base64 || '').replace(/^data:[^;]+;base64,/, '').replace(/\s/g, '');
+  const bin = atob(limpo);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: tipo });
+}
+
+export function fotoDoHash(hash) {
+  const m = String(hash || '').match(/^#foto=(.+)$/s);
+  if (!m) return null;
+  let dados = m[1];
+  try { dados = decodeURIComponent(dados); } catch { /* base64 puro */ }
+  const tipo = dados.match(/^data:([^;]+);base64,/)?.[1] || 'image/jpeg';
+  return base64ParaBlob(dados, tipo);
+}
+
+async function guardarFotoPendente(blob) {
+  const cache = await caches.open(FOTO_CACHE);
+  await cache.put(FOTO_CACHE_KEY, new Response(blob, {
+    headers: { 'Content-Type': blob.type || 'image/jpeg', 'X-Servo-Foto-Em': String(Date.now()) },
+  }));
+}
+
+async function lerFotoPendente() {
+  if (!('caches' in window)) return null;
+  const cache = await caches.open(FOTO_CACHE);
+  const resp = await cache.match(FOTO_CACHE_KEY);
+  if (!resp) return null;
+  const em = Number(resp.headers.get('X-Servo-Foto-Em') || 0);
+  if (em && Date.now() - em > 24 * 60 * 60 * 1000) { await cache.delete(FOTO_CACHE_KEY); return null; }
+  return resp;
+}
+
+// Chamado na abertura do app: se chegou foto compartilhada, espera o login e
+// o orçamento carregarem e abre a prévia. Sem foto pendente, não faz nada.
+export async function consumirFotoCompartilhada() {
+  if (window.__servoFotoConsumindo) return null;
+  window.__servoFotoConsumindo = true;
+  try {
+    const hash = window.__servoFotoHash || (location.hash.startsWith('#foto=') ? location.hash : '');
+    if (hash) {
+      try { await guardarFotoPendente(fotoDoHash(hash)); } catch { /* segue sem guardar */ }
+      window.__servoFotoHash = '';
+      try { history.replaceState(null, '', `${location.pathname}${location.search}#/dashboard`); } catch {}
+    }
+    if (new URLSearchParams(location.search).has('foto-compartilhada')) {
+      try { history.replaceState(null, '', `${location.pathname}#/dashboard`); } catch {}
+    }
+    const pendente = await lerFotoPendente().catch(() => null);
+    if (!pendente) return null;
+    // Espera entrar e o orçamento abrir (a foto continua guardada se demorar).
+    for (let i = 0; i < 120; i++) {
+      if (window.appState?.currentUser && window.appState?.currentBudget) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    const budget = window.appState?.currentBudget;
+    if (!window.appState?.currentUser || !budget) return null;
+    const blob = await pendente.blob();
+    const cache = await caches.open(FOTO_CACHE);
+    await cache.delete(FOTO_CACHE_KEY);
+    const file = new File([blob], 'comprovante-compartilhado.jpg', { type: blob.type || 'image/jpeg' });
+    return await processarFotoComprovante(file, budget);
+  } finally {
+    window.__servoFotoConsumindo = false;
+  }
 }

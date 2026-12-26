@@ -1,7 +1,8 @@
 // Service Worker avançado para PWA (produção)
 // Versão do Service Worker - atualize sempre que modificar este arquivo
 // 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v6.42.0-20261225-despesa-foto';
+const VERSION = 'v6.43.0-20261225-foto-compartilhada';
+const FOTO_CACHE = 'servo-financas-foto-compartilhada';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
@@ -115,7 +116,7 @@ self.addEventListener('activate', (e) => {
     caches.keys().then(keys => {
       return Promise.all(
         keys.map(key => {
-          if (![STATIC_CACHE, DYNAMIC_CACHE, FALLBACK_CACHE].includes(key)) {
+          if (![STATIC_CACHE, DYNAMIC_CACHE, FALLBACK_CACHE, FOTO_CACHE].includes(key)) {
             log('Removendo cache antigo:', key);
             return caches.delete(key);
           }
@@ -141,6 +142,25 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   const url = new URL(request.url);
+
+  // Foto compartilhada do WhatsApp (share target do manifest): guarda a
+  // imagem no aparelho e volta para o app, que abre a prévia ao entrar.
+  if (request.method === 'POST' && url.pathname === '/compartilhar-foto') {
+    e.respondWith((async () => {
+      try {
+        const form = await request.formData();
+        const foto = form.get('foto');
+        if (foto && foto.size) {
+          const cache = await caches.open(FOTO_CACHE);
+          await cache.put('/foto-compartilhada-pendente', new Response(foto, {
+            headers: { 'Content-Type': foto.type || 'image/jpeg', 'X-Servo-Foto-Em': String(Date.now()) },
+          }));
+        }
+      } catch {}
+      return Response.redirect('/?foto-compartilhada=1#/dashboard', 303);
+    })());
+    return;
+  }
 
   // Ignorar requisições não-GET
   if (request.method !== 'GET') {
