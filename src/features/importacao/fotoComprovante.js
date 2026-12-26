@@ -92,7 +92,7 @@ async function lerFotoOCR(file, progresso) {
   }
 }
 
-export function mostrarPreviaFoto({ fotoUrl, dados, duplicada = false, motivo = '', onConfirmar } = {}) {
+export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada = false, motivo = '', onConfirmar } = {}) {
   document.getElementById('foto-comprovante-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.id = 'foto-comprovante-overlay';
@@ -117,6 +117,9 @@ export function mostrarPreviaFoto({ fotoUrl, dados, duplicada = false, motivo = 
           <option value="receita" ${dados?.tipo === 'receita' ? 'selected' : ''}>Receita (entrou)</option>
         </select>
       </label>
+      <label style="display:block;font-size:13px;margin-top:8px;">Categoria — qual é?
+        <select id="foto-categoria" style="${campo}"></select>
+      </label>
       <p id="foto-status" role="status" style="margin:10px 0 0;font-size:13px;min-height:18px;"></p>
       <div style="display:flex;gap:10px;margin-top:10px;">
         <button id="foto-cancelar" type="button" style="flex:1;min-height:48px;border-radius:12px;">Cancelar</button>
@@ -124,6 +127,14 @@ export function mostrarPreviaFoto({ fotoUrl, dados, duplicada = false, motivo = 
       </div>
     </div>`;
   document.body.appendChild(overlay);
+  const selTipo = overlay.querySelector('#foto-tipo');
+  const selCategoria = overlay.querySelector('#foto-categoria');
+  const pintarCategorias = () => {
+    const lista = (categorias || []).filter((c) => !c.tipo || c.tipo === selTipo.value);
+    selCategoria.innerHTML = '<option value="">Sem categoria</option>' + lista.map((c) => `<option value="${esc(c.id)}">${esc(c.nome || 'Categoria')}</option>`).join('');
+  };
+  pintarCategorias();
+  selTipo.addEventListener('change', pintarCategorias);
   const status = overlay.querySelector('#foto-status');
   const confirmar = overlay.querySelector('#foto-confirmar');
   overlay.querySelector('#foto-cancelar').addEventListener('click', () => overlay.remove());
@@ -132,12 +143,13 @@ export function mostrarPreviaFoto({ fotoUrl, dados, duplicada = false, motivo = 
     const valor = Math.abs(parseValor(overlay.querySelector('#foto-valor').value));
     const data = overlay.querySelector('#foto-data').value;
     const tipo = overlay.querySelector('#foto-tipo').value;
+    const categoriaId = overlay.querySelector('#foto-categoria').value || null;
     if (!descricao) { status.textContent = 'Escreva uma descrição.'; return; }
     if (!isFinite(valor) || valor <= 0) { status.textContent = 'Confira o valor: precisa ser maior que zero.'; return; }
     if (!data) { status.textContent = 'Escolha a data.'; return; }
     confirmar.disabled = true;
     try {
-      const r = await onConfirmar({ descricao, valor: Math.round(valor * 100) / 100, data, tipo });
+      const r = await onConfirmar({ descricao, valor: Math.round(valor * 100) / 100, data, tipo, categoriaId });
       status.textContent = r?.mensagem || 'Salvo no orçamento aberto.';
       setTimeout(() => overlay.remove(), 900);
     } catch (e) {
@@ -245,13 +257,20 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
     }
   } catch { /* aviso de duplicada é complementar */ }
 
+  let categorias = window.appState?.categories || [];
+  if (!categorias.length) {
+    try {
+      const repo = await import('@data/repositories/categoriesRepo.js');
+      categorias = await repo.list({ budgetId: budget.id });
+    } catch { categorias = []; }
+  }
   const overlay = mostrarPreviaFoto({
-    fotoUrl, dados, duplicada, motivo,
+    fotoUrl, dados, categorias, duplicada, motivo,
     onConfirmar: async (tx) => {
       const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
       await addTransactionWithNotifications({
         descricao: tx.descricao, valor: tx.valor, tipo: tx.tipo,
-        categoriaId: null, data: tx.data, origemImportacao: 'foto', importFitId: null,
+        categoriaId: tx.categoriaId || null, data: tx.data, origemImportacao: 'foto', importFitId: null,
       });
       try { window.forceUIUpdate?.(); } catch {}
       return { mensagem: 'Salvo no orçamento aberto.' };

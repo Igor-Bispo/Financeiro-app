@@ -55,3 +55,26 @@ describe('JPEG e PDF no comprovante', () => {
     expect(settings).toContain('JPEG ou PDF');
   });
 });
+
+describe('prévia pergunta a categoria', () => {
+  it('mostra categorias do tipo e devolve a escolhida', async () => {
+    const { mostrarPreviaFoto } = await import('../src/features/importacao/fotoComprovante.js');
+    let salvo = null;
+    const overlay = mostrarPreviaFoto({
+      dados: { descricao: 'Mercado', valor: 50, data: '2026-12-25', tipo: 'despesa' },
+      categorias: [
+        { id: 'c1', nome: 'Alimentação', tipo: 'despesa' },
+        { id: 'c2', nome: 'Salário', tipo: 'receita' },
+      ],
+      onConfirmar: async (tx) => { salvo = tx; return { mensagem: 'ok' }; },
+    });
+    const sel = overlay.querySelector('#foto-categoria');
+    expect(overlay.textContent).toContain('Categoria — qual é?');
+    expect([...sel.options].map((o) => o.textContent)).toEqual(['Sem categoria', 'Alimentação']);
+    sel.value = 'c1';
+    overlay.querySelector('#foto-confirmar').click();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(salvo.categoriaId).toBe('c1');
+    overlay.remove();
+  });
+});
