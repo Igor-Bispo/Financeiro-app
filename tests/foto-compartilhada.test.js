@@ -27,13 +27,13 @@ describe('foto compartilhada do WhatsApp (grátis)', () => {
     expect(sw).toContain('FALLBACK_CACHE, FOTO_CACHE');
   });
 
-  it('app consome a foto na abertura e Configurações explica o Atalho', () => {
+  it('app consome a foto na abertura e Configurações explica colar no iPhone', () => {
     const entry = fs.readFileSync('src/app/entry.js', 'utf8');
     expect(entry).toContain("__servoFotoHash");
     expect(entry).toContain('consumirFotoCompartilhada');
     const settings = fs.readFileSync('src/js/config/SettingsPage.js', 'utf8');
-    expect(settings).toContain('Foto direto do WhatsApp (grátis)');
-    expect(settings).toContain('#foto=');
+    expect(settings).toContain('Foto do WhatsApp no iPhone (grátis, sem Atalho)');
+    expect(settings).toContain('Colar foto copiada do WhatsApp');
     const src = fs.readFileSync('src/features/importacao/fotoComprovante.js', 'utf8');
     expect(src).toContain('processarFotoComprovante');
     expect(src).toContain('addTransactionWithNotifications');

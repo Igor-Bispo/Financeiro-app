@@ -560,7 +560,8 @@ export function renderSettings(container) {
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
       <div class="u-card settings-card">
         <button id="btn-foto-comprovante" type="button">📸 Adicionar por foto (comprovante)</button>
-        <p><strong>Foto direto do WhatsApp (grátis):</strong> no Android, abra a foto no WhatsApp, toque em Compartilhar e escolha <strong>Servo Finanças</strong> — a prévia abre aqui para você conferir e salvar. No iPhone, crie uma vez o Atalho “Servo Finanças” no app Atalhos: Receber <em>Imagens</em> da Folha de Compartilhamento → Redimensionar Imagem (largura 1000) → Converter Imagem (JPEG) → Codificar com Base64 → Texto: <code>https://financas.servotechservicos.com.br/#foto=</code> seguido da variável do Base64 → Abrir URLs. Depois é só compartilhar a foto do WhatsApp para esse Atalho. Sem Atalho: salve a imagem no WhatsApp e toque no botão acima escolhendo a foto mais recente.</p>
+        <button id="btn-foto-colada" type="button">📋 Colar foto copiada do WhatsApp</button>
+        <p><strong>Foto do WhatsApp no iPhone (grátis, sem Atalho):</strong> 1) no WhatsApp, abra a foto do comprovante; 2) toque em Compartilhar e depois em <strong>Copiar</strong>; 3) volte aqui e toque em <strong>“Colar foto copiada do WhatsApp”</strong> — se o iPhone perguntar, aceite colar. A prévia abre para você conferir e salvar. No Android, abra a foto, toque em Compartilhar e escolha <strong>Servo Finanças</strong>.</p>
         <button id="btn-import-extrato" type="button">📥 Importar extrato OFX/CSV</button>
         <button id="btn-export" type="button">Backup e exportar</button>
         <button id="btn-update" type="button">Atualizar aplicativo</button>
@@ -816,6 +817,12 @@ export function renderSettings(container) {
       const mod = await import('../../features/importacao/fotoComprovante.js');
       await mod.abrirDespesaPorFoto();
     } catch (e) { appSay(e?.message || 'Não consegui abrir a foto. Tente de novo.'); }
+  });
+  document.getElementById('btn-foto-colada')?.addEventListener('click', async () => {
+    try {
+      const mod = await import('../../features/importacao/fotoComprovante.js');
+      await mod.abrirDespesaPorFotoColada();
+    } catch (e) { appSay(e?.message || 'Não consegui colar a foto. Copie no WhatsApp e tente de novo.'); }
   });
   document.getElementById('btn-import-extrato')?.addEventListener('click', async () => {
     try {

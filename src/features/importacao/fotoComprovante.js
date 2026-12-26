@@ -166,8 +166,40 @@ export async function abrirDespesaPorFoto() {
   return processarFotoComprovante(file, budget);
 }
 
-// Núcleo comum: foto escolhida no aparelho, compartilhada do WhatsApp
-// (share target) ou vinda do Atalho do iPhone. Prévia sempre antes de salvar.
+// iPhone sem Atalho: a pessoa copia a foto no WhatsApp (abrir a foto ->
+// Compartilhar -> Copiar) e cola aqui. O Safari lê a imagem da área de
+// transferência com o toque no botão (ele pode pedir confirmação de colar).
+export async function fotoDaAreaTransferencia(clipboard = globalThis.navigator?.clipboard) {
+  if (!clipboard?.read) {
+    throw new Error('Este navegador não deixa colar foto. Use “Adicionar por foto” e escolha a imagem salva.');
+  }
+  let itens;
+  try {
+    itens = await clipboard.read();
+  } catch {
+    throw new Error('Não consegui colar. Copie a foto no WhatsApp de novo e toque em colar, aceitando o aviso do iPhone.');
+  }
+  for (const item of itens || []) {
+    const tipo = (item.types || []).find((t) => t.startsWith('image/'));
+    if (!tipo) continue;
+    const blob = await item.getType(tipo);
+    const ext = tipo.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    return new File([blob], `comprovante-colado.${ext}`, { type: tipo });
+  }
+  throw new Error('Não achei foto copiada. No WhatsApp, abra a foto, toque em Compartilhar e depois em Copiar. Volte aqui e toque em colar.');
+}
+
+export async function abrirDespesaPorFotoColada() {
+  const budget = window.appState?.currentBudget;
+  const user = window.appState?.currentUser;
+  if (!user || !budget) throw new Error('Entre e selecione um orçamento antes de colar a foto.');
+  const file = await fotoDaAreaTransferencia();
+  return processarFotoComprovante(file, budget);
+}
+
+// Núcleo comum: foto escolhida no aparelho, colada da área de transferência,
+// compartilhada do WhatsApp (share target) ou vinda do Atalho do iPhone.
+// Prévia sempre antes de salvar.
 export async function processarFotoComprovante(file, budget = window.appState?.currentBudget) {
   if (!file || !budget) throw new Error('Entre e selecione um orçamento antes de adicionar por foto.');
 
