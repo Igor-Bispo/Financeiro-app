@@ -2,7 +2,7 @@ import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
 import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhorias.js';
-import { gerarParcelasCartao } from '../features/busca-metas/buscaMetas.js';
+import { gerarParcelasCartao, resumoValorParcelas } from '../features/busca-metas/buscaMetas.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
   console.log('🔧 showAddTransactionModal chamada com:', initialData);
@@ -212,11 +212,23 @@ window.showAddTransactionModal = function (initialData = {}) {
         
         ${isEdicao ? '' : `
         <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">💳 Parcelas no cartão (valor acima = total da compra)</label>
-          <select id="parcelasCartao" name="parcelasCartao" class="u-input w-full">
-            <option value="1">À vista (1x)</option>
-            ${[2,3,4,5,6,7,8,9,10,11,12,18,24].map((n) => `<option value="${n}">${n}x no cartão</option>`).join('')}
-          </select>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="parcelasCartao">💳 Parcelado/recorrente — quantas vezes?</label>
+          <input type="number" id="parcelasCartao" name="parcelasCartao" class="u-input w-full"
+            min="1" max="24" step="1" value="1" inputmode="numeric"
+            aria-describedby="parcelas-info" />
+          <div class="mt-2">
+            <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">O valor acima é:</span>
+            <div class="flex flex-col gap-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="tipoValorParcelas" value="total" checked class="h-4 w-4" />
+                <span>Valor total da compra</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="tipoValorParcelas" value="parcela" class="h-4 w-4" />
+                <span>Valor de cada parcela</span>
+              </label>
+            </div>
+          </div>
           <div id="parcelas-info" class="mt-1 text-xs text-gray-500"></div>
         </div>`}
         <div>
@@ -282,18 +294,29 @@ window.showAddTransactionModal = function (initialData = {}) {
       }
     });
 
-    // Prévia do valor da parcela
-    const parcelasSelect = modal.querySelector('#parcelasCartao');
+    // Prévia: quantas vezes + valor total ou valor de cada parcela.
+    const parcelasInput = modal.querySelector('#parcelasCartao');
     const parcelasInfo = modal.querySelector('#parcelas-info');
+    const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const atualizarParcelasInfo = () => {
-      const n = parseInt(parcelasSelect?.value || '1', 10);
-      const total = parseFloat(modal.querySelector('#valor')?.value) || 0;
-      if (parcelasInfo) parcelasInfo.textContent = n > 1 && total > 0
-        ? `${n}x de R$ ${(total / n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} — um lançamento por mês, a partir da data escolhida.`
-        : '';
+      if (!parcelasInfo) return;
+      const tipoValor = modal.querySelector('input[name="tipoValorParcelas"]:checked')?.value || 'total';
+      const resumo = resumoValorParcelas(
+        parseFloat(modal.querySelector('#valor')?.value) || 0,
+        parcelasInput?.value || '1',
+        tipoValor,
+      );
+      parcelasInfo.textContent = resumo.quantidade > 1 && resumo.valorTotal > 0
+        ? `${resumo.quantidade}x de R$ ${fmtBRL(resumo.valorParcela)} — total R$ ${fmtBRL(resumo.valorTotal)}. Um lançamento por mês, a partir da data escolhida.`
+        : (resumo.valorTotal > 0 ? 'À vista: um lançamento só.' : '');
     };
-    parcelasSelect?.addEventListener('change', atualizarParcelasInfo);
+    parcelasInput?.addEventListener('input', atualizarParcelasInfo);
+    parcelasInput?.addEventListener('change', atualizarParcelasInfo);
+    modal.querySelectorAll('input[name="tipoValorParcelas"]').forEach((radio) => {
+      radio.addEventListener('change', atualizarParcelasInfo);
+    });
     modal.querySelector('#valor')?.addEventListener('input', atualizarParcelasInfo);
+    atualizarParcelasInfo();
 
     // Adicionar evento de submit
     const form = modal.querySelector('#transaction-form');
@@ -314,7 +337,14 @@ window.showAddTransactionModal = function (initialData = {}) {
         data: formData.get('data'),
         ...(anexo || {})
       };
-      const totalParcelas = isEdicao ? 1 : (parseInt(formData.get('parcelasCartao') || '1', 10) || 1);
+      const tipoValorParcelas = isEdicao ? 'total' : (formData.get('tipoValorParcelas') || 'total');
+      const resumoParcelas = resumoValorParcelas(
+        transactionData.valor,
+        isEdicao ? 1 : (formData.get('parcelasCartao') || '1'),
+        tipoValorParcelas,
+      );
+      const totalParcelas = resumoParcelas.quantidade;
+      const valorTotalCompra = resumoParcelas.valorTotal;
 
       try {
         if (isEdicao) {
@@ -328,8 +358,12 @@ window.showAddTransactionModal = function (initialData = {}) {
           }
         } else {
           // Confirmação + inclusão desacopladas de app.js
-          // Aviso de duplicada: mesmo valor/descrição perto da data.
-          const duplicada = acharDuplicada(transactionData, window.appState?.transactions || []);
+          // Aviso de duplicada: compara com a primeira parcela que
+          // seria lançada (valor de cada parcela, não o total).
+          const duplicada = acharDuplicada(
+            { ...transactionData, valor: Math.round(resumoParcelas.valorParcela * 100) / 100 },
+            window.appState?.transactions || [],
+          );
           if (duplicada) {
             const seguir = await showConfirmationModal({
               title: 'Parece duplicada ⚠️',
@@ -339,11 +373,12 @@ window.showAddTransactionModal = function (initialData = {}) {
             });
             if (!seguir) return;
           }
-          const valorFmt = Number(transactionData.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const valorFmt = Number(valorTotalCompra || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const valorParcelaFmt = Number(resumoParcelas.valorParcela || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
           const criarCategoria = transactionData.categoriaId === NOVA_CATEGORIA_VALUE && initialData.categoriaNovaNome && !categoriaCriadaId;
           const proceed = await showConfirmationModal({
             title: 'Adicionar esta transação?',
-            message: `"${transactionData.descricao}" no valor de R$ ${valorFmt} será lançada no orçamento${totalParcelas > 1 ? ` em ${totalParcelas}x no cartão (um lançamento por mês)` : ''}.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
+            message: `"${transactionData.descricao}" no valor total de R$ ${valorFmt} será lançada no orçamento${totalParcelas > 1 ? ` em ${totalParcelas}x de R$ ${valorParcelaFmt} (um lançamento por mês)` : ''}.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
             confirmText: 'Adicionar transação',
             icon: '💰',
           });
@@ -370,7 +405,7 @@ window.showAddTransactionModal = function (initialData = {}) {
 
           // Só fecha depois de salvar: se falhar, o lançamento não se perde.
           const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
-          for (const lancamento of gerarParcelasCartao(transactionData, totalParcelas)) {
+          for (const lancamento of gerarParcelasCartao({ ...transactionData, valor: valorTotalCompra }, totalParcelas)) {
             await addTransactionWithNotifications(lancamento);
           }
           modal.remove();

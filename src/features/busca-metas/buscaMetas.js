@@ -45,8 +45,25 @@ export function resumoBusca(resultados = []) {
 }
 
 // ---------- 2) Parcelas de cartão ----------
-// Valor informado é o TOTAL da compra; gera N lançamentos mensais com
-// centavos fechando no total (última parcela absorve a diferença).
+// A transação pergunta quantas vezes e se o valor digitado é o TOTAL
+// da compra ou o valor de CADA parcela (igual à recorrente).
+export function resumoValorParcelas(valorInformado, totalParcelas, tipoValor = 'total') {
+  const n = Math.min(24, Math.max(1, parseInt(totalParcelas, 10) || 1));
+  const valor = Math.max(0, parseFloat(valorInformado) || 0);
+  const valorTotal = n > 1 && tipoValor === 'parcela'
+    ? Math.round(valor * n * 100) / 100
+    : Math.round(valor * 100) / 100;
+  return {
+    quantidade: n,
+    tipoValor: tipoValor === 'parcela' ? 'parcela' : 'total',
+    valorInformado: valor,
+    valorTotal,
+    valorParcela: n > 0 ? valorTotal / n : valorTotal,
+  };
+}
+
+// Valor informado aqui é o TOTAL da compra; gera N lançamentos mensais
+// com centavos fechando no total (última parcela absorve a diferença).
 export function gerarParcelasCartao(base, totalParcelas) {
   const n = Math.min(24, Math.max(1, parseInt(totalParcelas, 10) || 1));
   const total = Math.round((parseFloat(base?.valor) || 0) * 100);
