@@ -410,8 +410,11 @@ window.showAddTransactionModal = function (initialData = {}) {
           }
           modal.remove();
 
-          if (window.Snackbar) {
-            Snackbar.show ? Snackbar.show('Transação adicionada com sucesso', 'success') : Snackbar({ message: 'Transação adicionada com sucesso', type: 'success' });
+          // O servico ja mostra "Despesa/Receita salva com sucesso".
+          // Parcelado: um resumo so, no lugar dos avisos de cada parcela.
+          if (totalParcelas > 1 && window.Snackbar) {
+            const nome = transactionData.tipo === 'receita' ? 'Receita' : 'Despesa';
+            Snackbar.show(`${nome} parcelada em ${totalParcelas}x salva com sucesso`, 'success');
           }
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();

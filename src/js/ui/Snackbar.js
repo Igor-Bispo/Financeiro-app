@@ -9,7 +9,7 @@ class SnackbarSystem {
   constructor() {
     this.queue = [];
     this.isShowing = false;
-    this.defaultDuration = 1800;
+    this.defaultDuration = 2200;
     this.bottomOffset = 80; // px
     this.position = 'bottom'; // 'bottom' | 'top'
     this.align = 'center'; // 'center' | 'left' | 'right'
@@ -58,8 +58,18 @@ class SnackbarSystem {
     // (ex.: "Tentar de novo") continuam aparecendo.
     if (!hasAction && (type === 'success' || type === 'info')) {
       try {
-        const login = typeof document !== 'undefined' && document.getElementById('login-page');
-        if (login && !login.classList.contains('hidden')) return;
+        // Logado, aviso util sempre aparece. A tela de login some via
+        // style.display='none' (toggleLoginPage), nao pela classe
+        // 'hidden': conferir so a classe bloqueava sucesso/info para
+        // sempre, mesmo depois de entrar.
+        const logado = document.body?.classList?.contains('app-authenticated')
+          || !!window?.appState?.currentUser;
+        const login = document.getElementById('login-page');
+        const loginVisivel = !!login
+          && !login.classList.contains('hidden')
+          && login.style.display !== 'none'
+          && getComputedStyle(login).display !== 'none';
+        if (!logado && loginVisivel) return;
       } catch {}
     }
     // Duração curta por tipo; aviso sem botão nunca fica grudado na tela.

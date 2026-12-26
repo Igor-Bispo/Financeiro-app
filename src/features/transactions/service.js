@@ -1,6 +1,9 @@
 /* eslint-disable no-trailing-spaces */
 import * as transactionsRepo from '@data/repositories/transactionsRepo.js';
 import { eventBus } from '@core/events/eventBus.js';
+
+// Nome util do lancamento para o aviso na tela: despesa ou receita.
+const nomeTipo = (tipo) => (String(tipo || '').toLowerCase().includes('receita') ? 'Receita' : 'Despesa');
 import { createStore } from '@core/store/createStore.js';
 import { mensagemErroAcesso } from '@core/errors/accessError.js';
 
@@ -164,11 +167,11 @@ export async function addTransactionWithNotifications(transactionData) {
     // Snackbar
     const { Snackbar } = await import('@js/ui/Snackbar.js');
     if (typeof Snackbar?.show === 'function') {
-      Snackbar.show('Transação adicionada com sucesso!', 'success');
+      Snackbar.show(`${nomeTipo(transactionData.tipo)} salva com sucesso`, 'success');
     } else if (typeof Snackbar === 'function') {
-      Snackbar({ message: 'Transação adicionada com sucesso!', type: 'success' });
+      Snackbar({ message: `${nomeTipo(transactionData.tipo)} salva com sucesso`, type: 'success' });
     } else if (window?.Snackbar?.show) {
-      window.Snackbar.show('Transação adicionada com sucesso!', 'success');
+      window.Snackbar.show(`${nomeTipo(transactionData.tipo)} salva com sucesso`, 'success');
     }
     return newId;
   } catch (error) {
@@ -250,11 +253,11 @@ export async function updateTransactionWithNotifications(transactionId, transact
     
     const { Snackbar } = await import('@js/ui/Snackbar.js');
     if (typeof Snackbar?.show === 'function') {
-      Snackbar.show('Transação atualizada com sucesso!', 'success');
+      Snackbar.show(`${nomeTipo(transactionData.tipo || prev?.tipo)} atualizada com sucesso`, 'success');
     } else if (typeof Snackbar === 'function') {
-      Snackbar({ message: 'Transação atualizada com sucesso!', type: 'success' });
+      Snackbar({ message: `${nomeTipo(transactionData.tipo || prev?.tipo)} atualizada com sucesso`, type: 'success' });
     } else if (window?.Snackbar?.show) {
-      window.Snackbar.show('Transação atualizada com sucesso!', 'success');
+      window.Snackbar.show(`${nomeTipo(transactionData.tipo || prev?.tipo)} atualizada com sucesso`, 'success');
     }
   } catch (error) {
     console.error('❌ Erro ao atualizar transação:', error);
@@ -354,11 +357,11 @@ export async function deleteTransactionWithNotifications(transactionId) {
     };
     const action = { label: 'Desfazer', onClick: undo };
     if (typeof Snackbar?.show === 'function') {
-      Snackbar.show('Transação excluída', 'success', 5000, action);
+      Snackbar.show(`${nomeTipo(txDataForNotification?.tipo)} excluída com sucesso`, 'success', 4000, action);
     } else if (typeof Snackbar === 'function') {
-      Snackbar({ message: 'Transação excluída', type: 'success', duration: 5000, action });
+      Snackbar({ message: `${nomeTipo(txDataForNotification?.tipo)} excluída com sucesso`, type: 'success', duration: 4000, action });
     } else if (window?.Snackbar?.show) {
-      window.Snackbar.show('Transação excluída', 'success');
+      window.Snackbar.show(`${nomeTipo(txDataForNotification?.tipo)} excluída com sucesso`, 'success');
     }
   } catch (error) {
     console.error('❌ Erro ao deletar transação:', error);

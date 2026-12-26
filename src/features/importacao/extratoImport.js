@@ -252,7 +252,9 @@ export async function abrirImportacaoExtrato() {
       }
       try { window.forceUIUpdate?.(); } catch {}
       if (!salvas) throw new Error('nenhuma transação foi salva. Tente de novo.');
-      return { mensagem: `${salvas} transação(ões) importada(s) para o orçamento aberto.${erros.length ? ` ${erros.length} falhou(aram).` : ''}` };
+      const mensagem = `${salvas} lançamento(s) importado(s) com sucesso${erros.length ? ` — ${erros.length} falhou(aram)` : ''}`;
+      try { window.Snackbar?.show?.(mensagem, erros.length ? 'warning' : 'success'); } catch {}
+      return { mensagem };
     },
   });
 }

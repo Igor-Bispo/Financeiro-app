@@ -4,7 +4,7 @@ import { eventBus } from '../../core/events/eventBus.js';
 export const STORAGE_KEY = 'snackbar_prefs_v1';
 
 export const defaults = {
-  defaultDuration: 1800,
+  defaultDuration: 2200,
   bottom: 80,
   position: 'bottom', // 'top' | 'bottom'
   align: 'center', // 'left' | 'center' | 'right'
@@ -28,7 +28,7 @@ function coerceBoolean(b, fallback) {
 function sanitize(prefs) {
   const p = prefs || {};
   const out = { ...defaults };
-  if ('defaultDuration' in p) { out.defaultDuration = Math.min(2500, Math.max(500, coerceNumber(p.defaultDuration, defaults.defaultDuration))); }
+  if ('defaultDuration' in p) { out.defaultDuration = Math.min(2500, Math.max(1500, coerceNumber(p.defaultDuration, defaults.defaultDuration))); }
   if ('bottom' in p) { out.bottom = Math.max(0, coerceNumber(p.bottom, defaults.bottom)); }
   if (typeof p.position === 'string' && (p.position === 'top' || p.position === 'bottom')) { out.position = p.position; }
   if (typeof p.align === 'string' && (p.align === 'left' || p.align === 'center' || p.align === 'right')) { out.align = p.align; }

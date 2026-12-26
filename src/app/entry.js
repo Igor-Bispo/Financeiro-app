@@ -8,6 +8,12 @@ import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeServi
 import { eventBus } from '@core/events/eventBus.js';
 import { installConfirmModalGlobals, showConfirmationModal } from '@features/ui/confirmModal.js';
 import { installVisualViewportModalFix } from '@features/ui/visualViewportModal.js';
+// Modais de movimentacao carregados junto do app: o clique em editar
+// categoria/transacao/recorrente abre direto, sem depender de baixar
+// um pedaco novo do codigo na hora (que falhava com cache antigo).
+import '@js/showAddCategoryModal.js';
+import '@js/showAddRecorrenteModal.js';
+import '@js/showAddTransactionModal.js';
 
 // Modal bonito do app no lugar de confirm()/alert() nativos, desde o início.
 installConfirmModalGlobals();

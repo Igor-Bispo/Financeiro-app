@@ -15,6 +15,8 @@ function setupSharing() {
   const listBox = document.getElementById('budgets-list');
   const user = window?.appState?.currentUser || null;
   const say = (msg) => { if (status) status.textContent = msg; };
+  // Aviso curto na tela alem do texto de status (que fica no fim da secao).
+  const toast = (msg, type = 'success') => { try { window.Snackbar?.show?.(msg, type); } catch {} };
   const loadSharing = () => import('../../features/budgets/sharing.js');
   const loadBudgets = () => import('../../features/budgets/service.js');
   const activeBudget = () => window?.appState?.currentBudget || null;
@@ -81,14 +83,14 @@ function setupSharing() {
     if (window.appState) window.appState.budgets = budgets;
     paintList();
     if (wasActive && budgets.length) {
-      say(`Você saiu de "${budgetName(budget)}". Entrando em "${budgetName(budgets[0])}"…`);
+      toast(`Você saiu de "${budgetName(budget)}"`); say(`Você saiu de "${budgetName(budget)}". Entrando em "${budgetName(budgets[0])}"…`);
       await switchTo(budgets[0]);
     } else if (wasActive) {
       if (window.appState) window.appState.currentBudget = null;
       paintCurrent();
-      say(`Você saiu de "${budgetName(budget)}". Crie um novo orçamento ou entre pelo ID.`);
+      toast(`Você saiu de "${budgetName(budget)}"`); say(`Você saiu de "${budgetName(budget)}". Crie um novo orçamento ou entre pelo ID.`);
     } else {
-      say(`Você saiu de "${budgetName(budget)}".`);
+      toast(`Você saiu de "${budgetName(budget)}"`); say(`Você saiu de "${budgetName(budget)}".`);
     }
   };
 
@@ -110,7 +112,7 @@ function setupSharing() {
       const active = activeBudget();
       if (active?.id === budget.id) active.nome = nome;
       paintCurrent(); paintList();
-      say(`Orçamento renomeado para "${nome}".`);
+      say(`Orçamento renomeado para "${nome}".`); toast(`Orçamento renomeado para "${nome}"`);
     } catch (e) { say(e.message || 'Não foi possível renomear o orçamento.'); }
   };
 
@@ -160,11 +162,11 @@ function setupSharing() {
     } catch {}
     paintList();
     if (wasActive && budgets.length) {
-      say(`"${budgetName(budget)}" foi excluído. Entrando em "${budgetName(budgets[0])}"…`);
+      toast(`Orçamento "${budgetName(budget)}" excluído com sucesso`); say(`"${budgetName(budget)}" foi excluído. Entrando em "${budgetName(budgets[0])}"…`);
       await switchTo(budgets[0]);
     } else {
       paintCurrent();
-      say(`"${budgetName(budget)}" foi excluído.`);
+      toast(`Orçamento "${budgetName(budget)}" excluído com sucesso`); say(`"${budgetName(budget)}" foi excluído.`);
     }
   };
 
@@ -189,7 +191,7 @@ function setupSharing() {
       membersByBudget.set(budget.id,
         (membersByBudget.get(budget.id) || []).filter((m) => m.uid !== member.uid));
       paintList();
-      say(`${member.label} foi removido(a) de "${budgetName(budget)}".`);
+      say(`${member.label} foi removido(a) de "${budgetName(budget)}".`); toast(`${member.label} removido(a) de "${budgetName(budget)}"`);
     } catch (e) {
       if (btn) { btn.disabled = false; btn.textContent = 'Remover'; }
       say(e.message || 'Não foi possível remover essa pessoa.');
@@ -446,7 +448,7 @@ Você vai entrar nele agora.`,
             if (!box.querySelector('.received-invitation-row')) box.textContent = 'Nenhum convite pendente para você.';
             await refreshBudgets();
             const joined = budgets.find((b) => b.id === inv.budgetId);
-            say(`Convite aceito: "${inv.budgetName || 'orçamento'}".`);
+            say(`Convite aceito: "${inv.budgetName || 'orçamento'}".`); toast(`Convite aceito. Você entrou em "${inv.budgetName || 'orçamento'}"`);
             if (joined) await switchTo(joined);
           } catch (e) {
             accept.disabled = false; decline.disabled = false;
@@ -461,7 +463,7 @@ Você vai entrar nele agora.`,
           try {
             await declineInvitation(inv.id, user);
             await markInvitationNotificationRead?.(inv.id, user);
-            say('Convite recusado.'); row.remove();
+            say('Convite recusado.'); toast('Convite recusado', 'info'); row.remove();
             if (!box.querySelector('.received-invitation-row')) box.textContent = 'Nenhum convite pendente para você.';
           } catch (e) {
             accept.disabled = false; decline.disabled = false;
@@ -591,6 +593,7 @@ function setupMetas() {
       meta.guardado = (parseFloat(meta.guardado) || 0) + valor;
       salvarMetas(budgetId(), metas2);
       if (status) status.textContent = `Guardado! "${meta.nome}" agora tem ${meta.guardado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.`;
+      try { window.Snackbar?.show?.(`Valor guardado na meta "${meta.nome}"`, 'success'); } catch {}
       render();
     }));
     lista.querySelectorAll('[data-meta-excluir]').forEach((b) => b.addEventListener('click', async () => {
@@ -599,6 +602,7 @@ function setupMetas() {
       const [removida] = metas2.splice(Number(b.getAttribute('data-meta-excluir')), 1);
       salvarMetas(budgetId(), metas2);
       if (status && removida) status.textContent = `Meta "${removida.nome}" excluída.`;
+      if (removida) { try { window.Snackbar?.show?.(`Meta "${removida.nome}" excluída`, 'success'); } catch {} }
       render();
     }));
   };
@@ -615,6 +619,7 @@ function setupMetas() {
     if (erro) { if (status) status.textContent = erro; return; }
     salvarMetas(budgetId(), [...lerMetas(budgetId()), meta]);
     if (status) status.textContent = `Meta "${meta.nome}" criada. 🎯`;
+    try { window.Snackbar?.show?.(`Meta "${meta.nome}" criada com sucesso`, 'success'); } catch {}
     render();
   });
   render();

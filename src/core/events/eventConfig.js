@@ -64,7 +64,19 @@ export function setupEventListeners() {
       globalUtils.showSnackbar('Não foi possível abrir o modal solicitado', 'error');
     } catch (err) {
       logger.error('Falha ao processar modal:show', err);
-      globalUtils.showSnackbar('Erro ao abrir modal', 'error');
+      const chunkVelho = /chunk|dynamically imported module|importing a module script failed/i
+        .test(String(err?.message || err));
+      let jaRecarregou = false;
+      try {
+        jaRecarregou = sessionStorage.getItem('servo-recarregou-chunk') === '1';
+        if (chunkVelho && !jaRecarregou) sessionStorage.setItem('servo-recarregou-chunk', '1');
+      } catch {}
+      if (chunkVelho && !jaRecarregou) {
+        globalUtils.showSnackbar('Atualizando o app para a versão nova…', 'info');
+        setTimeout(() => window.location.reload(), 600);
+        return;
+      }
+      globalUtils.showSnackbar('Não consegui abrir agora. Toque de novo em instantes.', 'error');
     }
   });
 

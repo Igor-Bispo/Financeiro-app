@@ -315,7 +315,10 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     try {
       const r = await onConfirmar({ descricao, valor: Math.round(valor * 100) / 100, data, tipo, categoriaId });
       status.textContent = r?.mensagem || 'Salvo no orçamento aberto.';
-      setTimeout(() => overlay.remove(), 900);
+      setTimeout(() => {
+        overlay.remove();
+        try { window.Snackbar?.show?.(`${tipo === 'receita' ? 'Receita' : 'Despesa'} salva com sucesso`, 'success'); } catch {}
+      }, 900);
     } catch (e) {
       status.textContent = `Não consegui salvar: ${e?.message || e}`;
       confirmar.disabled = false;

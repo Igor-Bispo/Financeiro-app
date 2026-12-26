@@ -243,6 +243,7 @@ window.showAddRecorrenteModal = function (dados = {}) {
           }
 
           // Disparar evento para sincronização
+          Snackbar({ message: isEdicao ? 'Recorrente atualizada com sucesso' : 'Recorrente salva com sucesso', type: 'success' });
           document.dispatchEvent(new CustomEvent('recorrente-adicionada'));
           document.dispatchEvent(new CustomEvent('dados-atualizados'));
         }, 100);

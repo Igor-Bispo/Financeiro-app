@@ -49,6 +49,6 @@ describe('excluir orçamento (só o dono, com confirmação segura)', () => {
   });
 
   it('service worker novo para o celular pegar a versão', () => {
-    expect(sw).toContain('v6.64.0-20261226-excluir-orcamento');
+    expect(sw).toContain('v6.65.0-20261226-avisos-na-tela');
   });
 });

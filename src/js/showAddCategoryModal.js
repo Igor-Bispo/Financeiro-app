@@ -114,10 +114,10 @@ window.showAddCategoryModal = function (initialData = {}) {
         const svc = await import('@features/categories/service.js');
         if (isEdicao) {
           await svc.updateCategory(initialData.id, categoryData);
-          Snackbar?.show?.('Categoria atualizada', 'success');
+          Snackbar?.show?.('Categoria atualizada com sucesso', 'success');
         } else {
           await svc.createCategory(categoryData);
-          Snackbar?.show?.('Categoria criada', 'success');
+          Snackbar?.show?.('Categoria criada com sucesso', 'success');
         }
         modal.remove();
         try { window.refreshCurrentView?.(); } catch {}

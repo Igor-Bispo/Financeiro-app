@@ -483,7 +483,6 @@ export function renderTransactions() {
           if (!proceed) { return; }
           const { deleteTransactionWithNotifications } = await import('@features/transactions/service.js');
           await deleteTransactionWithNotifications(transactionId);
-          if (window.Snackbar) { window.Snackbar({ message: 'Transação excluída', type: 'success' }); }
           // Re-render current view
           try { renderTransactions(); } catch {}
         } catch (err) {

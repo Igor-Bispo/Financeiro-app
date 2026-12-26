@@ -345,20 +345,32 @@ export const globalFunctions = {
     }
   },
 
-  showAddCategoryModal: (data) => {
-    eventBus.emit('modal:show', {
-      type: 'category',
-      data,
-      title: 'Nova Categoria'
-    });
+  showAddCategoryModal: async (data) => {
+    try {
+      await import('@js/showAddCategoryModal.js');
+      if (typeof window.showAddCategoryModal === 'function') {
+        window.showAddCategoryModal(data || {});
+        return;
+      }
+      eventBus.emit('modal:show', { type: 'category', data, title: 'Nova Categoria' });
+    } catch (e) {
+      console.warn('Falha ao abrir modal de categoria via shim:', e);
+      eventBus.emit('modal:show', { type: 'category', data, title: 'Nova Categoria' });
+    }
   },
 
-  showAddRecorrenteModal: (data) => {
-    eventBus.emit('modal:show', {
-      type: 'recorrente',
-      data,
-      title: 'Nova Recorrente'
-    });
+  showAddRecorrenteModal: async (data) => {
+    try {
+      await import('@js/showAddRecorrenteModal.js');
+      if (typeof window.showAddRecorrenteModal === 'function') {
+        window.showAddRecorrenteModal(data || {});
+        return;
+      }
+      eventBus.emit('modal:show', { type: 'recorrente', data, title: 'Nova Recorrente' });
+    } catch (e) {
+      console.warn('Falha ao abrir modal de recorrente via shim:', e);
+      eventBus.emit('modal:show', { type: 'recorrente', data, title: 'Nova Recorrente' });
+    }
   },
 
   closeModal: () => {
