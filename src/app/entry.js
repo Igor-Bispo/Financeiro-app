@@ -4,6 +4,7 @@
 import '../css/styles.css';
 import '../css/correcao-cabecalhos.css';
 import '../css/correcao-transacoes-categorias.css';
+import '../css/correcao-restante.css';
 import { bootstrap } from './main.js';
 import { logger } from '@core/logger/logger.js';
 import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeService.js';

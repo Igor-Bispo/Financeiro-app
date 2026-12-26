@@ -26,6 +26,6 @@ describe('correção da tela do print (2026-12-26)', () => {
     expect(entry.indexOf("import '../css/styles.css';")).toBeLessThan(
       entry.indexOf("import '../css/correcao-cabecalhos.css';")
     );
-    expect(sw).toContain('v6.76.0-20261226-transacoes-categorias-notificacoes');
+    expect(sw).toContain('v6.77.0-20261226-correcao-restante');
   });
 });

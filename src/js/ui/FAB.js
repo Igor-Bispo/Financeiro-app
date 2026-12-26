@@ -29,8 +29,8 @@ export function FAB() {
   // abre o menu; arrastar move; ao soltar encosta na lateral mais
   // próxima dentro da área segura e a posição fica lembrada no aparelho.
   const FAB_POS_KEY = 'servo-fab-pos';
-  const FAB_SIZE = 56;
-  const FAB_MARGIN = 14;
+  const FAB_SIZE = 48;
+  const FAB_MARGIN = 10;
   const FAB_NAV_CLEAR = 66; // menu inferior (56) + respiro
   const DRAG_THRESHOLD = 8;
   let drag = null;
