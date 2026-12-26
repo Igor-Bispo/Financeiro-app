@@ -1,7 +1,7 @@
 // features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
-import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, shouldAutoStartAlternativeLogin } from '../../js/auth.js';
+import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, shouldAutoStartAlternativeLogin, isChromeIOS, getStoredLoginHint, storeLoginHint } from '../../js/auth.js';
 import {
   authenticateBiometric,
   biometricErrorMessagePT,
@@ -264,6 +264,13 @@ export function setupLoginButton() {
       const hint = document.getElementById('login-safari-hint');
       if (hint) hint.classList.remove('hidden');
     }
+    // Chrome iPhone: campo de e-mail para pular o seletor que congela.
+    if (isChromeIOS(navigator.userAgent)) {
+      const field = document.getElementById('login-email-hint');
+      const input = document.getElementById('login-email-input');
+      if (field) field.classList.remove('hidden');
+      if (input && getStoredLoginHint()) input.value = getStoredLoginHint();
+    }
   } catch {}
   setupBiometricButton();
   setupBiometricRelock();
@@ -313,7 +320,9 @@ export function setupLoginButton() {
         if (typeof window.showLoading === 'function') {
           window.showLoading(true);
         }
-        const user = await loginWithGoogle();
+        const emailInput = document.getElementById('login-email-input');
+        const loginHint = emailInput ? storeLoginHint(emailInput.value) : '';
+        const user = await loginWithGoogle({ loginHint });
         if (user) {
           // Entrar com Google já desbloqueia: não pedir biometria em seguida.
           markBiometricUnlocked(user.uid);

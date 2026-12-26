@@ -5,7 +5,7 @@ const popup = vi.fn();
 const redirect = vi.fn();
 const redirectResult = vi.fn();
 vi.mock('firebase/auth', () => ({
-  GoogleAuthProvider: class { setCustomParameters() {} },
+  GoogleAuthProvider: class { setCustomParameters(v) { globalThis.__providerParams = v; } },
   signInWithPopup: (...a) => popup(...a),
   signInWithRedirect: (...a) => redirect(...a),
   getRedirectResult: (...a) => redirectResult(...a),
@@ -239,7 +239,8 @@ describe('caminho alternativo como padrão (2026-12-26)', () => {
     expect(shouldUseAlternativeLoginFirst({ userAgent: desktop, hostname: 'financas.servotechservicos.com.br' })).toBe(false);
     expect(shouldUseAlternativeLoginFirst({ userAgent: chromeIOS, hostname: 'controle-financeiro-b98ec.web.app' })).toBe(false);
     const navigate = vi.fn();
-    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', navigate })).resolves.toBeNull();
+    const safariIOS = chromeIOS.replace('CriOS/120 ', 'Version/17.0 ');
+    await expect(loginWithGoogle({ userAgent: safariIOS, hostname: 'financas.servotechservicos.com.br', navigate })).resolves.toBeNull();
     expect(navigate).toHaveBeenCalledWith(ALT_LOGIN_URL);
     expect(ALT_LOGIN_URL).toContain('entrar=google');
     expect(shouldAutoStartAlternativeLogin('?entrar=google', 'controle-financeiro-b98ec.web.app')).toBe(true);
@@ -247,6 +248,23 @@ describe('caminho alternativo como padrão (2026-12-26)', () => {
     expect(shouldAutoStartAlternativeLogin('?entrar=google', 'financas.servotechservicos.com.br')).toBe(false);
     const html = fs.readFileSync('src/index.html', 'utf8');
     expect(html).toContain('https://controle-financeiro-b98ec.web.app/?entrar=google');
-    expect(sw).toContain('login-alternativo-padrao');
+    expect(sw).toContain('login-chrome-ios-email');
+  });
+});
+
+describe('Chrome iPhone pula seletor com login_hint (2026-12-26)', () => {
+  const chromeIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120 Mobile/15E148 Safari/604.1';
+  it('sem e-mail nao vai para o seletor que congela', async () => {
+    localStorage.clear();
+    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br' })).rejects.toMatchObject({ code: 'auth/chrome-ios-email-needed' });
+    expect(redirect).not.toHaveBeenCalled();
+  });
+  it('com e-mail usa login_hint e redirect no dominio atual', async () => {
+    redirect.mockResolvedValue(undefined);
+    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', loginHint: 'Pessoa@Gmail.com' })).resolves.toBeNull();
+    expect(globalThis.__providerParams).toEqual({ login_hint: 'pessoa@gmail.com' });
+    expect(redirect).toHaveBeenCalledTimes(1);
+    const html = fs.readFileSync('src/index.html', 'utf8');
+    expect(html).toContain('login-email-input');
   });
 });

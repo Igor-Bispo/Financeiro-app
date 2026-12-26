@@ -31,6 +31,27 @@ export function isIOSDevice(userAgent) {
   return /iP(hone|ad|od)/.test(String(userAgent || ''));
 }
 
+// Chrome no iPhone (CriOS): a tela "Escolha uma conta" do Google
+// congela ao tocar em qualquer conta (prints 2026-12-25/26, nos dois
+// dominios), enquanto no Safari o mesmo fluxo conclui. A saida e nao
+// passar pelo seletor: com login_hint o Google vai direto para a
+// conta informada (ja logada no aparelho = entra sem escolher).
+export function isChromeIOS(userAgent) {
+  const ua = String(userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : ''));
+  return isIOSDevice(ua) && /CriOS\//.test(ua);
+}
+
+export const LOGIN_HINT_KEY = 'servo-login-email-hint';
+export function getStoredLoginHint() {
+  try { return String(localStorage.getItem(LOGIN_HINT_KEY) || '').trim().toLowerCase(); } catch { return ''; }
+}
+export function storeLoginHint(email) {
+  const value = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return '';
+  try { localStorage.setItem(LOGIN_HINT_KEY, value); } catch {}
+  return value;
+}
+
 export function shouldUseRedirectFirst(env = {}) {
   const ua = env.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
   let standalone = env.standalone;
@@ -93,6 +114,9 @@ export function loginErrorMessagePT(code) {
     case 'auth/login-timeout':
     case 'auth/redirect-timeout':
       base = 'O Google demorou para concluir a entrada e a tela ficou travada. Toque em “Tentar de novo”; se repetir, abra o Servo Finanças no Safari e entre por lá uma vez.';
+      break;
+    case 'auth/chrome-ios-email-needed':
+      base = 'No Chrome do iPhone, informe seu e-mail do Google no campo acima do botão para entrar direto, sem travar na escolha da conta.';
       break;
     case 'auth/internal-error':
       base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, toque em “Abrir no Safari” abaixo do botão de login.';
@@ -194,21 +218,37 @@ export function loginWithGoogle(options = {}) {
   if (loginInFlight) return loginInFlight;
   // Caminho alternativo como padrao no iOS/dominio personalizado
   // (ver ALT_LOGIN_URL): navegar direto, sem popup/redirect local.
-  if (!options.local && shouldUseAlternativeLoginFirst(options)) {
+  const chromeIOS = isChromeIOS(options.userAgent);
+  const loginHint = storeLoginHint(options.loginHint) || getStoredLoginHint();
+  // Chrome iPhone sem e-mail conhecido: nao mandar para o seletor que
+  // congela. A tela mostra o campo de e-mail; sem ele, avisar e parar.
+  if (chromeIOS && !loginHint) {
+    const error = Object.assign(new Error('chrome ios sem login hint'), { code: 'auth/chrome-ios-email-needed' });
+    showLoginError(error);
+    const field = typeof document !== 'undefined' && document.getElementById('login-email-hint');
+    if (field) { field.classList.remove('hidden'); const input = field.querySelector('input'); if (input) input.focus(); }
+    return Promise.reject(error);
+  }
+  // Com login_hint o Chrome iPhone fica no dominio atual (authDomain
+  // same-origin) e pula o seletor; sem hint, iOS segue o alternativo.
+  if (!options.local && !chromeIOS && shouldUseAlternativeLoginFirst(options)) {
     const navigate = options.navigate || ((url) => { window.location.assign(url); });
     navigate(ALT_LOGIN_URL);
     return Promise.resolve(null);
   }
   const provider = new GoogleAuthProvider();
+  if (chromeIOS && loginHint) {
+    provider.setCustomParameters({ login_hint: loginHint });
+  }
   // 2026-12-25 22:14: no Chrome iPhone a tela "Escolha uma conta"
   // (forcada por prompt=select_account) trava ao tocar no usuario.
   // No iOS nao forcar o seletor: o Google usa a conta ja ativa no
   // aparelho e conclui direto. Desktop mantem a escolha de conta.
-  if (!shouldUseRedirectFirst()) {
+  if (!shouldUseRedirectFirst(options)) {
     provider.setCustomParameters({ prompt: 'select_account' });
   }
   // iOS (qualquer navegador/PWA): redirecionamento direto, sem popup.
-  if (shouldUseRedirectFirst()) {
+  if (shouldUseRedirectFirst(options)) {
     loginInFlight = (async () => {
       try {
         markRedirectPending();
@@ -293,6 +333,7 @@ export function processRedirectLogin() {
       }
       if (user) {
         clearRedirectPending();
+        if (user.email) storeLoginHint(user.email);
         return user;
       }
       if (pending) {
