@@ -175,7 +175,13 @@ async function prepareRedirectPersistence() {
 export function loginWithGoogle() {
   if (loginInFlight) return loginInFlight;
   const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  // 2026-12-25 22:14: no Chrome iPhone a tela "Escolha uma conta"
+  // (forcada por prompt=select_account) trava ao tocar no usuario.
+  // No iOS nao forcar o seletor: o Google usa a conta ja ativa no
+  // aparelho e conclui direto. Desktop mantem a escolha de conta.
+  if (!shouldUseRedirectFirst()) {
+    provider.setCustomParameters({ prompt: 'select_account' });
+  }
   // iOS (qualquer navegador/PWA): redirecionamento direto, sem popup.
   if (shouldUseRedirectFirst()) {
     loginInFlight = (async () => {
