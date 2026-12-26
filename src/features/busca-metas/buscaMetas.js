@@ -74,6 +74,35 @@ export function gerarParcelasCartao(base, totalParcelas) {
   });
 }
 
+// Parcelas de cartão que vencem/caem num mês, para a aba Recorrentes
+// mostrar quanto a pessoa tem a pagar naquele mês. Parcela gerada por
+// uma recorrente fica de fora: ela já aparece na lista de recorrentes,
+// então contar de novo duplicaria o total.
+export function parcelasCartaoDoMes(transacoes = [], ano, mes) {
+  const agora = new Date();
+  const a = Number(ano) || agora.getFullYear();
+  const m = Number(mes) || agora.getMonth() + 1;
+  return (transacoes || [])
+    .filter((t) => t && !t.recorrenteId && t.tipo !== 'receita')
+    .filter((t) => Number(t.parcelasTotal) > 1)
+    .filter((t) => t.parcelaGrupoId || t.formaPagamento === 'cartao-credito')
+    .filter((t) => {
+      const d = dataTx(t);
+      return d && d.getFullYear() === a && d.getMonth() + 1 === m;
+    })
+    .sort((x, y) => (dataTx(x) || 0) - (dataTx(y) || 0) ||
+      String(x.descricao || '').localeCompare(String(y.descricao || '')));
+}
+
+export function resumoParcelasCartaoDoMes(transacoes = [], ano, mes) {
+  const parcelas = parcelasCartaoDoMes(transacoes, ano, mes);
+  return {
+    parcelas,
+    quantidade: parcelas.length,
+    total: parcelas.reduce((s, t) => s + Math.abs(parseFloat(t.valor) || 0), 0),
+  };
+}
+
 // ---------- 3) Metas de economia ----------
 // Guardadas no aparelho por orçamento (sem mexer nas regras do
 // Firestore): nome, alvo, guardado e prazo opcional.

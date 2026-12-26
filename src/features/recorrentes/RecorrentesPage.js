@@ -2,6 +2,13 @@ import { calcularStatusRecorrente, loadRecorrentes, aplicarRecorrentesDoMes, del
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { showConfirmationModal, showMessageModal } from '../ui/confirmModal.js';
+import { resumoParcelasCartaoDoMes } from '../busca-metas/buscaMetas.js';
+import { dataTx } from '../melhorias/melhorias.js';
+
+const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+const fmtValor = (n) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export async function render(container) {
   const root = document.createElement('div');
@@ -78,9 +85,13 @@ export async function renderRecorrentes() {
     let valorPotencialMes = 0;
     let valorAplicadoMes = 0;
     let valorPendenteMes = 0;
+    // Só despesa entra no "total a pagar": recorrente de receita não é
+    // conta para pagar.
+    let valorRecorrentesPagarMes = 0;
     for (const it of items) {
       const ativo = it.ativa !== false;
       const v = Number(it.valor ?? 0);
+      const ehDespesa = it.tipo !== 'receita';
       const st = calcularStatusRecorrente(it, transacoes, selYear, selMonth);
       const aplicadaEsteMes = !!st?.foiEfetivadaEsteMes;
       const estaNaJanela = !st?.aposUltimaParcela && !st?.antesDaPrimeiraParcela;
@@ -88,6 +99,7 @@ export async function renderRecorrentes() {
       // Contabilizar como aplicada mesmo que esteja inativa após auto-inativação
       if (aplicadaEsteMes) {
         valorPotencialMes += v;
+        if (ehDespesa) valorRecorrentesPagarMes += Math.abs(v);
         aplicadasMes++;
         valorAplicadoMes += v;
         continue;
@@ -96,10 +108,16 @@ export async function renderRecorrentes() {
       // Pendentes contam somente se ainda ativas e dentro da janela do mês
       if (ativo && estaNaJanela) {
         valorPotencialMes += v;
+        if (ehDespesa) valorRecorrentesPagarMes += Math.abs(v);
         pendentesMes++;
         valorPendenteMes += v;
       }
     }
+    // Parcelas do cartão do mês entram aqui para a pessoa saber quanto
+    // tem a pagar no mês: recorrentes + cartão, sem duplicar parcela
+    // que já nasceu de uma recorrente.
+    const cartaoMes = resumoParcelasCartaoDoMes(transacoes, selYear, selMonth);
+    const totalPagarMes = valorRecorrentesPagarMes + cartaoMes.total;
   // Observação: breakdown ativas/inativas foi removido do subtítulo para seguir o padrão das outras páginas.
     const ativasPeriodo = aplicadasMes + pendentesMes; // Ativas no mês (na janela): aplicadas + pendentes
 
@@ -127,13 +145,17 @@ export async function renderRecorrentes() {
                     <button id="rec-summary-toggle" class="text-[11px] underline opacity-90 mt-1 hover:opacity-100 focus:outline-none">Mostrar detalhes</button>
                   </div>
                   <div class="text-right">
-                    <div class="text-2xl md:text-3xl font-bold summary-value">R$ ${valorPotencialMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
-                    <p class="text-xs opacity-90">Valor mensal potencial (ativas)</p>
+                    <div class="text-2xl md:text-3xl font-bold summary-value">R$ ${fmtValor(totalPagarMes)}</div>
+                    <p class="text-xs opacity-90">Total a pagar no mês</p>
+                    <p class="text-xs opacity-90 mt-1">Recorrentes R$ ${fmtValor(valorRecorrentesPagarMes)} + Cartão R$ ${fmtValor(cartaoMes.total)}</p>
                   </div>
                 </div>
                 <div id="rec-summary-details" class="hidden text-[12px] md:text-xs opacity-90 bg-white bg-opacity-10 rounded-lg p-3 mb-4">
                   <div class="flex flex-col gap-1">
                     <div>Total de recorrentes cadastradas: <strong>${total}</strong></div>
+                    <div>Recorrentes a pagar: <strong>R$ ${fmtValor(valorRecorrentesPagarMes)}</strong></div>
+                    <div>Parcelas do cartão (${cartaoMes.quantidade}): <strong>R$ ${fmtValor(cartaoMes.total)}</strong></div>
+                    <div>Total a pagar no mês: <strong>R$ ${fmtValor(totalPagarMes)}</strong></div>
                     <div class="opacity-90">Dica: use as setas no topo para navegar entre meses.</div>
                   </div>
                 </div>
@@ -181,6 +203,14 @@ export async function renderRecorrentes() {
               </div>
               <div id="rec-list" class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-4"></div>
             </div>
+
+            <div class="mb-8">
+              <div class="flex items-center gap-2 mb-4">
+                <div class="w-1 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full"></div>
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">💳 Parcelas do cartão neste mês</h2>
+              </div>
+              <div id="rec-card-list" class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-4"></div>
+            </div>
             </div>
           </div>
         </div>
@@ -212,6 +242,37 @@ export async function renderRecorrentes() {
 
     // Renderizar lista
     const listEl = document.getElementById('rec-list');
+    const cardListEl = document.getElementById('rec-card-list');
+    if (cardListEl) {
+      if (!cartaoMes.parcelas.length) {
+        cardListEl.innerHTML = '<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">Nenhuma parcela do cartão neste mês</div><div class="empty-description">Compras parceladas no cartão aparecem aqui no mês de cada parcela</div></div>';
+      } else {
+        cardListEl.innerHTML = cartaoMes.parcelas.map((t) => {
+          const d = dataTx(t);
+          const dataFmt = d
+            ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+            : '';
+          const badge = t.parcelaAtual && t.parcelasTotal
+            ? `<span class="rec-badge">${escapeHtml(t.parcelaAtual)}/${escapeHtml(t.parcelasTotal)}</span>`
+            : '';
+          return `
+            <div class="rec-item">
+              <div class="rec-item-main">
+                <div class="rec-item-name">${escapeHtml(t.descricao || 'Parcela do cartão')}${badge}</div>
+                <div class="rec-item-meta"><span class="rec-item-value">R$ ${fmtValor(Math.abs(Number(t.valor) || 0))}</span><span class="rec-status rec-status--pending">Parcela do cartão</span>${dataFmt ? `<span>${dataFmt}</span>` : ''}</div>
+              </div>
+            </div>
+          `;
+        }).join('') + `
+          <div class="rec-item">
+            <div class="rec-item-main">
+              <div class="rec-item-name">Total do cartão neste mês</div>
+              <div class="rec-item-meta"><span class="rec-item-value">R$ ${fmtValor(cartaoMes.total)}</span><span>${cartaoMes.quantidade} parcela(s)</span></div>
+            </div>
+          </div>
+        `;
+      }
+    }
     // Toggle de detalhes do resumo
     try {
       const toggle = document.getElementById('rec-summary-toggle');
@@ -250,7 +311,7 @@ export async function renderRecorrentes() {
         return `
           <div class="rec-item">
             <div class="rec-item-main">
-              <div class="rec-item-name ${ativo ? '' : 'rec-item-name--off'}">${nome}${badge}</div>
+              <div class="rec-item-name ${ativo ? '' : 'rec-item-name--off'}">${escapeHtml(nome)}${badge}</div>
               <div class="rec-item-meta"><span class="rec-item-value">R$ ${valorNum}</span>${aplicado}<span class="rec-status ${ativo ? 'rec-status--active' : 'rec-status--off'}">${ativo ? 'Ativa' : 'Inativa'}</span></div>
             </div>
             <div class="rec-item-actions">
