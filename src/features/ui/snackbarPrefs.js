@@ -4,12 +4,12 @@ import { eventBus } from '../../core/events/eventBus.js';
 export const STORAGE_KEY = 'snackbar_prefs_v1';
 
 export const defaults = {
-  defaultDuration: 3000,
+  defaultDuration: 1800,
   bottom: 80,
   position: 'bottom', // 'top' | 'bottom'
   align: 'center', // 'left' | 'center' | 'right'
   hoverPause: true,
-  maxQueue: 5,
+  maxQueue: 2,
   cooldownMs: 500,
 };
 
@@ -28,12 +28,12 @@ function coerceBoolean(b, fallback) {
 function sanitize(prefs) {
   const p = prefs || {};
   const out = { ...defaults };
-  if ('defaultDuration' in p) { out.defaultDuration = Math.max(500, coerceNumber(p.defaultDuration, defaults.defaultDuration)); }
+  if ('defaultDuration' in p) { out.defaultDuration = Math.min(2500, Math.max(500, coerceNumber(p.defaultDuration, defaults.defaultDuration))); }
   if ('bottom' in p) { out.bottom = Math.max(0, coerceNumber(p.bottom, defaults.bottom)); }
   if (typeof p.position === 'string' && (p.position === 'top' || p.position === 'bottom')) { out.position = p.position; }
   if (typeof p.align === 'string' && (p.align === 'left' || p.align === 'center' || p.align === 'right')) { out.align = p.align; }
   if ('hoverPause' in p) { out.hoverPause = coerceBoolean(p.hoverPause, defaults.hoverPause); }
-  if ('maxQueue' in p) { out.maxQueue = Math.max(1, coerceNumber(p.maxQueue, defaults.maxQueue)); }
+  if ('maxQueue' in p) { out.maxQueue = Math.min(2, Math.max(1, coerceNumber(p.maxQueue, defaults.maxQueue))); }
   if ('cooldownMs' in p) { out.cooldownMs = Math.max(0, coerceNumber(p.cooldownMs, defaults.cooldownMs)); }
   return out;
 }

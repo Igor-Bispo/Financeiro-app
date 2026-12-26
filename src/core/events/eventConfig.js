@@ -155,14 +155,14 @@ export function setupEventListeners() {
   });
 
   // Eventos de autenticação
+  // Login/logout não geram aviso: a própria troca de tela já é o retorno.
+  // (Antes aparecia toast até antes de entrar, cobrindo o rodapé do login.)
   eventBus.on('auth:login', (user) => {
     logger.info('Usuário logado:', user.uid);
-    globalUtils.showSnackbar('Login realizado com sucesso', 'success');
   });
 
   eventBus.on('auth:logout', () => {
     logger.info('Usuário deslogado');
-    globalUtils.showSnackbar('Logout realizado', 'info');
   });
 
   eventBus.on('auth:error', (error) => {
@@ -172,8 +172,9 @@ export function setupEventListeners() {
 
   // Eventos de aplicação
   eventBus.on('app:ready', (appState) => {
+    // Sem toast "Aplicação carregada": ele aparecia na tela de login,
+    // antes de a pessoa entrar, e demorava a sumir.
     logger.info('Aplicação pronta:', appState);
-    globalUtils.showSnackbar('Aplicação carregada', 'success');
   });
 
   eventBus.on('app:error', (error) => {

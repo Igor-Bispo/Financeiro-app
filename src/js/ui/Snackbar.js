@@ -9,7 +9,7 @@ class SnackbarSystem {
   constructor() {
     this.queue = [];
     this.isShowing = false;
-    this.defaultDuration = 3000;
+    this.defaultDuration = 1800;
     this.bottomOffset = 80; // px
     this.position = 'bottom'; // 'bottom' | 'top'
     this.align = 'center'; // 'center' | 'left' | 'right'
@@ -41,7 +41,7 @@ class SnackbarSystem {
       this.hoverPause = false;
     }
     // Anti-flood
-    this.maxQueue = 5;
+    this.maxQueue = 2;
     this._lastShownSig = null;
     this._lastShownAt = 0;
     this._lastShownMap = new Map(); // sig -> timestamp (ms)
@@ -52,12 +52,30 @@ class SnackbarSystem {
 
   // Método principal para mostrar notificações
   show(message, type = 'info', duration = null, action) {
+    const hasAction = !!(action && typeof action === 'object' && action.label);
+    // Antes do login, sucesso/info não aparece: cobria o rodapé da tela
+    // de login ("Aplicação carregada"). Erro/aviso e avisos com botão
+    // (ex.: "Tentar de novo") continuam aparecendo.
+    if (!hasAction && (type === 'success' || type === 'info')) {
+      try {
+        const login = typeof document !== 'undefined' && document.getElementById('login-page');
+        if (login && !login.classList.contains('hidden')) return;
+      } catch {}
+    }
+    // Duração curta por tipo; aviso sem botão nunca fica grudado na tela.
+    const base = type === 'error' ? 4500 : type === 'warning' ? 3500 : this.defaultDuration;
+    const cap = hasAction ? Infinity : (type === 'error' || type === 'warning' ? 6000 : 4000);
     const config = {
       message,
       type,
-      duration: duration || this.defaultDuration,
+      duration: Math.min(duration || base, cap),
       action: action && typeof action === 'object' ? action : null
     };
+    // Sucesso/info novo substitui o que ainda espera na fila: nada de
+    // enfileirar vários avisos seguidos somando segundos na tela.
+    if (type === 'success' || type === 'info') {
+      this.queue = this.queue.filter((q) => q.type === 'error' || q.type === 'warning' || q.action);
+    }
     // Deduplicação simples: evita enfileirar consecutivos idênticos
     const sig = `${config.type}|${config.message}`;
     const tail = this.queue[this.queue.length - 1];
@@ -201,23 +219,19 @@ class SnackbarSystem {
     } catch {}
     scheduleDismiss();
 
+    // Pausa só com o mouse por cima (computador). Nada de pausar por foco:
+    // o foco automático no botão de fechar cancelava o timer e, sem
+    // focusout no iPhone, o aviso ficava grudado na tela.
     if (this.hoverPause) {
       snackbar.addEventListener('mouseenter', () => this.clearDismissTimer());
       snackbar.addEventListener('mouseleave', () => scheduleDismiss());
-      snackbar.addEventListener('focusin', () => this.clearDismissTimer());
-      snackbar.addEventListener('focusout', () => scheduleDismiss());
     }
 
-    // Foco preferencial no botão de ação quando existir (acessibilidade)
+    // Foco só no botão de ação (ex.: "Tentar de novo"), nunca no fechar.
     if (!this.reducedMotion) {
       setTimeout(() => {
         const actionBtn = snackbar.querySelector('.snackbar-action');
-        const closeBtn = snackbar.querySelector('.snackbar-close');
-        if (actionBtn) {
-          actionBtn.focus?.();
-        } else if (closeBtn) {
-          closeBtn.focus?.();
-        }
+        if (actionBtn) actionBtn.focus?.();
       }, 10);
     }
   }
