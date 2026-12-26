@@ -4,6 +4,7 @@
 // Salva pelo fluxo normal (addTransactionWithNotifications), sem tocar
 // compartilhamento, notificações ou regra de segurança.
 import { parseValor, dataISO, marcarDuplicadas } from './extratoImport.js';
+import { sugerirCategoria } from '../melhorias/melhorias.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MESES = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
@@ -286,7 +287,18 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     selCategoria.innerHTML = '<option value="">Sem categoria</option>' + lista.map((c) => `<option value="${esc(c.id)}">${esc(c.nome || 'Categoria')}</option>`).join('');
   };
   pintarCategorias();
-  selTipo.addEventListener('change', pintarCategorias);
+  // Categoria automática: já vem sugerida pela descrição/histórico;
+  // a pessoa pode trocar antes de salvar.
+  const aplicarSugestaoFoto = () => {
+    const sugestao = sugerirCategoria(
+      overlay.querySelector('#foto-descricao')?.value, categorias,
+      (typeof window !== 'undefined' && window.appState?.transactions) || [], selTipo.value);
+    if (sugestao && [...selCategoria.options].some((o) => o.value === sugestao.categoriaId)) {
+      selCategoria.value = sugestao.categoriaId;
+    }
+  };
+  aplicarSugestaoFoto();
+  selTipo.addEventListener('change', () => { pintarCategorias(); aplicarSugestaoFoto(); });
   const status = overlay.querySelector('#foto-status');
   const confirmar = overlay.querySelector('#foto-confirmar');
   overlay.querySelector('#foto-cancelar').addEventListener('click', () => overlay.remove());

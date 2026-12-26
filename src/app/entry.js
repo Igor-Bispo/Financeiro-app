@@ -77,6 +77,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     import('@features/importacao/fotoComprovante.js')
       .then((mod) => mod.consumirFotoCompartilhada())
       .catch(() => {});
+    // Alerta de vencimento próximo, uma vez por dia.
+    import('@features/melhorias/melhorias.js')
+      .then((mod) => mod.verificarVencimentosAoAbrir())
+      .catch(() => {});
     // Conectar toggle de tema após bootstrap quando o botão existir
     try {
       setupThemeToggle();

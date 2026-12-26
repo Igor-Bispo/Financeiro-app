@@ -1,6 +1,7 @@
 import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
+import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhorias.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
   console.log('🔧 showAddTransactionModal chamada com:', initialData);
@@ -263,6 +264,17 @@ window.showAddTransactionModal = function (initialData = {}) {
           }
         } else {
           // Confirmação + inclusão desacopladas de app.js
+          // Aviso de duplicada: mesmo valor/descrição perto da data.
+          const duplicada = acharDuplicada(transactionData, window.appState?.transactions || []);
+          if (duplicada) {
+            const seguir = await showConfirmationModal({
+              title: 'Parece duplicada ⚠️',
+              message: `Já existe "${duplicada.descricao}" de R$ ${Number(duplicada.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} perto desta data. Adicionar mesmo assim?`,
+              confirmText: 'Adicionar mesmo assim',
+              icon: '⚠️',
+            });
+            if (!seguir) return;
+          }
           const valorFmt = Number(transactionData.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
           const criarCategoria = transactionData.categoriaId === NOVA_CATEGORIA_VALUE && initialData.categoriaNovaNome && !categoriaCriadaId;
           const proceed = await showConfirmationModal({
@@ -367,6 +379,28 @@ window.showAddTransactionModal = function (initialData = {}) {
     };
 
     categoriaSelect.addEventListener('change', updateCategoriaInfo);
+
+    // Categoria automática: sugere pela descrição/histórico enquanto a
+    // pessoa não escolhe a categoria na mão.
+    let categoriaManual = !!initialData.categoriaId;
+    categoriaSelect.addEventListener('change', () => { categoriaManual = true; });
+    const descricaoInput = modal.querySelector('#descricao');
+    const tipoSelect = modal.querySelector('#tipo');
+    const aplicarSugestao = () => {
+      if (categoriaManual || isEdicao) return;
+      const sugestao = sugerirCategoria(
+        descricaoInput?.value, window.appState?.categories || [],
+        window.appState?.transactions || [], tipoSelect?.value || 'despesa');
+      if (sugestao && [...categoriaSelect.options].some((o) => o.value === sugestao.categoriaId)) {
+        categoriaSelect.value = sugestao.categoriaId;
+        updateCategoriaInfo();
+        categoriaInfo.innerHTML += `<div class="text-xs mt-1">✨ Categoria sugerida ${sugestao.motivo}: ${escapeHtml(sugestao.nome)} — pode trocar.</div>`;
+        categoriaInfo.classList.remove('hidden');
+      }
+    };
+    descricaoInput?.addEventListener('input', aplicarSugestao);
+    tipoSelect?.addEventListener('change', aplicarSugestao);
+    if (initialData.descricao) aplicarSugestao();
     // Recalcular quando a data mudar (para refletir o mês escolhido)
     dataInput.addEventListener('change', () => {
       // Re-render options to reflect novo disponível por categoria no mês escolhido

@@ -571,6 +571,15 @@ export function renderSettings(container) {
       </div>
     </div>
     <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📊 Melhorias do mês</h2></div>
+      <div class="u-card settings-card">
+        <div id="melhorias-painel" aria-live="polite"><p>Carregando orçamento por categoria, vencimentos e relatório…</p></div>
+        <button id="btn-relatorio-mensal" type="button">📊 Compartilhar relatório do mês</button>
+        <button id="btn-definir-limite" type="button">🎯 Definir limite de uma categoria</button>
+        <p id="melhorias-status" role="status"></p>
+      </div>
+    </div>
+    <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔐 Segurança</h2></div>
       <div class="u-card settings-card" id="biometric-section">
         <p>Biometria (Face ID/digital) é a trava deste aparelho: com ela ativada, o app trava após <strong>1 minuto</strong> sem usar e pede Face ID/digital para continuar, sem deslogar do Google. Qualquer toque ou rolagem reinicia a contagem. Ela não substitui o login com Google.</p>
@@ -830,6 +839,70 @@ export function renderSettings(container) {
       await mod.abrirImportacaoExtrato();
     } catch (e) { appSay(e?.message || 'Não consegui abrir a importação. Tente de novo.'); }
   });
+  // Melhorias do mês: orçamento por categoria, vencimentos e relatório.
+  (async () => {
+    const painel = document.getElementById('melhorias-painel');
+    const statusEl = document.getElementById('melhorias-status');
+    const dizer = (m) => { if (statusEl) statusEl.textContent = m; };
+    try {
+      const mod = await import('../../features/melhorias/melhorias.js');
+      const escM = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pintar = () => {
+        if (!painel) return;
+        const cats = window.appState?.categories || [];
+        const txs = window.appState?.transactions || [];
+        const orc = mod.resumoOrcamentoCategorias(cats, txs);
+        const venc = mod.proximosVencimentos({ transacoes: txs, recorrentes: window.appState?.recorrentes || [] });
+        const cor = (s) => s === 'excedido' ? '#ef4444' : s === 'alerta' ? '#f59e0b' : '#22c55e';
+        painel.innerHTML =
+          `<p><strong>🎯 Orçamento por categoria (mês atual)</strong></p>` +
+          (orc.length ? orc.map((c) => `
+            <div style="margin:8px 0;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>${escM(c.nome)}${c.status === 'excedido' ? ' ⚠️ excedeu' : c.status === 'alerta' ? ' ⚠️ quase lá' : ''}</span>
+                <span>${escM(mod.fmtReais(c.gasto))} de ${escM(mod.fmtReais(c.limite))}</span>
+              </div>
+              <div style="height:8px;border-radius:99px;background:rgba(148,163,184,.3);overflow:hidden;">
+                <div style="height:100%;width:${Math.min(100, c.percentual).toFixed(0)}%;background:${cor(c.status)};"></div>
+              </div>
+              <div style="font-size:12px;opacity:.85;">${c.percentual.toFixed(0)}% usado · ${c.disponivel >= 0 ? `restam ${escM(mod.fmtReais(c.disponivel))}` : `passou ${escM(mod.fmtReais(Math.abs(c.disponivel)))}`}</div>
+            </div>`).join('')
+            : '<p style="font-size:13px;">Nenhuma categoria com limite ainda. Toque em “Definir limite de uma categoria”.</p>') +
+          `<p style="margin-top:12px;"><strong>⏰ Vencimentos próximos</strong></p>` +
+          (venc.length ? venc.slice(0, 5).map((v) => `<p style="font-size:13px;margin:4px 0;">${escM(mod.textoVencimento(v))}</p>`).join('')
+            : '<p style="font-size:13px;">Nada vencendo nos próximos 3 dias. ✅</p>');
+      };
+      pintar();
+      document.getElementById('btn-relatorio-mensal')?.addEventListener('click', async () => {
+        const texto = mod.relatorioMensalTexto(window.appState?.transactions || [], window.appState?.categories || []);
+        try {
+          if (navigator.share) { await navigator.share({ title: 'Servo Finanças — relatório do mês', text: texto }); dizer('Relatório compartilhado.'); }
+          else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(texto); dizer('Relatório copiado — cole no WhatsApp.'); }
+          else window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+        } catch { /* pessoa cancelou o compartilhar */ }
+      });
+      document.getElementById('btn-definir-limite')?.addEventListener('click', async () => {
+        const cats = (window.appState?.categories || []).filter((c) => c.tipo !== 'receita');
+        if (!cats.length) { dizer('Crie uma categoria primeiro.'); return; }
+        const nomes = cats.map((c, i) => `${i + 1}. ${c.nome}${c.limite ? ` (limite ${mod.fmtReais(c.limite)})` : ''}`).join('\n');
+        const escolha = await showInputModal({ title: 'Qual categoria?', message: nomes, placeholder: 'Número da categoria', inputType: 'number' });
+        const cat = cats[parseInt(escolha, 10) - 1];
+        if (!cat) { if (escolha) dizer('Número não encontrado.'); return; }
+        const valorTxt = await showInputModal({ title: `Limite mensal — ${cat.nome}`, message: 'Quanto pode gastar por mês nesta categoria? (0 tira o limite)', placeholder: 'Ex.: 800', inputType: 'number' });
+        if (valorTxt === null || valorTxt === undefined || valorTxt === '') return;
+        const limite = Math.abs(parseFloat(String(valorTxt).replace(',', '.')) || 0);
+        try {
+          const { updateCategory } = await import('../../features/categories/service.js');
+          await updateCategory(cat.id, { limite: limite > 0 ? limite : null });
+          cat.limite = limite > 0 ? limite : null;
+          pintar();
+          dizer(limite > 0 ? `Limite de ${cat.nome}: ${mod.fmtReais(limite)}/mês.` : `Limite de ${cat.nome} removido.`);
+        } catch (e) { dizer(`Não consegui salvar o limite: ${e?.message || e}`); }
+      });
+    } catch (e) {
+      if (painel) painel.innerHTML = '<p>Não consegui carregar as melhorias agora.</p>';
+    }
+  })();
   document.getElementById('btn-export')?.addEventListener('click', async () => {
     try {
       const mod = await import('../../features/backup/BackupService.js');
