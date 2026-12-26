@@ -18,6 +18,6 @@ describe('revisão de todas as abas (2026-12-26)', () => {
     expect(dash).toContain('formatBR(_total)');
   });
   it('service worker novo', () => {
-    expect(sw).toContain('v6.74.0-20261226-revisao-abas');
+    expect(sw).toContain('v6.75.0-20261226-cabecalhos-esquerda');
   });
 });
