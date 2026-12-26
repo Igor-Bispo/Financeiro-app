@@ -5,6 +5,7 @@
 // compartilhamento, notificações ou regra de segurança.
 import { parseValor, dataISO, marcarDuplicadas } from './extratoImport.js';
 import { sugerirCategoria } from '../melhorias/melhorias.js';
+import { gerarParcelasCartao, resumoValorParcelas } from '../busca-metas/buscaMetas.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MESES = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
@@ -356,6 +357,35 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
       <label>Categoria — qual é?
         <select id="foto-categoria"></select>
       </label>
+      <fieldset class="sheet-como">
+        <legend>Como salvar?</legend>
+        <div class="sheet-segmento" role="radiogroup" aria-label="Como salvar">
+          <label><input type="radio" name="foto-como-salvar" value="avista" checked /><span>À vista</span></label>
+          <label><input type="radio" name="foto-como-salvar" value="parcelada" /><span>Parcelada</span></label>
+          <label><input type="radio" name="foto-como-salvar" value="recorrente" /><span>Recorrente</span></label>
+        </div>
+        <div id="foto-parcelada" hidden>
+          <div class="sheet-row">
+            <label>Quantas vezes?
+              <select id="foto-parcelas">${Array.from({length:23},(_,i)=>`<option value="${i+2}"${i+2===3?' selected':''}>${i+2}x</option>`).join('')}</select>
+            </label>
+            <label>O valor lido é
+              <select id="foto-tipo-valor">
+                <option value="total" selected>o total da compra</option>
+                <option value="parcela">cada parcela</option>
+              </select>
+            </label>
+          </div>
+          <p id="foto-parcelada-info" class="sheet-info"></p>
+        </div>
+        <div id="foto-recorrente" hidden>
+          <label>Por quantos meses? (vazio = todo mês, sem fim)
+            <input id="foto-recorrente-meses" type="number" inputmode="numeric" min="1" max="120" placeholder="Ex.: 12" />
+          </label>
+          <label class="sheet-check"><input id="foto-recorrente-efetivar" type="checkbox" checked /> Lançar também neste mês, na data acima</label>
+          <p id="foto-recorrente-info" class="sheet-info"></p>
+        </div>
+      </fieldset>
       <p id="foto-status" role="status" class="sheet-status"></p>
       <div class="sheet-actions">
         <button id="foto-cancelar" type="button" class="sheet-cancel">Cancelar</button>
@@ -383,6 +413,35 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
   };
   aplicarSugestaoFoto();
   selTipo.addEventListener('change', () => { pintarCategorias(); aplicarSugestaoFoto(); });
+  // Como salvar: à vista, parcelada ou recorrente, sem perder o que foi lido/editado.
+  const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtData = (iso) => { const [a,m,d] = String(iso||'').split('-'); return d ? `${d}/${m}/${a}` : ''; };
+  const comoSalvar = () => overlay.querySelector('input[name="foto-como-salvar"]:checked')?.value || 'avista';
+  const atualizarComoSalvar = () => {
+    const modo = comoSalvar();
+    overlay.querySelector('#foto-parcelada').hidden = modo !== 'parcelada';
+    overlay.querySelector('#foto-recorrente').hidden = modo !== 'recorrente';
+    const valor = Math.abs(parseValor(overlay.querySelector('#foto-valor').value)) || 0;
+    const data = overlay.querySelector('#foto-data').value;
+    if (modo === 'parcelada') {
+      const n = parseInt(overlay.querySelector('#foto-parcelas').value, 10) || 2;
+      const resumo = resumoValorParcelas(valor, n, overlay.querySelector('#foto-tipo-valor').value);
+      const parcelas = gerarParcelasCartao({ descricao: 'x', valor: resumo.valorTotal, data }, n);
+      overlay.querySelector('#foto-parcelada-info').textContent = valor > 0
+        ? `${n}x de R$ ${fmtBRL(resumo.valorParcela)} — total R$ ${fmtBRL(resumo.valorTotal)}. Uma por mês, de ${fmtData(parcelas[0]?.data)} a ${fmtData(parcelas[parcelas.length-1]?.data)}.`
+        : 'Confira o valor para ver as parcelas.';
+    }
+    if (modo === 'recorrente') {
+      const meses = parseInt(overlay.querySelector('#foto-recorrente-meses').value, 10);
+      overlay.querySelector('#foto-recorrente-info').textContent = valor > 0
+        ? `R$ ${fmtBRL(valor)} todo mês a partir de ${fmtData(data)}${meses > 0 ? `, por ${meses} ${meses === 1 ? 'mês' : 'meses'}` : ', sem data para acabar'}. Aparece na aba Recorrentes.`
+        : 'Confira o valor mensal.';
+    }
+  };
+  overlay.querySelectorAll('input[name="foto-como-salvar"]').forEach((r) => r.addEventListener('change', atualizarComoSalvar));
+  ['#foto-valor', '#foto-data', '#foto-parcelas', '#foto-tipo-valor', '#foto-recorrente-meses']
+    .forEach((sel) => overlay.querySelector(sel)?.addEventListener('input', atualizarComoSalvar));
+  atualizarComoSalvar();
   const status = overlay.querySelector('#foto-status');
   const confirmar = overlay.querySelector('#foto-confirmar');
   overlay.querySelector('#foto-cancelar').addEventListener('click', () => overlay.remove());
@@ -397,11 +456,20 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     if (!data) { status.textContent = 'Escolha a data.'; return; }
     confirmar.disabled = true;
     try {
-      const r = await onConfirmar({ descricao, valor: Math.round(valor * 100) / 100, data, tipo, categoriaId });
+      const modo = comoSalvar();
+      const mesesRec = parseInt(overlay.querySelector('#foto-recorrente-meses').value, 10);
+      const r = await onConfirmar({
+        descricao, valor: Math.round(valor * 100) / 100, data, tipo, categoriaId,
+        comoSalvar: modo,
+        parcelas: modo === 'parcelada' ? (parseInt(overlay.querySelector('#foto-parcelas').value, 10) || 2) : 1,
+        tipoValorParcelas: overlay.querySelector('#foto-tipo-valor').value,
+        recorrenteMeses: modo === 'recorrente' && mesesRec > 0 ? mesesRec : null,
+        efetivarMesAtual: overlay.querySelector('#foto-recorrente-efetivar').checked,
+      });
       status.textContent = r?.mensagem || 'Salvo no orçamento aberto.';
       setTimeout(() => {
         overlay.remove();
-        try { window.Snackbar?.show?.(`${tipo === 'receita' ? 'Receita' : 'Despesa'} salva com sucesso`, 'success'); } catch {}
+        try { window.Snackbar?.show?.(r?.toast || `${tipo === 'receita' ? 'Receita' : 'Despesa'} salva com sucesso`, 'success'); } catch {}
       }, 900);
     } catch (e) {
       status.textContent = `Não consegui salvar: ${e?.message || e}`;
@@ -519,10 +587,40 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
     fotoUrl, dados, categorias, duplicada, motivo,
     onConfirmar: async (tx) => {
       const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
-      await addTransactionWithNotifications({
+      const base = {
         descricao: tx.descricao, valor: tx.valor, tipo: tx.tipo,
         categoriaId: tx.categoriaId || null, data: tx.data, origemImportacao: 'foto', importFitId: null,
-      });
+      };
+      const nome = tx.tipo === 'receita' ? 'Receita' : 'Despesa';
+      if (tx.comoSalvar === 'parcelada' && tx.parcelas > 1) {
+        const resumo = resumoValorParcelas(tx.valor, tx.parcelas, tx.tipoValorParcelas);
+        for (const lancamento of gerarParcelasCartao({ ...base, valor: resumo.valorTotal }, tx.parcelas)) {
+          await addTransactionWithNotifications(lancamento);
+        }
+        try { window.forceUIUpdate?.(); } catch {}
+        return { mensagem: `Salvo parcelado em ${tx.parcelas}x.`, toast: `${nome} parcelada em ${tx.parcelas}x salva com sucesso` };
+      }
+      if (tx.comoSalvar === 'recorrente') {
+        const { addRecorrente } = await import('@features/recorrentes/service.js');
+        const user = window.appState?.currentUser;
+        const recorrenteId = await addRecorrente(user.uid, budget.id, {
+          descricao: tx.descricao, valor: tx.valor,
+          valorTotal: tx.recorrenteMeses ? Math.round(tx.valor * tx.recorrenteMeses * 100) / 100 : tx.valor,
+          categoriaId: tx.categoriaId || null, tipo: tx.tipo, dataInicio: tx.data,
+          diaLancamento: Number(String(tx.data).split('-')[2]) || 1,
+          parcelasRestantes: tx.recorrenteMeses || null, parcelasTotal: tx.recorrenteMeses || null,
+          ativa: true, efetivarMesAtual: !!tx.efetivarMesAtual,
+        });
+        if (tx.efetivarMesAtual) {
+          await addTransactionWithNotifications({
+            ...base, recorrenteId, recorrenteParcelaAtual: 1,
+            recorrenteParcelasTotal: tx.recorrenteMeses || null,
+          });
+        }
+        try { window.forceUIUpdate?.(); } catch {}
+        return { mensagem: 'Recorrente salva. Veja na aba Recorrentes.', toast: `${nome} recorrente salva com sucesso` };
+      }
+      await addTransactionWithNotifications(base);
       try { window.forceUIUpdate?.(); } catch {}
       return { mensagem: 'Salvo no orçamento aberto.' };
     },

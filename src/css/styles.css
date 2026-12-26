@@ -8114,3 +8114,17 @@ html[data-theme="light"] .servo-sheet .sheet-cancel{background:#fff;color:#0a3d9
   border:1px solid rgba(56,189,248,.35);border-radius:12px;margin-bottom:0;color:inherit}
 html[data-theme="light"] .servo-sheet .sheet-item{border-color:rgba(11,92,255,.35);color:#0a2144}
 .servo-sheet .sheet-item input[type="checkbox"]{width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;padding:0}
+.servo-sheet .sheet-como{border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px;margin:2px 0 0}
+html[data-theme="light"] .servo-sheet .sheet-como{border-color:rgba(11,92,255,.35)}
+.servo-sheet .sheet-como legend{font-size:12.5px;font-weight:700;color:#c7dcfb;padding:0 4px}
+html[data-theme="light"] .servo-sheet .sheet-como legend{color:#0a3d91}
+.servo-sheet .sheet-segmento{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.servo-sheet .sheet-segmento label{margin:0;cursor:pointer}
+.servo-sheet .sheet-segmento input{position:absolute;opacity:0;width:1px;height:1px;min-height:1px}
+.servo-sheet .sheet-segmento label span{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-size:13.5px;font-weight:700;background:rgba(18,40,76,.85);color:#c7dcfb;border:1.5px solid rgba(56,189,248,.45)}
+html[data-theme="light"] .servo-sheet .sheet-segmento label span{background:#fff;color:#0a3d91;border-color:rgba(11,92,255,.45)}
+.servo-sheet .sheet-segmento label input:checked+span{background:linear-gradient(120deg,#0b5cff,#00a86b);color:#fff;border-color:transparent}
+.servo-sheet .sheet-info{margin:6px 0 0;font-size:13px;line-height:1.4;color:#a9f0c9}
+html[data-theme="light"] .servo-sheet .sheet-info{color:#067647}
+.servo-sheet .sheet-check{display:flex;align-items:center;gap:8px;margin:8px 0 0}
+.servo-sheet .sheet-check input{width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 auto;margin:0;padding:0}
