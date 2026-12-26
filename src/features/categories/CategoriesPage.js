@@ -338,12 +338,12 @@ export async function renderCategories() {
               <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                   <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Gerenciar Categorias</h3>
-                  <div class="flex gap-2 flex-wrap">
-                    <button onclick="window.migrarTransacoesAntigas()" class="u-btn u-btn--outline mobile-btn btn-sm">
-                      🔄 Migrar
+                  <div class="flex gap-2 flex-wrap cat-manage-buttons">
+                    <button onclick="window.migrarTransacoesAntigas()" class="u-btn u-btn--outline mobile-btn btn-sm" title="Reparo de dados antigos: passa transações sem categoria para a categoria Geral" aria-label="Migrar transações antigas sem categoria para a categoria Geral">
+                      🔄 Migrar antigas
           </button>
-                    <button onclick="window.corrigirTipoCategoria()" class="u-btn u-btn--outline mobile-btn btn-sm">
-                      🔧 Corrigir
+                    <button onclick="window.corrigirTipoCategoria()" class="u-btn u-btn--outline mobile-btn btn-sm" title="Reparo de dados antigos: define tipo despesa nas categorias antigas sem tipo" aria-label="Corrigir categorias antigas sem tipo">
+                      🔧 Corrigir tipos
           </button>
                     <button id="add-category-btn" class="u-btn u-btn--primary mobile-btn">
                       + Nova Categoria
@@ -429,7 +429,7 @@ ${categorias.length === 0 ? `
                               <div class="h-2 rounded-full ${cat.corBarra} transition-all duration-300" style="width: ${cat.porcentagem}%"></div>
                             </div>
                             <div class="flex justify-between items-center mt-2 text-xs text-gray-600 dark:text-gray-400">
-                              <span>R$ 0</span>
+                              <span>R$ ${fmtBRL(0)}</span>
                               <span>R$ ${fmtBRL(cat.limite)}</span>
                             </div>
                           </div>
@@ -474,17 +474,17 @@ ${categorias.length === 0 ? `
                         `}
                         
                         <div class="cat-actions">
-                          <button onclick="editCategory('${cat.id}')" class="cat-action" aria-label="Editar">
+                          <button onclick="editCategory('${cat.id}')" class="cat-action" aria-label="Editar categoria" title="Editar categoria">
                             <span class="icon-standard">✏️</span>
-                            <span class="hidden sm:inline">Editar</span>
+                            <span class="cat-action-label">Editar</span>
                           </button>
-                          <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir">
+                          <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir categoria" title="Excluir categoria">
                             <span class="icon-standard">🗑️</span>
-                            <span class="hidden sm:inline">Excluir</span>
+                            <span class="cat-action-label">Excluir</span>
                           </button>
-                          <button onclick="showCategoryHistory('${cat.id}')" class="cat-action" aria-label="Histórico">
+                          <button onclick="showCategoryHistory('${cat.id}')" class="cat-action" aria-label="Histórico da categoria" title="Histórico da categoria">
                             <span class="icon-standard">📊</span>
-                            <span class="hidden sm:inline">Histórico</span>
+                            <span class="cat-action-label">Histórico</span>
                           </button>
                         </div>
                       </div>
@@ -943,15 +943,15 @@ export function renderAllCategories() {
       <div class="cat-actions">
         <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">✏️</span>
-          <span class="hidden sm:inline">Editar</span>
+          <span class="cat-action-label">Editar</span>
         </button>
-  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir">
+  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir categoria" title="Excluir categoria">
           <span class="icon-standard">🗑️</span>
-          <span class="hidden sm:inline">Excluir</span>
+          <span class="cat-action-label">Excluir</span>
         </button>
   <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">📊</span>
-          <span class="hidden sm:inline">Histórico</span>
+          <span class="cat-action-label">Histórico</span>
         </button>
       </div>
     </div>
@@ -982,15 +982,15 @@ export function renderFilteredCategories(filteredCategories) {
       <div class="cat-actions">
         <button onclick="editCategory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">✏️</span>
-          <span class="hidden sm:inline">Editar</span>
+          <span class="cat-action-label">Editar</span>
         </button>
-  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir">
+  <button onclick="window.deleteCategoryWithConfirmation('${cat.id}', '${cat.nome}')" class="cat-action cat-action--danger" aria-label="Excluir categoria" title="Excluir categoria">
           <span class="icon-standard">🗑️</span>
-          <span class="hidden sm:inline">Excluir</span>
+          <span class="cat-action-label">Excluir</span>
         </button>
   <button onclick="showCategoryHistory('${cat.id}')" class="u-btn u-btn--outline mobile-btn">
           <span class="icon-standard">📊</span>
-          <span class="hidden sm:inline">Histórico</span>
+          <span class="cat-action-label">Histórico</span>
         </button>
       </div>
     </div>
