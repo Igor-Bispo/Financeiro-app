@@ -559,6 +559,7 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
       <div class="u-card settings-card">
+        <button id="btn-import-extrato" type="button">📥 Importar extrato OFX/CSV</button>
         <button id="btn-export" type="button">Backup e exportar</button>
         <button id="btn-update" type="button">Atualizar aplicativo</button>
         <button id="btn-changelog" type="button">O que mudou</button>
@@ -807,6 +808,12 @@ export function renderSettings(container) {
     appSay('Buscando a versão mais nova…');
     try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
     location.reload();
+  });
+  document.getElementById('btn-import-extrato')?.addEventListener('click', async () => {
+    try {
+      const mod = await import('../../features/importacao/extratoImport.js');
+      await mod.abrirImportacaoExtrato();
+    } catch (e) { appSay(e?.message || 'Não consegui abrir a importação. Tente de novo.'); }
   });
   document.getElementById('btn-export')?.addEventListener('click', async () => {
     try {
