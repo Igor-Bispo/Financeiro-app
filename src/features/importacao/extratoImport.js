@@ -157,16 +157,16 @@ export function mostrarPreviaImportacao(itens, { onConfirmar } = {}) {
   overlay.id = 'import-extrato-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', 'Prévia da importação de extrato');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,8,23,.72);display:flex;align-items:flex-end;justify-content:center;padding:0;';
+  overlay.className = 'servo-sheet-overlay';
   const nDup = itens.filter((i) => i.duplicada).length;
   overlay.innerHTML = `
-    <div style="background:var(--card-bg,#0f1f3d);color:inherit;width:100%;max-width:560px;max-height:92dvh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;">
-      <h2 style="margin:0 0 4px;font-size:17px;">Prévia do extrato</h2>
-      <p id="import-resumo" style="margin:0 0 10px;font-size:13px;opacity:.85;"></p>
+    <div class="servo-sheet" style="display:flex;flex-direction:column;overflow:hidden;">
+      <h2>Prévia do extrato</h2>
+      <p id="import-resumo" class="sheet-sub"></p>
       <div id="import-lista" style="overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px;padding-right:2px;">
         ${itens.map((tx, i) => `
-        <label style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid rgba(148,163,184,.35);border-radius:12px;${tx.duplicada ? 'opacity:.75;' : ''}">
-          <input type="checkbox" data-import-idx="${i}" ${tx.selecionada ? 'checked' : ''} style="width:20px;height:20px;flex:0 0 auto;" />
+        <label class="sheet-item" style="${tx.duplicada ? 'opacity:.75;' : ''}">
+          <input type="checkbox" data-import-idx="${i}" ${tx.selecionada ? 'checked' : ''} />
           <span style="flex:1;min-width:0;">
             <span style="display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tx.descricao)}</span>
             <span style="display:block;font-size:12px;opacity:.8;">${fmtData(tx.data)} · ${tx.tipo === 'receita' ? 'Receita' : 'Despesa'}${tx.duplicada ? ` · <strong style="color:#f59e0b;">Duplicada: ${esc(tx.motivo)}</strong>` : ''}</span>
@@ -174,12 +174,12 @@ export function mostrarPreviaImportacao(itens, { onConfirmar } = {}) {
           <strong style="font-size:14px;color:${tx.tipo === 'receita' ? '#22c55e' : '#f87171'};">${tx.tipo === 'receita' ? '+' : '−'} ${fmtBRL(tx.valor)}</strong>
         </label>`).join('')}
       </div>
-      <p id="import-status" role="status" style="margin:10px 0 0;font-size:13px;min-height:18px;"></p>
-      <div style="display:flex;gap:10px;margin-top:10px;">
-        <button id="import-cancelar" type="button" style="flex:1;min-height:48px;border-radius:12px;">Cancelar</button>
-        <button id="import-confirmar" type="button" style="flex:2;min-height:48px;border-radius:12px;font-weight:700;"></button>
+      <p id="import-status" role="status" class="sheet-status"></p>
+      <div class="sheet-actions">
+        <button id="import-cancelar" type="button" class="sheet-cancel">Cancelar</button>
+        <button id="import-confirmar" type="button" class="sheet-save"></button>
       </div>
-      <p style="margin:8px 0 0;font-size:12px;opacity:.75;">Nada é salvo até você confirmar. Duplicadas vêm desmarcadas — marque só se quiser importar mesmo assim.</p>
+      <p class="sheet-sub" style="margin:8px 0 0;">Nada é salvo até você confirmar. Duplicadas vêm desmarcadas — marque só se quiser importar mesmo assim.</p>
     </div>`;
   document.body.appendChild(overlay);
   const resumo = overlay.querySelector('#import-resumo');

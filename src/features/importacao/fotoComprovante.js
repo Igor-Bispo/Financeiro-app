@@ -154,22 +154,41 @@ export function extrairItensNota(texto) {
   return itens.filter((it) => it.descricao.length >= 2).slice(0, 30);
 }
 
+const BANCOS = /^(bradesco|itau|itaú|santander|nubank|caixa|banco do brasil|bb|inter|c6|picpay|mercado pago|sicoob|sicredi|original|pan|neon|next|will bank|banco|pagbank|stone|getnet|cielo|rede)$/i;
+
 export function extrairDescricao(texto) {
   const linhas = String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const ruido = /^(pix|comprovante|valor|data|banco|agencia|conta|codigo|chave|cpf|cnpj|central|sac|ouvidoria|em caso|conta de origem|fazer login|escolha)/i;
-  // Nome logo após "Pix realizado/enviado/recebido" costuma ser quem recebeu.
+  const t = semAcento(texto);
+  const ehPix = /\bpix\b|comprovante de transferencia|transferencia/.test(t);
+  const recebido = /(pix recebido|valor recebido|recebido de|credito recebido|deposito recebido)/.test(t);
+  // Comprovante Pix: quem recebeu é a descrição útil (nome, sem documento/telefone).
+  const idxRecebedor = linhas.findIndex((l) => /dados de quem recebeu|quem recebeu|recebedor|favorecido|destinatario/.test(semAcento(l)));
+  if (idxRecebedor >= 0) {
+    for (const l of linhas.slice(idxRecebedor + 1, idxRecebedor + 5)) {
+      const limpa = l.replace(/^nome[:\s]*/i, '').replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
+      if (/^(nome|cpf|cnpj|instituicao|chave|banco|agencia|conta)$/i.test(semAcento(limpa))) continue;
+      if (limpa.split(/\s+/).length >= 2 && /^[A-Za-zÀ-ÿ' ]+$/.test(limpa) && !BANCOS.test(limpa)) {
+        return limpa.slice(0, 80);
+      }
+    }
+  }
+  const ruido = /^(pix|comprovante|valor|data|banco|agencia|conta|codigo|chave|cpf|cnpj|central|sac|ouvidoria|em caso|conta de origem|fazer login|escolha|dados|nome|instituicao|tipo|numero|telefone)/i;
   const idx = linhas.findIndex((l) => /pix (realizado|enviado|recebido|em andamento)/i.test(semAcento(l)));
   const candidatas = [];
   if (idx >= 0) candidatas.push(...linhas.slice(idx + 1, idx + 6));
   candidatas.push(...linhas);
   for (const l of candidatas) {
-    const limpa = l.replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
+    // Tira letra solta do OCR no começo ("P bradesco" -> "bradesco", que é banco e cai fora).
+    const limpa = l.replace(/^[^A-Za-zÀ-ÿ]+/, '').replace(/^[A-Za-zÀ-ÿ]\s+(?=[A-Za-zÀ-ÿ]{3,})/, '').trim();
     if (limpa.length < 3 || limpa.length > 70) continue;
     if (ruido.test(semAcento(limpa))) continue;
+    if (BANCOS.test(limpa)) continue;
     if (/R\$|\d{2}\/\d{2}\/\d{4}|@|https?:|^\d+$/.test(limpa)) continue;
     if ((limpa.match(/[A-Za-zÀ-ÿ]/g) || []).length < 3) continue;
+    if (ehPix && limpa.split(/\s+/).length < 2) continue;
     return limpa.slice(0, 80);
   }
+  if (ehPix) return recebido ? 'Pix recebido' : 'Transferência Pix';
   return 'Comprovante (foto)';
 }
 
@@ -247,39 +266,39 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
   overlay.id = 'foto-comprovante-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', 'Prévia da despesa por foto');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,8,23,.72);display:flex;align-items:flex-end;justify-content:center;';
-  const campo = 'width:100%;min-height:46px;border-radius:10px;padding:8px 10px;box-sizing:border-box;font-size:16px;';
+  overlay.className = 'servo-sheet-overlay';
   overlay.innerHTML = `
-    <div style="background:var(--card-bg,#0f1f3d);color:inherit;width:100%;max-width:560px;max-height:94dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;">
-      <h2 style="margin:0 0 4px;font-size:17px;">Confira antes de salvar</h2>
-      <p style="margin:0 0 10px;font-size:13px;opacity:.85;">Li a foto e preenchi abaixo. Corrija o que precisar — nada é salvo até você confirmar.</p>
-      ${fotoUrl ? `<img src="${esc(fotoUrl)}" alt="Foto do comprovante" style="width:100%;max-height:180px;object-fit:contain;border-radius:12px;margin-bottom:10px;" />` : ''}
-      ${duplicada ? `<p style="margin:0 0 10px;font-size:13px;color:#f59e0b;"><strong>Atenção:</strong> já existe lançamento igual no orçamento (${esc(motivo)}). Salve só se for outra compra mesmo.</p>` : ''}
-      ${dados?.itens?.length ? `<div id="foto-itens" style="margin:0 0 10px;font-size:13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;padding:10px;">
+    <div class="servo-sheet">
+      <h2>Confira antes de salvar</h2>
+      <p class="sheet-sub">Li a foto e preenchi abaixo. Corrija o que precisar — nada é salvo até você confirmar.</p>
+      ${fotoUrl ? `<img src="${esc(fotoUrl)}" alt="Foto do comprovante" class="sheet-foto" />` : ''}
+      ${duplicada ? `<p class="sheet-alerta"><strong>Atenção:</strong> já existe lançamento igual no orçamento (${esc(motivo)}). Salve só se for outra compra mesmo.</p>` : ''}
+      ${dados?.itens?.length ? `<div id="foto-itens" class="sheet-itens">
         <strong>${esc(dados.loja ? `Itens da nota — ${dados.loja}` : 'Itens da nota')}</strong>
         <ul style="margin:6px 0 0;padding-left:18px;">${dados.itens.map((it) => `<li>${esc(`${it.quantidade ? `${fmtQtd(it.quantidade)}${it.unidade && it.unidade !== 'UN' ? ` ${it.unidade.toLowerCase()}` : 'x'} ` : ''}${it.descricao}`)}${it.valorTotal ? ` — R$ ${esc(it.valorTotal.toFixed(2).replace('.', ','))}` : ''}</li>`).join('')}</ul>
       </div>` : ''}
-      <label style="display:block;font-size:13px;margin-bottom:8px;">Descrição<input id="foto-descricao" type="text" value="${esc(dados?.descricao || '')}" style="${campo}" /></label>
-      <div style="display:flex;gap:10px;">
-        <label style="flex:1;font-size:13px;">Valor (R$)<input id="foto-valor" type="text" inputmode="decimal" value="${dados?.valor ? String(dados.valor).replace('.', ',') : ''}" placeholder="0,00" style="${campo}" /></label>
-        <label style="flex:1;font-size:13px;">Data<input id="foto-data" type="date" value="${esc(dados?.data || '')}" style="${campo}" /></label>
+      <label>Descrição<input id="foto-descricao" type="text" value="${esc(dados?.descricao || '')}" /></label>
+      <div class="sheet-row">
+        <label>Valor (R$)<input id="foto-valor" type="text" inputmode="decimal" value="${dados?.valor ? String(dados.valor).replace('.', ',') : ''}" placeholder="0,00" /></label>
+        <label>Data<input id="foto-data" type="date" value="${esc(dados?.data || '')}" /></label>
       </div>
-      <label style="display:block;font-size:13px;margin-top:8px;">Tipo
-        <select id="foto-tipo" style="${campo}">
+      <label style="margin-top:8px;">Tipo
+        <select id="foto-tipo">
           <option value="despesa" ${dados?.tipo !== 'receita' ? 'selected' : ''}>Despesa (saiu)</option>
           <option value="receita" ${dados?.tipo === 'receita' ? 'selected' : ''}>Receita (entrou)</option>
         </select>
       </label>
-      <label style="display:block;font-size:13px;margin-top:8px;">Categoria — qual é?
-        <select id="foto-categoria" style="${campo}"></select>
+      <label>Categoria — qual é?
+        <select id="foto-categoria"></select>
       </label>
-      <p id="foto-status" role="status" style="margin:10px 0 0;font-size:13px;min-height:18px;"></p>
-      <div style="display:flex;gap:10px;margin-top:10px;">
-        <button id="foto-cancelar" type="button" style="flex:1;min-height:48px;border-radius:12px;">Cancelar</button>
-        <button id="foto-confirmar" type="button" style="flex:2;min-height:48px;border-radius:12px;font-weight:700;">Salvar no orçamento</button>
+      <p id="foto-status" role="status" class="sheet-status"></p>
+      <div class="sheet-actions">
+        <button id="foto-cancelar" type="button" class="sheet-cancel">Cancelar</button>
+        <button id="foto-confirmar" type="button" class="sheet-save">Salvar no orçamento</button>
       </div>
     </div>`;
   document.body.appendChild(overlay);
+  overlay.addEventListener('focusin', (e) => { setTimeout(() => e.target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 250); });
   const selTipo = overlay.querySelector('#foto-tipo');
   const selCategoria = overlay.querySelector('#foto-categoria');
   const pintarCategorias = () => {

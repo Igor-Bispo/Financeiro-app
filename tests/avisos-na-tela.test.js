@@ -60,7 +60,7 @@ describe('avisos úteis na tela depois de logado', () => {
   });
 
   it('service worker novo', () => {
-    expect(sw).toContain('v6.65.0-20261226-avisos-na-tela');
+    expect(sw).toContain('v6.66.0-20261226-modal-foto-claro');
   });
 });
 

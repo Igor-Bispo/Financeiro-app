@@ -122,4 +122,42 @@ Emissao 20/12/2026`);
     expect(src).toContain('addTransactionWithNotifications');
     expect(src).not.toContain('firestore.rules');
   });
+
+  it('comprovante Bradesco: descrição é quem recebeu, nunca "P bradesco"', () => {
+    const r = parseComprovante(`P bradesco
+Comprovante de transferência
+Pix
+25/12/2026 - 15:52:16
+Valor: R$ 125,00
+Dados de quem recebeu
+Nome
+Silvana Katia Ribeiro Carvalho
+CPF/CNPJ
+***.625.575-**
+Instituição
+BCO BRADESCO S.A.`);
+    expect(r.descricao).toBe('Silvana Katia Ribeiro Carvalho');
+    expect(r.valor).toBe(125);
+    expect(r.data).toBe('2026-12-25');
+    expect(r.tipo).toBe('despesa');
+    const semNome = parseComprovante('P bradesco\nComprovante de transferência\nPix\nValor: R$ 125,00\n25/12/2026');
+    expect(semNome.descricao).toBe('Transferência Pix');
+  });
+
+  it('prévia usa folha com tema claro/escuro, sem fundo escuro inline', () => {
+    const overlay = mostrarPreviaFoto({ fotoUrl: '', dados: parseComprovante(PIX), onConfirmar: async () => ({}) });
+    expect(overlay.className).toContain('servo-sheet-overlay');
+    expect(overlay.querySelector('.servo-sheet')).not.toBeNull();
+    expect(overlay.querySelector('#foto-cancelar').className).toContain('sheet-cancel');
+    expect(overlay.querySelector('#foto-confirmar').className).toContain('sheet-save');
+    expect(overlay.innerHTML).not.toContain('card-bg');
+    overlay.remove();
+    const css = fs.readFileSync('src/css/styles.css', 'utf8');
+    expect(css).toContain('html[data-theme="light"] .servo-sheet{background:linear-gradient(165deg,#ffffff,#eef5fe);color:#0a2144');
+    expect(css).toContain('html[data-theme="light"] .servo-sheet .sheet-cancel{background:#fff;color:#0a3d91');
+    expect(css).toContain('.servo-sheet .sheet-save{flex:2');
+    const extrato = fs.readFileSync('src/features/importacao/extratoImport.js', 'utf8');
+    expect(extrato).toContain('servo-sheet-overlay');
+    expect(extrato).not.toContain('card-bg');
+  });
 });
