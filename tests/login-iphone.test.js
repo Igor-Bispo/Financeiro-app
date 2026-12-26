@@ -15,7 +15,7 @@ vi.mock('../src/js/firebase.js', () => ({ auth: {}, authReady: Promise.resolve()
 const snackbar = vi.fn();
 vi.mock('../src/js/ui/Snackbar.js', () => ({ Snackbar: (...a) => snackbar(...a) }));
 
-const { loginWithGoogle, processRedirectLogin, resetRedirectLoginCache, shouldFallbackToRedirect, loginErrorMessagePT, isEmbeddedIOSBrowser, shouldUseRedirectFirst } =
+const { loginWithGoogle, processRedirectLogin, resetRedirectLoginCache, shouldFallbackToRedirect, loginErrorMessagePT, isEmbeddedIOSBrowser, isIOSDevice, shouldUseRedirectFirst } =
   await import('../src/js/auth.js');
 
 const sw = fs.readFileSync('public/service-worker.js', 'utf8');
@@ -33,14 +33,21 @@ describe('login Google confiável no iPhone', () => {
     expect(snackbar).not.toHaveBeenCalled();
   });
 
-  it('navegador embutido iOS (sem Safari/) usa redirecionamento direto', () => {
+  it('todo navegador iOS usa redirecionamento direto (Chrome trava no popup)', () => {
     const wk = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
     const safari = wk + ' Version/17.0 Safari/604.1';
+    // Print 2026-12-25 21:53: Chrome iOS abriu "Escolha uma conta" em
+    // outra aba e tocar na conta nao avancava (popup sem retorno).
+    const chrome = wk + ' CriOS/120.0.6099.119 Mobile/15E148 Safari/604.1';
+    const desktop = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36';
     expect(isEmbeddedIOSBrowser(wk)).toBe(true);
     expect(isEmbeddedIOSBrowser(safari)).toBe(false);
+    expect(isIOSDevice(chrome)).toBe(true);
     expect(shouldUseRedirectFirst({ userAgent: wk })).toBe(true);
-    expect(shouldUseRedirectFirst({ userAgent: safari })).toBe(false);
-    expect(shouldUseRedirectFirst({ userAgent: safari, standalone: true })).toBe(true);
+    expect(shouldUseRedirectFirst({ userAgent: safari })).toBe(true);
+    expect(shouldUseRedirectFirst({ userAgent: chrome })).toBe(true);
+    expect(shouldUseRedirectFirst({ userAgent: desktop })).toBe(false);
+    expect(shouldUseRedirectFirst({ userAgent: desktop, standalone: true })).toBe(true);
   });
 
   it('tela de login tem saída clara para o Safari no embutido', () => {
@@ -106,7 +113,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.36.0-20261225-login-google-watchdog');
+    expect(sw).toContain('v6.37.0-20261225-login-ios-redirect');
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {

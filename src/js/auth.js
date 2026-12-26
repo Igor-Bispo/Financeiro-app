@@ -3,10 +3,12 @@ import { auth, authReady } from './firebase.js';
 import { Snackbar } from './ui/Snackbar.js';
 
 // Estratégia de login (iPhone/navegador embutido):
-// 1) Navegador embutido (WKWebView do app Muse etc.) e PWA instalado no
-//    iOS NÃO têm popup de verdade: signInWithPopup falha com
-//    auth/internal-error mesmo no domínio certo. Nesses ambientes o
-//    padrão é REDIRECIONAMENTO direto, sem tentar popup antes.
+// 1) TODO navegador no iOS (Safari, Chrome/CriOS, embutido/WKWebView e
+//    PWA instalado) usa REDIRECIONAMENTO direto. No Chrome iOS o popup
+//    abre outra aba e, ao tocar na conta do Google, a comunicação de
+//    retorno com a aba do app não conclui: a tela fica parada em
+//    "Escolha uma conta" (print 2026-12-25 21:53). Redirect no mesmo
+//    domínio (financas.servotechservicos.com.br) volta e conclui.
 // 2) Nos demais, popup chamado DIRETO no clique, sem await antes.
 // 3) Se o popup falhar com internal-error/bloqueado/sem suporte, continua
 //    por redirecionamento — nunca repetir o popup que já falhou.
@@ -25,6 +27,10 @@ export function isEmbeddedIOSBrowser(userAgent) {
   return /iP(hone|ad|od)/.test(ua) && !/Safari\//.test(ua);
 }
 
+export function isIOSDevice(userAgent) {
+  return /iP(hone|ad|od)/.test(String(userAgent || ''));
+}
+
 export function shouldUseRedirectFirst(env = {}) {
   const ua = env.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
   let standalone = env.standalone;
@@ -35,7 +41,7 @@ export function shouldUseRedirectFirst(env = {}) {
       || (typeof window.matchMedia === 'function'
         && window.matchMedia('(display-mode: standalone)').matches);
   }
-  return isEmbeddedIOSBrowser(ua) || standalone === true;
+  return isIOSDevice(ua) || standalone === true;
 }
 
 export function shouldFallbackToRedirect(code) {
@@ -161,7 +167,7 @@ export function loginWithGoogle() {
   if (loginInFlight) return loginInFlight;
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  // Embutido/PWA iOS: redirecionamento direto, popup nem é tentado.
+  // iOS (qualquer navegador/PWA): redirecionamento direto, sem popup.
   if (shouldUseRedirectFirst()) {
     loginInFlight = (async () => {
       try {
