@@ -23,7 +23,8 @@ export function BottomNav(activeRoute) {
     // Verificar se já está na aba correta
     const currentActive = document.querySelector('.nav-btn.active');
     if (currentActive && currentActive.getAttribute('data-route') === route) {
-      console.log(`✅ Já está na aba ${route}`);
+      // Tocar na aba ja ativa volta ao topo dela.
+      try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(true); } catch {}
       return;
     }
 

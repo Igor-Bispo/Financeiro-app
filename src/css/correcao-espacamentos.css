@@ -115,3 +115,7 @@ html body #app-content #transactions-list .tx-item-title{
   white-space:normal!important;display:-webkit-box!important;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip!important;
 }
+
+/* 5. Troca de aba abre no topo: sem rolagem suave no container,
+   senao o reset vira animacao interrompida pela troca de conteudo. */
+#app-content{scroll-behavior:auto!important}

@@ -175,12 +175,22 @@ export function scrollToTop(forceAll = true) {
       if (content) candidates.push(content);
     } catch {}
 
-    // Reset candidates
+    // Reset candidates de forma INSTANTANEA: o CSS tinha
+    // scroll-behavior:smooth no #app-content, entao scrollTop=0
+    // virava animacao e a troca de aba (conteudo mais curto, depois
+    // crescendo com dados) interrompia a subida, deixando a nova
+    // aba no fim (relato de Igor Bispo em 2026-12-26).
     for (const el of candidates) {
       try {
-        if (typeof el.scrollTo === 'function') el.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        const prev = el.style ? el.style.scrollBehavior : '';
+        if (el.style) el.style.setProperty('scroll-behavior', 'auto', 'important');
+        if (typeof el.scrollTo === 'function') el.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         el.scrollTop = 0;
         el.scrollLeft = 0;
+        if (el.style) {
+          if (prev) el.style.scrollBehavior = prev;
+          else el.style.removeProperty('scroll-behavior');
+        }
       } catch {}
     }
 

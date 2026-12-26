@@ -49,7 +49,9 @@ export async function bootstrap() {
       }
       try {
         await renderPage(path);
-        // Scroll será tratado dentro do pipeline de render (routes.js)
+        // Nova aba sempre abre no topo, mesmo se o render cresceu
+        // com dados assincronos depois do primeiro reset.
+        try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(true); requestAnimationFrame(() => scrollToTop(true)); } catch {}
       } catch (err) {
         logger.error('route error', err);
       }
