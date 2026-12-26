@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, getAuth, onAuthStateChanged } from 'firebase/auth';
 import { auth, authReady } from './firebase.js';
 import { Snackbar } from './ui/Snackbar.js';
 
@@ -163,15 +163,9 @@ function armRedirectNavigationWatchdog() {
 
 let loginInFlight = null;
 
-// Print 2026-12-25 22:04 (Chrome iPhone): voltou do Google com
-// retorno-sem-usuario. A sessao/estado pendente no IndexedDB nao
-// sobreviveu ao redirecionamento nesse navegador. Antes de sair para
-// o Google, fixar persistencia em localStorage (browserLocalPersistence),
-// que sobrevive a ida e volta no mesmo dominio.
-async function prepareRedirectPersistence() {
-  try { await setPersistence(auth, browserLocalPersistence); } catch {}
-}
-
+// 2026-12-26: NAO trocar persistencia antes do redirect. setPersistence
+// (localStorage) na saida e initializeAuth (IndexedDB) na volta fazia o
+// estado pendente sumir: retorno-sem-usuario no Chrome iPhone.
 export function loginWithGoogle() {
   if (loginInFlight) return loginInFlight;
   const provider = new GoogleAuthProvider();
@@ -186,7 +180,6 @@ export function loginWithGoogle() {
   if (shouldUseRedirectFirst()) {
     loginInFlight = (async () => {
       try {
-        await prepareRedirectPersistence();
         markRedirectPending();
         await signInWithRedirect(auth, provider);
         armRedirectNavigationWatchdog();
@@ -216,8 +209,7 @@ export function loginWithGoogle() {
       } catch (e) {
         const code = e && e.code;
         if (shouldFallbackToRedirect(code)) {
-          await prepareRedirectPersistence();
-          markRedirectPending();
+            markRedirectPending();
           await signInWithRedirect(auth, provider);
           armRedirectNavigationWatchdog();
           return null;
