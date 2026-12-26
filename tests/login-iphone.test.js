@@ -248,16 +248,25 @@ describe('caminho alternativo como padrão (2026-12-26)', () => {
     expect(shouldAutoStartAlternativeLogin('?entrar=google', 'financas.servotechservicos.com.br')).toBe(false);
     const html = fs.readFileSync('src/index.html', 'utf8');
     expect(html).toContain('https://controle-financeiro-b98ec.web.app/?entrar=google');
-    expect(sw).toContain('login-chrome-ios-email');
+    expect(sw).toContain('login-sem-campo-email');
   });
 });
 
 describe('Chrome iPhone pula seletor com login_hint (2026-12-26)', () => {
+  beforeEach(() => { redirect.mockReset(); });
   const chromeIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120 Mobile/15E148 Safari/604.1';
   it('sem e-mail nao vai para o seletor que congela', async () => {
     localStorage.clear();
-    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br' })).rejects.toMatchObject({ code: 'auth/chrome-ios-email-needed' });
+    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', promptEmail: () => null })).rejects.toMatchObject({ code: 'auth/chrome-ios-email-needed' });
     expect(redirect).not.toHaveBeenCalled();
+  });
+  it('aparelho novo pede e-mail so no toque e entra direto', async () => {
+    localStorage.clear();
+    redirect.mockResolvedValue(undefined);
+    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', promptEmail: () => 'Nova@Gmail.com' })).resolves.toBeNull();
+    expect(globalThis.__providerParams).toEqual({ login_hint: 'nova@gmail.com' });
+    expect(redirect).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('servo-login-email-hint')).toBe('nova@gmail.com');
   });
   it('com e-mail usa login_hint e redirect no dominio atual', async () => {
     redirect.mockResolvedValue(undefined);
@@ -265,6 +274,7 @@ describe('Chrome iPhone pula seletor com login_hint (2026-12-26)', () => {
     expect(globalThis.__providerParams).toEqual({ login_hint: 'pessoa@gmail.com' });
     expect(redirect).toHaveBeenCalledTimes(1);
     const html = fs.readFileSync('src/index.html', 'utf8');
-    expect(html).toContain('login-email-input');
+    expect(html).not.toContain('login-email-input');
+    expect(html).not.toContain('login-email-hint');
   });
 });

@@ -116,7 +116,7 @@ export function loginErrorMessagePT(code) {
       base = 'O Google demorou para concluir a entrada e a tela ficou travada. Toque em “Tentar de novo”; se repetir, abra o Servo Finanças no Safari e entre por lá uma vez.';
       break;
     case 'auth/chrome-ios-email-needed':
-      base = 'No Chrome do iPhone, informe seu e-mail do Google no campo acima do botão para entrar direto, sem travar na escolha da conta.';
+      base = 'No Chrome do iPhone, informe seu e-mail do Google ao tocar em “Entrar com Google” para entrar direto, sem travar na escolha da conta.';
       break;
     case 'auth/internal-error':
       base = 'O navegador não concluiu a entrada com o Google. Toque em “Tentar de novo”; se repetir, toque em “Abrir no Safari” abaixo do botão de login.';
@@ -219,14 +219,22 @@ export function loginWithGoogle(options = {}) {
   // Caminho alternativo como padrao no iOS/dominio personalizado
   // (ver ALT_LOGIN_URL): navegar direto, sem popup/redirect local.
   const chromeIOS = isChromeIOS(options.userAgent);
-  const loginHint = storeLoginHint(options.loginHint) || getStoredLoginHint();
-  // Chrome iPhone sem e-mail conhecido: nao mandar para o seletor que
-  // congela. A tela mostra o campo de e-mail; sem ele, avisar e parar.
+  let loginHint = storeLoginHint(options.loginHint) || getStoredLoginHint();
+  // Chrome iPhone sem e-mail guardado (aparelho novo): pedir so no
+  // toque, no dialogo do navegador -- sem campo fixo na tela de login
+  // (Igor Bispo achou estranho, 2026-12-26). Cancelar nao manda para
+  // o seletor que congela.
+  if (chromeIOS && !loginHint) {
+    const ask = options.promptEmail
+      || (typeof window !== 'undefined' && typeof window.prompt === 'function'
+        ? (msg) => window.prompt(msg) : null);
+    let typed = null;
+    try { typed = ask ? ask('Seu e-mail do Google para entrar direto, sem travar na escolha da conta:') : null; } catch { typed = null; }
+    loginHint = storeLoginHint(typed);
+  }
   if (chromeIOS && !loginHint) {
     const error = Object.assign(new Error('chrome ios sem login hint'), { code: 'auth/chrome-ios-email-needed' });
     showLoginError(error);
-    const field = typeof document !== 'undefined' && document.getElementById('login-email-hint');
-    if (field) { field.classList.remove('hidden'); const input = field.querySelector('input'); if (input) input.focus(); }
     return Promise.reject(error);
   }
   // Com login_hint o Chrome iPhone fica no dominio atual (authDomain
