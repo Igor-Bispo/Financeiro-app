@@ -1,7 +1,7 @@
 // features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
-import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, isChromeIOS, renderGoogleIdentityButton, shouldAutoStartAlternativeLogin } from '../../js/auth.js';
+import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, isChromeIOS, renderGoogleIdentityButton, shouldAutoStartAlternativeLogin, getStoredLoginHint } from '../../js/auth.js';
 import {
   authenticateBiometric,
   biometricErrorMessagePT,
@@ -297,6 +297,14 @@ function setupGoogleIdentityButton() {
     container.dataset.gisBound = '1';
     const altLink = document.getElementById('login-alt-link');
     if (altLink) altLink.style.display = 'none';
+    // Esconder o botao proprio JA: enquanto a biblioteca do Google
+    // carrega, tocar nele caia no seletor OAuth do Firebase
+    // ("Prosseguir para servotechservicos.com.br"), que congela no
+    // Chrome iPhone ao tocar no usuario (print 2026-12-26 09:07).
+    // Ele so volta como reserva se o botao oficial nao renderizar
+    // E houver e-mail guardado (login_hint silencioso, sem seletor).
+    const loginBtnEarly = document.getElementById('btn-entrar');
+    if (loginBtnEarly) loginBtnEarly.style.display = 'none';
     renderGoogleIdentityButton(container, {
       onUser: async (user) => {
         googleLoginInFlight = true;
@@ -308,7 +316,16 @@ function setupGoogleIdentityButton() {
         if (hint) hint.classList.remove('hidden');
       },
     }).then((rendered) => {
-      if (!rendered) return;
+      if (!rendered) {
+        if (getStoredLoginHint()) {
+          const loginBtn = document.getElementById('btn-entrar');
+          if (loginBtn) loginBtn.style.display = '';
+        } else {
+          const hint = document.getElementById('login-safari-hint');
+          if (hint) hint.classList.remove('hidden');
+        }
+        return;
+      }
       container.classList.remove('hidden');
       container.style.display = 'flex';
       const loginBtn = document.getElementById('btn-entrar');
