@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, getAuth } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, getAuth, onAuthStateChanged, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { auth, authReady } from './firebase.js';
 import { Snackbar } from './ui/Snackbar.js';
 
@@ -163,6 +163,15 @@ function armRedirectNavigationWatchdog() {
 
 let loginInFlight = null;
 
+// Print 2026-12-25 22:04 (Chrome iPhone): voltou do Google com
+// retorno-sem-usuario. A sessao/estado pendente no IndexedDB nao
+// sobreviveu ao redirecionamento nesse navegador. Antes de sair para
+// o Google, fixar persistencia em localStorage (browserLocalPersistence),
+// que sobrevive a ida e volta no mesmo dominio.
+async function prepareRedirectPersistence() {
+  try { await setPersistence(auth, browserLocalPersistence); } catch {}
+}
+
 export function loginWithGoogle() {
   if (loginInFlight) return loginInFlight;
   const provider = new GoogleAuthProvider();
@@ -171,6 +180,7 @@ export function loginWithGoogle() {
   if (shouldUseRedirectFirst()) {
     loginInFlight = (async () => {
       try {
+        await prepareRedirectPersistence();
         markRedirectPending();
         await signInWithRedirect(auth, provider);
         armRedirectNavigationWatchdog();
@@ -200,6 +210,7 @@ export function loginWithGoogle() {
       } catch (e) {
         const code = e && e.code;
         if (shouldFallbackToRedirect(code)) {
+          await prepareRedirectPersistence();
           markRedirectPending();
           await signInWithRedirect(auth, provider);
           armRedirectNavigationWatchdog();
@@ -235,22 +246,21 @@ export function processRedirectLogin() {
       );
       let user = (result && result.user) || auth.currentUser || null;
       if (!user && pending) {
-        // Retorno no app instalado: a sessão pode restaurar do
-        // IndexedDB um instante depois do getRedirectResult voltar
-        // vazio. Aguardar o estado inicial e conferir de novo antes
-        // de declarar "retorno sem usuário".
-        try {
-          if (typeof auth.authStateReady === 'function') {
-            await Promise.race([
-              auth.authStateReady(),
-              new Promise((resolve) => { setTimeout(resolve, 3000); }),
-            ]);
-          }
-        } catch {}
-        for (let i = 0; i < 6 && !auth.currentUser; i += 1) {
-          await new Promise((resolve) => { setTimeout(resolve, 250); });
-        }
-        user = auth.currentUser || null;
+        // A sessao pode restaurar um instante depois do
+        // getRedirectResult voltar vazio (iPhone/Chrome). Aguardar o
+        // onAuthStateChanged por ate 6s antes de declarar
+        // "retorno sem usuario" (print 2026-12-25 22:04).
+        user = await new Promise((resolve) => {
+          let done = false;
+          const finish = (u) => { if (!done) { done = true; try { unsub(); } catch {} resolve(u || auth.currentUser || null); } };
+          const timer = setTimeout(() => finish(null), 6000);
+          if (timer && typeof timer.unref === 'function') timer.unref();
+          let unsub = () => {};
+          try {
+            unsub = onAuthStateChanged(auth, (u) => { if (u) { clearTimeout(timer); finish(u); } });
+          } catch { clearTimeout(timer); finish(null); }
+          if (auth.currentUser) { clearTimeout(timer); finish(auth.currentUser); }
+        });
       }
       if (user) {
         clearRedirectPending();

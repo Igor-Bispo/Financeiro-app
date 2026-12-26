@@ -10,6 +10,9 @@ vi.mock('firebase/auth', () => ({
   signInWithRedirect: (...a) => redirect(...a),
   getRedirectResult: (...a) => redirectResult(...a),
   getAuth: () => ({}),
+  onAuthStateChanged: (a, cb) => { cb(null); return () => {}; },
+  setPersistence: async () => {},
+  browserLocalPersistence: {},
 }));
 vi.mock('../src/js/firebase.js', () => ({ auth: {}, authReady: Promise.resolve() }));
 const snackbar = vi.fn();
@@ -207,6 +210,12 @@ describe('login Google confiável no iPhone', () => {
     await expect(processRedirectLogin()).resolves.toBeNull();
     expect(snackbar).toHaveBeenCalled();
     expect(snackbar.mock.calls[0][0].message).toContain('não concluiu a entrada');
+  }, 15000);
+
+  it('antes do redirect fixa localStorage e retorno aguarda sessao (retorno-sem-usuario)', () => {
+    const authJs = fs.readFileSync('src/js/auth.js', 'utf8');
+    expect(authJs).toContain('setPersistence(auth, browserLocalPersistence)');
+    expect(authJs).toContain('onAuthStateChanged(auth');
   });
 
   it('persistência nasce na inicialização e retorno é aguardado antes do veredito', () => {
