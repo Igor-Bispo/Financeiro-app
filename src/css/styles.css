@@ -8287,3 +8287,82 @@ html,body{overflow-x:clip!important;max-width:100%!important}
 #fab-container-main.fab-dragging #fab-main{cursor:grabbing!important;transform:scale(1.06)!important}
 #fab-container-main.fab-snapping{transition:left .18s ease,top .18s ease!important}
 #fab-actions{max-height:calc(100dvh - 140px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+
+/* ============================================================
+   REVISÃO DE TODAS AS ABAS (2026-12-26, pedido do Igor Bispo)
+   Auditoria visual 390/360px claro/escuro com nomes longos e
+   valores altos: nenhum overflow horizontal; defeitos de
+   alinhamento/padrão corrigidos nesta camada final:
+   - barra de título de seção cortada na borda esquerda;
+   - títulos Top 5/Controle de Limites deslocados do padrão;
+   - banner de vencimento rosa/vermelho nos dois temas
+     (regra genérica [role=alert] por cima do estilo próprio);
+   - formulário de metas com rótulos colados e botões de
+     larguras diferentes;
+   - linha de transação truncando descrição cedo demais;
+   - resumo de Categorias/Notificações com mini-cards
+     desalinhados; login com dica colada no botão.
+   ============================================================ */
+/* Título de seção: barra inteira dentro do respiro, alinhada ao card */
+#app-content .settings-section-head,#app-content .dash-section-head,
+#app-content .notif-section-head,#app-content .tx-history-head{
+  box-sizing:border-box!important;padding-left:2px!important;padding-right:2px!important;
+  margin-left:0!important;margin-right:0!important;min-width:0!important;max-width:100%!important;
+}
+#app-content .settings-section-bar,#app-content .dash-section-head .w-1.h-6{
+  flex:0 0 4px!important;width:4px!important;margin-left:0!important;
+}
+/* Painéis Categorias & Limites: título/subtítulo à esquerda, padrão das abas */
+#app-content .dash-summary-wrap .u-card h3,
+#app-content .dash-summary-wrap .u-card .bg-gradient-to-r p{
+  text-align:left!important;margin-left:0!important;
+}
+#app-content .dash-summary-wrap .u-card>.bg-gradient-to-r{
+  box-sizing:border-box!important;width:auto!important;max-width:100%!important;
+}
+/* Banner de vencimento: cores próprias nos dois temas */
+#servo-vencimentos-banner{
+  background:#0b1e3a!important;color:#ffffff!important;
+  border:1px solid #b6ff2e!important;box-sizing:border-box!important;
+  max-width:calc(100vw - 24px)!important;overflow-wrap:anywhere!important;
+}
+#servo-vencimentos-banner button{
+  background:#b6ff2e!important;color:#0b1e3a!important;min-height:44px!important;
+}
+/* Metas: rótulos separados, campos e botões em grade alinhada */
+.servo-metas-form-row{gap:12px!important}
+.servo-metas-form-row label{font-size:12.5px!important;line-height:1.3!important}
+.servo-meta-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.servo-meta-actions button{width:100%!important;min-width:0!important;padding:0 6px!important;font-size:13.5px!important;white-space:nowrap!important}
+@media (max-width:380px){
+  .servo-meta-actions button{font-size:12.5px!important}
+  .servo-metas-form-row label{font-size:12px!important}
+}
+/* Transações: descrição ganha espaço, ações compactas */
+#app-content .tx-item{gap:9px!important;box-sizing:border-box!important;max-width:100%!important}
+#app-content .tx-item-main{flex:1 1 auto!important;min-width:0!important}
+#app-content .tx-item-title,#app-content .tx-item-sub{
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+}
+#app-content .tx-item-side{flex:0 0 auto!important;min-width:0!important}
+#app-content .tx-item-actions{display:flex!important;gap:6px!important}
+#app-content .tx-item-actions button{
+  width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;
+  padding:0!important;flex:0 0 40px!important;
+}
+#app-content .tx-item-value{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+/* Mini-cards de resumo (Categorias/Notificações/Transações): grade encolhível */
+#app-content .cat-metrics-grid,#app-content .notif-summary-grid,#app-content .tx-summary-grid{
+  display:grid!important;gap:8px!important;max-width:100%!important;min-width:0!important;
+}
+#app-content .cat-metrics-grid>*,#app-content .notif-summary-grid>*,#app-content .tx-summary-grid>*{
+  min-width:0!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;
+}
+/* Análise: linha categoria + valor sem quebra feia */
+#app-content .analytics-card strong{font-variant-numeric:tabular-nums!important}
+/* Login: dica da biometria com respiro, sem colar no botão */
+#login-page .hero-actions>*+*{margin-top:10px!important}
+#login-page .hero-card{box-sizing:border-box!important;max-width:min(356px,calc(100vw - 24px))!important}
+/* Barra inferior: itens iguais, rótulo inteiro */
+#bottom-nav,#static-bottom-nav{box-sizing:border-box!important;max-width:100vw!important}
+#bottom-nav>*{flex:1 1 0!important;min-width:0!important}

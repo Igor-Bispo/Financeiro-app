@@ -521,7 +521,7 @@ export function renderDashboard(container) {
   try {
     var _hoje=new Date(); _hoje.setHours(0,0,0,0); var _lim=new Date(_hoje); _lim.setDate(_lim.getDate()+3);
     var _contas=(window.appState?.transactions||[]).filter(function(t){ if(!t||t.pago||t.status==='pago') return false; var v=t.vencimento||t.dataVencimento||t.data; if(!v) return false; var d=v.toDate?v.toDate():new Date(v); return d>=_hoje&&d<=_lim; });
-    if(_contas.length){ var _total=_contas.reduce(function(s,c){return s+Number(c.valor||0)},0); html='<div style="background:#FEF3C7;color:#92400E;padding:14px;border-radius:14px;margin:12px;font-weight:700">⚠️ '+_contas.length+' conta(s) vencendo, total R$ '+_total.toFixed(2).replace('.',',')+'</div>'+html; }
+    if(_contas.length){ var _total=_contas.reduce(function(s,c){return s+Number(c.valor||0)},0); html='<div style="background:#FEF3C7;color:#92400E;padding:14px;border-radius:14px;margin:0 0 12px;font-weight:700;box-sizing:border-box">⚠️ '+_contas.length+' conta(s) vencendo, total R$ '+formatBR(_total)+'</div>'+html; }
   } catch {}
   target.innerHTML = html;
 

@@ -115,9 +115,9 @@ export async function renderResumoMensal(holder) {
   secao.className = 'tab-container analytics-page';
   const barras = a.categoriasAnalise.slice(0, 8).map((c) => `
     <div style="margin:10px 0">
-      <div style="display:flex;justify-content:space-between;font-size:14px">
-        <span>${escapar(c.categoria)}</span>
-        <strong>${formatarReais(c.total)} · ${c.percentual.toFixed(0)}% dos gastos${c.percentualRenda !== null ? ` · ${c.percentualRenda.toFixed(0)}% da renda` : ''}</strong>
+      <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px">
+        <span style="min-width:0;overflow-wrap:anywhere">${escapar(c.categoria)}</span>
+        <strong style="flex:0 1 auto;text-align:right">${formatarReais(c.total)} · ${c.percentual.toFixed(0)}% dos gastos${c.percentualRenda !== null ? ` · ${c.percentualRenda.toFixed(0)}% da renda` : ''}</strong>
       </div>
       <div style="height:8px;border-radius:4px;background:rgba(127,127,127,.25)">
         <div style="height:8px;border-radius:4px;width:${Math.min(100, c.percentual)}%;background:#2563eb"></div>
@@ -130,7 +130,7 @@ export async function renderResumoMensal(holder) {
     <div class="analytics-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📊 Resumo do mês</h2></div>
       <div class="analytics-summary">
-        <div class="analytics-summary-head"><div><h3>Visão Geral</h3><p style="text-transform:capitalize">${escapar(nomeMes)} · ${r.quantidade} lançamento(s)</p></div>
+        <div class="analytics-summary-head"><div><h3>Visão Geral</h3><p>${escapar(nomeMes)} · ${r.quantidade} lançamento(s)</p></div>
         <div class="analytics-summary-saldo"><strong>${formatarReais(r.saldo)}</strong><span>${r.saldo >= 0 ? '✓ Saldo Positivo' : '⚠️ Saldo Negativo'}</span></div></div>
         <div class="analytics-summary-grid">
           <div><span>💚 Receitas</span><strong class="analytics-pos">${formatarReais(r.receitas)}</strong></div>
