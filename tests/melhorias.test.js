@@ -22,6 +22,13 @@ describe('categoria automática', () => {
     expect(sugerirCategoria('Compras no supermercado', cats, [], 'despesa').categoriaId).toBe('c1');
     expect(sugerirCategoria('Farmácia remédio', cats, [], 'despesa').categoriaId).toBe('c3');
   });
+  it('descrição genérica ou lixo de OCR não chuta categoria', () => {
+    const catsAcademia = [...cats, { id: 'c5', nome: 'academia', tipo: 'despesa' }];
+    const txs = [{ descricao: 'e', valor: 10, tipo: 'despesa', categoriaId: 'c5', data: '2026-12-20' }];
+    expect(sugerirCategoria('POE eeeeeeeaeaoaoaoaoaooooooooooooooooooo', catsAcademia, txs, 'despesa')).toBeNull();
+    expect(sugerirCategoria('Transferência Pix', catsAcademia, txs, 'despesa')).toBeNull();
+    expect(sugerirCategoria('Maria Teste Silva', catsAcademia, txs, 'despesa')).toBeNull();
+  });
   it('não inventa categoria que não existe', () => {
     expect(sugerirCategoria('Cinema com a família', cats, [], 'despesa')).toBeNull();
   });

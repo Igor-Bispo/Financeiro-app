@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
-import { parseComprovante, mostrarPreviaFoto, extrairItensNota, extrairLoja } from '../src/features/importacao/fotoComprovante.js';
+import { parseComprovante, mostrarPreviaFoto, extrairItensNota, extrairLoja, descricaoValida, faixasImagem } from '../src/features/importacao/fotoComprovante.js';
 
 const NFCE_LEROY = `LEROY MERLIN COMPANHIA BRASILEIRA DE BRICOLAGEM LT
 AL EUVALDO LUZ, S/N
@@ -142,6 +142,50 @@ BCO BRADESCO S.A.`);
     expect(r.tipo).toBe('despesa');
     const semNome = parseComprovante('P bradesco\nComprovante de transferência\nPix\nValor: R$ 125,00\n25/12/2026');
     expect(semNome.descricao).toBe('Transferência Pix');
+  });
+
+  it('comprovante C6 alto: descrição é quem recebeu, linha pontilhada não vira lixo', () => {
+    const r = parseComprovante(`POE eeeeeeeaeaoaoaoaoaooooooooooooooooooo
+C6 BANK
+Pix em andamento
+Pix realizado!
+25/12/2026 13:39
+R
+MARIA TESTE SILVA
+Banco: 237 - BCO TESTE S.A.
+Agência: ****7
+Conta: ******2-4
+Código de autenticação
+01MAQ146G8P4KEYC0RM6KQN8DR
+ID da Transação
+E31872495202612251638157720m4ePk
+Valor
+R$ 1.530,00
+Data e horário da transação
+sexta-feira, 25 de dezembro de 2026, 13:39:13
+Conta de origem
+JOAO PAGADOR TESTE
+Banco: 336 - Banco C6 S.A.`);
+    expect(r.descricao).toBe('Maria Teste Silva');
+    expect(r.valor).toBe(1530);
+    expect(r.data).toBe('2026-12-25');
+    expect(r.tipo).toBe('despesa');
+  });
+
+  it('lixo de OCR sem nome confiável cai para Transferência Pix, nunca repete letra', () => {
+    const r = parseComprovante('POE eeeeeeeaeaoaoaoaoaooooooooooooooooooo\nPix realizado!\nValor R$ 10,00\n25/12/2026');
+    expect(r.descricao).toBe('Transferência Pix');
+    expect(descricaoValida('POE eeeeeeeaeaoaoaoaoaooooooooooooooooooo')).toBe(false);
+    expect(descricaoValida('Maria Teste Silva')).toBe(true);
+    expect(descricaoValida('01MAQ146G8P4KEYC0RM6KQN8DR')).toBe(false);
+  });
+
+  it('imagem alta e estreita é lida em faixas com sobreposição', () => {
+    const faixas = faixasImagem(363, 1280);
+    expect(faixas.length).toBeGreaterThan(1);
+    expect(faixas[0].y).toBe(0);
+    expect(faixas[faixas.length - 1].y + faixas[faixas.length - 1].altura).toBe(1280);
+    expect(faixasImagem(1200, 900)).toEqual([{ y: 0, altura: 900 }]);
   });
 
   it('prévia usa folha com tema claro/escuro, sem fundo escuro inline', () => {

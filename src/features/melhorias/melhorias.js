@@ -50,6 +50,13 @@ const REGRAS = [
 export function sugerirCategoria(descricao, categorias = [], transacoes = [], tipo = 'despesa') {
   const desc = normalizarTexto(descricao);
   if (!desc) return null;
+  // Descrição genérica ou lixo de OCR não gera categoria: sem chute.
+  if (/^(transferencia pix|pix recebido|pix enviado|comprovante foto|comprovante|despesa|receita)$/.test(desc)) return null;
+  const letras = desc.replace(/[^a-z]/g, '').length;
+  const vogais = (desc.match(/[aeiou]/g) || []).length;
+  if (/(.)\1{4,}/.test(desc.replace(/ /g, ''))) return null;
+  if (desc.split(' ').some((t) => t.length > 26)) return null;
+  if (letras >= 8 && (vogais / letras > 0.72 || vogais / letras < 0.14)) return null;
   const cats = (categorias || []).filter((c) => c && c.id && (!c.tipo || c.tipo === tipo));
   if (!cats.length) return null;
   const porId = new Map(cats.map((c) => [c.id, c]));
@@ -64,7 +71,7 @@ export function sugerirCategoria(descricao, categorias = [], transacoes = [], ti
     if (!outra) continue;
     let pontos = 0;
     if (outra === desc) pontos = 5;
-    else if (outra.includes(desc) || desc.includes(outra)) pontos = 3;
+    else if (outra.length >= 4 && desc.length >= 4 && (outra.includes(desc) || desc.includes(outra))) pontos = 3;
     else {
       const comuns = tokens(t.descricao).filter((tk) => meusTokens.has(tk)).length;
       if (comuns >= 2) pontos = comuns;

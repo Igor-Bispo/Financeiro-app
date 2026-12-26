@@ -156,6 +156,33 @@ export function extrairItensNota(texto) {
 
 const BANCOS = /^(bradesco|itau|itaú|santander|nubank|caixa|banco do brasil|bb|inter|c6|picpay|mercado pago|sicoob|sicredi|original|pan|neon|next|will bank|banco|pagbank|stone|getnet|cielo|rede)$/i;
 
+// Linha pontilhada/separador de comprovante alto vira sequência de e/o no
+// OCR. Descrição de verdade tem palavras: sem repetição absurda de letra,
+// sem token gigante sem espaço, sem código longo e com vogais em proporção
+// de palavra. Lixo nunca vai para a prévia.
+export function descricaoValida(s) {
+  const limpa = String(s || '').replace(/\s+/g, ' ').trim();
+  const letras = (limpa.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  if (letras < 3 || limpa.length > 90) return false;
+  if (/(.)\1{4,}/i.test(limpa)) return false; // eeeee / ooooo
+  const tokens = limpa.split(' ');
+  if (tokens.some((t) => t.replace(/[^A-Za-zÀ-ÿ0-9]/g, '').length > 26)) return false;
+  if (/[A-Za-z0-9]{18,}/.test(limpa.replace(/\s/g, '')) && tokens.length < 3) return false;
+  const vogais = (semAcento(limpa).match(/[aeiou]/g) || []).length;
+  if (letras >= 8 && (vogais / letras > 0.72 || vogais / letras < 0.14)) return false;
+  const digitos = (limpa.match(/\d/g) || []).length;
+  if (digitos > letras) return false;
+  return true;
+}
+
+const nomePessoa = (l) => {
+  const limpa = String(l || '').replace(/^nome[:\s]*/i, '').replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
+  if (limpa.split(/\s+/).length < 2) return '';
+  if (!/^[A-Za-zÀ-ÿ' ]+$/.test(limpa) || BANCOS.test(limpa)) return '';
+  if (!descricaoValida(limpa)) return '';
+  return tituloLoja(limpa).slice(0, 80);
+};
+
 export function extrairDescricao(texto) {
   const linhas = String(texto || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const t = semAcento(texto);
@@ -165,18 +192,29 @@ export function extrairDescricao(texto) {
   const idxRecebedor = linhas.findIndex((l) => /dados de quem recebeu|quem recebeu|recebedor|favorecido|destinatario/.test(semAcento(l)));
   if (idxRecebedor >= 0) {
     for (const l of linhas.slice(idxRecebedor + 1, idxRecebedor + 5)) {
-      const limpa = l.replace(/^nome[:\s]*/i, '').replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
-      if (/^(nome|cpf|cnpj|instituicao|chave|banco|agencia|conta)$/i.test(semAcento(limpa))) continue;
-      if (limpa.split(/\s+/).length >= 2 && /^[A-Za-zÀ-ÿ' ]+$/.test(limpa) && !BANCOS.test(limpa)) {
-        return limpa.slice(0, 80);
-      }
+      if (/^(nome|cpf|cnpj|instituicao|chave|banco|agencia|conta)$/i.test(semAcento(l))) continue;
+      const nome = nomePessoa(l);
+      if (nome) return nome;
     }
   }
-  const ruido = /^(pix|comprovante|valor|data|banco|agencia|conta|codigo|chave|cpf|cnpj|central|sac|ouvidoria|em caso|conta de origem|fazer login|escolha|dados|nome|instituicao|tipo|numero|telefone)/i;
+  // Layout C6 e parecidos, sem rótulo de recebedor: o nome de quem recebeu
+  // vem em maiúsculas perto do topo, seguido de Banco/Agência/Conta, sempre
+  // ANTES de "Conta de origem" (o nome da origem é quem pagou, nunca entra).
+  const idxOrigem = linhas.findIndex((l) => /conta de origem|dados de quem pagou|quem pagou|pagador|remetente/.test(semAcento(l)));
+  const limite = idxOrigem >= 0 ? idxOrigem : linhas.length;
+  if (ehPix) {
+    for (let i = 0; i < limite; i++) {
+      const nome = nomePessoa(linhas[i]);
+      if (!nome) continue;
+      const depois = linhas.slice(i + 1, i + 4).map(semAcento).join(' ');
+      if (/banco|agencia|conta|instituicao|cpf|cnpj/.test(depois)) return nome;
+    }
+  }
+  const ruido = /^(pix|comprovante|valor|data|banco|agencia|conta|codigo|chave|cpf|cnpj|central|sac|ouvidoria|em caso|conta de origem|fazer login|escolha|dados|nome|instituicao|tipo|numero|telefone|id da transacao|autenticacao)/i;
   const idx = linhas.findIndex((l) => /pix (realizado|enviado|recebido|em andamento)/i.test(semAcento(l)));
   const candidatas = [];
-  if (idx >= 0) candidatas.push(...linhas.slice(idx + 1, idx + 6));
-  candidatas.push(...linhas);
+  if (idx >= 0) candidatas.push(...linhas.slice(idx + 1, Math.min(idx + 6, limite)));
+  candidatas.push(...linhas.slice(0, limite));
   for (const l of candidatas) {
     // Tira letra solta do OCR no começo ("P bradesco" -> "bradesco", que é banco e cai fora).
     const limpa = l.replace(/^[^A-Za-zÀ-ÿ]+/, '').replace(/^[A-Za-zÀ-ÿ]\s+(?=[A-Za-zÀ-ÿ]{3,})/, '').trim();
@@ -184,7 +222,7 @@ export function extrairDescricao(texto) {
     if (ruido.test(semAcento(limpa))) continue;
     if (BANCOS.test(limpa)) continue;
     if (/R\$|\d{2}\/\d{2}\/\d{4}|@|https?:|^\d+$/.test(limpa)) continue;
-    if ((limpa.match(/[A-Za-zÀ-ÿ]/g) || []).length < 3) continue;
+    if (!descricaoValida(limpa)) continue;
     if (ehPix && limpa.split(/\s+/).length < 2) continue;
     return limpa.slice(0, 80);
   }
@@ -214,24 +252,44 @@ export function parseComprovante(texto) {
   };
 }
 
-// Foto de nota costuma vir pequena/torta no quadro: amplia e reforça o
-// contraste em tons de cinza antes do OCR (tudo no aparelho). Se algo
-// falhar, usa a foto original.
-async function prepararImagemOCR(file) {
+// Comprovante alto e estreito (print de Pix) reduzido inteiro vira texto
+// miúdo e linha pontilhada vira letra repetida. Lê em faixas horizontais
+// com sobreposição, cada uma ampliada; foto normal segue numa leitura só.
+export function faixasImagem(largura, altura) {
+  const w = Math.max(1, largura || 1);
+  const h = Math.max(1, altura || 1);
+  if (h / w <= 2.1) return [{ y: 0, altura: h }];
+  const faixa = Math.round(w * 1.5);
+  const passo = Math.round(faixa * 0.85);
+  const faixas = [];
+  for (let y = 0; y < h; y += passo) {
+    faixas.push({ y, altura: Math.min(faixa, h - y) });
+    if (y + faixa >= h) break;
+  }
+  return faixas;
+}
+
+async function prepararImagensOCR(file) {
   try {
     const bmp = await createImageBitmap(file);
-    const escala = Math.min(2, 2000 / Math.max(bmp.width, 1));
-    if (escala <= 1 && bmp.width >= 1200) return file;
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bmp.width * escala);
-    canvas.height = Math.round(bmp.height * escala);
-    const ctx = canvas.getContext('2d');
-    ctx.filter = 'grayscale(1) contrast(1.25) brightness(1.05)';
-    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    return blob || file;
+    const faixas = faixasImagem(bmp.width, bmp.height);
+    const larguraAlvo = Math.min(1800, Math.max(bmp.width, 1600));
+    const escala = larguraAlvo / Math.max(bmp.width, 1);
+    if (faixas.length === 1 && escala <= 1 && bmp.width >= 1200) return [file];
+    const imagens = [];
+    for (const f of faixas) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * escala);
+      canvas.height = Math.round(f.altura * escala);
+      const ctx = canvas.getContext('2d');
+      ctx.filter = 'grayscale(1) contrast(1.25) brightness(1.05)';
+      ctx.drawImage(bmp, 0, f.y, bmp.width, f.altura, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob) imagens.push(blob);
+    }
+    return imagens.length ? imagens : [file];
   } catch {
-    return file;
+    return [file];
   }
 }
 
@@ -253,8 +311,15 @@ async function lerFotoOCR(file, progresso) {
     // Nota fiscal é bloco de linhas: PSM 6 lê linha a linha (item, qtd, total)
     // melhor que o modo automático, que costuma pegar só o topo da nota.
     await worker.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
-    const { data } = await worker.recognize(await prepararImagemOCR(file));
-    return data?.text || '';
+    const imagens = await prepararImagensOCR(file);
+    const textos = [];
+    for (const img of imagens) {
+      const { data } = await worker.recognize(img);
+      if (data?.text) textos.push(data.text);
+    }
+    // Faixas se sobrepõem: tira linha repetida em sequência na emenda.
+    const linhas = textos.join('\n').split(/\r?\n/);
+    return linhas.filter((l, i) => !l.trim() || semAcento(l.trim()) !== semAcento((linhas[i - 1] || '').trim())).join('\n');
   } finally {
     await worker.terminate().catch(() => {});
   }
