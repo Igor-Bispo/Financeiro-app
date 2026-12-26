@@ -56,13 +56,16 @@ export function gerarParcelasCartao(base, totalParcelas) {
   const grupo = `cartao-${Date.now()}`;
   return Array.from({ length: n }, (_, i) => {
     const d = new Date(inicio.getFullYear(), inicio.getMonth() + i,
-      Math.min(inicio.getDate(), 28));
+      Math.min(inicio.getDate(), 28), 12);
     const centavos = i === n - 1 ? total - porParcela * (n - 1) : porParcela;
     return {
       ...base,
       descricao: `${base.descricao} (${i + 1}/${n})`,
       valor: centavos / 100,
       data: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+      // O app agrupa por mês usando createdAt: sem isto todas as
+      // parcelas caíam no mês da compra, de uma vez.
+      createdAt: d,
       parcelaAtual: i + 1,
       parcelasTotal: n,
       parcelaGrupoId: grupo,

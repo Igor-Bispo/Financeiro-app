@@ -54,6 +54,10 @@ export function renderDashboard(container) {
       if (!v) return null;
       if (v && typeof v.toDate === 'function') return v.toDate();
       if (v && v.seconds) return new Date(v.seconds * 1000);
+      if (typeof v === 'string') {
+        var m = v.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12);
+      }
       var d = new Date(v);
       return isNaN(d) ? null : d;
     } catch {
@@ -62,7 +66,7 @@ export function renderDashboard(container) {
   }
   function getTxDate(t) {
     if (!t) return null;
-    var candidates = [t.createdAt, t.data, t.date, t.dataTransacao, t.updatedAt];
+    var candidates = [t.data, t.date, t.dataTransacao, t.createdAt, t.updatedAt];
     for (var i=0;i<candidates.length;i++) {
       var d = toJsDate(candidates[i]);
       if (d) return d;

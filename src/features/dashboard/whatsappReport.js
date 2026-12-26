@@ -22,10 +22,12 @@ export function formatBRL(n) {
 }
 
 function txDate(t) {
-  const candidates = [t?.createdAt, t?.data, t?.date, t?.dataTransacao, t?.updatedAt];
+  const candidates = [t?.data, t?.date, t?.dataTransacao, t?.createdAt, t?.updatedAt];
   for (const c of candidates) {
     if (!c) continue;
-    const d = typeof c.toDate === 'function' ? c.toDate()
+    const m = typeof c === 'string' ? c.trim().match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+    const d = m ? new Date(+m[1], +m[2] - 1, +m[3], 12)
+      : typeof c.toDate === 'function' ? c.toDate()
       : c.seconds ? new Date(c.seconds * 1000) : new Date(c);
     if (d && !Number.isNaN(d.getTime())) return d;
   }

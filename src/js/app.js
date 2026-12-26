@@ -1113,7 +1113,10 @@ window.setupTransactionSearch = function() {
       const filteredTransactions = window.appState.transactions?.filter(t => {
         // Limitar ao período atual
         let d;
-        if (t?.createdAt && typeof t.createdAt === 'object' && t.createdAt.seconds) {
+        const dataLanc = typeof t?.data === 'string' ? t.data.trim().match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+        if (dataLanc) {
+          d = new Date(+dataLanc[1], +dataLanc[2] - 1, +dataLanc[3], 12);
+        } else if (t?.createdAt && typeof t.createdAt === 'object' && t.createdAt.seconds) {
           d = new Date(t.createdAt.seconds * 1000);
         } else {
           d = new Date(t.createdAt);

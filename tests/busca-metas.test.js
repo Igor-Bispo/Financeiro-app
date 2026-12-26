@@ -36,6 +36,10 @@ describe('parcelas de cartão', () => {
     expect(parcelas.map((p) => p.descricao)).toEqual(['Furadeira (1/3)', 'Furadeira (2/3)', 'Furadeira (3/3)']);
     expect(parcelas.map((p) => p.data)).toEqual(['2026-12-26', '2027-01-26', '2027-02-26']);
     expect(parcelas[0].parcelasTotal).toBe(3);
+    // createdAt acompanha o mês de cada parcela (o app agrupa por ele):
+    // nada de lançar todas de uma vez no mês da compra.
+    expect(parcelas.map((p) => `${p.createdAt.getFullYear()}-${p.createdAt.getMonth() + 1}`))
+      .toEqual(['2026-12', '2027-1', '2027-2']);
   });
   it('à vista não muda o lançamento', () => {
     const base = { descricao: 'Bits', valor: 22.9, data: '2026-12-26' };
