@@ -2,6 +2,7 @@ import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
 import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhorias.js';
+import { gerarParcelasCartao } from '../features/busca-metas/buscaMetas.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
   console.log('🔧 showAddTransactionModal chamada com:', initialData);
@@ -209,6 +210,21 @@ window.showAddTransactionModal = function (initialData = {}) {
           />
         </div>
         
+        ${isEdicao ? '' : `
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">💳 Parcelas no cartão (valor acima = total da compra)</label>
+          <select id="parcelasCartao" name="parcelasCartao" class="u-input w-full">
+            <option value="1">À vista (1x)</option>
+            ${[2,3,4,5,6,7,8,9,10,11,12,18,24].map((n) => `<option value="${n}">${n}x no cartão</option>`).join('')}
+          </select>
+          <div id="parcelas-info" class="mt-1 text-xs text-gray-500"></div>
+        </div>`}
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">📎 Anexar comprovante (foto, JPEG ou PDF)</label>
+          <input type="file" id="anexo" accept="image/*,application/pdf" class="u-input w-full" />
+          <div id="anexo-info" class="mt-1 text-xs text-gray-500">${initialData.anexoNome ? `Anexado: ${escapeHtml(initialData.anexoNome)}` : 'Opcional. A foto é reduzida no aparelho antes de salvar.'}</div>
+        </div>
+
         <div class="flex gap-2 pt-4">
           <button 
             type="submit" 
@@ -233,6 +249,52 @@ window.showAddTransactionModal = function (initialData = {}) {
     document.body.appendChild(modal);
     console.log('✅ Modal de transação adicionado ao DOM');
 
+    // Anexo do comprovante: imagem é reduzida (máx. 1000px, JPEG) para
+    // caber no documento; PDF entra se tiver até ~700 KB.
+    let anexo = initialData.anexoDados
+      ? { anexoNome: initialData.anexoNome || 'comprovante', anexoTipo: initialData.anexoTipo || '', anexoDados: initialData.anexoDados }
+      : null;
+    const anexoInput = modal.querySelector('#anexo');
+    const anexoInfo = modal.querySelector('#anexo-info');
+    anexoInput?.addEventListener('change', async () => {
+      const file = anexoInput.files?.[0];
+      if (!file) return;
+      try {
+        if (file.type === 'application/pdf') {
+          if (file.size > 700 * 1024) throw new Error('PDF maior que 700 KB. Use uma foto do comprovante.');
+          const dados = await new Promise((res, rej) => {
+            const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
+          });
+          anexo = { anexoNome: file.name, anexoTipo: file.type, anexoDados: dados };
+        } else {
+          const bmp = await createImageBitmap(file);
+          const escala = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(bmp.width * escala);
+          canvas.height = Math.round(bmp.height * escala);
+          canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+          anexo = { anexoNome: file.name, anexoTipo: 'image/jpeg', anexoDados: canvas.toDataURL('image/jpeg', 0.72) };
+        }
+        if (anexoInfo) anexoInfo.textContent = `📎 Anexado: ${anexo.anexoNome} — vai junto com o lançamento.`;
+      } catch (e) {
+        anexo = null; anexoInput.value = '';
+        if (anexoInfo) anexoInfo.textContent = e?.message || 'Não consegui anexar esse arquivo.';
+      }
+    });
+
+    // Prévia do valor da parcela
+    const parcelasSelect = modal.querySelector('#parcelasCartao');
+    const parcelasInfo = modal.querySelector('#parcelas-info');
+    const atualizarParcelasInfo = () => {
+      const n = parseInt(parcelasSelect?.value || '1', 10);
+      const total = parseFloat(modal.querySelector('#valor')?.value) || 0;
+      if (parcelasInfo) parcelasInfo.textContent = n > 1 && total > 0
+        ? `${n}x de R$ ${(total / n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} — um lançamento por mês, a partir da data escolhida.`
+        : '';
+    };
+    parcelasSelect?.addEventListener('change', atualizarParcelasInfo);
+    modal.querySelector('#valor')?.addEventListener('input', atualizarParcelasInfo);
+
     // Adicionar evento de submit
     const form = modal.querySelector('#transaction-form');
     let salvando = false;
@@ -249,8 +311,10 @@ window.showAddTransactionModal = function (initialData = {}) {
         valor: parseFloat(formData.get('valor')),
         tipo: formData.get('tipo'),
         categoriaId: formData.get('categoriaId') || null,
-        data: formData.get('data')
+        data: formData.get('data'),
+        ...(anexo || {})
       };
+      const totalParcelas = isEdicao ? 1 : (parseInt(formData.get('parcelasCartao') || '1', 10) || 1);
 
       try {
         if (isEdicao) {
@@ -279,7 +343,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           const criarCategoria = transactionData.categoriaId === NOVA_CATEGORIA_VALUE && initialData.categoriaNovaNome && !categoriaCriadaId;
           const proceed = await showConfirmationModal({
             title: 'Adicionar esta transação?',
-            message: `"${transactionData.descricao}" no valor de R$ ${valorFmt} será lançada no orçamento.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
+            message: `"${transactionData.descricao}" no valor de R$ ${valorFmt} será lançada no orçamento${totalParcelas > 1 ? ` em ${totalParcelas}x no cartão (um lançamento por mês)` : ''}.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
             confirmText: 'Adicionar transação',
             icon: '💰',
           });
@@ -306,7 +370,9 @@ window.showAddTransactionModal = function (initialData = {}) {
 
           // Só fecha depois de salvar: se falhar, o lançamento não se perde.
           const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
-          await addTransactionWithNotifications(transactionData);
+          for (const lancamento of gerarParcelasCartao(transactionData, totalParcelas)) {
+            await addTransactionWithNotifications(lancamento);
+          }
           modal.remove();
 
           if (window.Snackbar) {

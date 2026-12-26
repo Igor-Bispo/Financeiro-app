@@ -81,6 +81,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     import('@features/melhorias/melhorias.js')
       .then((mod) => mod.verificarVencimentosAoAbrir())
       .catch(() => {});
+    // Backup automático diário no aparelho (uma vez por dia).
+    import('@features/backup/BackupService.js')
+      .then((mod) => mod.backupAutomaticoSePreciso())
+      .catch(() => {});
     // Conectar toggle de tema após bootstrap quando o botão existir
     try {
       setupThemeToggle();

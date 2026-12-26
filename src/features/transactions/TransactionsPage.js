@@ -7,6 +7,7 @@ import { setupTransactionButtons } from '../config/ConfigService.js';
 import perf from '@core/telemetry/perf.js';
 import { renderFAB } from '../ui/UIService.js';
 import { showConfirmationModal } from '../ui/confirmModal.js';
+import { buscarLancamentos, resumoBusca } from '../busca-metas/buscaMetas.js';
 // Valores em R$ com vírgula e milhar (pt-BR)
 export function fmtBRL(v){const n=parseFloat(v)||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 
@@ -14,10 +15,8 @@ export function fmtBRL(v){const n=parseFloat(v)||0;return n.toLocaleString('pt-B
 // Fallback seguro para pesquisa de transações (usa global se existir)
 function setupTransactionSearch() {
   try {
-    if (typeof window.setupTransactionSearch === 'function') {
-      window.setupTransactionSearch();
-      return;
-    }
+    // Busca nova em todos os meses: não delega para a antiga (app.js),
+    // que só olhava o período selecionado.
 
     // Helpers locais: normalização e fuzzy match leves
     const __norm = (txt) => (txt ?? '')
@@ -84,26 +83,17 @@ function setupTransactionSearch() {
           return;
         }
 
-        const { year: selYear, month: selMonth } = getSelectedPeriod();
-        const filtered = (window.appState.transactions || []).filter(t => {
-          // Limitar ao período atual
-          let d;
-          if (t?.createdAt && typeof t.createdAt === 'object' && t.createdAt.seconds) {
-            d = new Date(t.createdAt.seconds * 1000);
-          } else {
-            d = new Date(t.createdAt);
-          }
-          const inPeriod = d && d.getFullYear && (d.getFullYear() === selYear) && ((d.getMonth() + 1) === selMonth);
-          if (!inPeriod) return false;
-
-          const desc = t.descricao || '';
-          const cat = (window.appState.categories || []).find(c => c.id === t.categoriaId);
-          const catName = cat?.nome || '';
-          const valorStr = String(t.valor ?? '');
-          return __approxIncludes(desc, q) || __approxIncludes(catName, q) || valorStr.includes(q);
-        });
-
-        if (counter) counter.textContent = String(filtered.length);
+        // Busca em TODOS os meses (antes só no período selecionado):
+        // descrição, categoria, valor, data e tipo.
+        const filtered = buscarLancamentos(searchInput.value,
+          window.appState.transactions || [], window.appState.categories || []);
+        const resumo = resumoBusca(filtered);
+        if (resultInfo) {
+          resultInfo.innerHTML = `<span id="transaction-search-count">${resumo.quantidade}</span> lançamento(s) em todos os meses` +
+            (resumo.quantidade ? ` • despesas R$ ${fmtBRL(resumo.despesas)} • receitas R$ ${fmtBRL(resumo.receitas)}` : '');
+        }
+        const counterEl = document.getElementById('transaction-search-count');
+        if (counterEl) counterEl.textContent = String(filtered.length);
         resultInfo && resultInfo.classList.remove('hidden');
         try { list.innerHTML = renderFilteredTransactions(filtered); } catch { list.innerHTML = ''; }
       }, 150);
@@ -118,6 +108,21 @@ function setupTransactionSearch() {
   } catch (e) {
     console.warn('setupTransactionSearch fallback falhou:', e);
   }
+}
+
+if (typeof window !== 'undefined' && !window.abrirAnexoTransacao) {
+  window.abrirAnexoTransacao = (id) => {
+    const t = (window.appState?.transactions || []).find((x) => x.id === id);
+    if (!t?.anexoDados) return;
+    const w = window.open('', '_blank');
+    if (!w) return;
+    if (String(t.anexoTipo || '').includes('pdf')) {
+      w.document.write(`<iframe src="${t.anexoDados}" style="border:0;width:100vw;height:100vh"></iframe>`);
+    } else {
+      w.document.write(`<img src="${t.anexoDados}" alt="Comprovante" style="max-width:100vw">`);
+    }
+    w.document.close();
+  };
 }
 
 export async function render(container) {
@@ -329,7 +334,7 @@ export function renderTransactions() {
       <input 
                 type="text" 
                 id="transaction-search" 
-                    placeholder="Pesquisar por descrição, categoria ou valor..." 
+                    placeholder="Buscar em todos os meses: descrição, categoria, valor ou data..." 
         class="u-input w-full pl-12"
               />
                   <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -1005,6 +1010,9 @@ export function renderTransactionItemHTML(t, ano, mes) {
   const isReceita = t.tipo === 'receita';
 
   let parcelaInfo = '';
+  if (!t.recorrenteId && t.parcelasTotal > 1) {
+    parcelaInfo = ` • 💳 ${t.parcelaAtual || 1}/${t.parcelasTotal}`;
+  }
   if (t.recorrenteId) {
     let parcelaAtual = t.parcelaAtual;
     let parcelasTotal = t.parcelasTotal;
@@ -1041,6 +1049,7 @@ export function renderTransactionItemHTML(t, ano, mes) {
       <div class="tx-item-side">
         <span class="tx-item-value ${isReceita ? 'tx-pos' : 'tx-neg'}">${isReceita ? '+' : '-'}R$ ${fmtBRL(t.valor)}</span>
         <div class="tx-item-actions">
+          ${t.anexoDados ? `<button onclick="window.abrirAnexoTransacao && window.abrirAnexoTransacao('${t.id}')" class="tx-action" title="Ver comprovante anexado" aria-label="Ver comprovante anexado">📎</button>` : ''}
           <button onclick="window.editTransaction && window.editTransaction('${t.id}')" class="tx-action" title="Editar transação" aria-label="Editar transação">✏️</button>
           <button onclick="window.deleteTransactionWithConfirmation && window.deleteTransactionWithConfirmation('${t.id}', '${(t.descricao || '').replace(/'/g, "\\'")}')" class="tx-action tx-action--danger" title="Excluir transação" aria-label="Excluir transação">🗑️</button>
         </div>

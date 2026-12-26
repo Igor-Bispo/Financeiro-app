@@ -471,3 +471,49 @@ export function showExportOptions() {
     showMessageModal({ title: 'Exportação', variant: 'error', message: 'Abra as opções de exportação nas configurações.' });
   });
 }
+
+// ---------- Backup automático diário (novo; o manual continua igual) ----------
+// Uma vez por dia, ao abrir o app com o orçamento carregado, guarda um
+// snapshot JSON no próprio aparelho. Dá para baixar em Configurações.
+export async function backupAutomaticoSePreciso() {
+  try {
+    if (typeof window === 'undefined') return null;
+    const { deveFazerBackupAutomatico, montarSnapshotBackup,
+      CHAVE_BACKUP_AUTO, CHAVE_BACKUP_AUTO_DATA } =
+      await import('../busca-metas/buscaMetas.js');
+    if (!deveFazerBackupAutomatico(localStorage.getItem(CHAVE_BACKUP_AUTO_DATA))) return null;
+    for (let i = 0; i < 30; i++) {
+      if (window.appState?.currentUser && window.appState?.currentBudget &&
+          Array.isArray(window.appState?.transactions)) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (!window.appState?.currentBudget) return null;
+    const snapshot = montarSnapshotBackup(window.appState);
+    try {
+      localStorage.setItem(CHAVE_BACKUP_AUTO, JSON.stringify(snapshot));
+    } catch {
+      // Sem espaço local: guarda só os lançamentos do orçamento atual.
+      const leve = { ...snapshot, transactions: snapshot.transactions.slice(-500) };
+      localStorage.setItem(CHAVE_BACKUP_AUTO, JSON.stringify(leve));
+    }
+    localStorage.setItem(CHAVE_BACKUP_AUTO_DATA, snapshot.geradoEm);
+    return snapshot;
+  } catch { return null; }
+}
+
+export function baixarBackupAutomatico() {
+  try {
+    const bruto = localStorage.getItem('servo-backup-automatico');
+    if (!bruto) return false;
+    const blob = new Blob([bruto], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'servo-financas-backup-automatico.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    return true;
+  } catch { return false; }
+}
