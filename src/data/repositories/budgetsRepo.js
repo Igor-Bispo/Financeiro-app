@@ -12,6 +12,7 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  writeBatch,
   onSnapshot
 } from 'firebase/firestore';
 
@@ -59,6 +60,40 @@ export async function remove(id) {
   const ref = doc(db, COLL, id);
   await deleteDoc(ref);
   return true;
+}
+
+// Excluir o orçamento inteiro: lançamentos, categorias e recorrentes
+// dele, os convites que o dono enviou para ele e, por último, o
+// próprio orçamento. Se algo falhar no meio, o orçamento continua
+// existindo (nada de orçamento sumido com dado órfão acessível).
+// Notificações antigas ficam: só o destinatário pode apagar a dele,
+// e elas não dão acesso a nada depois que o orçamento some.
+export async function removeWithData(id, ownerUid) {
+  const consultas = [
+    query(collection(db, 'transactions'), where('budgetId', '==', id)),
+    query(collection(db, 'categories'), where('budgetId', '==', id)),
+    query(collection(db, 'recorrentes'), where('budgetId', '==', id)),
+  ];
+  if (ownerUid) {
+    consultas.push(query(
+      collection(db, 'budgetInvitations'),
+      where('invitedByUserId', '==', ownerUid),
+      where('budgetId', '==', id),
+    ));
+  }
+  const refs = [];
+  for (const q of consultas) {
+    const snap = await getDocs(q);
+    snap.docs.forEach((d) => refs.push(d.ref));
+  }
+  // Lotes de até 400 (limite do Firestore é 500 por lote).
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+  await deleteDoc(doc(db, COLL, id));
+  return { apagados: refs.length };
 }
 
 // Listener em tempo real para mudanças

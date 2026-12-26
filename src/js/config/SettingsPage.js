@@ -114,6 +114,60 @@ function setupSharing() {
     } catch (e) { say(e.message || 'Não foi possível renomear o orçamento.'); }
   };
 
+  // Excluir orçamento: só o dono, com confirmação dupla (aviso do que
+  // apaga + digitar o nome). Não exclui o último orçamento da conta:
+  // sem nenhum, o app fica sem onde lançar — crie outro antes.
+  const deleteOne = async (budget) => {
+    if (!isOwner(budget)) {
+      say(`Só o dono pode excluir "${budgetName(budget)}". Para sair dele, use o botão Sair.`);
+      return;
+    }
+    if (budgets.length <= 1) {
+      say(`"${budgetName(budget)}" é seu único orçamento. Crie um novo antes de excluir este, para o app não ficar sem orçamento.`);
+      return;
+    }
+    const membros = (membersByBudget.get(budget.id) || buildBudgetMembers(budget, user)).length;
+    const confirmar = await showConfirmationModal({
+      title: `Excluir "${budgetName(budget)}"?`,
+      message: `Isso apaga o orçamento "${budgetName(budget)}" inteiro: lançamentos, categorias e recorrentes dele somem para todo mundo${membros > 1 ? `, e as ${membros} pessoas com acesso perdem o acesso` : ''}.\n\nNão tem volta. Os outros orçamentos continuam na sua conta.`,
+      confirmText: 'Continuar para excluir',
+      variant: 'danger',
+      icon: '🗑️',
+    });
+    if (!confirmar) return;
+    const digitado = await showInputModal({
+      title: 'Confirme a exclusão',
+      message: `Para excluir de vez, digite o nome do orçamento: ${budgetName(budget)}`,
+      placeholder: budgetName(budget),
+      confirmText: `Excluir "${budgetName(budget)}"`,
+      icon: '⚠️',
+      label: 'Nome do orçamento',
+    });
+    if (!digitado) return;
+    if (String(digitado).trim().toLowerCase() !== budgetName(budget).toLowerCase()) {
+      say(`O nome digitado não confere. "${budgetName(budget)}" NÃO foi excluído.`);
+      return;
+    }
+    const wasActive = activeBudget()?.id === budget.id;
+    const { deleteOwnedBudget } = await loadBudgets();
+    say(`Excluindo "${budgetName(budget)}"…`);
+    await deleteOwnedBudget(budget, user);
+    budgets = budgets.filter((b) => b.id !== budget.id);
+    membersByBudget.delete(budget.id);
+    if (window.appState) window.appState.budgets = budgets;
+    try {
+      if (localStorage.getItem('currentBudgetId') === budget.id) localStorage.removeItem('currentBudgetId');
+    } catch {}
+    paintList();
+    if (wasActive && budgets.length) {
+      say(`"${budgetName(budget)}" foi excluído. Entrando em "${budgetName(budgets[0])}"…`);
+      await switchTo(budgets[0]);
+    } else {
+      paintCurrent();
+      say(`"${budgetName(budget)}" foi excluído.`);
+    }
+  };
+
   // Remover uma pessoa: só o dono, nunca o dono nem a si mesmo.
   // Confirmação bonita nomeando a pessoa e o orçamento.
   const removeOne = async (budget, member, btn) => {
@@ -264,6 +318,7 @@ function setupSharing() {
       addBtn('Copiar ID', () => copyId(budget));
       addBtn('Renomear', () => renameOne(budget));
       if (!isOwner(budget)) addBtn(`Sair de "${budgetName(budget)}"`, () => leaveOne(budget), 'budget-row-leave');
+      if (isOwner(budget)) addBtn(`🗑️ Excluir "${budgetName(budget)}"`, () => deleteOne(budget), 'budget-row-delete');
       row.appendChild(actions);
       listBox.appendChild(row);
     });

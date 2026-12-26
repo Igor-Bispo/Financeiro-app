@@ -7102,11 +7102,13 @@ html[data-theme="dark"] .servo-input-field{background:rgba(6,18,38,.85);color:#e
 .settings-card .budget-row-actions button{width:auto;flex:1 1 auto;min-height:46px;margin:0;padding:10px 12px;font-size:14px}
 .settings-card .budget-row-actions .budget-row-use{background:linear-gradient(120deg,#19e68c,#0b5cff)!important;color:#fff!important;border:0!important}
 .settings-card .budget-row-actions .budget-row-leave{color:#d81b45!important;border-color:#d81b45!important}
+.settings-card .budget-row-actions .budget-row-delete{color:#d81b45!important;border-color:#d81b45!important;flex-basis:100%}
 .settings-card #budget-create{background:linear-gradient(120deg,#19e68c,#0b5cff)!important;color:#fff!important;border:0!important}
 html[data-theme="dark"] .budget-row{background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.40)}
 html[data-theme="dark"] .budget-row--active{border-color:#19e68c}
 html[data-theme="dark"] .budget-row-badge{color:#7dffc4}
 html[data-theme="dark"] .settings-card .budget-row-actions .budget-row-leave{color:#ff8fa5!important;border-color:#ff8fa5!important}
+html[data-theme="dark"] .settings-card .budget-row-actions .budget-row-delete{color:#ff8fa5!important;border-color:#ff8fa5!important}
 /* MEMBROS DO ORCAMENTO: com quem esta compartilhado + remover (so dono) */
 .budget-members{margin-top:10px;border-top:1px solid rgba(11,92,255,.22);padding-top:10px}
 .budget-members-title{font-size:14px;font-weight:800;margin-bottom:6px}

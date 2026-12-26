@@ -232,6 +232,20 @@ export async function createNamedBudget(user, nome) {
   return { id, ...data, isOwner: true };
 }
 
+// Excluir orçamento: só o dono (userId/criadoPor, igual à regra
+// fechada), apagando junto lançamentos, categorias e recorrentes.
+// Quem compartilhava perde o acesso porque o orçamento deixa de existir.
+export async function deleteOwnedBudget(budget, user) {
+  if (!budget?.id) throw new Error('Selecione um orçamento para excluir.');
+  if (!user?.uid) throw new Error('Entre com sua conta Google para excluir um orçamento.');
+  if (budget.userId !== user.uid && budget.criadoPor !== user.uid) {
+    throw new Error('Só o dono pode excluir este orçamento. Se ele foi compartilhado com você, use "Sair".');
+  }
+  const resultado = await budgetsRepo.removeWithData(budget.id, user.uid);
+  eventBus.emit('budget:deleted', { id: budget.id });
+  return resultado;
+}
+
 // Renomear orçamento (só o nome; dados e membros ficam como estão).
 export async function renameBudget(id, nome) {
   const name = String(nome || '').trim();
