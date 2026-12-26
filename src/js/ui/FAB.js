@@ -37,35 +37,17 @@ export function FAB() {
   // Container de ações
   const actionsContainer = createActionsContainer();
 
-  // Botões de ação usando variáveis CSS do tema
-  const transactionButton = createActionButton({
-    id: 'fab-transaction',
-    text: 'Nova Transação',
-    icon: '💰',
-    color: 'var(--primary-color)',
-    action: handleTransactionClick
-  });
-
-  const recorrenteButton = createActionButton({
-    id: 'fab-recorrente',
-    text: 'Nova Recorrente',
-    icon: '🔄',
-    color: 'var(--secondary-color)',
-    action: handleRecorrenteClick
-  });
-
-  const voiceButton = createActionButton({
-    id: 'fab-voice',
-    text: 'Voz',
-    icon: '🎤',
-    color: 'var(--success-color)',
-    action: handleVoiceClick
-  });
-
-  // Adicionar botões ao container de ações
-  actionsContainer.appendChild(transactionButton);
-  actionsContainer.appendChild(recorrenteButton);
-  actionsContainer.appendChild(voiceButton);
+  // Menu Adicionar do botão flutuante +: tudo que entra no orçamento num toque só
+  const botoesAdicionar = [
+    { id: 'fab-despesa', text: 'Despesa', icon: '💸', color: 'var(--danger-color, #e5484d)', action: () => handleTransactionClick('despesa') },
+    { id: 'fab-receita', text: 'Receita', icon: '💰', color: 'var(--success-color)', action: () => handleTransactionClick('receita') },
+    { id: 'fab-foto-pdf', text: 'Foto ou PDF', icon: '📸', color: 'var(--primary-color)', action: handleFotoPdfClick },
+    { id: 'fab-colar-whatsapp', text: 'Colar do WhatsApp', icon: '📋', color: 'var(--primary-color)', action: handleColarWhatsappClick },
+    { id: 'fab-extrato', text: 'Extrato OFX/CSV', icon: '📥', color: 'var(--secondary-color)', action: handleExtratoClick },
+    { id: 'fab-recorrente', text: 'Recorrente', icon: '🔄', color: 'var(--secondary-color)', action: handleRecorrenteClick },
+    { id: 'fab-voice', text: 'Voz', icon: '🎤', color: 'var(--success-color)', action: handleVoiceClick }
+  ];
+  botoesAdicionar.forEach((cfg) => actionsContainer.appendChild(createActionButton(cfg)));
 
   // Montar estrutura
   fabContainer.appendChild(actionsContainer);
@@ -107,7 +89,7 @@ export function FAB() {
       visibility: visible !important;
       opacity: 1 !important;
       transform: none !important;
-      max-width: 200px !important;
+      max-width: 230px !important;
       max-height: none !important;
     `;
 
@@ -119,7 +101,8 @@ export function FAB() {
     button.id = 'fab-main';
     button.innerHTML = '<span class="fab-main-icon" aria-hidden="true">+</span>';
     button.type = 'button';
-    button.setAttribute('aria-label', 'Abrir menu de ações');
+    button.setAttribute('aria-label', 'Adicionar');
+    button.setAttribute('aria-expanded', 'false');
 
     // Estilos inline para evitar conflitos, usando variáveis CSS do tema
     button.style.cssText = `
@@ -198,7 +181,7 @@ export function FAB() {
       position: relative !important;
       pointer-events: none !important;
       max-height: none !important;
-      max-width: 200px !important;
+      max-width: 230px !important;
     `;
 
     return container;
@@ -223,12 +206,12 @@ export function FAB() {
       cursor: pointer !important;
       display: flex !important;
       align-items: center !important;
-      justify-content: center !important;
+      justify-content: flex-start !important;
       gap: 8px !important;
-      height: 48px !important;
-      min-height: 48px !important;
-      min-width: 140px !important;
-      max-width: 160px !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      min-width: 196px !important;
+      max-width: 220px !important;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
       transition: all var(--transition-normal) !important;
       z-index: 10000 !important;
@@ -376,6 +359,7 @@ export function FAB() {
     mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(45deg)');
 
     isOpen = true;
+    mainButton.setAttribute('aria-expanded', 'true');
 
     setTimeout(() => {
       isAnimating = false;
@@ -395,6 +379,7 @@ export function FAB() {
     mainButton.querySelector('.fab-main-icon')?.style.setProperty('transform','rotate(0deg)');
 
     isOpen = false;
+    mainButton.setAttribute('aria-expanded', 'false');
 
     setTimeout(() => {
       actionsContainer.style.display = 'none';
@@ -455,14 +440,12 @@ function adjustColor(color, amount) {
 
 // ===== HANDLERS PARA AS AÇÕES =====
 
-function handleTransactionClick() {
-  console.log('🔧 Executando ação: Nova Transação');
+function handleTransactionClick(tipo = 'despesa') {
+  console.log('🔧 Executando ação: Adicionar', tipo);
 
-  // Verificar se a função está disponível
   if (typeof window.showAddTransactionModal === 'function') {
-    console.log('✅ Função showAddTransactionModal encontrada');
     try {
-      window.showAddTransactionModal();
+      window.showAddTransactionModal({ tipo });
       return true; // Indica sucesso
     } catch (error) {
       console.error('❌ Erro ao executar showAddTransactionModal:', error);
@@ -474,6 +457,30 @@ function handleTransactionClick() {
     showError('Modal de transação não disponível. Tente recarregar a página.');
     return false;
   }
+}
+
+async function handleFotoPdfClick() {
+  try {
+    const mod = await import('../../features/importacao/fotoComprovante.js');
+    await mod.abrirDespesaPorFoto();
+    return true;
+  } catch (e) { showError(e?.message || 'Não consegui abrir a foto ou o PDF. Tente de novo.'); return false; }
+}
+
+async function handleColarWhatsappClick() {
+  try {
+    const mod = await import('../../features/importacao/fotoComprovante.js');
+    await mod.abrirDespesaPorFotoColada();
+    return true;
+  } catch (e) { showError(e?.message || 'Não consegui colar. Copie a foto no WhatsApp e tente de novo.'); return false; }
+}
+
+async function handleExtratoClick() {
+  try {
+    const mod = await import('../../features/importacao/extratoImport.js');
+    await mod.abrirImportacaoExtrato();
+    return true;
+  } catch (e) { showError(e?.message || 'Não consegui abrir a importação do extrato. Tente de novo.'); return false; }
 }
 
 function handleRecorrenteClick() {
