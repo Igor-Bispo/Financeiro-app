@@ -229,3 +229,24 @@ describe('login Google confiável no iPhone', () => {
     expect(service).toContain('await processRedirectLogin()');
   });
 });
+
+describe('caminho alternativo como padrão (2026-12-26)', () => {
+  it('iOS no domínio personalizado navega direto para o alternativo', async () => {
+    const { shouldUseAlternativeLoginFirst, shouldAutoStartAlternativeLogin, ALT_LOGIN_URL } = await import('../src/js/auth.js');
+    const chromeIOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120 Mobile/15E148 Safari/604.1';
+    const desktop = 'Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537.36';
+    expect(shouldUseAlternativeLoginFirst({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br' })).toBe(true);
+    expect(shouldUseAlternativeLoginFirst({ userAgent: desktop, hostname: 'financas.servotechservicos.com.br' })).toBe(false);
+    expect(shouldUseAlternativeLoginFirst({ userAgent: chromeIOS, hostname: 'controle-financeiro-b98ec.web.app' })).toBe(false);
+    const navigate = vi.fn();
+    await expect(loginWithGoogle({ userAgent: chromeIOS, hostname: 'financas.servotechservicos.com.br', navigate })).resolves.toBeNull();
+    expect(navigate).toHaveBeenCalledWith(ALT_LOGIN_URL);
+    expect(ALT_LOGIN_URL).toContain('entrar=google');
+    expect(shouldAutoStartAlternativeLogin('?entrar=google', 'controle-financeiro-b98ec.web.app')).toBe(true);
+    expect(shouldAutoStartAlternativeLogin('', 'controle-financeiro-b98ec.web.app')).toBe(false);
+    expect(shouldAutoStartAlternativeLogin('?entrar=google', 'financas.servotechservicos.com.br')).toBe(false);
+    const html = fs.readFileSync('src/index.html', 'utf8');
+    expect(html).toContain('https://controle-financeiro-b98ec.web.app/?entrar=google');
+    expect(sw).toContain('login-alternativo-padrao');
+  });
+});

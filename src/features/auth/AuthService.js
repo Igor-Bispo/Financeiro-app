@@ -1,7 +1,7 @@
 // features/auth/AuthService.js
 import { activateRealtimeAfterLogin } from '@app/bootstrap.js';
 import { auth } from '@data/firebase/client.js';
-import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser } from '../../js/auth.js';
+import { loginWithGoogle, processRedirectLogin, isEmbeddedIOSBrowser, shouldAutoStartAlternativeLogin } from '../../js/auth.js';
 import {
   authenticateBiometric,
   biometricErrorMessagePT,
@@ -267,6 +267,20 @@ export function setupLoginButton() {
   } catch {}
   setupBiometricButton();
   setupBiometricRelock();
+  // Chegou pelo caminho alternativo (?entrar=google no dominio
+  // web.app): comecar o login sozinho, sem exigir segundo toque.
+  // O parametro sai da URL antes, para o retorno do Google nao
+  // disparar o login de novo (loop). Se ja houver sessao, nao faz nada.
+  try {
+    if (shouldAutoStartAlternativeLogin(window.location.search, window.location.hostname)) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('entrar');
+      window.history.replaceState(null, '', url.toString());
+      resolveCurrentUser().then((user) => {
+        if (!user?.uid) document.getElementById('btn-entrar')?.click();
+      }).catch(() => {});
+    }
+  } catch {}
   const loginBtn = document.getElementById('btn-entrar');
   if (loginBtn) {
     // Evitar múltiplos binds

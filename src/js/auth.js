@@ -44,6 +44,30 @@ export function shouldUseRedirectFirst(env = {}) {
   return isIOSDevice(ua) || standalone === true;
 }
 
+// 2026-12-26 01:11: mesmo apos a correcao de persistencia, no Chrome
+// iPhone a tela "Escolha uma conta" do Google (Prosseguir para
+// servotechservicos.com.br) congela: tocar em qualquer conta nao vai
+// para lugar nenhum. O caminho alternativo (dominio nativo do Firebase
+// Hosting, controle-financeiro-b98ec.web.app, mesmo app/dados) vira o
+// PADRAO no iOS quando o app esta aberto no dominio personalizado:
+// o botao principal leva para la com ?entrar=google e o login comeca
+// sozinho ao chegar, sem segundo toque e sem passar pelo handler do
+// dominio personalizado. Desktop e o proprio dominio alternativo
+// seguem o fluxo normal; endereco principal nao muda.
+export const ALT_LOGIN_URL = 'https://controle-financeiro-b98ec.web.app/?entrar=google';
+export const CUSTOM_LOGIN_HOST = 'financas.servotechservicos.com.br';
+
+export function shouldUseAlternativeLoginFirst(env = {}) {
+  const hostname = String(env.hostname ?? (typeof window !== 'undefined' && window.location ? window.location.hostname : '')).toLowerCase();
+  return hostname === CUSTOM_LOGIN_HOST && shouldUseRedirectFirst(env);
+}
+
+export function shouldAutoStartAlternativeLogin(search, hostname) {
+  const host = String(hostname || '').toLowerCase();
+  if (host !== 'controle-financeiro-b98ec.web.app' && host !== 'controle-financeiro-b98ec.firebaseapp.com') return false;
+  try { return new URLSearchParams(String(search || '')).get('entrar') === 'google'; } catch { return false; }
+}
+
 export function shouldFallbackToRedirect(code) {
   return REDIRECT_FALLBACK_CODES.has(String(code || ''));
 }
@@ -166,8 +190,15 @@ let loginInFlight = null;
 // 2026-12-26: NAO trocar persistencia antes do redirect. setPersistence
 // (localStorage) na saida e initializeAuth (IndexedDB) na volta fazia o
 // estado pendente sumir: retorno-sem-usuario no Chrome iPhone.
-export function loginWithGoogle() {
+export function loginWithGoogle(options = {}) {
   if (loginInFlight) return loginInFlight;
+  // Caminho alternativo como padrao no iOS/dominio personalizado
+  // (ver ALT_LOGIN_URL): navegar direto, sem popup/redirect local.
+  if (!options.local && shouldUseAlternativeLoginFirst(options)) {
+    const navigate = options.navigate || ((url) => { window.location.assign(url); });
+    navigate(ALT_LOGIN_URL);
+    return Promise.resolve(null);
+  }
   const provider = new GoogleAuthProvider();
   // 2026-12-25 22:14: no Chrome iPhone a tela "Escolha uma conta"
   // (forcada por prompt=select_account) trava ao tocar no usuario.
