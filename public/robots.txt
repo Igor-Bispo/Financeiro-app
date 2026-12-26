@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://financas.servotechservicos.com.br/sitemap.xml
