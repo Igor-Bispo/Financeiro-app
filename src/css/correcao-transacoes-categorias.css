@@ -1,0 +1,139 @@
+/* ============================================================
+   CORREÇÃO TRANSAÇÕES + CATEGORIAS + NOTIFICAÇÕES (2026-12-26)
+   Prints do iPhone do Igor Bispo. Camada final, depois de
+   styles.css e correcao-cabecalhos.css.
+   - Barrinha do título de seção dentro do respiro dos cards
+     (todas as abas com o mesmo componente).
+   - Grade de ações sem buraco; busca legível.
+   - Linha de transação legível, ações compactas alcançáveis.
+   - Card de categoria compacto, ações com rótulo.
+   - Notificações: filtros compactos em português claro.
+   ============================================================ */
+
+/* Título de seção: barrinha dentro do respiro, igual em toda aba */
+#app-content .content-spacing .flex.items-center.gap-2.mb-4:has(>.w-1.h-6),
+#app-content .notif-section-head{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:8px!important;text-align:left!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin-left:0!important;margin-right:0!important;
+  padding-left:6px!important;padding-right:2px!important;
+}
+#app-content .content-spacing .flex.items-center.gap-2.mb-4:has(>.w-1.h-6)>.w-1.h-6,
+#app-content .notif-section-head>.w-1.h-6{
+  flex:0 0 4px!important;width:4px!important;margin:0!important;
+}
+#app-content .content-spacing .flex.items-center.gap-2.mb-4:has(>.w-1.h-6) h2,
+#app-content .notif-section-head h2{
+  flex:0 1 auto!important;min-width:0!important;margin:0!important;text-align:left!important;
+}
+
+/* Grade de ações sem buraco: 2 colunas, terceiro botão largura toda */
+#app-content .tx-actions-buttons,
+#app-content .cat-manage-buttons,
+#app-content .notif-actions-buttons{
+  display:grid!important;grid-template-columns:1fr 1fr!important;
+  gap:8px!important;width:100%!important;max-width:100%!important;
+}
+#app-content .tx-actions-buttons>button,
+#app-content .cat-manage-buttons>button,
+#app-content .notif-actions-buttons>button{
+  width:100%!important;min-width:0!important;min-height:44px!important;
+  white-space:normal!important;padding:8px 6px!important;font-size:14px!important;
+}
+#app-content .tx-actions-buttons>button:nth-child(3),
+#app-content .cat-manage-buttons>button:nth-child(3){
+  grid-column:1/-1!important;
+}
+#app-content .tx-actions-head .flex.flex-wrap.justify-between,
+#app-content .notifications-page .u-card .flex.flex-wrap.justify-between{
+  display:block!important;
+}
+#app-content .tx-actions-head h3{margin:0 0 8px!important;text-align:left!important}
+
+/* Busca legível: placeholder inteiro, sem corte */
+#app-content #transaction-search,#app-content #category-search{
+  font-size:15px!important;min-height:44px!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+}
+#app-content #transaction-search::placeholder,
+#app-content #category-search::placeholder{
+  font-size:14px!important;opacity:.85!important;
+}
+
+/* Linha de transação: nome/categoria/data legíveis, ações compactas */
+#app-content .list-item.tx-item{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  padding:8px 10px!important;
+}
+#app-content .tx-item-main{flex:1 1 auto!important;min-width:0!important}
+#app-content .tx-item-title{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  overflow-wrap:anywhere!important;line-height:1.25!important;margin:0!important;
+}
+#app-content .tx-item-sub{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  overflow-wrap:anywhere!important;line-height:1.25!important;margin:2px 0 0!important;
+}
+#app-content .tx-item-side{flex:0 0 auto!important;align-items:flex-end!important}
+#app-content .tx-item-value{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app-content .tx-item-actions{display:flex!important;gap:4px!important}
+#app-content .tx-action{
+  width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;
+  padding:0!important;border-radius:10px!important;font-size:15px!important;
+}
+/* Resumo do dia: valores inteiros, quebra limpa sem cortar o R$ */
+#app-content .tx-day-header{flex-wrap:wrap!important;row-gap:2px!important}
+#app-content .tx-day-summary{
+  display:flex!important;flex-wrap:wrap!important;gap:4px 6px!important;
+  font-size:12.5px!important;min-width:0!important;
+}
+#app-content .tx-day-summary>span{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app-content .tx-month-flow,#app-content .tx-month-balance{
+  white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+}
+#app-content .tx-month-load-btn{
+  width:100%!important;min-height:44px!important;box-sizing:border-box!important;
+}
+
+/* Categorias: card compacto e padrão, ações com rótulo visível */
+#app-content .cat-item{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+#app-content .cat-item-head h3{
+  white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;
+}
+#app-content .cat-lines,#app-content .cat-limit{
+  font-variant-numeric:tabular-nums!important;
+}
+#app-content .cat-actions{
+  display:grid!important;grid-template-columns:1fr 1fr 1fr!important;
+  gap:6px!important;margin-top:8px!important;
+}
+#app-content .cat-action{
+  width:100%!important;height:auto!important;min-height:40px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;padding:6px 4px!important;border-radius:11px!important;
+  font-size:13px!important;font-weight:600!important;
+}
+#app-content .cat-action-label{display:inline!important;white-space:nowrap!important}
+
+/* Notificações: filtros compactos, português claro, toque preservado */
+#app-content .notifications-page .notif-filter-chip{
+  min-height:36px!important;padding:6px 12px!important;font-size:12.5px!important;
+  white-space:nowrap!important;border-radius:999px!important;
+}
+#app-content .notifications-page .u-card .mt-3.flex.flex-col{gap:8px!important}
+#app-content .notifications-page .u-card .flex.flex-wrap.gap-2.items-center{
+  gap:6px!important;align-items:center!important;
+}
+
+/* Fim da rolagem: último botão/card acima da barra e do botão + */
+#app-content .content-spacing{padding-bottom:24px!important}
+:root{--sv-scroll-end-clearance:calc(196px + env(safe-area-inset-bottom,0px))}
+
+@media (max-width:380px){
+  #app-content .tx-item-value{font-size:14px!important}
+  #app-content .tx-day-summary{font-size:12px!important}
+  #app-content .cat-action{font-size:12.5px!important}
+  #app-content .notifications-page .notif-filter-chip{font-size:12px!important;padding:6px 10px!important}
+}
