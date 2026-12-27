@@ -20,7 +20,7 @@ const COL = 'transactions';
 
 // Map Firestore doc to plain object with id
 function mapDoc(d) {
-  return { id: d.id, ...d.data() };
+  const { id: _idGravado, ...dados } = d.data() || {}; return { ...dados, id: d.id };
 }
 
 // Safely convert Firestore Timestamp/Date/epoch/ISO to Date
@@ -73,7 +73,7 @@ export async function getById(id) {
 
 export async function create(dto) {
   const now = serverTimestamp();
-  const payload = { ...dto };
+  const { id: _id, ...payload } = dto || {};
   if (payload.valor !== undefined && payload.valor !== null) payload.valor = Number(payload.valor);
   if (!payload.createdAt) payload.createdAt = now;
   if (!payload.updatedAt) payload.updatedAt = now;
@@ -104,7 +104,7 @@ export async function createMany(dtos = []) {
     slice.forEach((dto) => {
       const ref = doc(collection(db, COL));
       const now = serverTimestamp();
-      const payload = { ...dto };
+      const { id: _id, ...payload } = dto || {};
       if (payload.valor !== undefined && payload.valor !== null) payload.valor = Number(payload.valor);
       if (!payload.createdAt) payload.createdAt = now;
       if (!payload.updatedAt) payload.updatedAt = now;

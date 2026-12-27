@@ -22,7 +22,7 @@ function valorRotuladoNota(linhas) {
   for (const rotulo of rotulos) {
     for (let i = 0; i < linhas.length; i++) {
       if (!rotulo.test(semAcento(linhas[i]))) continue;
-      if (/qtd|quantidade|itens/.test(semAcento(linhas[i]))) continue;
+      if (/qtd|quantidade|itens|saldo|limite/.test(semAcento(linhas[i]))) continue;
       for (const trecho of [linhas[i], linhas[i + 1] || '', linhas[i + 2] || '']) {
         const nums = [...String(trecho).matchAll(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2}|\d+,\d{2})\b/g)];
         // Último número da linha é o total (antes pode vir desconto/troco).
@@ -44,6 +44,7 @@ export function extrairValor(texto) {
   if (daNota) return daNota;
   const candidatos = [];
   linhas.forEach((linha, i) => {
+    if (/saldo|limite|dispon[ií]vel/i.test(linha)) return; // saldo/limite não é valor da transação
     const rotulo = /(valor|total|quantia|montante)/i.test(linha);
     const alvo = rotulo && !/R\$/i.test(linha) ? `${linha} ${linhas[i + 1] || ''}` : linha;
     for (const m of alvo.matchAll(/R\$\s*([\d.]+,\d{2})/g)) {
@@ -233,7 +234,7 @@ export function extrairDescricao(texto) {
 
 export function parseComprovante(texto) {
   const t = semAcento(texto);
-  const receita = /(pix recebido|valor recebido|recebido de|credito recebido|deposito recebido)/.test(t);
+  const receita = /(pix recebido|valor recebido|recebido de|credito recebido|deposito recebido|voce recebeu|recebeu um pix|transferencia recebida|entrada de)/.test(t);
   const itens = extrairItensNota(texto);
   const loja = itens.length ? extrairLoja(texto) : '';
   // Nota fiscal: descrição é o que foi comprado (com quantidade), não o topo.

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { calcularSaldoLivre, parseValor } from '../src/features/saldo-livre/saldoLivre.js';
 import { gerarParcelasCartao, resumoBusca } from '../src/features/busca-metas/buscaMetas.js';
+import { extrairValor, parseComprovante } from '../src/features/importacao/fotoComprovante.js';
 const read=(p)=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 describe('recorrentes/transações cálculo',()=>{
  it('recorrente sem tipo reserva como despesa, não receita',()=>{
@@ -24,5 +25,9 @@ describe('recorrentes/transações cálculo',()=>{
   expect(read('src/data/repositories/transactionsRepo.js')).toContain("rec.tipo === 'receita'");
   expect(read('src/features/recorrentes/service.js')).not.toContain('parcelasRestantesExibidas');
   expect(read('src/app/bootstrap.js')).toContain('carregarRecorrentes');
+ });
+ it('foto não pega saldo e reconhece pix recebido',()=>{
+  expect(extrairValor('Pix enviado\nValor R$ 102,28\nSaldo total R$ 102.277,55')).toBe(102.28);
+  expect(parseComprovante('Você recebeu um Pix\nValor R$ 1.500,00').tipo).toBe('receita');
  });
 });

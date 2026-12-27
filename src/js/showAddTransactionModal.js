@@ -5,6 +5,7 @@ import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhoria
 import { gerarParcelasCartao, resumoValorParcelas } from '../features/busca-metas/buscaMetas.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
+  if (document.getElementById('transaction-form')) return; // não empilha modal
   console.log('🔧 showAddTransactionModal chamada com:', initialData);
   console.log('🔧 window.Modal disponível:', !!window.Modal);
   console.log('🔧 window.appState.categories:', window.appState?.categories);
@@ -176,7 +177,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             required
           >
             <option value="receita" ${initialData.tipo === 'receita' ? 'selected' : ''}>Receita</option>
-            <option value="despesa" ${initialData.tipo === 'despesa' ? 'selected' : ''}>Despesa</option>
+            <option value="despesa" ${initialData.tipo !== 'receita' ? 'selected' : ''}>Despesa</option>
           </select>
         </div>
         
