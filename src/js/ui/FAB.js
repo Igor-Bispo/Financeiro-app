@@ -55,12 +55,11 @@ export function FAB() {
   const botoesAdicionar = [
     { id: 'fab-despesa', text: 'Despesa', icon: '💸', color: 'var(--danger-color, #e5484d)', action: () => handleTransactionClick('despesa') },
     { id: 'fab-receita', text: 'Receita', icon: '💰', color: 'var(--success-color)', action: () => handleTransactionClick('receita') },
+    { id: 'fab-falar-escrever', text: 'Falar ou escrever', icon: '🎤', color: 'var(--success-color)', action: handleFalarEscreverClick },
     { id: 'fab-foto-pdf', text: 'Adicionar foto/PDF', icon: '📸', color: 'var(--primary-color)', action: handleFotoPdfClick },
     { id: 'fab-colar-whatsapp', text: 'Colar do WhatsApp', icon: '📋', color: 'var(--primary-color)', action: handleColarWhatsappClick },
     { id: 'fab-extrato', text: 'Importar OFX/CSV', icon: '📥', color: 'var(--secondary-color)', action: handleExtratoClick },
-    { id: 'fab-recorrente', text: 'Recorrente', icon: '🔄', color: 'var(--secondary-color)', action: handleRecorrenteClick },
-    { id: 'fab-voice', text: 'Voz', icon: '🎤', color: 'var(--success-color)', action: handleVoiceClick },
-    { id: 'fab-ia-texto', text: 'Lançar por texto (IA)', icon: '🤖', color: 'var(--primary-color)', action: handleIaTextoClick }
+    { id: 'fab-recorrente', text: 'Recorrente', icon: '🔄', color: 'var(--secondary-color)', action: handleRecorrenteClick }
   ];
   botoesAdicionar.forEach((cfg) => actionsContainer.appendChild(createActionButton(cfg)));
 
@@ -504,6 +503,14 @@ export function FAB() {
 
   function openFAB(focarPrimeiraOpcao = false) {
     console.log('🔧 Abrindo FAB...');
+    // IA desligada neste aparelho: entrada some, manual intacto.
+    try {
+      const iaBtn = actionsContainer.querySelector('#fab-falar-escrever');
+      if (iaBtn) {
+        const iaLigada = localStorage.getItem('servo-ia-local-ativa') !== '0';
+        iaBtn.style.setProperty('display', iaLigada ? 'flex' : 'none', 'important');
+      }
+    } catch {}
 
     // Mostrar container de ações
     actionsContainer.style.setProperty('display', 'flex', 'important');
@@ -672,65 +679,12 @@ function handleRecorrenteClick() {
   }
 }
 
-async function handleIaTextoClick() {
+async function handleFalarEscreverClick() {
   try {
     const mod = await import('../../features/ia-local/iaUi.js');
-    await mod.abrirLancamentoPorTexto();
+    await mod.abrirFalarOuEscrever();
     return true;
-  } catch (e) { showError(e?.message || 'Não consegui abrir o lançamento por texto.'); return false; }
-}
-
-function handleVoiceClick() {
-  console.log('🔧 Executando ação: Voz');
-
-  // Verificar se a função está disponível; caso não esteja, carregar dinamicamente o serviço de voz
-  const invoke = async () => {
-    if (typeof window.openVoiceModal === 'function') {
-      console.log('✅ Função openVoiceModal encontrada');
-      await window.openVoiceModal();
-      return true;
-    }
-    // Tentar carregar do novo serviço de voz
-    try {
-      console.log('ℹ️ Carregando serviço de voz sob demanda...');
-      const mod = await import('@features/voice/VoiceService.js');
-      if (typeof mod.openVoiceModal === 'function') {
-        // Cachear globalmente para próximas chamadas
-        window.openVoiceModal = mod.openVoiceModal;
-        await mod.openVoiceModal();
-        return true;
-      }
-    } catch (e) {
-      console.warn('⚠️ Falha ao carregar VoiceService:', e);
-    }
-    // Tentativa alternativa: VoiceSystem legado
-    try {
-      const vs = await import('./VoiceSystem.js');
-      if (typeof window.openVoiceModal === 'function') {
-        await window.openVoiceModal();
-        return true;
-      }
-      if (vs && typeof vs.VoiceSystem === 'function') {
-        // Inicializar e abrir rapidamente
-        const sys = new vs.VoiceSystem();
-        await sys.start('transaction');
-        return true;
-      }
-    } catch {}
-    return false;
-  };
-
-  return invoke().then((ok) => {
-    if (!ok) {
-      console.warn('⚠️ Função openVoiceModal não disponível');
-      showError('Funcionalidade de voz não disponível. Tente recarregar a página.');
-    }
-    return ok;
-  }).catch((error) => {
-    console.error('❌ Erro ao abrir modal de voz:', error);
-    showError('Erro ao abrir modal de voz');
-    return false;
-  });
+  } catch (e) { showError(e?.message || 'Não consegui abrir Falar ou escrever.'); return false; }
 }
 
 function showError(message) {

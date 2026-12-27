@@ -8,7 +8,7 @@ import {
 
 // Usabilidade (2026-12-27): + em 2 toques seguros sem esconder opções,
 // valor focado + última categoria, e Transações paginada/incremental.
-describe('botão + em 2 toques, sem esconder Receita/foto/voz', () => {
+describe('botão + em 2 toques, sem esconder Receita/foto/falar ou escrever', () => {
   beforeEach(() => { document.body.innerHTML = ''; vi.restoreAllMocks(); });
 
   it('1º toque abre o menu completo com Despesa primeiro; 2º toque abre Despesa', () => {
@@ -17,8 +17,8 @@ describe('botão + em 2 toques, sem esconder Receita/foto/voz', () => {
     document.getElementById('fab-main').click(); // 1º toque: NÃO abre modal direto
     expect(window.showAddTransactionModal).not.toHaveBeenCalled();
     const ids = [...document.querySelectorAll('#fab-actions button')].map((b) => b.id);
-    expect(ids).toEqual(['fab-despesa', 'fab-receita', 'fab-foto-pdf', 'fab-colar-whatsapp',
-      'fab-extrato', 'fab-recorrente', 'fab-voice']);
+    expect(ids).toEqual(['fab-despesa', 'fab-receita', 'fab-falar-escrever', 'fab-foto-pdf',
+      'fab-colar-whatsapp', 'fab-extrato', 'fab-recorrente']);
     document.getElementById('fab-despesa').click(); // 2º toque
     expect(window.showAddTransactionModal).toHaveBeenCalledWith({ tipo: 'despesa' });
   });

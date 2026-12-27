@@ -9,9 +9,10 @@ const TOPICOS = [
   ]],
   ['➕ Lançar despesa ou receita', [
     'Toque no botão + (pode arrastar ele para onde quiser na tela).',
-    'Escolha Despesa ou Receita.',
-    'Preencha valor, descrição, categoria e data. Confira e salve.',
-    'Errou? Na aba Transações, toque no lançamento para editar ou excluir.',
+    'Escolha Despesa ou Receita e preencha valor, descrição, categoria e data. Confira e salve.',
+    'Ou toque em “Falar ou escrever”: fale ou escreva “gastei 50 no mercado ontem no Pix”, confira a prévia tocando nos campos para corrigir e salve ali mesmo. Errou depois? No aviso aparece Desfazer.',
+    'Na prévia dá para corrigir falando ou escrevendo: “não foi 60”, “troca para ontem”, “no Pix”, “em 3x”. “Mais detalhes” abre o formulário completo.',
+    'Errou um lançamento salvo? Na aba Transações, toque nele para editar ou excluir.',
   ]],
   ['📷 Foto, PDF ou colar do WhatsApp', [
     'Toque no + e escolha “Adicionar foto/PDF” ou “Colar do WhatsApp”.',
@@ -82,13 +83,13 @@ const TOPICOS = [
     'Em Configurações → Aparência, escolha tema Claro, Escuro ou Automático (acompanha o celular).',
   ]],
   ['🤖 IA local: o que ela faz', [
-    'A IA do Servo Finanças roda só neste aparelho, grátis e sem baixar modelo pesado. Nenhum dado financeiro sai do celular.',
-    'Na aba Análise, ela resume o mês em linguagem simples, aponta lançamento suspeito ou duplicado e traz sugestões com os números já calculados pelo app.',
-    'Ao lançar, ela sugere a categoria aprendendo com o seu histórico. Você pode trocar antes de salvar.',
-    'No botão + tem “Lançar por texto”: escreva “gastei 50 no mercado ontem”, confira a prévia e confirme. Nada salva sem sua confirmação.',
+    'A interpretação da frase e o aprendizado rodam neste aparelho, grátis e sem baixar modelo pesado. O ditado por voz (microfone do navegador ou do teclado) segue as regras do aparelho/sistema.',
+    'No botão + tem “Falar ou escrever”: fale ou escreva, confira a prévia editável (tipo, valor, descrição, data, categoria, pagamento/cartão e à vista/parcelada/recorrente) e salve ali, com Desfazer no aviso.',
+    'Ao lançar, ela mostra até 3 sugestões de categoria com o motivo. Se você corrigir, ela aprende neste aparelho; dá para apagar o aprendizado em Configurações → IA local.',
+    'Na aba Análise, o resumo tem no máximo 3 linhas. Lançamento suspeito é tocável: Corrigir abre o lançamento, Está correto e Ignorar neste mês dispensam o aviso.',
     'Na foto/PDF, ela confere o comprovante lido e avisa se o valor parece saldo/limite ou duplicado.',
-    'Na Análise dá para perguntar sobre o app, ex.: “como funciona o Saldo Livre?”.',
-    'Para desligar neste aparelho: Configurações → IA local.',
+    'Na Análise dá para perguntar sobre o app nas perguntas rápidas ou escrevendo, e abrir o tópico exato deste guia.',
+    'Em Configurações → IA local: liga/desliga geral, liga/desliga da voz, o que a IA guarda neste aparelho e apagar aprendizado. Desligada, ela some do botão + e da Análise; o manual continua igual.',
   ]],
   ['🛡️ Suporte Grupo Servo', [
     'No fim de Configurações ficam os contatos do Grupo Servo: suporte no WhatsApp (71) 99200-3106, Instagram @servotechservicos e o site servotechservicos.com.br.',
@@ -96,7 +97,7 @@ const TOPICOS = [
   ]],
 ];
 
-export function abrirGuia() {
+export function abrirGuia(topicoTitulo) {
   if (document.getElementById('guia-overlay')) return;
   const overlay = document.createElement('div');
   overlay.id = 'guia-overlay';
@@ -123,4 +124,12 @@ export function abrirGuia() {
   overlay.querySelector('#guia-voltar')?.addEventListener('click', fechar);
   document.body.appendChild(overlay);
   overlay.querySelector('.guia-card')?.scrollTo?.(0, 0);
+  if (topicoTitulo) {
+    const alvo = [...overlay.querySelectorAll('.guia-topico')]
+      .find((d) => d.querySelector('summary')?.textContent?.trim() === topicoTitulo);
+    if (alvo) {
+      overlay.querySelectorAll('.guia-topico').forEach((d) => { d.open = d === alvo; });
+      setTimeout(() => alvo.scrollIntoView({ block: 'start' }), 60);
+    }
+  }
 }

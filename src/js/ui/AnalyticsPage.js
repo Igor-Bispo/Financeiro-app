@@ -181,7 +181,7 @@ export async function renderResumoMensal(holder) {
       <p style="margin:0 0 8px;font-size:14px">${escapar(a.situacaoTexto)}</p>
       ${linha('Taxa de poupança', fmtPct(a.taxaPoupanca))}
       ${linha('Comprometimento da renda', fmtPct(a.comprometimento))}
-      <p style="margin:8px 0 0;font-size:12px;opacity:.65">Análise inteligente feita no próprio aparelho, com seus lançamentos. Nenhum dado sai do aplicativo.</p>`)}
+      <p style="margin:8px 0 0;font-size:12px;opacity:.65">Análise feita no próprio aparelho, com seus lançamentos já carregados.</p>`)}
     ${r.quantidade === 0
       ? '<p style="margin:20px 0">Nenhum lançamento neste mês ainda. Registre receitas e despesas para ver a análise completa.</p>'
       : `
@@ -218,7 +218,7 @@ export async function renderResumoMensal(holder) {
     </div></div></div>`;
   holder.appendChild(secao);
   try { if (typeof setupAnaliseCards === 'function') setupAnaliseCards(); } catch {}
-  try { iaUiMod?.setupIaCard(secao); } catch {}
+  try { iaUiMod?.setupIaCard(secao, { ano, mes, transacoes }); } catch {}
   try {
     const foco = sessionStorage.getItem('servo:analise-foco');
     if (foco) {

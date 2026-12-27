@@ -49,6 +49,6 @@ describe('parcelas do cartão na aba Recorrentes', () => {
     expect(page).toContain('Total a pagar no mês');
     expect(page).toContain('valorRecorrentesPagarMes + cartaoMes.total');
     expect(page).toContain('resumoParcelasCartaoDoMes(transacoes, selYear, selMonth)');
-    expect(sw).toContain('v6.97.0-20261227-compactacao');
+    expect(sw).toContain('v7.2.0-20261227-usabilidade-ia');
   });
 });

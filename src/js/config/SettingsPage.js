@@ -758,12 +758,22 @@ export function renderSettings(container) {
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🤖 IA local</h2></div>
       <div class="u-card settings-card">
-        <p style="margin:0 0 10px;font-size:14px;line-height:1.5">Categoria aprendida, lançamento por texto, alerta de suspeito, resumo do mês e ajuda — tudo <strong>neste aparelho</strong>, grátis e sem baixar modelo pesado. Nenhum dado financeiro sai do celular e nada salva sem sua confirmação.</p>
-        <label style="display:flex;align-items:center;gap:10px;font-size:15px">
+        <p style="margin:0 0 10px;font-size:14px;line-height:1.5">Falar ou escrever, categoria aprendida, alerta de suspeito, resumo do mês e ajuda. A <strong>interpretação e o aprendizado rodam neste aparelho</strong>, grátis e sem baixar modelo pesado. Já o <strong>ditado por voz</strong> (microfone do navegador ou do teclado) <strong>segue as regras do aparelho/sistema</strong> e pode usar o serviço de ditado dele. Nada salva sem sua confirmação.</p>
+        <label style="display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px">
           <input type="checkbox" id="ia-local-ativa" style="width:22px;height:22px">
           <span>IA local ativa neste aparelho</span>
         </label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px">
+          <input type="checkbox" id="ia-voz-ativa" style="width:22px;height:22px">
+          <span>Usar voz (microfone/ditado) em Falar ou escrever</span>
+        </label>
         <p id="ia-local-status" style="margin:8px 0 0;font-size:13px;opacity:.75" aria-live="polite"></p>
+        <div style="margin-top:14px;border-top:1px solid rgba(127,127,127,.3);padding-top:12px">
+          <strong style="font-size:14px">O que a IA guarda neste aparelho</strong>
+          <p id="ia-dados-status" style="margin:6px 0 0;font-size:13.5px;line-height:1.55"></p>
+          <button type="button" id="ia-apagar-aprendizado" class="u-btn u-btn--outline" style="margin-top:10px;min-height:48px">Apagar aprendizado da IA</button>
+          <p style="margin:8px 0 0;font-size:12.5px;opacity:.75">Apaga correções de categoria aprendidas, frases recentes e suspeitos dispensados. Seus lançamentos não são tocados.</p>
+        </div>
       </div>
     </div>
     <div class="settings-section grupo-servo-section">
@@ -815,16 +825,38 @@ export function renderSettings(container) {
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
   try { setupSettingsCartoes(el); } catch { /* cadastro de cartões é complementar */ }
-  import('../../features/ia-local/iaLocal.js').then(({ iaAtiva, definirIaAtiva }) => {
+  import('../../features/ia-local/iaLocal.js').then((ia) => {
     const iaCheck = document.getElementById('ia-local-ativa');
+    const vozCheck = document.getElementById('ia-voz-ativa');
     const iaStatus = document.getElementById('ia-local-status');
+    const dadosStatus = document.getElementById('ia-dados-status');
     const pintarIa = () => {
-      if (iaCheck) iaCheck.checked = iaAtiva();
-      if (iaStatus) iaStatus.textContent = iaAtiva()
-        ? 'Ativa: resumo e alertas na Análise, categoria aprendida e lançamento por texto no botão +.'
-        : 'Desligada neste aparelho. O resto do app funciona igual.';
+      if (iaCheck) iaCheck.checked = ia.iaAtiva();
+      if (vozCheck) { vozCheck.checked = ia.iaVozAtiva(); vozCheck.disabled = !ia.iaAtiva(); }
+      if (iaStatus) iaStatus.textContent = ia.iaAtiva()
+        ? (ia.iaVozAtiva()
+          ? 'Ativa: Falar ou escrever no botão +, resumo e alertas na Análise e categoria aprendida.'
+          : 'Ativa sem voz: Falar ou escrever aceita só texto/ditado do teclado desligado aqui; o microfone fica desligado.')
+        : 'Desligada neste aparelho: some do botão + e da Análise. O lançamento manual e o resto do app funcionam igual.';
+      if (dadosStatus) {
+        const dados = ia.resumoDadosIaLocal();
+        const aprendidos = dados.aprendizado.slice(0, 5)
+          .map((a) => `“${a.descricao}” → ${a.categoriaNome || 'categoria'}`).join('; ');
+        dadosStatus.textContent =
+          `${dados.aprendizado.length} correção(ões) de categoria aprendida(s)` +
+          (aprendidos ? `: ${aprendidos}${dados.aprendizado.length > 5 ? '…' : ''}. ` : '. ') +
+          `${dados.frasesRecentes.length} frase(s) recente(s) e ${dados.suspeitosOcultos} suspeito(s) dispensado(s). ` +
+          'Tudo só neste aparelho; o histórico que ensina a categoria é o do orçamento aberto (compartilhado, se o orçamento for compartilhado).';
+      }
     };
-    iaCheck?.addEventListener('change', () => { definirIaAtiva(iaCheck.checked); pintarIa(); });
+    iaCheck?.addEventListener('change', () => { ia.definirIaAtiva(iaCheck.checked); pintarIa(); });
+    vozCheck?.addEventListener('change', () => { ia.definirIaVozAtiva(vozCheck.checked); pintarIa(); });
+    document.getElementById('ia-apagar-aprendizado')?.addEventListener('click', () => {
+      const apagado = ia.apagarDadosIaLocal();
+      pintarIa();
+      if (iaStatus) iaStatus.textContent =
+        `Aprendizado apagado neste aparelho: ${apagado.aprendizado} correção(ões), ${apagado.frasesRecentes} frase(s) recente(s) e ${apagado.suspeitosOcultos} suspeito(s) dispensado(s). Lançamentos intactos.`;
+    });
     pintarIa();
   }).catch(() => {});
   document.getElementById('aprender-usar-btn')?.addEventListener('click', async () => {

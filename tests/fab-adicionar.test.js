@@ -4,14 +4,15 @@ import { FAB } from '../src/js/ui/FAB.js';
 describe('Botão flutuante + Adicionar', () => {
   beforeEach(() => { document.body.innerHTML = ''; vi.restoreAllMocks(); });
 
-  it('abre menu com despesa, receita, foto/PDF, colar, extrato, recorrente e voz', () => {
+  it('abre menu com despesa, receita, falar ou escrever, foto/PDF, colar, extrato e recorrente', () => {
     document.body.appendChild(FAB());
     const main = document.getElementById('fab-main');
     expect(main.textContent).toContain('+');
-    expect(main.getAttribute('aria-label')).toBe('Adicionar');
+    expect(main.getAttribute('aria-label')).toContain('Adicionar');
     main.click();
     const ids = [...document.querySelectorAll('#fab-actions button')].map(b => b.id);
-    expect(ids).toEqual(['fab-despesa','fab-receita','fab-foto-pdf','fab-colar-whatsapp','fab-extrato','fab-recorrente','fab-voice']);
+    expect(ids).toEqual(['fab-despesa','fab-receita','fab-falar-escrever','fab-foto-pdf','fab-colar-whatsapp','fab-extrato','fab-recorrente']);
+    expect(document.getElementById('fab-falar-escrever').textContent).toContain('Falar ou escrever');
     expect(document.getElementById('fab-foto-pdf').textContent).toContain('Adicionar foto/PDF');
     expect(document.getElementById('fab-extrato').textContent).toContain('Importar OFX/CSV');
   });

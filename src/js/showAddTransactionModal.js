@@ -1,8 +1,9 @@
+import '../css/ia-local.css';
 import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
 import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhorias.js';
-import { categoriaAprendida, iaAtiva } from '../features/ia-local/iaLocal.js';
+import { categoriaAprendida, categoriasSugeridasIa, aprenderCategoriaIa, iaAtiva } from '../features/ia-local/iaLocal.js';
 import { gerarParcelasCartao, resumoValorParcelas } from '../features/busca-metas/buscaMetas.js';
 import { formaPagamentoHtml, formaPagamentoInicial, atualizarFormaPagamento, ligarFormaPagamento, dadosFormaPagamento } from '../features/cartoes/formaPagamento.js';
 
@@ -233,6 +234,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           <div id="categoria-info" class="mt-2 text-sm text-gray-600 dark:text-gray-400 hidden">
             <!-- Informações da categoria selecionada serão exibidas aqui -->
           </div>
+          <div id="categoria-sugestoes-ia" class="ia-sugestoes" aria-label="Sugestões de categoria"></div>
         </div>
         
         ${formaPagamentoHtml({ prefixo: 'tx', forma: formaPagamentoInicial(initialData), cartaoId: initialData.cartaoId || '', classeLabel: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1' })}
@@ -255,14 +257,14 @@ window.showAddTransactionModal = function (initialData = {}) {
         <fieldset class="modo-lancamento">
           <legend>Como lançar?</legend>
           <div class="modo-segmento" role="radiogroup" aria-label="Como lançar">
-            <label><input type="radio" name="modoLancamento" value="avista" checked /><span>À vista</span></label>
-            <label><input type="radio" name="modoLancamento" value="parcelada" /><span>Parcelada</span></label>
-            <label><input type="radio" name="modoLancamento" value="recorrente" /><span>Recorrente</span></label>
+            <label><input type="radio" name="modoLancamento" value="avista" ${initialData.modoLancamento !== 'parcelada' && initialData.modoLancamento !== 'recorrente' ? 'checked' : ''} /><span>À vista</span></label>
+            <label><input type="radio" name="modoLancamento" value="parcelada" ${initialData.modoLancamento === 'parcelada' ? 'checked' : ''} /><span>Parcelada</span></label>
+            <label><input type="radio" name="modoLancamento" value="recorrente" ${initialData.modoLancamento === 'recorrente' ? 'checked' : ''} /><span>Recorrente</span></label>
           </div>
           <div id="modo-parcelada" hidden>
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="parcelasCartao">💳 Parcelada — quantas vezes?</label>
             <input type="number" id="parcelasCartao" name="parcelasCartao" class="u-input w-full"
-              min="2" max="24" step="1" value="2" inputmode="numeric"
+              min="2" max="24" step="1" value="${Math.min(24, Math.max(2, parseInt(initialData.parcelas, 10) || 2))}" inputmode="numeric"
               aria-describedby="parcelas-info" />
             <div class="mt-2">
               <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">O valor acima é:</span>
@@ -563,6 +565,12 @@ window.showAddTransactionModal = function (initialData = {}) {
           }
           // Só depois de salvar de verdade a categoria vira "última"
           guardarUltimaCategoria(transactionData.tipo, transactionData.categoriaId);
+          // Correção de categoria aprende neste aparelho (reversível
+          // em Configurações → IA local).
+          if (categoriaCorrigidaIa && transactionData.categoriaId && iaAtiva()) {
+            const cat = (window.appState?.categories || []).find((c) => c.id === transactionData.categoriaId);
+            if (cat) aprenderCategoriaIa(transactionData.descricao, cat, transactionData.tipo);
+          }
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();
           }
@@ -634,25 +642,61 @@ window.showAddTransactionModal = function (initialData = {}) {
 
     categoriaSelect.addEventListener('change', updateCategoriaInfo);
 
-    // Categoria automática: sugere pela descrição/histórico enquanto a
-    // pessoa não escolhe a categoria na mão.
+    // Categoria automática: até 3 sugestões em chips com motivo.
+    // A mais forte pode vir pré-selecionada, sempre visível; depois
+    // que a pessoa escolhe na mão, nada troca silenciosamente.
     let categoriaManual = !!initialData.categoriaId;
-    categoriaSelect.addEventListener('change', () => { categoriaManual = true; });
+    let categoriaCorrigidaIa = false;
+    let ultimaSugestaoId = null;
+    categoriaSelect.addEventListener('change', () => {
+      categoriaManual = true;
+      categoriaCorrigidaIa = !!categoriaSelect.value
+        && categoriaSelect.value !== ultimaSugestaoId
+        && categoriaSelect.value !== NOVA_CATEGORIA_VALUE;
+    });
     const descricaoInput = modal.querySelector('#descricao');
     const tipoSelect = modal.querySelector('#tipo');
+    const sugestoesBox = modal.querySelector('#categoria-sugestoes-ia');
     const aplicarSugestao = () => {
-      if (categoriaManual || isEdicao) return;
-      const sugestao = sugerirCategoria(
+      if (isEdicao) return;
+      const tipo = tipoSelect?.value || 'despesa';
+      const sugestoes = iaAtiva()
+        ? categoriasSugeridasIa(descricaoInput?.value, window.appState?.categories || [],
+            window.appState?.transactions || [], tipo)
+        : [];
+      if (sugestoesBox) {
+        sugestoesBox.innerHTML = sugestoes.map((sg) => `
+          <button type="button" class="ia-sugestao" data-sugestao-ia="${escapeHtml(sg.categoriaId)}"
+            aria-pressed="${categoriaSelect.value === sg.categoriaId}">${escapeHtml(sg.nome)}
+            <small>${escapeHtml(sg.motivo)}</small></button>`).join('');
+        sugestoesBox.querySelectorAll('[data-sugestao-ia]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            categoriaManual = true;
+            categoriaCorrigidaIa = chip.dataset.sugestaoIa !== ultimaSugestaoId;
+            categoriaSelect.value = chip.dataset.sugestaoIa;
+            updateCategoriaInfo();
+            aplicarSugestao();
+          });
+        });
+      }
+      if (categoriaManual) return;
+      const sugestao = sugestoes[0] || sugerirCategoria(
         descricaoInput?.value, window.appState?.categories || [],
-        window.appState?.transactions || [], tipoSelect?.value || 'despesa')
+        window.appState?.transactions || [], tipo)
         || (iaAtiva() ? categoriaAprendida(
           descricaoInput?.value, window.appState?.categories || [],
-          window.appState?.transactions || [], tipoSelect?.value || 'despesa') : null);
+          window.appState?.transactions || [], tipo) : null);
       if (sugestao && [...categoriaSelect.options].some((o) => o.value === sugestao.categoriaId)) {
+        ultimaSugestaoId = sugestao.categoriaId;
         categoriaSelect.value = sugestao.categoriaId;
         updateCategoriaInfo();
-        categoriaInfo.innerHTML += `<div class="text-xs mt-1">✨ Categoria sugerida ${sugestao.motivo}: ${escapeHtml(sugestao.nome)} — pode trocar.</div>`;
+        categoriaInfo.innerHTML += `<div class="text-xs mt-1">✨ Categoria sugerida: ${escapeHtml(sugestao.nome)} — ${escapeHtml(sugestao.motivo || 'pelo seu histórico')}. Pode trocar.</div>`;
         categoriaInfo.classList.remove('hidden');
+        if (sugestoesBox) {
+          sugestoesBox.querySelectorAll('[data-sugestao-ia]').forEach((chip) => {
+            chip.setAttribute('aria-pressed', String(chip.dataset.sugestaoIa === sugestao.categoriaId));
+          });
+        }
       }
     };
     descricaoInput?.addEventListener('input', aplicarSugestao);

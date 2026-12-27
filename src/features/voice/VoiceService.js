@@ -1,5 +1,6 @@
 // Serviço de voz: reconhecimento do aparelho + interpretador local inteligente.
 import { VoiceSystem } from '@js/ui/VoiceSystem.js';
+import { iaAtiva, iaVozAtiva } from '../ia-local/iaLocal.js';
 import {
   interpretVoiceCommand,
   normalizeVoiceText,
@@ -72,6 +73,14 @@ export function getVoiceSystem() {
 }
 
 export function openVoiceModal(type = 'transaction') {
+  if (!iaAtiva() || !iaVozAtiva()) {
+    window.Snackbar?.show?.(
+      !iaAtiva()
+        ? 'A IA local está desligada neste aparelho. Ligue em Configurações → IA local.'
+        : 'A voz está desligada em Configurações → IA local. Você pode escrever a frase em Falar ou escrever.',
+      'info');
+    return false;
+  }
   return getVoiceSystem().start(type);
 }
 
