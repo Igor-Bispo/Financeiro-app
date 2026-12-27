@@ -1,9 +1,9 @@
 // Análise financeira avançada mensal: regras locais, sem rede e sem API externa.
 // Usa somente os dados já carregados do orçamento (transações, categorias e recorrentes).
-import { dataDaTransacao, resumoMes, formatarReais } from './relatorioMensal.js';
+import { dataDaTransacao, resumoMes, formatarReais, parseValorTx, ehReceitaTx } from './relatorioMensal.js';
 import { calcularSaldoLivre } from '../saldo-livre/saldoLivre.js';
 
-const valor = (t) => Math.abs(parseFloat(t?.valor) || 0);
+const valor = (t) => Math.abs(parseValorTx(t?.valor ?? t?.amount));
 const pct = (parte, total) => (total > 0 ? (parte / total) * 100 : null);
 const variacao = (atual, anterior) => {
   if (!anterior) return atual ? null : 0; // null = sem base de comparação
@@ -65,17 +65,35 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
     .sort((a, b) => b.diferenca - a.diferenca)
     .slice(0, 3);
 
-  // Ritmo do mês
-  const gastoMedioDia = diasDecorridos > 0 ? atual.despesas / diasDecorridos : 0;
-  const projecaoDespesas = ehMesCorrente ? gastoMedioDia * diasNoMes : atual.despesas;
-  const projecaoSaldo = atual.receitas - projecaoDespesas;
-  // Pode gastar por dia a partir do Saldo Livre Real: já reserva
-  // recorrentes ainda não lançadas, parcelas/vencimentos futuros e
-  // a meta do mês (antes era só saldo ÷ dias, sem reservar nada).
+  // Ritmo do mês a partir do Saldo Livre Real (mesma conta do
+  // Dashboard). Antes a projeção extrapolava TODAS as despesas do mês
+  // — inclusive parcelas/vencimentos futuros já lançados — pelo ritmo
+  // diário, inflando o fechamento; e "pode gastar" dividia por dias
+  // diferentes dos do Saldo Livre. Agora: gasto médio só do que já
+  // caiu, projeção = livre + meta reservada (guardar não é despesa) e
+  // pode-gastar é o livrePorDia do Saldo Livre (0 quando negativo,
+  // com o valor a recuperar por dia em recuperarPorDia).
   const saldoLivre = ehMesCorrente
     ? calcularSaldoLivre({ transacoes, recorrentes, metas, ano, mes, hoje }) : null;
-  const podeGastarPorDia = ehMesCorrente && diasRestantes > 0
-    ? Math.max(0, saldoLivre.livre) / diasRestantes : null;
+  const gastoMedioDia = ehMesCorrente && saldoLivre
+    ? saldoLivre.despesasAteHoje / Math.max(1, diasDecorridos)
+    : diasDecorridos > 0 ? atual.despesas / diasDecorridos : 0;
+  const reservaMeta = saldoLivre
+    ? saldoLivre.reservas.filter((r) => r.tipo === 'meta')
+      .reduce((x, r) => x + r.valor, 0) : 0;
+  const projecaoSaldo = ehMesCorrente && saldoLivre
+    ? Math.round((saldoLivre.livre + reservaMeta) * 100) / 100
+    : atual.saldo;
+  const receitasPrevistas = saldoLivre
+    ? saldoLivre.receitasAteHoje + saldoLivre.totalEntradasFuturas
+    : atual.receitas;
+  const projecaoDespesas = ehMesCorrente && saldoLivre
+    ? Math.round((receitasPrevistas - projecaoSaldo) * 100) / 100
+    : atual.despesas;
+  const podeGastarPorDia = ehMesCorrente && saldoLivre
+    ? Math.max(0, saldoLivre.livrePorDia) : null;
+  const recuperarPorDia = ehMesCorrente && saldoLivre && saldoLivre.livre < 0
+    ? Math.abs(saldoLivre.livrePorDia) : 0;
 
   // Recorrentes ativas: compromissos fixos
   const recAtivas = (Array.isArray(recorrentes) ? recorrentes : []).filter((r) => r?.ativa !== false);
@@ -87,7 +105,7 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
   // Vencimentos próximos: transações futuras do mês ainda não vencidas (se houver data futura)
   const vencimentosProximos = ehMesCorrente
     ? (Array.isArray(transacoes) ? transacoes : [])
-      .filter((t) => t.tipo !== 'receita')
+      .filter((t) => !ehReceitaTx(t))
       .map((t) => ({ t, d: dataDaTransacao(t) }))
       .filter(({ d }) => d && d > hoje && d.getFullYear() === ano && d.getMonth() + 1 === mes)
       .sort((a, b) => a.d - b.d)
@@ -142,8 +160,10 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
       const falta = atual.receitas * 0.2 - atual.saldo;
       if (falta > 0) recomendacoes.push(`Para guardar 20% da receita, faltam ${formatarReais(falta)} neste mês. Separe esse valor assim que a receita entrar.`);
     }
-    if (ehMesCorrente && podeGastarPorDia !== null) {
-      recomendacoes.push(`Nos ${diasRestantes} dia(s) restantes, segure os gastos variáveis em até ${formatarReais(podeGastarPorDia)} por dia: esse valor já reserva recorrentes, parcelas, vencimentos futuros e a meta do mês (Saldo Livre Real do Dashboard).`);
+    if (ehMesCorrente && saldoLivre && saldoLivre.livre < 0) {
+      recomendacoes.push(`Sem margem para gastar: faltam ${formatarReais(Math.abs(saldoLivre.livre))} para fechar o mês já reservando recorrentes, parcelas e vencimentos futuros. Para zerar até o fim do mês, recupere cerca de ${formatarReais(recuperarPorDia)} por dia (cortando, adiando ou registrando receita que ainda não entrou).`);
+    } else if (ehMesCorrente && podeGastarPorDia !== null) {
+      recomendacoes.push(`Nos ${saldoLivre.diasRestantes} dia(s) restantes (contando hoje), segure os gastos variáveis em até ${formatarReais(podeGastarPorDia)} por dia: esse valor já reserva recorrentes, parcelas, vencimentos futuros e a meta do mês (Saldo Livre Real do Dashboard).`);
     }
     const crescimento = queMaisCresceram.find((c) => c.totalAnterior > 0);
     if (crescimento) {
@@ -167,7 +187,7 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
     },
     taxaPoupanca, comprometimento, situacao, situacaoTexto,
     categoriasAnalise, concentracaoTop3, queMaisCresceram,
-    ritmo: { diasNoMes, diasDecorridos, diasRestantes, ehMesCorrente, ehMesPassado, gastoMedioDia, projecaoDespesas, projecaoSaldo, podeGastarPorDia },
+    ritmo: { diasNoMes, diasDecorridos, diasRestantes, ehMesCorrente, ehMesPassado, gastoMedioDia, projecaoDespesas, projecaoSaldo, podeGastarPorDia, recuperarPorDia, livre: saldoLivre ? saldoLivre.livre : null },
     recorrentes: { quantidade: recDespesas.length, total: totalRecorrentes, pesoRenda: pesoRecorrentesRenda, pesoDespesas: pesoRecorrentesDespesas },
     vencimentosProximos, alertas, recomendacoes,
   };

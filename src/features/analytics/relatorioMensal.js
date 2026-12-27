@@ -31,12 +31,28 @@ export function transacoesDoMes(transacoes, ano, mes) {
   });
 }
 
-const valor = (t) => Math.abs(parseFloat(t?.valor) || 0);
+// Valor pode vir número ou texto pt-BR ("1.234,56"): parseFloat puro
+// lia 1.234 e encolhia o lançamento. Tipo explícito manda; sem tipo,
+// o sinal decide (mesma regra do Dashboard e do Saldo Livre).
+export function parseValorTx(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  let x = String(v ?? '').trim().replace(/[^0-9,.-]/g, '');
+  x = x.replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+  const n = parseFloat(x);
+  return Number.isFinite(n) ? n : 0;
+}
+export const ehReceitaTx = (t) => {
+  const tipo = t?.tipo || t?.type;
+  if (tipo === 'receita') return true;
+  if (tipo === 'despesa') return false;
+  return parseValorTx(t?.valor ?? t?.amount) > 0;
+};
+const valor = (t) => Math.abs(parseValorTx(t?.valor ?? t?.amount));
 
 export function resumoMes(transacoes, categorias, ano, mes) {
   const doMes = transacoesDoMes(transacoes, ano, mes);
-  const receitas = doMes.filter((t) => t.tipo === 'receita').reduce((s, t) => s + valor(t), 0);
-  const despesasLista = doMes.filter((t) => t.tipo !== 'receita');
+  const receitas = doMes.filter(ehReceitaTx).reduce((s, t) => s + valor(t), 0);
+  const despesasLista = doMes.filter((t) => !ehReceitaTx(t));
   const despesas = despesasLista.reduce((s, t) => s + valor(t), 0);
 
   const nomeCategoria = (id) =>
@@ -94,12 +110,12 @@ export function csvDoMes(resumo, categorias) {
         const data = d
           ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
           : '';
-        const sinal = t.tipo === 'receita' ? '' : '-';
+        const sinal = ehReceitaTx(t) ? '' : '-';
         return [
           data,
           campoCsv(t.descricao || ''),
           campoCsv(nomeCategoria(t.categoriaId)),
-          t.tipo === 'receita' ? 'Receita' : 'Despesa',
+          ehReceitaTx(t) ? 'Receita' : 'Despesa',
           `${sinal}${valor(t).toFixed(2).replace('.', ',')}`,
         ].join(';');
       }),

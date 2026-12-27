@@ -23,7 +23,7 @@ describe('análise avançada mensal', () => {
     expect(a.queMaisCresceram[0].categoria).toBe('Moradia');
     expect(a.ritmo.diasRestantes).toBe(15);
     // Saldo Livre: 2600 - 1500 da recorrente ativa ainda não lançada.
-    expect(a.ritmo.podeGastarPorDia).toBeCloseTo(1100 / 15);
+    expect(a.ritmo.podeGastarPorDia).toBeCloseTo(1100 / 16); // 16 dias contando hoje, igual ao Saldo Livre
     expect(a.recorrentes.pesoRenda).toBeCloseTo(30);
     expect(a.recomendacoes.length).toBeGreaterThan(0);
   });
@@ -35,6 +35,19 @@ describe('análise avançada mensal', () => {
     ], categorias, [], 2026, 12, hoje);
     expect(a.situacao).toBe('critica');
     expect(a.alertas.some((x) => x.nivel === 'critico')).toBe(true);
+  });
+
+  it('mês negativo sem receita: pode gastar zero e recuperar por dia', () => {
+    const a = analiseAvancada([
+      { tipo: 'despesa', valor: 306832.66, descricao: 'Saídas', data: '2026-12-10' },
+    ], categorias, [], 2026, 12, new Date(2026, 11, 27),
+    [{ nome: 'Viagem', alvo: 5000, guardado: 0, prazo: '2026-12-31' }]);
+    expect(a.situacao).toBe('critica');
+    expect(a.ritmo.podeGastarPorDia).toBe(0);
+    expect(a.ritmo.recuperarPorDia).toBeCloseTo(306832.66 / 5);
+    expect(a.ritmo.projecaoSaldo).toBeCloseTo(-306832.66); // meta pausada não piora
+    expect(a.recomendacoes.some((r) => r.includes('Sem margem para gastar'))).toBe(true);
+    expect(a.recomendacoes.some((r) => r.includes('segure os gastos'))).toBe(false);
   });
 
   it('mês vazio não quebra e orienta registrar', () => {

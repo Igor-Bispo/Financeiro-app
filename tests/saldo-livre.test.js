@@ -178,8 +178,109 @@ describe('Saldo Livre Real', () => {
     const html = saldoLivreCardHtml(r, 'Dezembro 2026');
     expect(html).toContain('Você pode gastar');
     expect(html).toContain('2.300');
-    expect(html).toContain('Dia do aperto: 28');
+    expect(html).toContain('Menor saldo projetado: dia 28');
     expect(html).toContain('E se eu gastar?');
     expect(html).toContain('sl-card--verde');
+  });
+});
+
+describe('Saldo Livre com mês negativo (2026-12-27)', () => {
+  const hojeNeg = new Date(2026, 11, 27);
+  it('negativo grande sem receita: meta pausa e não piora o buraco', () => {
+    const r = calcularSaldoLivre({
+      transacoes: [{ tipo: 'despesa', valor: 306832.66, descricao: 'Saídas', data: '2026-12-10' }],
+      recorrentes: [], metas: [{ nome: 'Viagem', alvo: 5000, guardado: 0, prazo: '2026-12-31' }],
+      ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.receitasAteHoje).toBe(0);
+    expect(r.livre).toBe(-306832.66); // sem os -5.000 da meta
+    expect(r.reservas).toHaveLength(0);
+    expect(r.metasPausadas[0]).toMatchObject({ nome: 'Viagem', reservado: 0 });
+    expect(r.livrePorDia).toBeLessThan(0);
+    const html = saldoLivreCardHtml(r, 'Dezembro 2026');
+    expect(html).toContain('Faltam');
+    expect(html).toContain('Sem margem para gastar');
+    expect(html).not.toContain('Você pode gastar');
+    expect(html).not.toContain('Dia do aperto');
+  });
+
+  it('negativo pequeno: livrePorDia negativo é o valor a recuperar', () => {
+    const r = calcularSaldoLivre({
+      transacoes: [
+        { tipo: 'receita', valor: 1000, descricao: 'Salário', data: '2026-12-05' },
+        { tipo: 'despesa', valor: 1100, descricao: 'Mercado', data: '2026-12-10' },
+      ],
+      recorrentes: [], metas: [], ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.livre).toBe(-100);
+    expect(r.livrePorDia).toBe(-20); // 5 dias restantes contando hoje
+    expect(r.semaforo).toBe('vermelho');
+  });
+
+  it('zero a zero não diz pode gastar', () => {
+    const r = calcularSaldoLivre({
+      transacoes: [
+        { tipo: 'receita', valor: 1000, descricao: 'Salário', data: '2026-12-05' },
+        { tipo: 'despesa', valor: 1000, descricao: 'Mercado', data: '2026-12-10' },
+      ],
+      recorrentes: [], metas: [], ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.livre).toBe(0);
+    expect(saldoLivreCardHtml(r, 'Dezembro 2026')).toContain('zero a zero');
+  });
+
+  it('meta maior que a sobra reserva só o que sobra, sem negativar', () => {
+    const r = calcularSaldoLivre({
+      transacoes: [
+        { tipo: 'receita', valor: 2000, descricao: 'Salário', data: '2026-12-05' },
+        { tipo: 'despesa', valor: 1500, descricao: 'Mercado', data: '2026-12-10' },
+      ],
+      recorrentes: [], metas: [{ nome: 'Viagem', alvo: 5000, guardado: 0, prazo: '2026-12-31' }],
+      ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.reservas[0]).toMatchObject({ tipo: 'meta', valor: 500 });
+    expect(r.livre).toBe(0);
+    expect(r.metasPausadas[0].reservado).toBe(500);
+  });
+
+  it('mês do lançamento é o mesmo do resto do app (dataEfetivacao manda)', () => {
+    const r = calcularSaldoLivre({
+      transacoes: [
+        // Vencimento em dezembro, mas lançamento de janeiro: não é de dezembro.
+        { tipo: 'despesa', valor: 9999, descricao: 'Fora do mês', dataEfetivacao: '2027-01-05', vencimento: '2026-12-20' },
+        { tipo: 'receita', valor: 3000, descricao: 'Salário', dataEfetivacao: '2026-12-05' },
+      ],
+      recorrentes: [], metas: [], ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.despesasAteHoje).toBe(0);
+    expect(r.saldoBase).toBe(3000);
+  });
+
+  it('receita legada sem tipo conta pelo sinal, não vira despesa', () => {
+    const r = calcularSaldoLivre({
+      transacoes: [
+        { valor: 3000, descricao: 'Entrada antiga', data: '2026-12-05' },
+        { valor: -800, descricao: 'Saída antiga', data: '2026-12-10' },
+      ],
+      recorrentes: [], metas: [], ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.receitasAteHoje).toBe(3000);
+    expect(r.despesasAteHoje).toBe(800);
+    expect(r.saldoBase).toBe(2200);
+  });
+
+  it('parcelas futuras de outros meses não entram neste mês', () => {
+    const parcelas = Array.from({ length: 12 }, (_, i) => ({
+      tipo: 'despesa', valor: 1000, descricao: `TV (${i + 1}/12)`,
+      data: `2026-${String(12 + i).padStart(2, '0')}-20`.replace('2026-13', '2027-01')
+        .replace(/2026-(1[4-9]|2[0-3])/, (m, mm) => `2027-${String(+mm - 12).padStart(2, '0')}`),
+      parcelaAtual: i + 1, parcelasTotal: 12, parcelaGrupoId: 'c1',
+    }));
+    const r = calcularSaldoLivre({
+      transacoes: [{ tipo: 'receita', valor: 5000, descricao: 'Salário', data: '2026-12-05' }, ...parcelas],
+      recorrentes: [], metas: [], ano: 2026, mes: 12, hoje: hojeNeg,
+    });
+    expect(r.despesasAteHoje).toBe(1000); // só a parcela de dezembro
+    expect(r.livre).toBe(4000);
   });
 });

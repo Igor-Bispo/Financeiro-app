@@ -20,6 +20,7 @@ const ROTULO_SEMAFORO = {
 function fraseHeroi(r) {
   if (!r.temDados) return 'Sem lançamentos neste mês ainda';
   if (r.livre < 0) return `Faltam ${fmtBRL(Math.abs(r.livre))} para fechar o mês`;
+  if (r.livre === 0) return 'Mês no zero a zero: nada livre para gastar';
   return r.ehMesCorrente
     ? `Você pode gastar ${fmtBRL(r.livre)} hoje`
     : r.ehMesPassado
@@ -50,9 +51,27 @@ function barrasLinhaDoTempo(r) {
 function textoAperto(r) {
   const a = r.diaDoAperto;
   if (!a) return '';
+  // Sem conta futura o "aperto" é só o saldo de hoje repetido: não
+  // inventa um dia de aperto que não existe.
+  const temFuturo = (r.reservas?.length || 0) + (r.entradasFuturas?.length || 0) > 0;
+  if (!temFuturo) return '';
   const cai = (a.itens || []).map((i) =>
     `${esc(i.nome)} ${i.sinal < 0 ? '−' : '+'} ${esc(fmtBRL(i.valor))}`).join(' · ');
-  return `<p class="sl-aperto">📉 <strong>Dia do aperto: ${a.dia}</strong> — saldo projetado de <strong>${esc(fmtBRL(a.saldoProjetado))}</strong>${cai ? `<br><span>Cai nesse dia: ${cai}</span>` : '<br><span>Nenhuma conta nova nesse dia; é o ponto mais baixo do mês.</span>'}</p>`;
+  // Já negativo hoje: o dia mais baixo é "ponto mais baixo", não um
+  // aperto futuro. Positivo o mês todo: é só o menor saldo projetado.
+  const rotulo = a.saldoProjetado >= 0
+    ? 'Menor saldo projetado'
+    : r.saldoBase < 0 ? 'Ponto mais baixo do mês' : 'Dia do aperto';
+  return `<p class="sl-aperto">📉 <strong>${rotulo}: dia ${a.dia}</strong> — saldo projetado de <strong>${esc(fmtBRL(a.saldoProjetado))}</strong>${cai ? `<br><span>Cai nesse dia: ${cai}</span>` : '<br><span>Nenhuma conta nova nesse dia; é o ponto mais baixo do mês.</span>'}</p>`;
+}
+
+function subHeroi(r) {
+  if (!r.temDados) return 'Lance receita e despesas para ver quanto está livre de verdade';
+  if (r.livre < 0) {
+    return `Sem margem para gastar: recuperar ≈ ${fmtBRL(Math.abs(r.livrePorDia))}/dia até o fim do mês · toque para ver a conta`;
+  }
+  if (r.livre === 0) return 'Contas reservadas fecham o mês no zero · toque para ver a conta';
+  return `≈ ${fmtBRL(r.livrePorDia)}/dia até o fim do mês · toque para ver a conta`;
 }
 
 export function saldoLivreCardHtml(r, nomeMes = '') {
@@ -68,9 +87,7 @@ export function saldoLivreCardHtml(r, nomeMes = '') {
       </div>
       <button type="button" class="sl-heroi" id="sl-ver-conta" aria-label="Ver a conta do Saldo Livre Real item por item">
         <span class="sl-heroi-frase">${esc(fraseHeroi(r))}</span>
-        <span class="sl-heroi-sub">${r.temDados
-    ? `≈ ${esc(fmtBRL(Math.max(0, r.livrePorDia)))}/dia até o fim do mês · toque para ver a conta`
-    : 'Lance receita e despesas para ver quanto está livre de verdade'}</span>
+        <span class="sl-heroi-sub">${esc(subHeroi(r))}</span>
       </button>
       ${barrasLinhaDoTempo(r)}
       ${textoAperto(r)}
@@ -103,11 +120,14 @@ function contaHtml(r) {
       ${entradas || linhaConta('Entradas futuras', 'nenhuma lançada até o fim do mês', 0, '+')}
       ${reservas || linhaConta('Reservas', 'nenhuma conta futura reservada', 0, '−')}
       <li class="sl-conta-linha sl-conta-total">
-        <span class="sl-conta-nome">Livre de verdade<small>≈ ${esc(fmtBRL(Math.max(0, r.livrePorDia)))}/dia até o fim do mês</small></span>
+        <span class="sl-conta-nome">Livre de verdade<small>${r.livre < 0
+    ? `negativo: recuperar ≈ ${esc(fmtBRL(Math.abs(r.livrePorDia)))}/dia até o fim do mês`
+    : `≈ ${esc(fmtBRL(r.livrePorDia))}/dia até o fim do mês`}</small></span>
         <span class="sl-conta-valor">${esc(fmtBRL(r.livre))}</span>
       </li>
     </ul>
     ${metasSem}
+    ${(r.metasPausadas || []).map((mp) => `<p class="sl-folha-nota">Meta ${esc(mp.nome)} pausada neste mês (${esc(mp.motivo)}): guardar é escolha, não conta obrigatória, então ela não piora o mês já negativo.</p>`).join('')}
     <p class="sl-folha-nota">Conta feita só com o que já está no orçamento deste mês: recorrente ou parcela já lançada não reserva em dobro. Não é saldo do banco.</p>`;
 }
 
@@ -160,15 +180,17 @@ export function abrirFolhaSaldoLivre(r, { focarSimulacao = false } = {}) {
       return;
     }
     const s = simularGasto(r, valor);
-    const veredito = s.estoura
-      ? `🔴 <strong>Estoura o mês:</strong> faltariam ${esc(fmtBRL(Math.abs(s.novoLivre)))} para fechar as contas reservadas.`
+    const veredito = r.livre < 0
+      ? `🔴 <strong>O mês já está negativo:</strong> faltam ${esc(fmtBRL(Math.abs(r.livre)))} antes dessa compra; gastando, faltariam ${esc(fmtBRL(Math.abs(s.novoLivre)))}.`
+      : s.estoura
+        ? `🔴 <strong>Estoura o mês:</strong> faltariam ${esc(fmtBRL(Math.abs(s.novoLivre)))} para fechar as contas reservadas.`
       : s.ficaNegativoNoCaminho
         ? `🟡 <strong>Fecha o mês, mas aperta no caminho:</strong> no dia ${s.diaDoAperto} o saldo projetado fica ${esc(fmtBRL(s.novoAperto))}.`
         : '🟢 <strong>Cabe:</strong> o mês continua fechando com as reservas pagas.';
     resultado.innerHTML = `
       <p>${veredito}</p>
       <p>Gastando ${esc(fmtBRL(s.valor))} hoje, o livre cai para <strong>${esc(fmtBRL(s.novoLivre))}</strong>
-      (≈ ${esc(fmtBRL(Math.max(0, s.novoLivrePorDia)))}/dia). Dia do aperto: ${s.diaDoAperto ?? '—'},
+      (${s.novoLivre < 0 ? `recuperar ≈ ${esc(fmtBRL(Math.abs(s.novoLivrePorDia)))}/dia` : `≈ ${esc(fmtBRL(s.novoLivrePorDia))}/dia`}). Ponto mais baixo: dia ${s.diaDoAperto ?? '—'},
       saldo projetado de <strong>${esc(fmtBRL(s.novoAperto))}</strong>.</p>`;
   };
   overlay.querySelector('#sl-sim-btn')?.addEventListener('click', simular);

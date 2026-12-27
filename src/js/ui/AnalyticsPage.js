@@ -167,7 +167,7 @@ export async function renderResumoMensal(holder) {
           ${linha('Dias restantes', String(a.ritmo.diasRestantes))}
           ${linha('Projeção de despesas no fechamento', formatarReais(a.ritmo.projecaoDespesas))}
           ${linha('Projeção de saldo', formatarReais(a.ritmo.projecaoSaldo))}
-          ${a.ritmo.podeGastarPorDia !== null ? linha('Pode gastar por dia (já reservando contas futuras)', formatarReais(a.ritmo.podeGastarPorDia)) : ''}`
+          ${a.ritmo.livre !== null && a.ritmo.livre < 0 ? linha('Pode gastar por dia', 'R$ 0,00 — mês negativo') + linha('Recuperar por dia para zerar', formatarReais(a.ritmo.recuperarPorDia)) : a.ritmo.podeGastarPorDia !== null ? linha('Pode gastar por dia (já reservando contas futuras)', formatarReais(a.ritmo.podeGastarPorDia)) : ''}`
           : linha('Mês fechado', `${a.ritmo.diasNoMes} dias`)}`)}
       ${card('Compromissos recorrentes', a.recorrentes.quantidade ? `
         ${linha('Recorrentes ativas (despesa)', String(a.recorrentes.quantidade))}

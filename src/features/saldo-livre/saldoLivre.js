@@ -52,15 +52,32 @@ function paraData(v) {
 const soDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const mesmoMes = (d, ano, mes) => d && d.getFullYear() === ano && d.getMonth() + 1 === mes;
 
-// Data que manda no dinheiro: vencimento quando existe, senão a data
-// do lançamento (mesma prioridade do aviso de vencimentos).
+// Mês do lançamento: MESMA prioridade do resto do app (Transações,
+// Análise/resumoMes): dataEfetivacao/dataLancamento/data/date/createdAt.
+// Antes o Saldo Livre usava vencimento primeiro e o Dashboard ignorava
+// dataEfetivacao: o mesmo lançamento caía em meses diferentes conforme
+// a tela, e o saldo não batia entre Dashboard, Análise e Saldo Livre.
+// Vencimento só marca o DIA em que cai dentro do mês do lançamento.
 export function dataEfetiva(t) {
   if (!t) return null;
-  return paraData(t.vencimento || t.dataVencimento || t.data || t.date ||
+  return paraData(t.dataEfetivacao || t.dataLancamento || t.data || t.date ||
     t.dataTransacao || t.createdAt);
 }
 
-const ehReceita = (t) => (t?.tipo || t?.type) === 'receita';
+function diaVencimentoNoMes(t, d, ano, mes) {
+  const v = paraData(t?.vencimento || t?.dataVencimento);
+  return v && mesmoMes(v, ano, mes) ? v : d;
+}
+
+// Tipo explícito manda; sem tipo, o sinal do valor decide (regra que o
+// Dashboard já usava). Antes, receita legada sem tipo virava despesa
+// aqui e na Análise: entrou R$ 0 e saiu tudo.
+const ehReceita = (t) => {
+  const tipo = t?.tipo || t?.type;
+  if (tipo === 'receita') return true;
+  if (tipo === 'despesa') return false;
+  return parseValor(t?.valor ?? t?.amount) > 0;
+};
 const valorAbs = (t) => Math.abs(parseValor(t?.valor ?? t?.amount));
 const jaPago = (t) => t?.pago === true || t?.status === 'pago' || t?.status === 'recebido';
 
@@ -144,7 +161,8 @@ export function calcularSaldoLivre({
   const txs = (Array.isArray(transacoes) ? transacoes : []).filter(Boolean);
   const doMes = txs
     .map((t) => ({ t, d: dataEfetiva(t) }))
-    .filter(({ d }) => mesmoMes(d, a, m));
+    .filter(({ d }) => mesmoMes(d, a, m))
+    .map(({ t, d }) => ({ t, d: diaVencimentoNoMes(t, d, a, m) }));
 
   // 1) Saldo base: o que já caiu até a referência (ou já foi pago).
   let receitasAteHoje = 0;
@@ -217,15 +235,41 @@ export function calcularSaldoLivre({
   }
 
   // 3) Meta de guardar do mês (cai no fim do mês na linha do tempo).
+  // Guardar é escolha, não conta obrigatória: se o mês já está
+  // negativo (ou zerado) sem a meta, ela PAUSA neste mês em vez de
+  // piorar o buraco artificialmente; se sobra menos que o valor da
+  // meta, reserva só o que sobra (meta parcial). Assim o livre nunca
+  // fica negativo só por causa da meta.
   const metasSemReserva = [];
+  const metasPausadas = [];
   if (!ehMesPassado) {
+    const saldoAntesMeta = arredondar(
+      receitasAteHoje - despesasAteHoje +
+      entradasFuturas.reduce((x, e) => x + e.valor, 0) -
+      reservas.reduce((x, r) => x + r.valor, 0));
+    let disponivelMeta = Math.max(0, saldoAntesMeta);
     for (const meta of (Array.isArray(metas) ? metas : []).filter(Boolean)) {
       const valorMes = valorMesMeta(meta, referencia);
       if (valorMes > 0) {
-        reservas.push({
-          tipo: 'meta', nome: `Meta: ${nomeDe(meta, 'guardar')}`,
-          valor: valorMes, dia: diasNoMes, detalhe: 'guardar neste mês',
-        });
+        const reservado = Math.min(valorMes, disponivelMeta);
+        if (reservado > 0) {
+          reservas.push({
+            tipo: 'meta', nome: `Meta: ${nomeDe(meta, 'guardar')}`,
+            valor: arredondar(reservado), dia: diasNoMes,
+            detalhe: reservado < valorMes
+              ? `guardar neste mês (parcial: de ${valorMes.toFixed(2).replace('.', ',')}, só sobra isso sem estourar)`
+              : 'guardar neste mês',
+          });
+          disponivelMeta = arredondar(disponivelMeta - reservado);
+        }
+        if (reservado < valorMes) {
+          metasPausadas.push({
+            nome: nomeDe(meta, 'Meta'), valorMes,
+            reservado: arredondar(reservado),
+            motivo: saldoAntesMeta <= 0
+              ? 'mês já negativo sem a meta' : 'sobra menor que o valor da meta',
+          });
+        }
       } else if (parseValor(meta.alvo) > Math.max(0, parseValor(meta.guardado))) {
         metasSemReserva.push(nomeDe(meta, 'Meta'));
       }
@@ -281,7 +325,7 @@ export function calcularSaldoLivre({
     saldoBase, reservas, totalReservas,
     entradasFuturas, totalEntradasFuturas,
     temReceitaFutura: entradasFuturas.length > 0,
-    metasSemReserva,
+    metasSemReserva, metasPausadas,
     livre, livrePorDia, semaforo,
     linhaDoTempo,
     diaDoAperto: aperto ? {

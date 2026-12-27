@@ -73,7 +73,7 @@ export function renderDashboard(container) {
   }
   function getTxDate(t) {
     if (!t) return null;
-    var candidates = [t.data, t.date, t.dataTransacao, t.createdAt, t.updatedAt];
+    var candidates = [t.dataEfetivacao, t.dataLancamento, t.data, t.date, t.dataTransacao, t.createdAt]; // mesma prioridade de Transações/Análise/Saldo Livre
     for (var i=0;i<candidates.length;i++) {
       var d = toJsDate(candidates[i]);
       if (d) return d;
@@ -253,7 +253,7 @@ export function renderDashboard(container) {
   html += '            </div>';
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
   html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('⚠️ ' + totalAlertas + ' alerta(s)') : 'Sem alertas de limite') + '</span>';
-  html += '              <span>' + (totalTransacoes === 0 ? 'Sem lançamentos no período' : saldo >= 0 ? '📈 Saldo do período positivo' : '📉 Revisar gastos') + '</span>';
+  html += '              <span>' + (totalTransacoes === 0 ? 'Sem lançamentos no período' : saldo > 0 ? '📈 Saldo do período positivo' : saldo < 0 ? '📉 Revisar gastos' : 'Saldo zerado no período') + '</span>';
   html += '            </div>';
   html += '          </div>';
   html += '          <button type="button" id="dash-whatsapp-report" class="dash-whatsapp-btn" aria-label="Enviar relatório atual no WhatsApp">💬 Enviar relatório no WhatsApp</button>';

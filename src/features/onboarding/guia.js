@@ -37,6 +37,7 @@ const TOPICOS = [
     'Toque no número para abrir a conta item por item: saldo até hoje, mais entradas futuras, menos reservas, igual ao livre. Recorrente ou parcela já lançada não reserva em dobro.',
     'Em “E se eu gastar?”, digite o valor da compra: o app mostra o novo livre, o novo valor por dia e se estoura o mês ou aperta no caminho, sem salvar nada.',
     'Semáforo: verde é folga, amarelo é atenção (sobra pouco ou aperta no caminho) e vermelho é mês estourado.',
+    'Se o mês já está negativo, o card não diz que você pode gastar: ele mostra quanto falta para fechar o mês e quanto recuperar por dia. Nesse caso a meta de guardar pausa neste mês (guardar é escolha, não conta obrigatória), para não piorar o buraco.',
   ]],
   ['📊 Dashboard, análise e metas', [
     'O Dashboard mostra o resumo do mês: entrou, saiu e sobrou.',
