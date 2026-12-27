@@ -30,6 +30,14 @@ const TOPICOS = [
     'Cada lançamento fica numa categoria, e o app aprende as que você mais usa.',
     'Editar ou excluir categoria fica na própria aba Categorias.',
   ]],
+  ['💚 Saldo Livre Real: posso gastar hoje?', [
+    'No topo do Dashboard, o Saldo Livre Real mostra quanto você pode gastar hoje já reservando o que ainda vai vencer no mês: recorrentes ativas ainda não lançadas, parcelas, vencimentos lançados e a meta de guardar do mês (meta com prazo).',
+    'É o livre do orçamento deste mês, não o saldo do banco. Sem entrada futura lançada, o card avisa que não está contando entradas futuras.',
+    'A linha do tempo mostra o saldo projetado dia a dia e o dia do aperto: o dia de menor saldo e o que cai nele.',
+    'Toque no número para abrir a conta item por item: saldo até hoje, mais entradas futuras, menos reservas, igual ao livre. Recorrente ou parcela já lançada não reserva em dobro.',
+    'Em “E se eu gastar?”, digite o valor da compra: o app mostra o novo livre, o novo valor por dia e se estoura o mês ou aperta no caminho, sem salvar nada.',
+    'Semáforo: verde é folga, amarelo é atenção (sobra pouco ou aperta no caminho) e vermelho é mês estourado.',
+  ]],
   ['📊 Dashboard, análise e metas', [
     'O Dashboard mostra o resumo do mês: entrou, saiu e sobrou.',
     'A aba Análise mostra para onde o dinheiro foi, por categoria.',

@@ -4,7 +4,10 @@ import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { getSelectedPeriod } from '@core/utils/globalUtils.js';
 import { showMessageModal } from '../ui/confirmModal.js';
 import { buildWhatsAppReport, shareWhatsAppReport } from './whatsappReport.js';
-import { metasSectionHtml, setupMetasSection } from '../busca-metas/metasUi.js';
+import { metasSectionHtml, setupMetasSection, budgetIdAtual } from '../busca-metas/metasUi.js';
+import { lerMetas } from '../busca-metas/buscaMetas.js';
+import { calcularSaldoLivre } from '../saldo-livre/saldoLivre.js';
+import { saldoLivreCardHtml, setupSaldoLivre } from '../saldo-livre/saldoLivreUi.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -34,6 +37,9 @@ export function renderDashboard(container) {
       // Atualizar também quando abas emitirem atualização explícita de resumo
       eventBus.on('summary:updated', rerender);
       eventBus.on('app:ready', rerender);
+      eventBus.on('recorrentes:updated', rerender);
+      eventBus.on('recorrentes:changed', rerender);
+      try { window.addEventListener('servo:metas-updated', rerender); } catch {}
       listenersAttached = true;
     } catch {
       // eventBus may not be available in some tests; ignore
@@ -192,6 +198,19 @@ export function renderDashboard(container) {
   html += '  </div>';
   html += '  <div class="tab-content">';
   html += '    <div class="content-spacing">';
+
+  // Saldo Livre Real: card herói no topo, reservando recorrentes
+  // ainda não lançadas, parcelas/vencimentos futuros e a meta do mês.
+  var saldoLivre = null;
+  try {
+    saldoLivre = calcularSaldoLivre({
+      transacoes: txAll,
+      recorrentes: (window.appState && Array.isArray(window.appState.recorrentes)) ? window.appState.recorrentes : [],
+      metas: lerMetas(budgetIdAtual()),
+      ano: year, mes: month, hoje: new Date(),
+    });
+    html += saldoLivreCardHtml(saldoLivre, monthName + ' ' + year);
+  } catch {}
 
   // Resumo
   html += '      <div class="mb-8 dash-summary-wrap">';
@@ -526,6 +545,7 @@ export function renderDashboard(container) {
   target.innerHTML = html;
 
   try { setupMetasSection(target, 'dashboard'); } catch {}
+  try { if (saldoLivre) setupSaldoLivre(target, saldoLivre); } catch {}
 
   // Botão WhatsApp: gera o relatório atual na hora do clique e compartilha
   try {

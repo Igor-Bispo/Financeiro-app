@@ -1,0 +1,71 @@
+/* Saldo Livre Real (2026-12-27): card herói do Dashboard + folha de
+   detalhe. Geometria idêntica no claro e no escuro — só a cor muda. */
+#app-content .sl-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;border-radius:22px;border:1px solid;padding:16px;display:grid;gap:10px;overflow:hidden}
+#app-content .sl-card *{box-sizing:border-box;min-width:0}
+#app-content .sl-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#app-content .sl-titulo{font-size:15px;font-weight:800;line-height:1.25}
+#app-content .sl-semaforo{font-size:12px;font-weight:800;border:1px solid;border-radius:999px;padding:4px 10px;white-space:nowrap}
+#app-content .sl-heroi{display:grid;gap:4px;width:100%;text-align:left;background:transparent;border:0;padding:2px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit;font:inherit}
+#app-content .sl-heroi-frase{display:block;font-size:27px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+#app-content .sl-heroi-sub{display:block;font-size:13px;font-weight:600;line-height:1.4}
+#app-content .sl-linha{display:flex;align-items:flex-end;gap:2px;height:44px;width:100%}
+#app-content .sl-barra{flex:1 1 0;min-width:0;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#19e68c,#0b5cff)}
+#app-content .sl-barra--aperto{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+#app-content .sl-barra--negativa{background:linear-gradient(180deg,#f87171,#dc2626)}
+#app-content .sl-linha-rotulos{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:-6px}
+#app-content .sl-aperto{margin:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#app-content .sl-aviso{margin:0;font-size:12px;line-height:1.45}
+#app-content .sl-simular-btn{width:100%;min-height:50px;border:0;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(120deg,#19e68c,#0b5cff);cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+html[data-theme="light"] #app-content .sl-card{background:linear-gradient(160deg,#f2fff7,#eef5ff);color:#102a4c;border-color:rgba(11,92,255,.2);box-shadow:0 14px 34px rgba(16,42,76,.14)}
+html[data-theme="light"] #app-content .sl-card--amarelo{background:linear-gradient(160deg,#fffbeb,#eef5ff);border-color:rgba(245,158,11,.45)}
+html[data-theme="light"] #app-content .sl-card--vermelho{background:linear-gradient(160deg,#fef2f2,#eef5ff);border-color:rgba(220,38,38,.4)}
+html[data-theme="light"] #app-content .sl-semaforo{border-color:rgba(11,92,255,.3);background:#fff;color:#1d3a5f}
+html[data-theme="light"] #app-content .sl-heroi-sub,html[data-theme="light"] #app-content .sl-aviso,html[data-theme="light"] #app-content .sl-linha-rotulos{color:#3d5a85}
+html[data-theme="dark"] #app-content .sl-card{background:linear-gradient(160deg,rgba(6,60,44,.72),rgba(13,36,71,.92));color:#f4f9ff;border-color:rgba(25,230,140,.35);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+html[data-theme="dark"] #app-content .sl-card--amarelo{background:linear-gradient(160deg,rgba(80,55,4,.72),rgba(13,36,71,.92));border-color:rgba(251,191,36,.45)}
+html[data-theme="dark"] #app-content .sl-card--vermelho{background:linear-gradient(160deg,rgba(80,12,12,.72),rgba(13,36,71,.92));border-color:rgba(248,113,113,.45)}
+html[data-theme="dark"] #app-content .sl-semaforo{border-color:rgba(125,211,252,.4);background:rgba(16,42,76,.72);color:#e8f2ff}
+html[data-theme="dark"] #app-content .sl-heroi-sub,html[data-theme="dark"] #app-content .sl-aviso,html[data-theme="dark"] #app-content .sl-linha-rotulos{color:#b9cde8}
+
+/* Folha que sobe com a conta item por item + simulação */
+.sl-overlay{position:fixed;inset:0;z-index:10150;display:grid;align-items:end;justify-items:center;padding:0;background:rgba(4,18,38,.62);backdrop-filter:blur(3px)}
+.sl-folha{box-sizing:border-box;width:100%;max-width:480px;max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:24px 24px 0 0;border:1px solid;border-bottom:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.sl-folha *{box-sizing:border-box;min-width:0}
+.sl-folha-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sl-folha-topo h2{margin:0;font-size:21px;line-height:1.2}
+.sl-fechar{flex:0 0 38px;width:38px;height:38px;border-radius:12px;border:1px solid;font-size:16px;background:transparent;cursor:pointer;color:inherit}
+.sl-folha-frase{margin:0;font-size:22px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.sl-conta{list-style:none;margin:0;padding:0;display:grid}
+.sl-conta-linha{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid}
+.sl-conta-nome{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.sl-conta-nome small{display:block;font-size:12px;font-weight:600;margin-top:2px}
+.sl-conta-valor{font-size:14px;font-weight:800;white-space:nowrap}
+.sl-conta-total{border-bottom:0;border-top:2px solid;margin-top:2px}
+.sl-conta-total .sl-conta-nome,.sl-conta-total .sl-conta-valor{font-size:16px}
+.sl-folha .sl-aperto{margin:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sl-folha-nota{margin:0;font-size:12px;line-height:1.45}
+.sl-simulacao{display:grid;gap:8px;border:1px solid;border-radius:16px;padding:14px}
+.sl-simulacao h3{margin:0;font-size:17px}
+.sl-sim-rotulo{font-size:13px;font-weight:700}
+.sl-sim-linha{display:flex;gap:8px}
+.sl-sim-input{flex:1 1 auto;width:100%;min-height:50px;border-radius:12px;border:1px solid;padding:0 12px;font-size:17px;font-weight:700;background:transparent;color:inherit}
+.sl-sim-btn{flex:0 0 auto;min-height:50px;padding:0 18px;border:0;border-radius:12px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(120deg,#19e68c,#0b5cff);cursor:pointer}
+.sl-sim-resultado{display:grid;gap:6px;font-size:14px;line-height:1.5}
+.sl-sim-resultado p{margin:0;overflow-wrap:anywhere}
+.sl-voltar{width:100%;min-height:50px;border:0;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(120deg,#19e68c,#0b5cff);cursor:pointer}
+
+html[data-theme="light"] .sl-folha{background:#fff;color:#102a4c;border-color:rgba(11,92,255,.2);box-shadow:0 -18px 44px rgba(16,42,76,.25)}
+html[data-theme="light"] .sl-fechar{color:#1d3a5f;border-color:rgba(11,92,255,.3)}
+html[data-theme="light"] .sl-conta-linha{border-color:rgba(11,92,255,.14)}
+html[data-theme="light"] .sl-conta-total{border-top-color:rgba(11,92,255,.35)}
+html[data-theme="light"] .sl-conta-nome small,html[data-theme="light"] .sl-folha-nota{color:#3d5a85}
+html[data-theme="light"] .sl-simulacao{border-color:rgba(11,92,255,.2);background:#f7fbff}
+html[data-theme="light"] .sl-sim-input{border-color:rgba(11,92,255,.35);background:#fff}
+html[data-theme="dark"] .sl-folha{background:#0d2447;color:#f4f9ff;border-color:rgba(125,211,252,.3);box-shadow:0 -18px 44px rgba(0,0,0,.55)}
+html[data-theme="dark"] .sl-fechar{color:#c3d5ec;border-color:rgba(125,211,252,.4)}
+html[data-theme="dark"] .sl-conta-linha{border-color:rgba(125,211,252,.18)}
+html[data-theme="dark"] .sl-conta-total{border-top-color:rgba(125,211,252,.45)}
+html[data-theme="dark"] .sl-conta-nome small,html[data-theme="dark"] .sl-folha-nota{color:#b9cde8}
+html[data-theme="dark"] .sl-simulacao{border-color:rgba(125,211,252,.28);background:rgba(16,42,76,.55)}
+html[data-theme="dark"] .sl-sim-input{border-color:rgba(125,211,252,.45);background:rgba(4,18,38,.5)}
