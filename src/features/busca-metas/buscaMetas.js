@@ -6,6 +6,7 @@
 // normal (addTransactionWithNotifications).
 
 import { normalizarTexto, dataTx, fmtReais } from '../melhorias/melhorias.js';
+import { parseValor as parseValorTx } from '../saldo-livre/saldoLivre.js';
 
 export { fmtReais };
 
@@ -19,7 +20,7 @@ export function buscarLancamentos(termo, transacoes = [], categorias = []) {
   const nomeCat = (id) => (categorias || []).find((c) => c.id === id)?.nome || '';
   const casa = (t) => {
     const d = dataTx(t);
-    const valor = Math.abs(parseFloat(t?.valor) || 0);
+    const valor = Math.abs(parseValorTx(t?.valor));
     const campos = [
       normalizarTexto(t?.descricao),
       normalizarTexto(nomeCat(t?.categoriaId)),
@@ -38,9 +39,9 @@ export function buscarLancamentos(termo, transacoes = [], categorias = []) {
 
 export function resumoBusca(resultados = []) {
   const receitas = resultados.filter((t) => t.tipo === 'receita')
-    .reduce((s, t) => s + Math.abs(parseFloat(t.valor) || 0), 0);
+    .reduce((s, t) => s + Math.abs(parseValorTx(t.valor)), 0);
   const despesas = resultados.filter((t) => t.tipo !== 'receita')
-    .reduce((s, t) => s + Math.abs(parseFloat(t.valor) || 0), 0);
+    .reduce((s, t) => s + Math.abs(parseValorTx(t.valor)), 0);
   return { quantidade: resultados.length, receitas, despesas, saldo: receitas - despesas };
 }
 
@@ -73,10 +74,11 @@ export function gerarParcelasCartao(base, totalParcelas) {
   const grupo = `cartao-${Date.now()}`;
   return Array.from({ length: n }, (_, i) => {
     const d = new Date(inicio.getFullYear(), inicio.getMonth() + i,
-      Math.min(inicio.getDate(), 28), 12);
+      Math.min(inicio.getDate(), new Date(inicio.getFullYear(), inicio.getMonth()+i+1, 0).getDate()), 12);
     const centavos = i === n - 1 ? total - porParcela * (n - 1) : porParcela;
+    const { dataEfetivacao, dataLancamento, vencimento, dataVencimento, ...baseLimpa } = base;
     return {
-      ...base,
+      ...baseLimpa,
       descricao: `${base.descricao} (${i + 1}/${n})`,
       valor: centavos / 100,
       data: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
@@ -116,7 +118,7 @@ export function resumoParcelasCartaoDoMes(transacoes = [], ano, mes) {
   return {
     parcelas,
     quantidade: parcelas.length,
-    total: parcelas.reduce((s, t) => s + Math.abs(parseFloat(t.valor) || 0), 0),
+    total: parcelas.reduce((s, t) => s + Math.abs(parseValorTx(t.valor)), 0),
   };
 }
 

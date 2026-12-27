@@ -75,7 +75,18 @@ export async function initializeApp() {
       logger.info('Sem usuário autenticado');
     }
 
-    // Carregar dados iniciais apenas se autenticado
+    
+async function carregarRecorrentes(budgetId) {
+  try {
+    const { getRecorrentesDoOrcamento } = await import('@features/recorrentes/service.js');
+    const recs = await getRecorrentesDoOrcamento(budgetId);
+    appState.recorrentes = recs;
+    if (typeof window !== 'undefined') { window.appState = window.appState || {}; window.appState.recorrentes = recs; }
+    return recs;
+  } catch { return []; }
+}
+
+// Carregar dados iniciais apenas se autenticado
     if (user) {
       try {
         await loadInitialData(user.uid);
@@ -146,7 +157,8 @@ async function loadInitialData(userId) {
       // Carregar transações e categorias do orçamento atual
       const [transactions, categories] = await Promise.all([
         transactionsService.loadTransactions(chosen.id, userId),
-        categoriesService.loadCategories(chosen.id)
+        categoriesService.loadCategories(chosen.id),
+        carregarRecorrentes(chosen.id)
       ]);
 
       appState.transactions = transactions;
@@ -220,7 +232,8 @@ export async function activateRealtimeAfterLogin(user) {
       // Carregar dados atuais
       const [transactions, categories] = await Promise.all([
         transactionsService.loadTransactions(budgetId, user.uid),
-        categoriesService.loadCategories(budgetId)
+        categoriesService.loadCategories(budgetId),
+        carregarRecorrentes(budgetId)
       ]);
 
       appState.transactions = transactions;
@@ -268,17 +281,20 @@ function setupGlobalEvents() {
         // Limpar dados visuais para evitar "vazamento" do orçamento anterior
         appState.transactions = [];
         appState.categories = [];
+        appState.recorrentes = [];
         try {
           if (typeof window !== 'undefined') {
             window.appState.transactions = [];
             window.appState.categories = [];
+            window.appState.recorrentes = [];
           }
         } catch {}
         // Carregar dados do novo orçamento imediatamente
         const userId = appState.user?.uid;
         Promise.all([
           transactionsService.loadTransactions(budget.id, userId),
-          categoriesService.loadCategories(budget.id)
+          categoriesService.loadCategories(budget.id),
+          carregarRecorrentes(budget.id)
         ])
           .then(async ([transactions, categories]) => {
             appState.transactions = transactions;

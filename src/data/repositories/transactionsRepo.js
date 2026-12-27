@@ -12,7 +12,8 @@ import {
   serverTimestamp,
   Timestamp,
   onSnapshot,
-  writeBatch
+  writeBatch,
+  setDoc
 } from 'firebase/firestore';
 
 const COL = 'transactions';
@@ -121,16 +122,22 @@ export async function createFromRecurring({ userId, budgetId, rec, createdDate, 
     userId,
     budgetId,
     descricao: rec.descricao,
-    valor: Number(rec.valor ?? 0),
-    categoriaId: rec.categoriaId,
-    tipo: 'despesa',
+    valor: Math.abs(parseFloat(String(rec.valor ?? 0).replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.')) || 0),
+    categoriaId: rec.categoriaId || null,
+    tipo: rec.tipo === 'receita' ? 'receita' : 'despesa',
+    data: `${createdDate.getFullYear()}-${String(createdDate.getMonth()+1).padStart(2,'0')}-${String(createdDate.getDate()).padStart(2,'0')}`,
     createdAt: Timestamp.fromDate(createdDate),
     recorrenteId: rec.id,
     recorrenteNome: rec.descricao,
     parcelaAtual: parcelaAtual ?? null,
     parcelasTotal: rec.parcelasTotal ?? null,
   };
-  const ref = await addDoc(collection(db, COL), data);
+  // ID determinístico orçamento+recorrente+mês: dois cliques/aparelhos
+  // gravam o MESMO documento, sem duplicar lançamento.
+  const chave = `rec-${budgetId}-${rec.id}-${createdDate.getFullYear()}-${String(createdDate.getMonth()+1).padStart(2,'0')}`;
+  const ref = doc(db, COL, chave);
+  const existente = await getDoc(ref);
+  if (!existente.exists()) await setDoc(ref, data);
   return { id: ref.id };
 }
 

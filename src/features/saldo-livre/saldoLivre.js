@@ -230,7 +230,7 @@ export function calcularSaldoLivre({
         ? `recorrente ativa, venceu dia ${diaVencimento} e ainda não lançou`
         : 'recorrente ativa, ainda não lançada',
     };
-    if (ehReceita(rec)) entradasFuturas.push({ tipo: 'recorrente-receita', ...item });
+    if ((rec.tipo || rec.type) === 'receita') entradasFuturas.push({ tipo: 'recorrente-receita', ...item });
     else reservas.push({ tipo: 'recorrente', ...item });
   }
 

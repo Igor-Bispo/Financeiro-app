@@ -9,8 +9,11 @@ import { renderFAB } from '../ui/UIService.js';
 import { showConfirmationModal } from '../ui/confirmModal.js';
 import { buscarLancamentos, resumoBusca } from '../busca-metas/buscaMetas.js';
 import { metasSectionHtml, setupMetasSection } from '../busca-metas/metasUi.js';
+import { parseValor } from '../saldo-livre/saldoLivre.js';
+const ehReceitaTx=(t)=>t?.tipo==='receita'||(t?.tipo!=='despesa'&&parseValor(t?.valor)>0);
+const totalTx=(lista,receita)=>lista.filter(t=>ehReceitaTx(t)===receita).reduce((sum,t)=>sum+Math.abs(parseValor(t.valor)),0);
 // Valores em R$ com vírgula e milhar (pt-BR)
-export function fmtBRL(v){const n=parseFloat(v)||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+export function fmtBRL(v){const n=parseValor(v)||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 
 
 // Fallback seguro para pesquisa de transações (usa global se existir)
@@ -232,8 +235,8 @@ export function renderTransactions() {
   const selKey = `${selYear}-${String(selMonth).padStart(2, '0')}`;
   // Filtrar estritamente pelo mês/ano selecionado usando data efetiva
   const transacoes = allTransacoes.filter(t => getTransactionYearMonth(t) === selKey);
-  const receitas = transacoes.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + parseFloat(t.valor), 0);
-  const despesas = transacoes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
+  const receitas = totalTx(transacoes,true);
+  const despesas = totalTx(transacoes,false);
   const saldo = receitas - despesas;
   const totalTransacoes = transacoes.length;
   
@@ -611,8 +614,8 @@ export function renderAllTransactions() {
     const [ano, mes] = mesAno.split('-');
     const nomesMeses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
     const nomeMes = nomesMeses[parseInt(mes) - 1];
-    const receitasMes = transacoesMes.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + parseFloat(t.valor), 0);
-    const despesasMes = transacoesMes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
+    const receitasMes = totalTx(transacoesMes,true);
+    const despesasMes = totalTx(transacoesMes,false);
     const saldoMes = receitasMes - despesasMes;
     return `
   <div id="month-${mesAno}" class="u-card tx-month-card" data-mes="${mesAno}" data-loaded="0">
@@ -667,8 +670,8 @@ export function renderMonthSectionHTML(mesAno, transacoesMes) {
   const [ano, mes] = mesAno.split('-');
   const nomesMeses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   const nomeMes = nomesMeses[parseInt(mes) - 1];
-  const receitasMes = transacoesMes.filter(t => t.tipo === 'receita').reduce((sum, t) => sum + parseFloat(t.valor), 0);
-  const despesasMes = transacoesMes.filter(t => t.tipo === 'despesa').reduce((sum, t) => sum + parseFloat(t.valor), 0);
+  const receitasMes = totalTx(transacoesMes,true);
+  const despesasMes = totalTx(transacoesMes,false);
   const saldoMes = receitasMes - despesasMes;
   const agora = new Date();
   const isMesAtual = (parseInt(ano) === agora.getFullYear() && parseInt(mes) === (agora.getMonth() + 1));

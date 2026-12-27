@@ -117,7 +117,8 @@ export async function addRecorrente(userId, budgetId, dados) {
     ...dados,
     userId,
     budgetId,
-    ativa: true,
+    ativa: dados.ativa !== false,
+    tipo: dados.tipo || 'despesa',
     createdAt: new Date(),
     parcelasRestantes: dados.parcelasRestantes ?? null,
     parcelasTotal: dados.parcelasTotal ?? null,
@@ -141,7 +142,7 @@ export async function aplicarRecorrentesDoMes(userId, budgetId, forcarAplicacao 
   const ano = Number.isFinite(targetYear) ? targetYear : agora.getFullYear();
 
   const recorrentes = await getRecorrentesDoOrcamento(budgetId);
-  const ativas = (Array.isArray(recorrentes) ? recorrentes : []).filter(r => r.ativa === true);
+  const ativas = (Array.isArray(recorrentes) ? recorrentes : []).filter(r => r.ativa !== false);
 
   let transacoesDoMes = [];
   try {
@@ -155,12 +156,14 @@ export async function aplicarRecorrentesDoMes(userId, budgetId, forcarAplicacao 
     const deveAplicar = deveSerAplicadaNesteMes(rec, ano, mes);
     if (!deveAplicar) continue;
 
-    const jaAplicada = jaExisteAplicacaoNoMes(transacoesDoMes, rec.id, rec.descricao);
+    const jaAplicada = jaExisteAplicacaoNoMes(transacoesDoMes, rec.id, rec.descricao, rec.tipo || 'despesa');
     if (jaAplicada) continue;
     if (rec.parcelasRestantes !== null && rec.parcelasRestantes <= 0) continue;
     if (!forcarAplicacao) { recorrentesPendentes++; continue; }
-    await aplicarRecorrente(rec, userId, budgetId, ano, mes);
-    recorrentesAplicadas++;
+    try {
+      const criada = await aplicarRecorrente(rec, userId, budgetId, ano, mes);
+      if (criada) { transacoesDoMes.push(criada); recorrentesAplicadas++; }
+    } catch (e) { console.error('Falha ao aplicar recorrente', rec.id, e); }
   }
 
   return { aplicadas: recorrentesAplicadas, pendentes: recorrentesPendentes, total: ativas.length };
@@ -168,15 +171,13 @@ export async function aplicarRecorrentesDoMes(userId, budgetId, forcarAplicacao 
 
 async function getTransacoesDoMes(budgetId, ano, mes) {
   try {
-    let transacoes = window?.appState?.transactions;
-    if (!Array.isArray(transacoes) || transacoes.length === 0) {
-      transacoes = await txRepo.list({ budgetId });
-    }
+    const transacoes = await txRepo.list({ budgetId });
     return transacoes.filter(t => {
-      const d = t.createdAt;
+      const d = t.dataEfetivacao || t.dataLancamento || t.data || t.date || t.createdAt;
       if (!d) return false;
-      const dt = d?.toDate ? d.toDate() : new Date(d);
-      return dt.getFullYear() === ano && (dt.getMonth() + 1) === mes;
+      const dt = d?.toDate ? d.toDate() : (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)
+        ? new Date(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) : new Date(d));
+      return !isNaN(dt) && dt.getFullYear() === ano && (dt.getMonth() + 1) === mes;
     });
   } catch (e) {
     console.error('Erro ao obter transações do mês:', e);
@@ -205,12 +206,7 @@ function deveSerAplicadaNesteMes(rec, ano, mes, refDay = null) {
       const numeroParcela = mesesDesdeInicio + 1;
       if (numeroParcela > rec.parcelasTotal) return false;
     }
-    if (rec.parcelasRestantes !== null && rec.parcelasRestantes !== undefined && rec.parcelasTotal !== null) {
-      let mesesDesdeInicio2 = (ano - anoInicio) * 12 + (mes - mesInicio);
-      if (!rec.efetivarMesAtual && (ano > anoInicio || (ano === anoInicio && mes > mesInicio))) mesesDesdeInicio2 -= 1;
-      const parcelasRestantesExibidas = rec.parcelasRestantes - mesesDesdeInicio2;
-      if (parcelasRestantesExibidas <= 0) return false;
-    }
+    if (rec.parcelasRestantes !== null && rec.parcelasRestantes !== undefined && Number(rec.parcelasRestantes) <= 0) return false;
     return true;
   } catch (e) {
     console.error('Erro ao verificar se deve aplicar neste mês:', e);
@@ -218,11 +214,11 @@ function deveSerAplicadaNesteMes(rec, ano, mes, refDay = null) {
   }
 }
 
-function jaExisteAplicacaoNoMes(transacoesDoMes, recorrenteId, descricaoRecorrente = '') {
+function jaExisteAplicacaoNoMes(transacoesDoMes, recorrenteId, descricaoRecorrente = '', tipoRecorrente = 'despesa') {
   try {
     return transacoesDoMes.some(transacao => {
       const matchPorId = recorrenteId && transacao.recorrenteId && transacao.recorrenteId === recorrenteId;
-      const matchPorDescricao = descricaoRecorrente && transacao.descricao === descricaoRecorrente;
+      const matchPorDescricao = !transacao.recorrenteId && descricaoRecorrente && transacao.descricao === descricaoRecorrente && (transacao.tipo || 'despesa') === tipoRecorrente;
       return !!matchPorId || !!matchPorDescricao;
     });
   } catch (e) {
@@ -279,7 +275,8 @@ async function aplicarRecorrente(rec, userId, budgetId, ano, mes) {
     console.warn('Falha ao auto-inativar recorrente após última parcela:', e);
   }
 
-  await logRepo.addRecurringApplication({ userId, mesAno: `${ano}-${String(mes).padStart(2, '0')}`, transacaoId, transacaoData: { recorrenteId: rec.id, descricao: rec.descricao, valor: rec.valor } });
+  try { await logRepo.addRecurringApplication({ userId, mesAno: `${ano}-${String(mes).padStart(2, '0')}`, transacaoId, transacaoData: { recorrenteId: rec.id, descricao: rec.descricao, valor: rec.valor } }); } catch {}
+  return { id: transacaoId, recorrenteId: rec.id, descricao: rec.descricao, tipo: rec.tipo || 'despesa', data: dataLancamento };
 }
 
 export async function limpiarLogsAntigos(userId) {

@@ -4,6 +4,7 @@ import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { showConfirmationModal, showMessageModal } from '../ui/confirmModal.js';
 import { resumoParcelasCartaoDoMes } from '../busca-metas/buscaMetas.js';
 import { dataTx } from '../melhorias/melhorias.js';
+import { parseValor } from '../saldo-livre/saldoLivre.js';
 
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -90,7 +91,7 @@ export async function renderRecorrentes() {
     let valorRecorrentesPagarMes = 0;
     for (const it of items) {
       const ativo = it.ativa !== false;
-      const v = Number(it.valor ?? 0);
+      const v = Math.abs(parseValor(it.valor));
       const ehDespesa = it.tipo !== 'receita';
       const st = calcularStatusRecorrente(it, transacoes, selYear, selMonth);
       const aplicadaEsteMes = !!st?.foiEfetivadaEsteMes;
@@ -259,7 +260,7 @@ export async function renderRecorrentes() {
             <div class="rec-item">
               <div class="rec-item-main">
                 <div class="rec-item-name">${escapeHtml(t.descricao || 'Parcela do cartão')}${badge}</div>
-                <div class="rec-item-meta"><span class="rec-item-value">R$ ${fmtValor(Math.abs(Number(t.valor) || 0))}</span><span class="rec-status rec-status--pending">Parcela do cartão</span>${dataFmt ? `<span>${dataFmt}</span>` : ''}</div>
+                <div class="rec-item-meta"><span class="rec-item-value">R$ ${fmtValor(Math.abs(parseValor(t.valor)))}</span><span class="rec-status rec-status--pending">Parcela do cartão</span>${dataFmt ? `<span>${dataFmt}</span>` : ''}</div>
               </div>
             </div>
           `;
@@ -307,7 +308,7 @@ export async function renderRecorrentes() {
         const ativo = it.ativa !== false;
         const badge = st?.temParcelas ? `<span class="rec-badge">${st.parcelaAtual}/${st.totalParcelas}</span>` : '';
         const aplicado = st?.foiEfetivadaEsteMes ? '<span class="rec-status rec-status--applied">Aplicada neste mês</span>' : '<span class="rec-status rec-status--pending">Pendente neste mês</span>';
-        const valorNum = Number(it.valor ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        const valorNum = Math.abs(parseValor(it.valor)).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
         return `
           <div class="rec-item">
             <div class="rec-item-main">
@@ -356,6 +357,8 @@ try {
 // Expor ação global para efetivar recorrentes pendentes do mês atual
 if (typeof window !== 'undefined') {
   window.efetivarRecorrentesMesAtual = async function() {
+    if (window.__efetivandoRecorrentes) return; window.__efetivandoRecorrentes = true;
+    try {
     try {
       const userId = window.appState?.currentUser?.uid;
       const budgetId = window.appState?.currentBudget?.id;
@@ -396,7 +399,7 @@ if (typeof window !== 'undefined') {
     } catch (err) {
       console.error('Erro ao efetivar recorrentes:', err);
       window.Snackbar ? window.Snackbar({ message: 'Erro ao efetivar recorrentes', type: 'error' }) : showMessageModal({ title: 'Recorrentes', variant: 'error', message: 'Erro ao efetivar recorrentes' });
-    }
+    } } finally { window.__efetivandoRecorrentes = false; }
   };
 
   // Editar recorrente: abre o modal com os dados preenchidos

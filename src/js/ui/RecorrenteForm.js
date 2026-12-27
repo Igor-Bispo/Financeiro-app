@@ -18,7 +18,7 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
       <input type="number" id="rec-valor" required step="0.01" min="0"
         class="u-input w-full"
              placeholder="0,00"
-             value="${initialData.valorTotal || initialData.valor || ''}"
+             value="${initialData.valor ?? initialData.valorTotal ?? ''}"
              inputmode="decimal"
              autocomplete="off"
         style="font-weight: 500; font-size: 16px;">
@@ -29,13 +29,13 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
         <label class="flex items-center gap-2 cursor-pointer radio-label">
           <input type="radio" name="tipo-valor" value="total" 
                  class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" 
-                 ${(initialData.valorTotal && !initialData.valor) || (!initialData.valorTotal && !initialData.valor) ? 'checked' : ''}>
+                 ${!initialData.valor && !initialData.valorTotal ? 'checked' : ''}>
           <span class="radio-text">Valor total (soma de todas as parcelas)</span>
         </label>
         <label class="flex items-center gap-2 cursor-pointer radio-label">
           <input type="radio" name="tipo-valor" value="parcela" 
                  class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" 
-                 ${initialData.valor && !initialData.valorTotal ? 'checked' : ''}>
+                 ${initialData.valor ? 'checked' : ''}>
           <span class="radio-text">Valor de cada parcela</span>
         </label>
       </div>
@@ -114,7 +114,7 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
       <input type="number" id="rec-parcelas" min="0"
         class="u-input w-full"
              placeholder="Vazio = sem fim"
-             value="${initialData.parcelasRestantes || ''}"
+             value="${initialData.parcelasTotal || initialData.parcelasRestantes || ''}"
         style="font-weight: 500;">
     </div>
     <div id="recorrente-valores-info" class="text-xs text-gray-600 modal-info"></div>
@@ -232,14 +232,24 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
       valor = +valorInput.toFixed(2);
       valorTotal = +valorInput.toFixed(2);
     }
+    // Edição: campo meses é o TOTAL; restantes preserva já aplicadas
+    // (antes dividia valorTotal pelas restantes e inflava a cada edição).
+    const totalAntigo = Number(initialData.parcelasTotal) || null;
+    const restantesAntigo = Number(initialData.parcelasRestantes);
+    const aplicadas = totalAntigo && Number.isFinite(restantesAntigo)
+      ? Math.max(0, totalAntigo - restantesAntigo) : 0;
+    const restantesFinal = parcelasRestantes === null ? null
+      : Math.max(0, parcelasRestantes - aplicadas);
+    const catSel = (window.appState.categories || []).find(c => c.id === document.getElementById('rec-categoria').value);
     const dados = {
       descricao: document.getElementById('rec-desc').value,
       valor, // valor da parcela
       valorTotal, // salva também o valor total
+      tipo: initialData.tipo || catSel?.tipo || 'despesa',
       categoriaId: document.getElementById('rec-categoria').value,
       dataInicio: document.getElementById('rec-data').value,
-      parcelasRestantes,
-      parcelasTotal: parcelasRestantes, // Adicionar o total de parcelas
+      parcelasRestantes: restantesFinal,
+      parcelasTotal: parcelasRestantes,
       ativa: document.getElementById('rec-ativa')?.checked !== false,
       efetivarMesAtual: document.getElementById('rec-efetivar').checked
     };
