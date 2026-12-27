@@ -131,6 +131,8 @@ export async function createFromRecurring({ userId, budgetId, rec, createdDate, 
     recorrenteNome: rec.descricao,
     parcelaAtual: parcelaAtual ?? null,
     parcelasTotal: rec.parcelasTotal ?? null,
+    formaPagamento: rec.tipo === 'receita' ? null : (rec.formaPagamento || null),
+    cartaoId: rec.formaPagamento === 'cartao-credito' ? (rec.cartaoId || null) : null,
   };
   // ID determinístico orçamento+recorrente+mês: dois cliques/aparelhos
   // gravam o MESMO documento, sem duplicar lançamento.

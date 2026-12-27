@@ -264,7 +264,7 @@ export async function resetOwnedBudget(budget, user) {
     throw new Error('Só o dono pode resetar este orçamento do zero.');
   }
   const resultado = await budgetsRepo.resetData(budget.id, user.uid);
-  try { localStorage.removeItem(`servo-metas-${budget.id}`); } catch {}
+  try { localStorage.removeItem(`servo-metas-${budget.id}`); localStorage.removeItem(`servo-cartoes-${budget.id}`); } catch {}
   eventBus.emit('budget:reset', { id: budget.id });
   try {
     const { sendBudgetResetNotification } = await import('@features/notifications/NotificationService.js');

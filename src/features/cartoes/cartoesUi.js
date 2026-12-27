@@ -46,7 +46,7 @@ function notaEstimado(r, variosCartoes, semVinculo) {
   if (variosCartoes && semVinculo?.total > 0) {
     partes.push(`Parcelas sem cartão vinculado (estimado, fora dos limites acima): ${fmtBRL(semVinculo.total)}.`);
   }
-  partes.push('Compra à vista no cartão não tem marcação no app e não entra nesta conta.');
+  partes.push('Compra à vista no cartão entra aqui quando você escolhe o cartão ao lançar.');
   return partes.join(' ');
 }
 
@@ -171,10 +171,10 @@ export function settingsCartoesHtml() {
             <button type="button" class="ft-btn ft-btn--outline" data-ft-cancelar hidden>Cancelar edição</button>
           </div>
         </form>
-        <p class="ft-nota">Guardado <strong>neste aparelho, por orçamento</strong> (igual às metas):
-          não vai para a nuvem nem para quem compartilha o orçamento. As parcelas já
-          lançadas entram como comprometido estimado, porque o app não guarda de qual
-          cartão cada parcela é.</p>
+        <p class="ft-nota">Sincronizado <strong>por orçamento</strong> (igual às metas):
+          quem compartilha o orçamento vê os mesmos cartões e a mesma fatura.
+          Ao lançar no crédito, escolha o cartão; lançamento antigo sem cartão
+          escolhido entra como comprometido estimado.</p>
         <p data-ft-settings-status role="status"></p>
       </div>
     </div>`;
@@ -236,7 +236,7 @@ export function setupSettingsCartoes(scope = document) {
         if (!c) return;
         const ok = await showConfirmationModal({
           title: `Excluir o cartão "${c.nome}"?`,
-          message: 'Só sai o cadastro do cartão neste aparelho. Nenhum lançamento é apagado.',
+          message: 'Sai o cadastro do cartão para todos do orçamento. Nenhum lançamento é apagado.',
           confirmText: 'Excluir cartão',
           variant: 'danger',
         });
@@ -250,6 +250,7 @@ export function setupSettingsCartoes(scope = document) {
     });
   };
 
+  try { window.addEventListener('servo:cartoes-updated', () => { if (form.isConnected && !editandoId) pintar(); }); } catch {}
   cancelarBtn.addEventListener('click', () => { limpar(); dizer(''); });
   form.addEventListener('submit', (e) => {
     e.preventDefault();

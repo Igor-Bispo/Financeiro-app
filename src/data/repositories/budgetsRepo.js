@@ -119,6 +119,8 @@ export async function resetData(id, ownerUid) {
   await updateDoc(doc(db, COLL, id), {
     ultimoResetEm: new Date(),
     resetPor: ownerUid,
+    metasSync: [],
+    cartoesSync: [],
     updatedAt: new Date(),
   });
   return { apagados: refs.length };

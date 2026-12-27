@@ -237,7 +237,7 @@ describe('Fatura sob controle — telas', () => {
     expect(html).toContain('Limite (R$)');
     expect(html).toContain('Fecha dia');
     expect(html).toContain('Vence dia');
-    expect(html).toContain('neste aparelho, por orçamento');
+    expect(html).toContain('Sincronizado');
   });
 
   it('aba vira Compromissos mantendo a rota /recorrentes', () => {

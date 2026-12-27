@@ -129,7 +129,7 @@ export function setupMetasSection(scope, variant = 'dashboard') {
       if (!meta) return;
       const ok = await showConfirmationModal({
         title: `Excluir a meta "${meta.nome}"?`,
-        message: 'A meta sai deste aparelho e do Dashboard. As transações do orçamento não são afetadas.',
+        message: 'A meta sai para todos do orçamento. As transações não são afetadas.',
         confirmText: 'Excluir meta', variant: 'danger', icon: '🎯',
       });
       if (!ok) return;
@@ -181,6 +181,7 @@ export function setupMetasSection(scope, variant = 'dashboard') {
     render();
   });
 
+  try { window.addEventListener('servo:metas-updated', () => { if (root.isConnected) render(); }); } catch {}
   root.querySelector('[data-metas-ir-transacoes]')?.addEventListener('click', () => {
     try { location.hash = '#/transactions'; } catch {}
   });

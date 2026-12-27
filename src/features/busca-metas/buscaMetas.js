@@ -7,6 +7,7 @@
 
 import { normalizarTexto, dataTx, fmtReais } from '../melhorias/melhorias.js';
 import { parseValor as parseValorTx } from '../saldo-livre/saldoLivre.js';
+import { lerSincronizado, salvarSincronizado } from '../sync-orcamento/syncOrcamento.js';
 
 export { fmtReais };
 
@@ -123,8 +124,8 @@ export function resumoParcelasCartaoDoMes(transacoes = [], ano, mes) {
 }
 
 // ---------- 3) Metas de economia ----------
-// Guardadas no aparelho por orçamento (sem mexer nas regras do
-// Firestore): nome, alvo, guardado e prazo opcional.
+// Sincronizadas por orçamento no Firestore (metasSync, regra de
+// membro já existente): nome, alvo, guardado e prazo opcional.
 export function validarMeta(meta) {
   if (!String(meta?.nome || '').trim()) return 'Dê um nome para a meta.';
   if (!(parseFloat(meta?.alvo) > 0)) return 'Informe quanto quer juntar (maior que zero).';
@@ -150,17 +151,25 @@ export function progressoMeta(meta, hoje = new Date()) {
 
 const chaveMetas = (budgetId) => `servo-metas-${budgetId || 'padrao'}`;
 
-export function lerMetas(budgetId) {
+function lerMetasLocal(budgetId) {
   try {
     const arr = JSON.parse(localStorage.getItem(chaveMetas(budgetId)) || '[]');
     return Array.isArray(arr) ? arr : [];
   } catch { return []; }
 }
-
-export function salvarMetas(budgetId, metas) {
+function salvarMetasLocal(budgetId, metas) {
   try { localStorage.setItem(chaveMetas(budgetId), JSON.stringify(metas || [])); } catch {}
-  return metas;
 }
+
+// Sincronizado por orçamento (metasSync no documento do orçamento);
+// localStorage é cache/migração. Todos os membros veem a mesma lista.
+export function lerMetas(budgetId) {
+  return lerSincronizado(budgetId, 'metasSync', lerMetasLocal);
+}
+export function salvarMetas(budgetId, metas) {
+  return salvarSincronizado(budgetId, 'metasSync', metas || [], salvarMetasLocal);
+}
+export { lerMetasLocal, salvarMetasLocal };
 
 // ---------- 4) Backup automático diário ----------
 // Um snapshot por dia no próprio aparelho (o manual continua igual).

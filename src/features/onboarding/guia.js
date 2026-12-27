@@ -42,13 +42,14 @@ const TOPICOS = [
   ]],
   ['💳 Fatura sob controle: cartões e limite livre', [
     'Cadastre cada cartão em Configurações → Cartões: nome, limite, dia de fechamento e dia de vencimento. Dá para editar e excluir depois.',
-    'O cadastro fica guardado neste aparelho, por orçamento (igual às metas): não vai para a nuvem nem para quem compartilha o orçamento.',
+    'Cartões e metas são sincronizados por orçamento: quem compartilha o orçamento vê os mesmos cartões, as mesmas metas e o mesmo Saldo Livre.',
+    'Ao lançar uma despesa, escolha a forma de pagamento e, no crédito, qual cartão. Compra à vista no cartão entra na fatura desse cartão; parcelada já nasce no crédito.',
     'Saldo Livre e Fatura ficam só na aba Análise. Na aba Compromissos, os cartões ficam no topo, com recorrentes e parcelas abaixo.',
     'Fatura atual é o que cai no ciclo aberto: compras desde o fechamento anterior até o próximo fechamento. Compra até o dia do fechamento (inclusive) entra nela; no dia seguinte já é da próxima fatura.',
     'Limite livre real é o limite menos a fatura atual e menos todas as parcelas futuras já lançadas. Se ficar negativo, o comprometido passou do limite.',
     'Melhor dia de comprar é o dia logo após o fechamento: a compra cai na próxima fatura e ganha o ciclo inteiro até vencer. Em Compromissos, simule um valor em “Comprar hoje cai onde?” para ver em qual fatura cai e quantos dias ganha esperando.',
     'O app avisa quando a fatura está para fechar (fecha hoje, amanhã ou em N dias).',
-    'Atenção ao estimado: as parcelas lançadas não guardam de qual cartão são, então entram como comprometido estimado, rotulado na tela. Compra à vista no cartão não tem marcação no app e não entra nesta conta. Nada aqui cria lançamento nem mexe no seu saldo: é só leitura do que já existe.',
+    'Atenção ao estimado: lançamento antigo sem cartão escolhido entra como comprometido estimado, rotulado na tela. Nada aqui cria lançamento nem mexe no seu saldo: é só leitura do que já existe.',
   ]],
   ['📊 Dashboard, análise e metas', [
     'O Dashboard mostra o essencial do mês: entrou, saiu, sobrou, metas e atividade recente.',
@@ -73,7 +74,7 @@ const TOPICOS = [
   ['🧹 Resetar ou excluir orçamento', [
     'Só o dono do orçamento pode resetar do zero ou excluir, em Configurações → Orçamentos.',
     'O app pede confirmação e o nome do orçamento antes, para ninguém apagar sem querer.',
-    'Resetar apaga lançamentos, categorias, recorrentes e metas, mas mantém o orçamento e as pessoas.',
+    'Resetar apaga lançamentos, categorias, recorrentes, metas e cartões, mas mantém o orçamento e as pessoas.',
   ]],
   ['🔐 Biometria e tema', [
     'Em Configurações → Segurança, ative a biometria: depois de 1 minuto sem usar, o app pede Face ID ou digital.',

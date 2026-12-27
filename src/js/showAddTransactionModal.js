@@ -3,6 +3,7 @@ import { Snackbar } from './ui/Snackbar.js';
 import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
 import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhorias.js';
 import { gerarParcelasCartao, resumoValorParcelas } from '../features/busca-metas/buscaMetas.js';
+import { formaPagamentoHtml, formaPagamentoInicial, atualizarFormaPagamento, ligarFormaPagamento, dadosFormaPagamento } from '../features/cartoes/formaPagamento.js';
 
 window.showAddTransactionModal = function (initialData = {}) {
   if (document.getElementById('transaction-form')) return; // não empilha modal
@@ -233,6 +234,8 @@ window.showAddTransactionModal = function (initialData = {}) {
           </div>
         </div>
         
+        ${formaPagamentoHtml({ prefixo: 'tx', forma: formaPagamentoInicial(initialData), cartaoId: initialData.cartaoId || '', classeLabel: 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1' })}
+
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Data
@@ -370,6 +373,7 @@ window.showAddTransactionModal = function (initialData = {}) {
       const painelRecorrente = modal.querySelector('#modo-recorrente');
       if (painelParcelada) painelParcelada.hidden = modo !== 'parcelada';
       if (painelRecorrente) painelRecorrente.hidden = modo !== 'recorrente';
+      atualizarFormaPagamento(modal, { prefixo: 'tx', tipo: modal.querySelector('#tipo')?.value || 'despesa', modo });
       if (!parcelasInfo) return;
       const valor = parseFloat(modal.querySelector('#valor')?.value) || 0;
       if (modo === 'recorrente') {
@@ -412,6 +416,8 @@ window.showAddTransactionModal = function (initialData = {}) {
       }
       atualizarParcelasInfo();
     });
+    ligarFormaPagamento(modal, { prefixo: 'tx', tipoAtual: () => modal.querySelector('#tipo')?.value || 'despesa', modoAtual: () => (isEdicao ? 'avista' : modoLancamento()) });
+    modal.querySelector('#tipo')?.addEventListener('change', atualizarParcelasInfo);
     modal.querySelector('#valor')?.addEventListener('input', atualizarParcelasInfo);
     modal.querySelector('#data')?.addEventListener('change', atualizarParcelasInfo);
     atualizarParcelasInfo();
@@ -436,6 +442,8 @@ window.showAddTransactionModal = function (initialData = {}) {
         tipo: formData.get('tipo'),
         categoriaId: formData.get('categoriaId') || null,
         data: formData.get('data'),
+        ...dadosFormaPagamento(formData.get('formaPagamento'), formData.get('cartaoId'),
+          formData.get('tipo'), isEdicao ? 'avista' : (formData.get('modoLancamento') || 'avista')),
         ...(anexo || {})
       };
       const modo = isEdicao ? 'avista' : (formData.get('modoLancamento') || 'avista');
@@ -527,6 +535,8 @@ window.showAddTransactionModal = function (initialData = {}) {
               parcelasRestantes: null,
               parcelasTotal: null,
               ativa: true,
+              formaPagamento: transactionData.formaPagamento,
+              cartaoId: transactionData.cartaoId,
               efetivarMesAtual: true,
             });
             const { addTransactionWithNotifications } = await import('@features/transactions/service.js');

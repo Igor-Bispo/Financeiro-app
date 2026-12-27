@@ -3859,7 +3859,33 @@ async function listenCurrentBudget(budgetId) {
   const ref = doc(db, 'budgets', budgetId);
   unsubscribeBudget = onSnapshot(ref, snap => {
     if (snap.exists()) {
+      const anterior = window.appState.currentBudget;
+      const syncMudou = JSON.stringify(anterior?.metasSync || null) !== JSON.stringify(snap.data().metasSync || null)
+        || JSON.stringify(anterior?.cartoesSync || null) !== JSON.stringify(snap.data().cartoesSync || null);
       window.appState.currentBudget = { id: snap.id, ...snap.data() };
+      // Metas/cartões sincronizados: migra o local deste aparelho uma
+      // vez (sem duplicar) e avisa as telas quando outro membro muda.
+      import('@features/sync-orcamento/syncOrcamento.js').then(async (sync) => {
+        const [metasMod, cartoesMod] = await Promise.all([
+          import('@features/busca-metas/buscaMetas.js'),
+          import('@features/cartoes/cartoes.js'),
+        ]);
+        await sync.migrarLocalParaNuvem(budgetId, 'metasSync',
+          metasMod.lerMetasLocal, metasMod.salvarMetasLocal, sync.chaveConteudoMeta);
+        await sync.migrarLocalParaNuvem(budgetId, 'cartoesSync',
+          cartoesMod.lerCartoesLocal, cartoesMod.salvarCartoesLocal,
+          sync.chaveConteudoCartao, cartoesMod.normalizarCartao);
+      }).catch(() => {});
+      if (syncMudou) {
+        try {
+          window.dispatchEvent(new CustomEvent('servo:metas-updated'));
+          window.dispatchEvent(new CustomEvent('servo:cartoes-updated'));
+        } catch {}
+        const rota = String(window.location.hash || '');
+        if (rota.includes('analytics')) renderAnalytics().catch(() => {});
+        if (rota.includes('recorrentes') && window._renderRecorrentes) window._renderRecorrentes();
+        if (rota.includes('transactions') && window.renderTransactions) window.renderTransactions();
+      }
       console.log('ðŸ"" Orcamento atualizado:', snap.data().nome);
 
       // Forcar atualizacao imediata

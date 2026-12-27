@@ -6,6 +6,7 @@
 import { parseValor, dataISO, marcarDuplicadas } from './extratoImport.js';
 import { sugerirCategoria } from '../melhorias/melhorias.js';
 import { gerarParcelasCartao, resumoValorParcelas } from '../busca-metas/buscaMetas.js';
+import { formaPagamentoHtml, atualizarFormaPagamento, ligarFormaPagamento, dadosFormaPagamento } from '../cartoes/formaPagamento.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MESES = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
@@ -249,6 +250,7 @@ export function parseComprovante(texto) {
     valor: extrairValor(texto),
     data: extrairData(texto),
     tipo: receita ? 'receita' : 'despesa',
+    formaPagamento: /\bpix\b/.test(t) && !receita ? 'pix' : '',
     loja,
     itens,
   };
@@ -358,6 +360,7 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
       <label>Categoria — qual é?
         <select id="foto-categoria"></select>
       </label>
+      ${formaPagamentoHtml({ prefixo: 'foto-fp', forma: dados?.formaPagamento || '', cartaoId: dados?.cartaoId || '' })}
       <fieldset class="sheet-como">
         <legend>Como salvar?</legend>
         <div class="sheet-segmento" role="radiogroup" aria-label="Como salvar">
@@ -415,13 +418,14 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     }
   };
   aplicarSugestaoFoto();
-  selTipo.addEventListener('change', () => { pintarCategorias(); aplicarSugestaoFoto(); });
+  selTipo.addEventListener('change', () => { pintarCategorias(); aplicarSugestaoFoto(); atualizarComoSalvar(); });
   // Como salvar: à vista, parcelada ou recorrente, sem perder o que foi lido/editado.
   const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtData = (iso) => { const [a,m,d] = String(iso||'').split('-'); return d ? `${d}/${m}/${a}` : ''; };
   const comoSalvar = () => overlay.querySelector('input[name="foto-como-salvar"]:checked')?.value || 'avista';
   const atualizarComoSalvar = () => {
     const modo = comoSalvar();
+    atualizarFormaPagamento(overlay, { prefixo: 'foto-fp', tipo: selTipo.value, modo });
     overlay.querySelector('#foto-parcelada').hidden = modo !== 'parcelada';
     overlay.querySelector('#foto-recorrente').hidden = modo !== 'recorrente';
     const valor = Math.abs(parseValor(overlay.querySelector('#foto-valor').value)) || 0;
@@ -454,6 +458,7 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     }
     atualizarComoSalvar();
   });
+  ligarFormaPagamento(overlay, { prefixo: 'foto-fp', tipoAtual: () => selTipo.value, modoAtual: comoSalvar });
   ['#foto-valor', '#foto-data', '#foto-parcelas', '#foto-tipo-valor']
     .forEach((sel) => overlay.querySelector(sel)?.addEventListener('input', atualizarComoSalvar));
   atualizarComoSalvar();
@@ -479,6 +484,8 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
       const modo = comoSalvar();
       const r = await onConfirmar({
         descricao, valor: Math.round(valor * 100) / 100, data, tipo, categoriaId,
+        ...dadosFormaPagamento(overlay.querySelector('#foto-fp-forma')?.value,
+          overlay.querySelector('#foto-fp-cartao')?.value, tipo, comoSalvar()),
         comoSalvar: modo,
         parcelas: modo === 'parcelada' ? (parseInt(overlay.querySelector('#foto-parcelas').value, 10) || 2) : 1,
         tipoValorParcelas: overlay.querySelector('#foto-tipo-valor').value,
@@ -609,6 +616,7 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
       const base = {
         descricao: tx.descricao, valor: tx.valor, tipo: tx.tipo,
         categoriaId: tx.categoriaId || null, data: tx.data, origemImportacao: 'foto', importFitId: null,
+        formaPagamento: tx.formaPagamento || null, cartaoId: tx.cartaoId || null,
       };
       const nome = tx.tipo === 'receita' ? 'Receita' : 'Despesa';
       if (tx.comoSalvar === 'parcelada' && tx.parcelas > 1) {
@@ -631,6 +639,7 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
           diaLancamento: Number(String(tx.data).split('-')[2]) || 1,
           parcelasRestantes: null, parcelasTotal: null,
           ativa: true, efetivarMesAtual: !!tx.efetivarMesAtual,
+          formaPagamento: tx.formaPagamento || null, cartaoId: tx.cartaoId || null,
         });
         if (tx.efetivarMesAtual) {
           await addTransactionWithNotifications(

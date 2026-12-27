@@ -22,6 +22,7 @@
 // dia 5 do mês seguinte).
 
 import { parseValor, dataEfetiva } from '../saldo-livre/saldoLivre.js';
+import { lerSincronizado, salvarSincronizado } from '../sync-orcamento/syncOrcamento.js';
 
 const arredondar = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const soDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -251,7 +252,7 @@ export function simularCompraCartao(resultado, valorCompra) {
   };
 }
 
-// ---------- Cadastro (localStorage por orçamento, igual às metas) ----------
+// ---------- Cadastro (sincronizado por orçamento, igual às metas) ----------
 export function validarCartao(cartao) {
   if (!String(cartao?.nome || '').trim()) return 'Dê um nome para o cartão.';
   if (!(parseValor(cartao?.limite) > 0)) return 'Informe o limite do cartão (maior que zero).';
@@ -278,15 +279,24 @@ export function normalizarCartao(cartao) {
 
 const chaveCartoes = (budgetId) => `servo-cartoes-${budgetId || 'padrao'}`;
 
-export function lerCartoes(budgetId) {
+function lerCartoesLocal(budgetId) {
   try {
     const arr = JSON.parse(localStorage.getItem(chaveCartoes(budgetId)) || '[]');
     return Array.isArray(arr) ? arr.map(normalizarCartao).filter((c) => c.nome) : [];
   } catch { return []; }
 }
+function salvarCartoesLocal(budgetId, cartoes) {
+  try { localStorage.setItem(chaveCartoes(budgetId), JSON.stringify(cartoes || [])); } catch {}
+}
 
+// Sincronizado por orçamento (cartoesSync no documento do orçamento);
+// localStorage é cache/migração. Todos os membros veem os mesmos cartões.
+export function lerCartoes(budgetId) {
+  return lerSincronizado(budgetId, 'cartoesSync', lerCartoesLocal)
+    .map(normalizarCartao).filter((c) => c.nome);
+}
 export function salvarCartoes(budgetId, cartoes) {
   const lista = (Array.isArray(cartoes) ? cartoes : []).map(normalizarCartao);
-  try { localStorage.setItem(chaveCartoes(budgetId), JSON.stringify(lista)); } catch {}
-  return lista;
+  return salvarSincronizado(budgetId, 'cartoesSync', lista, salvarCartoesLocal);
 }
+export { lerCartoesLocal, salvarCartoesLocal };
