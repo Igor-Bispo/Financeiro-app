@@ -1,6 +1,7 @@
 // Análise financeira avançada mensal: regras locais, sem rede e sem API externa.
 // Usa somente os dados já carregados do orçamento (transações, categorias e recorrentes).
 import { dataDaTransacao, resumoMes, formatarReais } from './relatorioMensal.js';
+import { calcularSaldoLivre } from '../saldo-livre/saldoLivre.js';
 
 const valor = (t) => Math.abs(parseFloat(t?.valor) || 0);
 const pct = (parte, total) => (total > 0 ? (parte / total) * 100 : null);
@@ -13,7 +14,7 @@ function mesAnterior(ano, mes) {
   return mes === 1 ? { ano: ano - 1, mes: 12 } : { ano, mes: mes - 1 };
 }
 
-export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, hoje = new Date()) {
+export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, hoje = new Date(), metas = []) {
   const atual = resumoMes(transacoes, categorias, ano, mes);
   const ant = mesAnterior(ano, mes);
   const anterior = resumoMes(transacoes, categorias, ant.ano, ant.mes);
@@ -68,8 +69,13 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
   const gastoMedioDia = diasDecorridos > 0 ? atual.despesas / diasDecorridos : 0;
   const projecaoDespesas = ehMesCorrente ? gastoMedioDia * diasNoMes : atual.despesas;
   const projecaoSaldo = atual.receitas - projecaoDespesas;
+  // Pode gastar por dia a partir do Saldo Livre Real: já reserva
+  // recorrentes ainda não lançadas, parcelas/vencimentos futuros e
+  // a meta do mês (antes era só saldo ÷ dias, sem reservar nada).
+  const saldoLivre = ehMesCorrente
+    ? calcularSaldoLivre({ transacoes, recorrentes, metas, ano, mes, hoje }) : null;
   const podeGastarPorDia = ehMesCorrente && diasRestantes > 0
-    ? Math.max(0, atual.saldo) / diasRestantes : null;
+    ? Math.max(0, saldoLivre.livre) / diasRestantes : null;
 
   // Recorrentes ativas: compromissos fixos
   const recAtivas = (Array.isArray(recorrentes) ? recorrentes : []).filter((r) => r?.ativa !== false);
@@ -137,7 +143,7 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
       if (falta > 0) recomendacoes.push(`Para guardar 20% da receita, faltam ${formatarReais(falta)} neste mês. Separe esse valor assim que a receita entrar.`);
     }
     if (ehMesCorrente && podeGastarPorDia !== null) {
-      recomendacoes.push(`Nos ${diasRestantes} dia(s) restantes, segure os gastos variáveis em até ${formatarReais(podeGastarPorDia)} por dia para não estourar o saldo atual.`);
+      recomendacoes.push(`Nos ${diasRestantes} dia(s) restantes, segure os gastos variáveis em até ${formatarReais(podeGastarPorDia)} por dia: esse valor já reserva recorrentes, parcelas, vencimentos futuros e a meta do mês (Saldo Livre Real do Dashboard).`);
     }
     const crescimento = queMaisCresceram.find((c) => c.totalAnterior > 0);
     if (crescimento) {

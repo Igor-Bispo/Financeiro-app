@@ -22,7 +22,8 @@ describe('análise avançada mensal', () => {
     expect(a.categoriasAnalise[0].percentualRenda).toBeCloseTo(30);
     expect(a.queMaisCresceram[0].categoria).toBe('Moradia');
     expect(a.ritmo.diasRestantes).toBe(15);
-    expect(a.ritmo.podeGastarPorDia).toBeCloseTo(2600 / 15);
+    // Saldo Livre: 2600 - 1500 da recorrente ativa ainda não lançada.
+    expect(a.ritmo.podeGastarPorDia).toBeCloseTo(1100 / 15);
     expect(a.recorrentes.pesoRenda).toBeCloseTo(30);
     expect(a.recomendacoes.length).toBeGreaterThan(0);
   });

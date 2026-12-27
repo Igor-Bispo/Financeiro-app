@@ -100,7 +100,12 @@ export async function renderResumoMensal(holder) {
   const transacoes = window?.appState?.transactions || [];
   const categorias = window?.appState?.categories || [];
   const r = resumoMes(transacoes, categorias, ano, mes);
-  const a = analiseAvancada(transacoes, categorias, window?.appState?.recorrentes || [], ano, mes);
+  let metasAnalise = [];
+  try {
+    const { lerMetas } = await import('../../features/busca-metas/buscaMetas.js');
+    metasAnalise = lerMetas(window?.appState?.currentBudget?.id || 'padrao');
+  } catch {}
+  const a = analiseAvancada(transacoes, categorias, window?.appState?.recorrentes || [], ano, mes, new Date(), metasAnalise);
   const fmtPct = (v) => (v === null || v === undefined ? '—' : `${v.toFixed(0)}%`);
   const fmtVar = (v) => (v === null || v === undefined ? 'sem base' : `${v > 0 ? '+' : ''}${v.toFixed(0)}%`);
   const coresSituacao = { saudavel: '#16a34a', atencao: '#d97706', critica: '#dc2626', 'sem-dados': '#64748b' };
@@ -162,7 +167,7 @@ export async function renderResumoMensal(holder) {
           ${linha('Dias restantes', String(a.ritmo.diasRestantes))}
           ${linha('Projeção de despesas no fechamento', formatarReais(a.ritmo.projecaoDespesas))}
           ${linha('Projeção de saldo', formatarReais(a.ritmo.projecaoSaldo))}
-          ${a.ritmo.podeGastarPorDia !== null ? linha('Pode gastar por dia sem estourar', formatarReais(a.ritmo.podeGastarPorDia)) : ''}`
+          ${a.ritmo.podeGastarPorDia !== null ? linha('Pode gastar por dia (já reservando contas futuras)', formatarReais(a.ritmo.podeGastarPorDia)) : ''}`
           : linha('Mês fechado', `${a.ritmo.diasNoMes} dias`)}`)}
       ${card('Compromissos recorrentes', a.recorrentes.quantidade ? `
         ${linha('Recorrentes ativas (despesa)', String(a.recorrentes.quantidade))}
