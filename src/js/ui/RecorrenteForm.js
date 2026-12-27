@@ -110,14 +110,19 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
         style="font-weight: 500;">
     </div>
     <div>
-      <label class="modal-label">Número de Parcelas (deixe vazio para infinito)</label>
+      <label class="modal-label">Por quantos meses? (vazio = todo mês, sem fim)</label>
       <input type="number" id="rec-parcelas" min="0"
         class="u-input w-full"
-             placeholder="Ex: 12 para 1 ano, 24 para 2 anos"
+             placeholder="Vazio = sem fim"
              value="${initialData.parcelasRestantes || ''}"
         style="font-weight: 500;">
     </div>
     <div id="recorrente-valores-info" class="text-xs text-gray-600 modal-info"></div>
+    <label class="recorrente-toggle">
+      <span>♻️ Recorrente ativa<small>Repete todo mês. Desligue para parar os próximos meses, sem apagar o histórico.</small></span>
+      <input type="checkbox" id="rec-ativa" checked role="switch" aria-label="Recorrente ativa" />
+      <span class="recorrente-switch" aria-hidden="true"></span>
+    </label>
     <div class="flex items-center gap-2">
       <input type="checkbox" id="rec-efetivar" 
              class="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 focus:ring-2" 
@@ -186,6 +191,8 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
     }
 
     // Configurar estado inicial do checkbox
+    const toggleAtiva = form.querySelector('#rec-ativa');
+    if (toggleAtiva) toggleAtiva.checked = initialData.ativa !== false;
     const checkbox = form.querySelector('#rec-efetivar');
     if (checkbox) {
       const deveEstarMarcado = initialData.efetivarMesAtual === true || initialData.efetivarMesAtual === 'true';
@@ -233,7 +240,7 @@ export function RecorrenteForm({ onSubmit, initialData = {} }) {
       dataInicio: document.getElementById('rec-data').value,
       parcelasRestantes,
       parcelasTotal: parcelasRestantes, // Adicionar o total de parcelas
-      ativa: true,
+      ativa: document.getElementById('rec-ativa')?.checked !== false,
       efetivarMesAtual: document.getElementById('rec-efetivar').checked
     };
     try { await onSubmit(dados); }

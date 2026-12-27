@@ -116,7 +116,7 @@ export async function createFromRecurring(data) {
 }
 
 // Funções com notificações (migradas do app.js)
-export async function addTransactionWithNotifications(transactionData) {
+export async function addTransactionWithNotifications(transactionData, opcoes = {}) {
   try {
     const user = window.appState.currentUser;
     if (!user) {
@@ -164,7 +164,8 @@ export async function addTransactionWithNotifications(transactionData) {
       }
     }
     
-    // Snackbar
+    // Snackbar (silencioso quando quem chamou mostra um resumo unico)
+    if (opcoes.silencioso) return newId;
     const { Snackbar } = await import('@js/ui/Snackbar.js');
     if (typeof Snackbar?.show === 'function') {
       Snackbar.show(`${nomeTipo(transactionData.tipo)} salva com sucesso`, 'success');
@@ -176,6 +177,7 @@ export async function addTransactionWithNotifications(transactionData) {
     return newId;
   } catch (error) {
     console.error('❌ Erro ao adicionar transação:', error);
+    if (opcoes.silencioso) throw error;
     try {
       const { Snackbar } = await import('@js/ui/Snackbar.js');
       if (typeof Snackbar?.show === 'function') {
@@ -188,6 +190,43 @@ export async function addTransactionWithNotifications(transactionData) {
     } catch {}
     throw error;
   }
+}
+
+
+// Parcelada: grava todas as parcelas num batch so (createMany) e avisa
+// uma vez so. Antes era um await + um "salva com sucesso" por parcela,
+// com o modal aberto ate a ultima terminar.
+export async function addTransactionsWithNotifications(lista, opcoes = {}) {
+  const user = window.appState.currentUser;
+  if (!user) throw new Error('Usuário não autenticado');
+  const budget = window.appState.currentBudget;
+  if (!budget) throw new Error('Orçamento não selecionado');
+  const transacoes = (Array.isArray(lista) ? lista : []).map((t) => ({
+    ...t, userId: user.uid, budgetId: budget.id,
+  }));
+  if (!transacoes.length) return [];
+  const ids = await transactionsRepo.createMany(transacoes);
+  // Uma notificacao so para os membros, com o resumo da compra.
+  try {
+    const resumo = { ...transacoes[0], id: ids[0] };
+    if (typeof window !== 'undefined' && typeof window.sendTransactionNotification === 'function') {
+      await window.sendTransactionNotification(budget.id, user.uid, resumo);
+    } else {
+      const { sendTransactionNotification } = await import('@features/notifications/NotificationService.js');
+      await sendTransactionNotification(budget.id, user.uid, resumo);
+    }
+  } catch (notifyErr) {
+    console.warn('Não foi possível enviar notificação da compra parcelada:', notifyErr);
+  }
+  if (window.checkLimitesCategoria) window.checkLimitesCategoria();
+  if (!opcoes.silencioso) {
+    const { Snackbar } = await import('@js/ui/Snackbar.js');
+    const mensagem = opcoes.mensagem
+      || `${nomeTipo(transacoes[0].tipo)} parcelada em ${transacoes.length}x salva com sucesso`;
+    if (typeof Snackbar?.show === 'function') Snackbar.show(mensagem, 'success');
+    else if (window?.Snackbar?.show) window.Snackbar.show(mensagem, 'success');
+  }
+  return ids;
 }
 
 export async function updateTransactionWithNotifications(transactionId, transactionData) {

@@ -36,12 +36,13 @@ describe('transação pergunta vezes e valor parcela ou total', () => {
   });
 
   it('modal pergunta quantas vezes e o tipo do valor', () => {
-    expect(modal).toContain('Parcelado/recorrente — quantas vezes?');
+    expect(modal).toContain('Parcelada — quantas vezes?');
+    expect(modal).not.toContain('Parcelado/recorrente');
     expect(modal).toContain('name="tipoValorParcelas" value="total"');
     expect(modal).toContain('Valor total da compra');
     expect(modal).toContain('name="tipoValorParcelas" value="parcela"');
     expect(modal).toContain('Valor de cada parcela');
     expect(modal).toContain('resumoValorParcelas(');
-    expect(sw).toContain('v6.54.0-20261226-transacao-parcela-ou-total');
+    expect(sw).toContain('v6.90.0-20261227-recorrente-toggle');
   });
 });

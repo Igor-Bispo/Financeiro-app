@@ -160,26 +160,10 @@ window.showAddRecorrenteModal = function (dados = {}) {
             }
           }
         }
-        await new Promise(res => setTimeout(res, 200));
-        try {
-          const { loadRecorrentes } = await import('@features/recorrentes/service.js');
-          await loadRecorrentes();
-        } catch (e) {
-          if (typeof window.loadRecorrentes === 'function') {
-            await window.loadRecorrentes();
-          } else {
-            console.warn('loadRecorrentes indisponível:', e);
-          }
-        }
-
-        // Fechar modal e mostrar feedback
+        // Fecha ao concluir e avisa uma vez so (sem modal de confirmacao
+        // + snackbar duplicados, sem esperar recarregar tudo).
         modal.remove();
-        const confirmacao = Modal({
-          title: isEdicao ? 'Recorrente atualizada' : 'Recorrente salva',
-          content: `<p style="margin:0 0 16px">✅ ${dadosForm.descricao} foi ${isEdicao ? 'atualizada' : 'salva'} uma única vez.</p><button type="button" class="u-btn u-btn--primary" style="width:100%" onclick="document.getElementById('app-modal')?.remove()">Entendi</button>`,
-          onClose: () => confirmacao.remove()
-        });
-        document.body.appendChild(confirmacao);
+        Snackbar({ message: isEdicao ? 'Recorrente atualizada com sucesso' : 'Recorrente salva com sucesso', type: 'success' });
 
         salvandoRecorrente = false;
         // Sincronização completa de todos os dados
@@ -242,8 +226,6 @@ window.showAddRecorrenteModal = function (dados = {}) {
             try { typeof window.renderTransactions === 'function' && window.renderTransactions(); } catch {}
           }
 
-          // Disparar evento para sincronização
-          Snackbar({ message: isEdicao ? 'Recorrente atualizada com sucesso' : 'Recorrente salva com sucesso', type: 'success' });
           document.dispatchEvent(new CustomEvent('recorrente-adicionada'));
           document.dispatchEvent(new CustomEvent('dados-atualizados'));
         }, 100);

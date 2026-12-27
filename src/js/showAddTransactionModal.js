@@ -211,26 +211,41 @@ window.showAddTransactionModal = function (initialData = {}) {
         </div>
         
         ${isEdicao ? '' : `
-        <div>
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="parcelasCartao">💳 Parcelado/recorrente — quantas vezes?</label>
-          <input type="number" id="parcelasCartao" name="parcelasCartao" class="u-input w-full"
-            min="1" max="24" step="1" value="1" inputmode="numeric"
-            aria-describedby="parcelas-info" />
-          <div class="mt-2">
-            <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">O valor acima é:</span>
-            <div class="flex flex-col gap-2">
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="tipoValorParcelas" value="total" checked class="h-4 w-4" />
-                <span>Valor total da compra</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="tipoValorParcelas" value="parcela" class="h-4 w-4" />
-                <span>Valor de cada parcela</span>
-              </label>
+        <fieldset class="modo-lancamento">
+          <legend>Como lançar?</legend>
+          <div class="modo-segmento" role="radiogroup" aria-label="Como lançar">
+            <label><input type="radio" name="modoLancamento" value="avista" checked /><span>À vista</span></label>
+            <label><input type="radio" name="modoLancamento" value="parcelada" /><span>Parcelada</span></label>
+            <label><input type="radio" name="modoLancamento" value="recorrente" /><span>Recorrente</span></label>
+          </div>
+          <div id="modo-parcelada" hidden>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1" for="parcelasCartao">💳 Parcelada — quantas vezes?</label>
+            <input type="number" id="parcelasCartao" name="parcelasCartao" class="u-input w-full"
+              min="2" max="24" step="1" value="2" inputmode="numeric"
+              aria-describedby="parcelas-info" />
+            <div class="mt-2">
+              <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">O valor acima é:</span>
+              <div class="flex flex-col gap-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="tipoValorParcelas" value="total" checked class="h-4 w-4" />
+                  <span>Valor total da compra</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="tipoValorParcelas" value="parcela" class="h-4 w-4" />
+                  <span>Valor de cada parcela</span>
+                </label>
+              </div>
             </div>
           </div>
+          <div id="modo-recorrente" hidden>
+            <label class="recorrente-toggle">
+              <span>♻️ Recorrente ativa<small>Repete todo mês, sem quantidade e sem data para acabar. Desative quando quiser na aba Recorrentes.</small></span>
+              <input type="checkbox" id="recorrente-ativa" checked role="switch" aria-label="Recorrente ativa todo mês" />
+              <span class="recorrente-switch" aria-hidden="true"></span>
+            </label>
+          </div>
           <div id="parcelas-info" class="mt-1 text-xs text-gray-500"></div>
-        </div>`}
+        </fieldset>`}
         <div>
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">📎 Anexar comprovante (foto, JPEG ou PDF)</label>
           <input type="file" id="anexo" accept="image/*,application/pdf" class="u-input w-full" />
@@ -294,28 +309,62 @@ window.showAddTransactionModal = function (initialData = {}) {
       }
     });
 
-    // Prévia: quantas vezes + valor total ou valor de cada parcela.
+    // Prévia por modo: à vista, parcelada (quantidade) ou recorrente
+    // (liga/desliga, todo mês sem fim). Recorrente não é parcela.
     const parcelasInput = modal.querySelector('#parcelasCartao');
     const parcelasInfo = modal.querySelector('#parcelas-info');
     const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const modoLancamento = () => modal.querySelector('input[name="modoLancamento"]:checked')?.value || 'avista';
     const atualizarParcelasInfo = () => {
+      const modo = isEdicao ? 'avista' : modoLancamento();
+      const painelParcelada = modal.querySelector('#modo-parcelada');
+      const painelRecorrente = modal.querySelector('#modo-recorrente');
+      if (painelParcelada) painelParcelada.hidden = modo !== 'parcelada';
+      if (painelRecorrente) painelRecorrente.hidden = modo !== 'recorrente';
       if (!parcelasInfo) return;
-      const tipoValor = modal.querySelector('input[name="tipoValorParcelas"]:checked')?.value || 'total';
-      const resumo = resumoValorParcelas(
-        parseFloat(modal.querySelector('#valor')?.value) || 0,
-        parcelasInput?.value || '1',
-        tipoValor,
-      );
-      parcelasInfo.textContent = resumo.quantidade > 1 && resumo.valorTotal > 0
-        ? `${resumo.quantidade}x de R$ ${fmtBRL(resumo.valorParcela)} — total R$ ${fmtBRL(resumo.valorTotal)}. Um lançamento por mês, a partir da data escolhida.`
-        : (resumo.valorTotal > 0 ? 'À vista: um lançamento só.' : '');
+      const valor = parseFloat(modal.querySelector('#valor')?.value) || 0;
+      if (modo === 'recorrente') {
+        const dia = Number(String(modal.querySelector('#data')?.value || '').split('-')[2]) || 1;
+        parcelasInfo.textContent = valor > 0
+          ? `R$ ${fmtBRL(valor)} todo mês, no dia ${dia}, sem data para acabar. Aparece na aba Recorrentes, onde dá para desativar.`
+          : 'Repete todo mês, sem quantidade. Desative quando quiser na aba Recorrentes.';
+        return;
+      }
+      if (modo === 'parcelada') {
+        const tipoValor = modal.querySelector('input[name="tipoValorParcelas"]:checked')?.value || 'total';
+        const resumo = resumoValorParcelas(valor, parcelasInput?.value || '2', tipoValor);
+        parcelasInfo.textContent = resumo.valorTotal > 0
+          ? `${resumo.quantidade}x de R$ ${fmtBRL(resumo.valorParcela)} — total R$ ${fmtBRL(resumo.valorTotal)}. Um lançamento por mês, a partir da data escolhida.`
+          : '';
+        return;
+      }
+      parcelasInfo.textContent = valor > 0 ? 'À vista: um lançamento só.' : '';
     };
     parcelasInput?.addEventListener('input', atualizarParcelasInfo);
     parcelasInput?.addEventListener('change', atualizarParcelasInfo);
     modal.querySelectorAll('input[name="tipoValorParcelas"]').forEach((radio) => {
       radio.addEventListener('change', atualizarParcelasInfo);
     });
+    modal.querySelectorAll('input[name="modoLancamento"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (radio.value === 'recorrente' && radio.checked) {
+          const toggle = modal.querySelector('#recorrente-ativa');
+          if (toggle) toggle.checked = true;
+        }
+        atualizarParcelasInfo();
+      });
+    });
+    // Desligar o interruptor volta para À vista: recorrente desligada
+    // não repete, então não faz sentido salvar como recorrente.
+    modal.querySelector('#recorrente-ativa')?.addEventListener('change', (e) => {
+      if (!e.target.checked) {
+        const avista = modal.querySelector('input[name="modoLancamento"][value="avista"]');
+        if (avista) avista.checked = true;
+      }
+      atualizarParcelasInfo();
+    });
     modal.querySelector('#valor')?.addEventListener('input', atualizarParcelasInfo);
+    modal.querySelector('#data')?.addEventListener('change', atualizarParcelasInfo);
     atualizarParcelasInfo();
 
     // Adicionar evento de submit
@@ -326,7 +375,10 @@ window.showAddTransactionModal = function (initialData = {}) {
       if (salvando) return;
       salvando = true;
       const submitBtn = form.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
+      const textoBotao = submitBtn?.textContent;
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Salvando…'; }
+      form.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      let concluiu = false;
 
       const formData = new FormData(form);
       const transactionData = {
@@ -337,10 +389,11 @@ window.showAddTransactionModal = function (initialData = {}) {
         data: formData.get('data'),
         ...(anexo || {})
       };
+      const modo = isEdicao ? 'avista' : (formData.get('modoLancamento') || 'avista');
       const tipoValorParcelas = isEdicao ? 'total' : (formData.get('tipoValorParcelas') || 'total');
       const resumoParcelas = resumoValorParcelas(
         transactionData.valor,
-        isEdicao ? 1 : (formData.get('parcelasCartao') || '1'),
+        modo === 'parcelada' ? (formData.get('parcelasCartao') || '2') : 1,
         tipoValorParcelas,
       );
       const totalParcelas = resumoParcelas.quantidade;
@@ -351,7 +404,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           // Usar serviço moderno diretamente para atualizar
           const { updateTransactionWithNotifications } = await import('@features/transactions/service.js');
           await updateTransactionWithNotifications(initialData.id, transactionData);
-          // Fechar modal e atualizar UI (quando disponível)
+          concluiu = true;
           modal.remove();
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();
@@ -361,7 +414,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           // Aviso de duplicada: compara com a primeira parcela que
           // seria lançada (valor de cada parcela, não o total).
           const duplicada = acharDuplicada(
-            { ...transactionData, valor: Math.round(resumoParcelas.valorParcela * 100) / 100 },
+            { ...transactionData, valor: modo === 'parcelada' ? Math.round(resumoParcelas.valorParcela * 100) / 100 : transactionData.valor },
             window.appState?.transactions || [],
           );
           if (duplicada) {
@@ -378,7 +431,9 @@ window.showAddTransactionModal = function (initialData = {}) {
           const criarCategoria = transactionData.categoriaId === NOVA_CATEGORIA_VALUE && initialData.categoriaNovaNome && !categoriaCriadaId;
           const proceed = await showConfirmationModal({
             title: 'Adicionar esta transação?',
-            message: `"${transactionData.descricao}" no valor total de R$ ${valorFmt} será lançada no orçamento${totalParcelas > 1 ? ` em ${totalParcelas}x de R$ ${valorParcelaFmt} (um lançamento por mês)` : ''}.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
+            message: modo === 'recorrente'
+              ? `"${transactionData.descricao}" de R$ ${valorFmt} vai repetir todo mês, sem data para acabar. Dá para desativar na aba Recorrentes.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`
+              : `"${transactionData.descricao}" no valor total de R$ ${valorFmt} será lançada no orçamento${modo === 'parcelada' && totalParcelas > 1 ? ` em ${totalParcelas}x de R$ ${valorParcelaFmt} (um lançamento por mês)` : ''}.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
             confirmText: 'Adicionar transação',
             icon: '💰',
           });
@@ -404,17 +459,47 @@ window.showAddTransactionModal = function (initialData = {}) {
           }
 
           // Só fecha depois de salvar: se falhar, o lançamento não se perde.
-          const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
-          for (const lancamento of gerarParcelasCartao({ ...transactionData, valor: valorTotalCompra }, totalParcelas)) {
-            await addTransactionWithNotifications(lancamento);
-          }
-          modal.remove();
-
-          // O servico ja mostra "Despesa/Receita salva com sucesso".
-          // Parcelado: um resumo so, no lugar dos avisos de cada parcela.
-          if (totalParcelas > 1 && window.Snackbar) {
-            const nome = transactionData.tipo === 'receita' ? 'Receita' : 'Despesa';
-            Snackbar.show(`${nome} parcelada em ${totalParcelas}x salva com sucesso`, 'success');
+          // Parcelada grava tudo num batch só e avisa uma vez: nada de
+          // modal aberto esperando parcela por parcela com aviso repetido.
+          const nomeTipo = transactionData.tipo === 'receita' ? 'Receita' : 'Despesa';
+          if (modo === 'recorrente') {
+            const user = window.appState?.currentUser;
+            const budget = window.appState?.currentBudget;
+            if (!user || !budget) throw new Error('Entre e selecione um orçamento.');
+            const { addRecorrente } = await import('@features/recorrentes/service.js');
+            const recorrenteId = await addRecorrente(user.uid, budget.id, {
+              descricao: transactionData.descricao,
+              valor: transactionData.valor,
+              valorTotal: transactionData.valor,
+              categoriaId: transactionData.categoriaId || null,
+              tipo: transactionData.tipo,
+              dataInicio: transactionData.data,
+              diaLancamento: Number(String(transactionData.data).split('-')[2]) || 1,
+              parcelasRestantes: null,
+              parcelasTotal: null,
+              ativa: true,
+              efetivarMesAtual: true,
+            });
+            const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
+            await addTransactionWithNotifications(
+              { ...transactionData, recorrenteId, recorrenteNome: transactionData.descricao },
+              { silencioso: true },
+            );
+            concluiu = true;
+            modal.remove();
+            Snackbar.show(`${nomeTipo} recorrente salva. Veja na aba Recorrentes.`, 'success');
+          } else if (modo === 'parcelada' && totalParcelas > 1) {
+            const { addTransactionsWithNotifications } = await import('@features/transactions/service.js');
+            await addTransactionsWithNotifications(
+              gerarParcelasCartao({ ...transactionData, valor: valorTotalCompra }, totalParcelas),
+            );
+            concluiu = true;
+            modal.remove();
+          } else {
+            const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
+            await addTransactionWithNotifications(transactionData);
+            concluiu = true;
+            modal.remove();
           }
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();
@@ -427,7 +512,10 @@ window.showAddTransactionModal = function (initialData = {}) {
         }
       } finally {
         salvando = false;
-        if (submitBtn) submitBtn.disabled = false;
+        if (!concluiu && modal.isConnected) {
+          form.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+          if (submitBtn && textoBotao) submitBtn.textContent = textoBotao;
+        }
       }
     });
 

@@ -18,10 +18,12 @@ const TOPICOS = [
     'Confira valor, descrição e categoria. Nada salva antes de você confirmar.',
     'Na prévia, escolha À vista, Parcelada ou Recorrente.',
   ]],
-  ['💳 Parcelada e recorrente', [
-    'Parcelada: informe em quantas vezes e se o valor é o total ou o de cada parcela. O app lança mês a mês.',
-    'Recorrente: para contas que se repetem todo mês, como aluguel e assinaturas.',
-    'Na aba Recorrentes você vê o que vence no mês e o total a pagar.',
+  ['💳 À vista, parcelada ou recorrente', [
+    'À vista: um lançamento só, na data escolhida.',
+    'Parcelada: informe em quantas vezes e se o valor é o total ou o de cada parcela. O app lança mês a mês e acaba na última parcela.',
+    'Recorrente: ligue o botão “Recorrente ativa” para contas que se repetem todo mês, como aluguel e assinaturas. Não tem quantidade nem data para acabar.',
+    'Para parar uma recorrente, abra a aba Recorrentes e toque em desativar: ela para nos próximos meses e o histórico continua.',
+    'Na aba Recorrentes você também vê o que vence no mês e o total a pagar.',
   ]],
   ['🗂️ Categorias', [
     'Na aba Categorias, crie categorias do seu jeito, como Mercado, Transporte e Lazer.',

@@ -8368,3 +8368,27 @@ html,body{overflow-x:clip!important;max-width:100%!important}
 /* Barra inferior: itens iguais, rótulo inteiro */
 #bottom-nav,#static-bottom-nav{box-sizing:border-box!important;max-width:100vw!important}
 #bottom-nav>*{flex:1 1 0!important;min-width:0!important}
+
+/* Como lançar: à vista / parcelada / recorrente (2026-12-27).
+   Recorrente é interruptor liga/desliga, não quantidade de parcelas. */
+.modo-lancamento{border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px;margin:0;min-width:0}
+html[data-theme="light"] .modo-lancamento{border-color:rgba(11,92,255,.35)}
+.modo-lancamento legend{font-size:12.5px;font-weight:700;color:#c7dcfb;padding:0 4px}
+html[data-theme="light"] .modo-lancamento legend{color:#0a3d91}
+.modo-segmento{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.modo-segmento label{margin:0;cursor:pointer;min-width:0}
+.modo-segmento input{position:absolute;opacity:0;width:1px;height:1px;min-height:1px}
+.modo-segmento label span{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-size:13.5px;font-weight:700;background:rgba(18,40,76,.85);color:#c7dcfb;border:1.5px solid rgba(56,189,248,.45);padding:0 4px;text-align:center}
+html[data-theme="light"] .modo-segmento label span{background:#fff;color:#0a3d91;border-color:rgba(11,92,255,.45)}
+.modo-segmento label input:checked+span{background:linear-gradient(120deg,#0b5cff,#00a86b);color:#fff;border-color:transparent}
+.modo-segmento label input:focus-visible+span{outline:2px solid #38bdf8;outline-offset:2px}
+.recorrente-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;border:1px solid rgba(56,189,248,.35);border-radius:12px;margin:0}
+html[data-theme="light"] .recorrente-toggle{border-color:rgba(11,92,255,.35)}
+.recorrente-toggle>span:first-child{flex:1;min-width:0;font-weight:700;font-size:14px;line-height:1.35}
+.recorrente-toggle small{display:block;font-weight:400;font-size:12.5px;opacity:.8;margin-top:2px}
+.recorrente-toggle input{position:absolute;opacity:0;width:1px;height:1px;min-height:1px}
+.recorrente-switch{flex:0 0 auto;width:52px;height:30px;border-radius:999px;background:rgba(100,116,139,.55);position:relative;transition:background .2s}
+.recorrente-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.recorrente-toggle input:checked+.recorrente-switch{background:linear-gradient(120deg,#0b5cff,#00a86b)}
+.recorrente-toggle input:checked+.recorrente-switch::after{transform:translateX(22px)}
+.recorrente-toggle input:focus-visible+.recorrente-switch{outline:2px solid #38bdf8;outline-offset:2px}

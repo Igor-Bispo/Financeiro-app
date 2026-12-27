@@ -1,4 +1,4 @@
-import { calcularStatusRecorrente, loadRecorrentes, aplicarRecorrentesDoMes, deleteRecorrente as svcDeleteRecorrente } from './service.js';
+import { calcularStatusRecorrente, loadRecorrentes, aplicarRecorrentesDoMes, deleteRecorrente as svcDeleteRecorrente, updateRecorrente as svcUpdateRecorrente } from './service.js';
 import { eventBus } from '@core/events/eventBus.js';
 import { mountPeriodIndicator } from '../../ui/PeriodIndicator.js';
 import { showConfirmationModal, showMessageModal } from '../ui/confirmModal.js';
@@ -315,6 +315,7 @@ export async function renderRecorrentes() {
               <div class="rec-item-meta"><span class="rec-item-value">R$ ${valorNum}</span>${aplicado}<span class="rec-status ${ativo ? 'rec-status--active' : 'rec-status--off'}">${ativo ? 'Ativa' : 'Inativa'}</span></div>
             </div>
             <div class="rec-item-actions">
+              <button class="rec-action rec-action--toggle" title="${ativo ? 'Desativar' : 'Ativar'}" onclick="window.toggleRecorrenteAtiva && window.toggleRecorrenteAtiva('${it.id}')" aria-label="${ativo ? 'Desativar' : 'Ativar'} recorrente" aria-pressed="${ativo}">${ativo ? '⏸️' : '▶️'}</button>
               <button class="rec-action" title="Editar" onclick="window.editRecorrente && window.editRecorrente('${it.id}')" aria-label="Editar recorrente">✏️</button>
               <button class="rec-action rec-action--danger" title="Apagar" onclick="window.deleteRecorrente && window.deleteRecorrente('${it.id}')" aria-label="Apagar recorrente">🗑️</button>
             </div>
@@ -411,6 +412,33 @@ if (typeof window !== 'undefined') {
       }
     } catch (err) {
       console.error('Erro ao editar recorrente:', err);
+    }
+  };
+
+  // Desativar/ativar: desativar para os próximos meses sem apagar o
+  // histórico já lançado; ativar volta a repetir todo mês.
+  window.toggleRecorrenteAtiva = async function(id) {
+    const userId = window.appState?.currentUser?.uid;
+    const rec = (window.appState?.recorrentes || []).find(r => r.id === id);
+    if (!userId || !rec) return;
+    const ativo = rec.ativa !== false;
+    if (ativo) {
+      const ok = await showConfirmationModal({
+        title: `Desativar "${rec.descricao || rec.nome || 'recorrente'}"?`,
+        message: 'Ela para de repetir nos próximos meses. Os lançamentos já feitos continuam no histórico.',
+        confirmText: 'Desativar recorrente',
+      });
+      if (!ok) return;
+    }
+    try {
+      await svcUpdateRecorrente(userId, id, { ativa: !ativo });
+      await loadRecorrentes();
+      window.Snackbar ? window.Snackbar({ message: ativo ? 'Recorrente desativada. Histórico mantido.' : 'Recorrente ativada: repete todo mês.', type: 'success' }) : null;
+      await renderRecorrentes();
+      try { eventBus.emit('recorrentes:updated'); } catch {}
+    } catch (err) {
+      console.error('Erro ao alternar recorrente:', err);
+      window.Snackbar ? window.Snackbar({ message: 'Erro ao alterar recorrente', type: 'error' }) : null;
     }
   };
 

@@ -43,18 +43,19 @@ describe('foto/PDF: como salvar (à vista, parcelada, recorrente)', () => {
     overlay.remove();
   });
 
-  it('recorrente: meses opcionais, efetivar e payload', async () => {
+  it('recorrente: interruptor ligado, sem quantidade, efetivar e payload', async () => {
     const onConfirmar = vi.fn(async () => ({ mensagem: 'ok' }));
     const overlay = abrir(onConfirmar);
     escolher(overlay, 'recorrente');
     expect(overlay.querySelector('#foto-recorrente').hidden).toBe(false);
-    overlay.querySelector('#foto-recorrente-meses').value = '12';
-    overlay.querySelector('#foto-recorrente-meses').dispatchEvent(new Event('input', { bubbles: true }));
-    expect(overlay.querySelector('#foto-recorrente-info').textContent).toContain('por 12 meses');
+    expect(overlay.querySelector('#foto-recorrente-ativa').checked).toBe(true);
+    expect(overlay.querySelector('#foto-recorrente-meses')).toBeNull();
+    expect(overlay.querySelector('#foto-recorrente-info').textContent).toContain('sem data para acabar');
+    overlay.querySelector('#foto-confirmar').click();
     overlay.querySelector('#foto-confirmar').click();
     await vi.waitFor(() => expect(onConfirmar).toHaveBeenCalledTimes(1));
     expect(onConfirmar.mock.calls[0][0]).toMatchObject({
-      comoSalvar: 'recorrente', recorrenteMeses: 12, efetivarMesAtual: true,
+      comoSalvar: 'recorrente', recorrenteMeses: null, efetivarMesAtual: true,
     });
     overlay.remove();
   });
