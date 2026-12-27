@@ -59,7 +59,8 @@ export function FAB() {
     { id: 'fab-colar-whatsapp', text: 'Colar do WhatsApp', icon: '📋', color: 'var(--primary-color)', action: handleColarWhatsappClick },
     { id: 'fab-extrato', text: 'Importar OFX/CSV', icon: '📥', color: 'var(--secondary-color)', action: handleExtratoClick },
     { id: 'fab-recorrente', text: 'Recorrente', icon: '🔄', color: 'var(--secondary-color)', action: handleRecorrenteClick },
-    { id: 'fab-voice', text: 'Voz', icon: '🎤', color: 'var(--success-color)', action: handleVoiceClick }
+    { id: 'fab-voice', text: 'Voz', icon: '🎤', color: 'var(--success-color)', action: handleVoiceClick },
+    { id: 'fab-ia-texto', text: 'Lançar por texto (IA)', icon: '🤖', color: 'var(--primary-color)', action: handleIaTextoClick }
   ];
   botoesAdicionar.forEach((cfg) => actionsContainer.appendChild(createActionButton(cfg)));
 
@@ -669,6 +670,14 @@ function handleRecorrenteClick() {
     showError('Modal de recorrente não disponível. Tente recarregar a página.');
     return false;
   }
+}
+
+async function handleIaTextoClick() {
+  try {
+    const mod = await import('../../features/ia-local/iaUi.js');
+    await mod.abrirLancamentoPorTexto();
+    return true;
+  } catch (e) { showError(e?.message || 'Não consegui abrir o lançamento por texto.'); return false; }
 }
 
 function handleVoiceClick() {

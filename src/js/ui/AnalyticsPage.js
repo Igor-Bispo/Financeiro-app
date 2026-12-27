@@ -127,6 +127,15 @@ export async function renderResumoMensal(holder) {
       try { cartoesUi.setupCompromissosCartoes(secao, cartoes, transacoes, new Date()); } catch {}
     };
   } catch {}
+  // IA local (resumo, suspeitos, sugestões, ajuda) sob demanda.
+  let iaHtml = ''; let iaUiMod = null;
+  try {
+    iaUiMod = await import('../../features/ia-local/iaUi.js');
+    iaHtml = iaUiMod.iaCardHtml({
+      resumo: r, analise: a, transacoes, categorias, ano, mes,
+      nomeMes: new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
+    });
+  } catch {}
   const fmtPct = (v) => (v === null || v === undefined ? '—' : `${v.toFixed(0)}%`);
   const fmtVar = (v) => (v === null || v === undefined ? 'sem base' : `${v > 0 ? '+' : ''}${v.toFixed(0)}%`);
   const coresSituacao = { saudavel: '#16a34a', atencao: '#d97706', critica: '#dc2626', 'sem-dados': '#64748b' };
@@ -155,6 +164,7 @@ export async function renderResumoMensal(holder) {
     <div class="tab-content"><div class="content-spacing">
     ${saldoLivreHtml}
     ${faturaHtml}
+    ${iaHtml}
     <div class="analytics-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📊 Resumo do mês</h2></div>
       <div class="analytics-summary">
@@ -208,6 +218,7 @@ export async function renderResumoMensal(holder) {
     </div></div></div>`;
   holder.appendChild(secao);
   try { if (typeof setupAnaliseCards === 'function') setupAnaliseCards(); } catch {}
+  try { iaUiMod?.setupIaCard(secao); } catch {}
   try {
     const foco = sessionStorage.getItem('servo:analise-foco');
     if (foco) {

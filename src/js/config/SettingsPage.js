@@ -755,6 +755,17 @@ export function renderSettings(container) {
         </button>
       </div>
     </div>
+    <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🤖 IA local</h2></div>
+      <div class="u-card settings-card">
+        <p style="margin:0 0 10px;font-size:14px;line-height:1.5">Categoria aprendida, lançamento por texto, alerta de suspeito, resumo do mês e ajuda — tudo <strong>neste aparelho</strong>, grátis e sem baixar modelo pesado. Nenhum dado financeiro sai do celular e nada salva sem sua confirmação.</p>
+        <label style="display:flex;align-items:center;gap:10px;font-size:15px">
+          <input type="checkbox" id="ia-local-ativa" style="width:22px;height:22px">
+          <span>IA local ativa neste aparelho</span>
+        </label>
+        <p id="ia-local-status" style="margin:8px 0 0;font-size:13px;opacity:.75" aria-live="polite"></p>
+      </div>
+    </div>
     <div class="settings-section grupo-servo-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛡️ Grupo Servo</h2></div>
       <div class="u-card settings-card grupo-servo-card">
@@ -804,6 +815,18 @@ export function renderSettings(container) {
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
   try { setupSettingsCartoes(el); } catch { /* cadastro de cartões é complementar */ }
+  import('../../features/ia-local/iaLocal.js').then(({ iaAtiva, definirIaAtiva }) => {
+    const iaCheck = document.getElementById('ia-local-ativa');
+    const iaStatus = document.getElementById('ia-local-status');
+    const pintarIa = () => {
+      if (iaCheck) iaCheck.checked = iaAtiva();
+      if (iaStatus) iaStatus.textContent = iaAtiva()
+        ? 'Ativa: resumo e alertas na Análise, categoria aprendida e lançamento por texto no botão +.'
+        : 'Desligada neste aparelho. O resto do app funciona igual.';
+    };
+    iaCheck?.addEventListener('change', () => { definirIaAtiva(iaCheck.checked); pintarIa(); });
+    pintarIa();
+  }).catch(() => {});
   document.getElementById('aprender-usar-btn')?.addEventListener('click', async () => {
     try {
       const { abrirGuia } = await import('../../features/onboarding/guia.js');

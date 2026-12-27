@@ -5,6 +5,7 @@
 // compartilhamento, notificações ou regra de segurança.
 import { parseValor, dataISO, marcarDuplicadas } from './extratoImport.js';
 import { sugerirCategoria } from '../melhorias/melhorias.js';
+import { conferirComprovante, iaAtiva } from '../ia-local/iaLocal.js';
 import { gerarParcelasCartao, resumoValorParcelas } from '../busca-metas/buscaMetas.js';
 import { formaPagamentoHtml, atualizarFormaPagamento, ligarFormaPagamento, dadosFormaPagamento } from '../cartoes/formaPagamento.js';
 
@@ -418,6 +419,29 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     }
   };
   aplicarSugestaoFoto();
+  // IA local confere o comprovante lido: valor de saldo/limite,
+  // duplicada provável e categoria aprendida. Só avisa na prévia.
+  if (iaAtiva()) {
+    try {
+      const conf = conferirComprovante({
+        descricao: overlay.querySelector('#foto-descricao')?.value,
+        valor: parseValor(overlay.querySelector('#foto-valor')?.value),
+        tipo: selTipo.value,
+      }, (typeof window !== 'undefined' && window.appState?.transactions) || [], categorias);
+      if (!selCategoria.value && conf.categoria &&
+          [...selCategoria.options].some((o) => o.value === conf.categoria.categoriaId)) {
+        selCategoria.value = conf.categoria.categoriaId;
+      }
+      if (conf.avisos.length) {
+        const avisoEl = document.createElement('p');
+        avisoEl.id = 'foto-ia-avisos';
+        avisoEl.setAttribute('role', 'alert');
+        avisoEl.style.cssText = 'margin:10px 0;font-size:14px;border-left:4px solid #d97706;padding-left:10px;line-height:1.45';
+        avisoEl.textContent = `🤖 IA local: ${conf.avisos.join(' ')}`;
+        overlay.querySelector('#foto-status')?.before(avisoEl);
+      }
+    } catch {}
+  }
   selTipo.addEventListener('change', () => { pintarCategorias(); aplicarSugestaoFoto(); atualizarComoSalvar(); });
   // Como salvar: à vista, parcelada ou recorrente, sem perder o que foi lido/editado.
   const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

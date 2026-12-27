@@ -2,6 +2,7 @@ import { Modal } from './ui/Modal.js';
 import { Snackbar } from './ui/Snackbar.js';
 import { showConfirmationModal, showMessageModal } from '../features/ui/confirmModal.js';
 import { sugerirCategoria, acharDuplicada } from '../features/melhorias/melhorias.js';
+import { categoriaAprendida, iaAtiva } from '../features/ia-local/iaLocal.js';
 import { gerarParcelasCartao, resumoValorParcelas } from '../features/busca-metas/buscaMetas.js';
 import { formaPagamentoHtml, formaPagamentoInicial, atualizarFormaPagamento, ligarFormaPagamento, dadosFormaPagamento } from '../features/cartoes/formaPagamento.js';
 
@@ -643,7 +644,10 @@ window.showAddTransactionModal = function (initialData = {}) {
       if (categoriaManual || isEdicao) return;
       const sugestao = sugerirCategoria(
         descricaoInput?.value, window.appState?.categories || [],
-        window.appState?.transactions || [], tipoSelect?.value || 'despesa');
+        window.appState?.transactions || [], tipoSelect?.value || 'despesa')
+        || (iaAtiva() ? categoriaAprendida(
+          descricaoInput?.value, window.appState?.categories || [],
+          window.appState?.transactions || [], tipoSelect?.value || 'despesa') : null);
       if (sugestao && [...categoriaSelect.options].some((o) => o.value === sugestao.categoriaId)) {
         categoriaSelect.value = sugestao.categoriaId;
         updateCategoriaInfo();

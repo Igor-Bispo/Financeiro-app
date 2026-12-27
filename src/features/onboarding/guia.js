@@ -81,6 +81,15 @@ const TOPICOS = [
     'O login continua sendo o Google; a biometria só destrava o aparelho.',
     'Em Configurações → Aparência, escolha tema Claro, Escuro ou Automático (acompanha o celular).',
   ]],
+  ['🤖 IA local: o que ela faz', [
+    'A IA do Servo Finanças roda só neste aparelho, grátis e sem baixar modelo pesado. Nenhum dado financeiro sai do celular.',
+    'Na aba Análise, ela resume o mês em linguagem simples, aponta lançamento suspeito ou duplicado e traz sugestões com os números já calculados pelo app.',
+    'Ao lançar, ela sugere a categoria aprendendo com o seu histórico. Você pode trocar antes de salvar.',
+    'No botão + tem “Lançar por texto”: escreva “gastei 50 no mercado ontem”, confira a prévia e confirme. Nada salva sem sua confirmação.',
+    'Na foto/PDF, ela confere o comprovante lido e avisa se o valor parece saldo/limite ou duplicado.',
+    'Na Análise dá para perguntar sobre o app, ex.: “como funciona o Saldo Livre?”.',
+    'Para desligar neste aparelho: Configurações → IA local.',
+  ]],
   ['🛡️ Suporte Grupo Servo', [
     'No fim de Configurações ficam os contatos do Grupo Servo: suporte no WhatsApp (71) 99200-3106, Instagram @servotechservicos e o site servotechservicos.com.br.',
     'Travou em alguma tela? Chame no WhatsApp que a gente ajuda.',
