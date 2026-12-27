@@ -9,7 +9,7 @@ export function BottomNav(activeRoute) {
     { icon: '💸', label: 'Transações', shortLabel: 'Trans', route: '/transactions' },
     { icon: '📂', label: 'Categorias', shortLabel: 'Cat', route: '/categories' },
     { icon: '📈', label: 'Análises', shortLabel: 'Anál.', route: '/analytics' },
-    { icon: '♻️', label: 'Recorrentes', shortLabel: 'Rec', route: '/recorrentes' },
+    { icon: '📌', label: 'Compromissos', shortLabel: 'Comp', route: '/recorrentes' },
     { icon: '🔔', label: 'Notificações', shortLabel: 'Notif', route: '/notifications' },
     { icon: '⚙️', label: 'Config', shortLabel: 'Conf', route: '/settings' }
   ];

@@ -381,7 +381,7 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
         </div>
         <div id="foto-recorrente" hidden>
           <label class="recorrente-toggle">
-            <span>♻️ Recorrente ativa<small>Repete todo mês, sem quantidade e sem data para acabar. Desative quando quiser na aba Recorrentes.</small></span>
+            <span>♻️ Recorrente ativa<small>Repete todo mês, sem quantidade e sem data para acabar. Desative quando quiser na aba Compromissos.</small></span>
             <input type="checkbox" id="foto-recorrente-ativa" checked role="switch" aria-label="Recorrente ativa todo mês" />
             <span class="recorrente-switch" aria-hidden="true"></span>
           </label>
@@ -436,7 +436,7 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
     }
     if (modo === 'recorrente') {
       overlay.querySelector('#foto-recorrente-info').textContent = valor > 0
-        ? `R$ ${fmtBRL(valor)} todo mês a partir de ${fmtData(data)}, sem data para acabar. Aparece na aba Recorrentes, onde dá para desativar.`
+        ? `R$ ${fmtBRL(valor)} todo mês a partir de ${fmtData(data)}, sem data para acabar. Aparece na aba Compromissos, onde dá para desativar.`
         : 'Confira o valor mensal.';
     }
   };
@@ -639,7 +639,7 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
           );
         }
         try { window.forceUIUpdate?.(); } catch {}
-        return { mensagem: 'Recorrente salva. Veja na aba Recorrentes.', toast: `${nome} recorrente salva com sucesso` };
+        return { mensagem: 'Recorrente salva. Veja na aba Compromissos.', toast: `${nome} recorrente salva com sucesso` };
       }
       await addTransactionWithNotifications(base, { silencioso: true });
       try { window.forceUIUpdate?.(); } catch {}

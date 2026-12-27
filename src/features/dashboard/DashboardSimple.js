@@ -8,6 +8,8 @@ import { metasSectionHtml, setupMetasSection, budgetIdAtual } from '../busca-met
 import { lerMetas } from '../busca-metas/buscaMetas.js';
 import { calcularSaldoLivre } from '../saldo-livre/saldoLivre.js';
 import { saldoLivreCardHtml, setupSaldoLivre } from '../saldo-livre/saldoLivreUi.js';
+import { lerCartoes } from '../cartoes/cartoes.js';
+import { faturaResumoHtml, setupFaturaResumo } from '../cartoes/cartoesUi.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -40,6 +42,7 @@ export function renderDashboard(container) {
       eventBus.on('recorrentes:updated', rerender);
       eventBus.on('recorrentes:changed', rerender);
       try { window.addEventListener('servo:metas-updated', rerender); } catch {}
+      try { window.addEventListener('servo:cartoes-updated', rerender); } catch {}
       listenersAttached = true;
     } catch {
       // eventBus may not be available in some tests; ignore
@@ -213,6 +216,10 @@ export function renderDashboard(container) {
     });
     html += saldoLivreCardHtml(saldoLivre, monthName + ' ' + year);
   } catch {}
+
+  // Fatura sob controle: resumo logo abaixo do Saldo Livre (só se
+  // houver cartão cadastrado em Configurações → Cartões).
+  try { html += faturaResumoHtml(lerCartoes(budgetIdAtual()), txAll, new Date()); } catch {}
 
   // Resumo
   html += '      <div class="mb-8 dash-summary-wrap">';
@@ -550,6 +557,7 @@ export function renderDashboard(container) {
 
   try { setupMetasSection(target, 'dashboard'); } catch {}
   try { if (saldoLivre) setupSaldoLivre(target, saldoLivre); } catch {}
+  try { setupFaturaResumo(target); } catch {}
 
   // Botão WhatsApp: gera o relatório atual na hora do clique e compartilha
   try {

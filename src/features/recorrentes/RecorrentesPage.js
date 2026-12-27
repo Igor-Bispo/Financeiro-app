@@ -5,6 +5,8 @@ import { showConfirmationModal, showMessageModal } from '../ui/confirmModal.js';
 import { resumoParcelasCartaoDoMes } from '../busca-metas/buscaMetas.js';
 import { dataTx } from '../melhorias/melhorias.js';
 import { parseValor } from '../saldo-livre/saldoLivre.js';
+import { lerCartoes } from '../cartoes/cartoes.js';
+import { compromissosCartoesHtml, setupCompromissosCartoes, budgetIdCartoes } from '../cartoes/cartoesUi.js';
 
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -18,7 +20,7 @@ export async function render(container) {
   // Header padrão das abas (sem seletor interativo de período)
   const header = document.createElement('div');
   header.className = 'tab-header mb-6';
-  header.innerHTML = '<h2 class="tab-title-highlight">♻️ Recorrentes</h2>';
+  header.innerHTML = '<h2 class="tab-title-highlight">📌 Compromissos</h2>';
   root.appendChild(header);
 
   // Card inicial com ação
@@ -127,11 +129,12 @@ export async function renderRecorrentes() {
     content.innerHTML = `
       <div class="tab-container ${compactClass}">
         <div class="tab-header flex items-center justify-between">
-          <h2 class="tab-title-highlight">♻️ Recorrentes</h2>
+          <h2 class="tab-title-highlight">📌 Compromissos</h2>
           <div id="rec-period-indicator"></div>
         </div>
         <div class="tab-content">
           <div class="content-spacing">
+            ${compromissosCartoesHtml(lerCartoes(budgetIdCartoes()), transacoes)}
             <!-- ========== SEÇÃO 1: RESUMO ========== -->
             <div class="mb-8">
               <div class="flex items-center gap-2 mb-4">
@@ -240,6 +243,7 @@ export async function renderRecorrentes() {
 
     // Montar indicador de período padrão no cabeçalho
     try { mountPeriodIndicator('#rec-period-indicator'); } catch {}
+    try { setupCompromissosCartoes(content, lerCartoes(budgetIdCartoes()), transacoes); } catch {}
 
     // Renderizar lista
     const listEl = document.getElementById('rec-list');

@@ -10,7 +10,7 @@ export function updatePageTitle(path) {
       '/transactions': 'Transações',
       '/categories': 'Categorias',
       '/analytics': 'Análises',
-      '/recorrentes': 'Recorrentes',
+      '/recorrentes': 'Compromissos',
       '/notifications': 'Notificações',
       '/settings': 'Configurações'
     };

@@ -240,7 +240,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           </div>
           <div id="modo-recorrente" hidden>
             <label class="recorrente-toggle">
-              <span>♻️ Recorrente ativa<small>Repete todo mês, sem quantidade e sem data para acabar. Desative quando quiser na aba Recorrentes.</small></span>
+              <span>♻️ Recorrente ativa<small>Repete todo mês, sem quantidade e sem data para acabar. Desative quando quiser na aba Compromissos.</small></span>
               <input type="checkbox" id="recorrente-ativa" checked role="switch" aria-label="Recorrente ativa todo mês" />
               <span class="recorrente-switch" aria-hidden="true"></span>
             </label>
@@ -327,8 +327,8 @@ window.showAddTransactionModal = function (initialData = {}) {
       if (modo === 'recorrente') {
         const dia = Number(String(modal.querySelector('#data')?.value || '').split('-')[2]) || 1;
         parcelasInfo.textContent = valor > 0
-          ? `R$ ${fmtBRL(valor)} todo mês, no dia ${dia}, sem data para acabar. Aparece na aba Recorrentes, onde dá para desativar.`
-          : 'Repete todo mês, sem quantidade. Desative quando quiser na aba Recorrentes.';
+          ? `R$ ${fmtBRL(valor)} todo mês, no dia ${dia}, sem data para acabar. Aparece na aba Compromissos, onde dá para desativar.`
+          : 'Repete todo mês, sem quantidade. Desative quando quiser na aba Compromissos.';
         return;
       }
       if (modo === 'parcelada') {
@@ -433,7 +433,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           const proceed = await showConfirmationModal({
             title: 'Adicionar esta transação?',
             message: modo === 'recorrente'
-              ? `"${transactionData.descricao}" de R$ ${valorFmt} vai repetir todo mês, sem data para acabar. Dá para desativar na aba Recorrentes.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`
+              ? `"${transactionData.descricao}" de R$ ${valorFmt} vai repetir todo mês, sem data para acabar. Dá para desativar na aba Compromissos.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`
               : `"${transactionData.descricao}" no valor total de R$ ${valorFmt} será lançada no orçamento${modo === 'parcelada' && totalParcelas > 1 ? ` em ${totalParcelas}x de R$ ${valorParcelaFmt} (um lançamento por mês)` : ''}.${criarCategoria ? ` A categoria "${initialData.categoriaNovaNome}" será criada antes do lançamento.` : ''}`,
             confirmText: 'Adicionar transação',
             icon: '💰',
@@ -488,7 +488,7 @@ window.showAddTransactionModal = function (initialData = {}) {
             );
             concluiu = true;
             modal.remove();
-            Snackbar.show(`${nomeTipo} recorrente salva. Veja na aba Recorrentes.`, 'success');
+            Snackbar.show(`${nomeTipo} recorrente salva. Veja na aba Compromissos.`, 'success');
           } else if (modo === 'parcelada' && totalParcelas > 1) {
             const { addTransactionsWithNotifications } = await import('@features/transactions/service.js');
             await addTransactionsWithNotifications(

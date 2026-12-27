@@ -6,6 +6,7 @@ import { logout as authLogout } from '@features/auth/service.js';
 import { getThemePreference, getResolvedTheme, setThemePreference } from '@features/theme/ThemeService.js';
 import { showConfirmationModal, showMessageModal, showInputModal } from '@features/ui/confirmModal.js';
 import { buildBudgetMembers, isBudgetOwner } from '@features/budgets/members.js';
+import { settingsCartoesHtml, setupSettingsCartoes } from '@features/cartoes/cartoesUi.js';
 
 // Orçamentos: lista com nome + ID, criar, trocar, renomear, sair e
 // compartilhar. Serviços importados sob demanda para não pesar a tela.
@@ -718,6 +719,7 @@ export function renderSettings(container) {
         <p id="sharing-status" role="status"></p>
       </div>
     </div>
+    ${settingsCartoesHtml()}
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
       <div class="u-card settings-card">
@@ -800,6 +802,7 @@ export function renderSettings(container) {
   } catch {}
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
+  try { setupSettingsCartoes(el); } catch { /* cadastro de cartões é complementar */ }
   document.getElementById('aprender-usar-btn')?.addEventListener('click', async () => {
     try {
       const { abrirGuia } = await import('../../features/onboarding/guia.js');

@@ -93,7 +93,7 @@ export function gerarParcelasCartao(base, totalParcelas) {
   });
 }
 
-// Parcelas de cartão que vencem/caem num mês, para a aba Recorrentes
+// Parcelas de cartão que vencem/caem num mês, para a aba Compromissos
 // mostrar quanto a pessoa tem a pagar naquele mês. Parcela gerada por
 // uma recorrente fica de fora: ela já aparece na lista de recorrentes,
 // então contar de novo duplicaria o total.

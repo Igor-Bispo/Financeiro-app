@@ -22,8 +22,8 @@ const TOPICOS = [
     'À vista: um lançamento só, na data escolhida.',
     'Parcelada: informe em quantas vezes e se o valor é o total ou o de cada parcela. O app lança mês a mês e acaba na última parcela.',
     'Recorrente: ligue o botão “Recorrente ativa” para contas que se repetem todo mês, como aluguel e assinaturas. Não tem quantidade nem data para acabar.',
-    'Para parar uma recorrente, abra a aba Recorrentes e toque em desativar: ela para nos próximos meses e o histórico continua.',
-    'Na aba Recorrentes você também vê o que vence no mês e o total a pagar.',
+    'Para parar uma recorrente, abra a aba Compromissos e toque em desativar: ela para nos próximos meses e o histórico continua.',
+    'Na aba Compromissos você vê os cartões no topo e, abaixo, as recorrentes, as parcelas do cartão e o total a pagar no mês.',
   ]],
   ['🗂️ Categorias', [
     'Na aba Categorias, crie categorias do seu jeito, como Mercado, Transporte e Lazer.',
@@ -38,6 +38,16 @@ const TOPICOS = [
     'Em “E se eu gastar?”, digite o valor da compra: o app mostra o novo livre, o novo valor por dia e se estoura o mês ou aperta no caminho, sem salvar nada.',
     'Semáforo: verde é folga, amarelo é atenção (sobra pouco ou aperta no caminho) e vermelho é mês estourado.',
     'Se o mês já está negativo, o card não diz que você pode gastar: ele mostra quanto falta para fechar o mês e quanto recuperar por dia. Nesse caso a meta de guardar pausa neste mês (guardar é escolha, não conta obrigatória), para não piorar o buraco.',
+  ]],
+  ['💳 Fatura sob controle: cartões e limite livre', [
+    'Cadastre cada cartão em Configurações → Cartões: nome, limite, dia de fechamento e dia de vencimento. Dá para editar e excluir depois.',
+    'O cadastro fica guardado neste aparelho, por orçamento (igual às metas): não vai para a nuvem nem para quem compartilha o orçamento.',
+    'No Dashboard, abaixo do Saldo Livre, aparece a fatura atual e o dia em que ela fecha. Na aba Compromissos, os cartões ficam no topo, com recorrentes e parcelas abaixo.',
+    'Fatura atual é o que cai no ciclo aberto: compras desde o fechamento anterior até o próximo fechamento. Compra até o dia do fechamento (inclusive) entra nela; no dia seguinte já é da próxima fatura.',
+    'Limite livre real é o limite menos a fatura atual e menos todas as parcelas futuras já lançadas. Se ficar negativo, o comprometido passou do limite.',
+    'Melhor dia de comprar é o dia logo após o fechamento: a compra cai na próxima fatura e ganha o ciclo inteiro até vencer. Em Compromissos, simule um valor em “Comprar hoje cai onde?” para ver em qual fatura cai e quantos dias ganha esperando.',
+    'O app avisa quando a fatura está para fechar (fecha hoje, amanhã ou em N dias).',
+    'Atenção ao estimado: as parcelas lançadas não guardam de qual cartão são, então entram como comprometido estimado, rotulado na tela. Compra à vista no cartão não tem marcação no app e não entra nesta conta. Nada aqui cria lançamento nem mexe no seu saldo: é só leitura do que já existe.',
   ]],
   ['📊 Dashboard, análise e metas', [
     'O Dashboard mostra o resumo do mês: entrou, saiu e sobrou.',
