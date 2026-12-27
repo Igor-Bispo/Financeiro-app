@@ -1,0 +1,21 @@
+/* Login centrado e padronizado claro/escuro (pedido 2026-12-26).
+   Mesmas medidas nos dois temas: so a cor muda. Card centrado na
+   vertical e horizontal, sem corte lateral/inferior; se a tela for
+   baixa, rola sem cortar o topo (margin:auto no card). */
+#login-page{align-items:center!important;justify-content:center!important}
+#login-page .hero-card{margin:auto!important;width:100%!important;max-width:356px!important;box-sizing:border-box!important;text-align:center!important}
+#login-page .hero-card>div{width:100%!important;box-sizing:border-box!important}
+#login-page .servo-emblema{margin-left:auto!important;margin-right:auto!important}
+#login-page .hero-card h1,#login-page .hero-slogan,#login-page .hero-sub,
+#login-page #login-alt-link,#login-page #biometric-login-hint,
+#login-page .hero-rodape{text-align:center!important;margin-left:auto!important;margin-right:auto!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:break-word}
+#login-page .hero-panel{width:100%!important;box-sizing:border-box!important;margin-left:auto!important;margin-right:auto!important}
+#login-page #hero-canvas{width:100%!important;box-sizing:border-box!important}
+#login-page .hero-chips{flex-wrap:wrap!important;justify-content:center!important;width:100%!important;box-sizing:border-box!important}
+#login-page .hero-actions{width:100%!important;box-sizing:border-box!important}
+#login-page #btn-entrar,#login-page #biometric-login-btn{width:100%!important;box-sizing:border-box!important;justify-content:center!important;text-align:center!important}
+#login-page #btn-entrar{min-height:48px!important}
+#login-page #biometric-login-btn{min-height:44px!important;border-width:1px!important}
+html[data-theme="light"] #login-page #btn-entrar{border-width:1px!important}
+html[data-theme="light"] #login-page #biometric-login-btn{border-width:1px!important}
+#login-page #google-signin-button{justify-content:center!important;width:100%!important;box-sizing:border-box!important}
