@@ -86,13 +86,38 @@ async function carregarRecorrentes(budgetId) {
   } catch { return []; }
 }
 
+// Cada leitura é independente: se categorias (ou transações) falhar,
+// o resto continua e os listeners em tempo real completam depois.
+// Antes, Promise.all derrubava tudo e o toast dizia "sem permissão"
+// mesmo com o Dashboard carregado (print do Igor Bispo em 27/12).
+async function carregarDadosOrcamento(budgetId, userId) {
+  const [tx, cat] = await Promise.allSettled([
+    transactionsService.loadTransactions(budgetId, userId),
+    categoriesService.loadCategories(budgetId),
+    carregarRecorrentes(budgetId)
+  ]);
+  if (tx.status === 'rejected') logger.warn('Transações iniciais falharam; listener completa:', tx.reason?.message || tx.reason);
+  if (cat.status === 'rejected') logger.warn('Categorias iniciais falharam; listener completa:', cat.reason?.message || cat.reason);
+  return {
+    transactions: tx.status === 'fulfilled' ? tx.value : (appState.transactions || []),
+    categories: cat.status === 'fulfilled' ? cat.value : (appState.categories || []),
+    ok: tx.status === 'fulfilled' || cat.status === 'fulfilled'
+  };
+}
+
 // Carregar dados iniciais apenas se autenticado
     if (user) {
       try {
         await loadInitialData(user.uid);
       } catch (e) {
-        logger.warn('Falha ao carregar dados iniciais (possível permission-denied):', e?.message || e);
-        try { if (window?.Snackbar) window.Snackbar({ message: 'Sem permissão para ler dados. Verifique acesso ao orçamento.', type: 'warning' }); } catch {}
+        // Só avisa se nada principal carregou. Se o orçamento/dados já
+        // estão na tela (listeners), erro parcial não vira toast inútil.
+        logger.warn('Falha ao carregar dados iniciais:', e?.message || e);
+        const temDados = !!appState.currentBudget;
+        if (!temDados) {
+          const semPermissao = e?.code === 'permission-denied' || /missing or insufficient permissions/i.test(e?.message || '');
+          try { if (window?.Snackbar) window.Snackbar({ message: semPermissao ? 'Sem permissão para ler dados. Verifique acesso ao orçamento.' : 'Não foi possível carregar seus dados agora. Confira a conexão e tente de novo.', type: 'warning' }); } catch {}
+        }
       }
       // Notificações em tempo real desde o login (badge + toast em qualquer aba)
       try {
@@ -154,12 +179,7 @@ async function loadInitialData(userId) {
       } catch {}
       budgetsService.setCurrentBudget(chosen);
 
-      // Carregar transações e categorias do orçamento atual
-      const [transactions, categories] = await Promise.all([
-        transactionsService.loadTransactions(chosen.id, userId),
-        categoriesService.loadCategories(chosen.id),
-        carregarRecorrentes(chosen.id)
-      ]);
+      const { transactions, categories } = await carregarDadosOrcamento(chosen.id, userId);
 
       appState.transactions = transactions;
       appState.categories = categories;
@@ -229,12 +249,7 @@ export async function activateRealtimeAfterLogin(user) {
           window.appState.currentBudget = appState.currentBudget;
         }
       } catch {}
-      // Carregar dados atuais
-      const [transactions, categories] = await Promise.all([
-        transactionsService.loadTransactions(budgetId, user.uid),
-        categoriesService.loadCategories(budgetId),
-        carregarRecorrentes(budgetId)
-      ]);
+      const { transactions, categories } = await carregarDadosOrcamento(budgetId, user.uid);
 
       appState.transactions = transactions;
       appState.categories = categories;
@@ -291,12 +306,8 @@ function setupGlobalEvents() {
         } catch {}
         // Carregar dados do novo orçamento imediatamente
         const userId = appState.user?.uid;
-        Promise.all([
-          transactionsService.loadTransactions(budget.id, userId),
-          categoriesService.loadCategories(budget.id),
-          carregarRecorrentes(budget.id)
-        ])
-          .then(async ([transactions, categories]) => {
+        carregarDadosOrcamento(budget.id, userId)
+          .then(async ({ transactions, categories }) => {
             appState.transactions = transactions;
             appState.categories = categories;
             try { eventBus.emit('transactions:updated', { budgetId: budget.id, transactions }); } catch {}

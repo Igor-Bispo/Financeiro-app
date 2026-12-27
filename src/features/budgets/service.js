@@ -20,10 +20,15 @@ export async function loadUserBudgets(userId) {
     budgetsStore.setState({ loading: true, error: null });
 
     // Carregar orçamentos próprios e compartilhados
-    const [own, shared] = await Promise.all([
+    // Próprios e compartilhados independentes: se uma consulta falhar
+    // (ex.: permission-denied transitório), a outra ainda carrega.
+    const [ownR, sharedR] = await Promise.allSettled([
       budgetsRepo.listOwn(userId),
       budgetsRepo.listShared(userId)
     ]);
+    if (ownR.status === 'rejected' && sharedR.status === 'rejected') throw ownR.reason;
+    const own = ownR.status === 'fulfilled' ? ownR.value : [];
+    const shared = sharedR.status === 'fulfilled' ? sharedR.value : [];
 
     // Anotar propriedade de dono; desduplicar por id e ordenar por createdAt desc.
     // Dono é só userId/criadoPor (igual à regra fechada): um isOwner

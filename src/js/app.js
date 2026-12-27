@@ -3902,7 +3902,7 @@ async function listenCurrentBudget(budgetId) {
     }
   }, error => {
     window.appState.budgetError = mensagemErroAcesso(error, 'acompanhar este orçamento');
-    window.Snackbar?.({ message: window.appState.budgetError, type: 'error' });
+    if (String(window.appState.currentBudget?.id || '') === String(budgetId)) window.Snackbar?.({ message: window.appState.budgetError, type: 'error' });
   });
 }
 
@@ -4000,7 +4000,8 @@ async function listenTransactions(budgetId) {
     error => {
       console.error('❌ Erro no listener de transacoes:', error);
       window.appState.transacoesError = mensagemErroAcesso(error, 'acompanhar as transações');
-      window.Snackbar?.({ message: window.appState.transacoesError, type: 'error' });
+      // Listener de orçamento antigo não vira toast; dados já na tela também não.
+      if (String(window.appState.currentBudget?.id || '') === String(budgetId) && !(window.appState.transactions?.length)) window.Snackbar?.({ message: window.appState.transacoesError, type: 'error' });
     }
   );
 }
@@ -4069,7 +4070,8 @@ async function listenCategories(budgetId) {
     error => {
       console.error('❌ Erro no listener de categorias:', error);
       window.appState.categoriasError = mensagemErroAcesso(error, 'acompanhar as categorias');
-      window.Snackbar?.({ message: window.appState.categoriasError, type: 'error' });
+      // Listener de orçamento antigo não vira toast; dados já na tela também não.
+      if (String(window.appState.currentBudget?.id || '') === String(budgetId) && !(window.appState.transactions?.length)) window.Snackbar?.({ message: window.appState.categoriasError, type: 'error' });
     }
   );
 }
@@ -4150,7 +4152,8 @@ async function listenRecorrentes(budgetId) {
     error => {
       console.error('❌ Erro no listener de recorrentes:', error);
       window.appState.recorrentesError = mensagemErroAcesso(error, 'acompanhar as recorrentes');
-      window.Snackbar?.({ message: window.appState.recorrentesError, type: 'error' });
+      // Listener de orçamento antigo não vira toast; dados já na tela também não.
+      if (String(window.appState.currentBudget?.id || '') === String(budgetId) && !(window.appState.transactions?.length)) window.Snackbar?.({ message: window.appState.recorrentesError, type: 'error' });
     }
   );
 }
