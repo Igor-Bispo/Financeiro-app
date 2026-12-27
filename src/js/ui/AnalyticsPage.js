@@ -106,6 +106,27 @@ export async function renderResumoMensal(holder) {
     metasAnalise = lerMetas(window?.appState?.currentBudget?.id || 'padrao');
   } catch {}
   const a = analiseAvancada(transacoes, categorias, window?.appState?.recorrentes || [], ano, mes, new Date(), metasAnalise);
+  // Saldo Livre completo + Fatura completa moram aqui na Análise
+  // (Dashboard só mostra o resumo essencial clicável). Carregados
+  // sob demanda: quem não abre a Análise não baixa essas telas.
+  let saldoLivreObj = null; let saldoLivreHtml = ''; let faturaHtml = '';
+  try {
+    const [{ calcularSaldoLivre }, slUi, cartoesMod, cartoesUi] = await Promise.all([
+      import('../../features/saldo-livre/saldoLivre.js'),
+      import('../../features/saldo-livre/saldoLivreUi.js'),
+      import('../../features/cartoes/cartoes.js'),
+      import('../../features/cartoes/cartoesUi.js'),
+    ]);
+    saldoLivreObj = calcularSaldoLivre({ transacoes, recorrentes: window?.appState?.recorrentes || [], metas: metasAnalise, ano, mes, hoje: new Date() });
+    const nomeMesSl = new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    saldoLivreHtml = `<div id="analise-saldo-livre">${slUi.saldoLivreCardHtml(saldoLivreObj, nomeMesSl)}</div>`;
+    const cartoes = cartoesMod.lerCartoes(window?.appState?.currentBudget?.id || 'padrao');
+    faturaHtml = `<div id="analise-fatura">${cartoesUi.compromissosCartoesHtml(cartoes, transacoes, new Date())}</div>`;
+    var setupAnaliseCards = () => {
+      try { slUi.setupSaldoLivre(secao, saldoLivreObj); } catch {}
+      try { cartoesUi.setupCompromissosCartoes(secao, cartoes, transacoes, new Date()); } catch {}
+    };
+  } catch {}
   const fmtPct = (v) => (v === null || v === undefined ? '—' : `${v.toFixed(0)}%`);
   const fmtVar = (v) => (v === null || v === undefined ? 'sem base' : `${v > 0 ? '+' : ''}${v.toFixed(0)}%`);
   const coresSituacao = { saudavel: '#16a34a', atencao: '#d97706', critica: '#dc2626', 'sem-dados': '#64748b' };
@@ -132,6 +153,8 @@ export async function renderResumoMensal(holder) {
   secao.innerHTML = `
     <div class="tab-header"><h2 class="tab-title-highlight">📈 Análises</h2><div id="analytics-period-indicator"></div></div>
     <div class="tab-content"><div class="content-spacing">
+    ${saldoLivreHtml}
+    ${faturaHtml}
     <div class="analytics-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📊 Resumo do mês</h2></div>
       <div class="analytics-summary">
@@ -184,6 +207,15 @@ export async function renderResumoMensal(holder) {
       <button id="analytics-imprimir" class="u-btn u-btn--outline">Imprimir / PDF</button>
     </div></div></div>`;
   holder.appendChild(secao);
+  try { if (typeof setupAnaliseCards === 'function') setupAnaliseCards(); } catch {}
+  try {
+    const foco = sessionStorage.getItem('servo:analise-foco');
+    if (foco) {
+      sessionStorage.removeItem('servo:analise-foco');
+      const alvo = secao.querySelector(foco === 'fatura' ? '#analise-fatura' : '#analise-saldo-livre');
+      if (alvo) setTimeout(() => alvo.scrollIntoView({ block: 'start' }), 60);
+    }
+  } catch {}
   try { mountPeriodIndicator(secao.querySelector('#analytics-period-indicator')); } catch {}
 
   secao.querySelector('#analytics-exportar-csv')?.addEventListener('click', () => {

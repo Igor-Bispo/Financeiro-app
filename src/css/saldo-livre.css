@@ -69,3 +69,15 @@ html[data-theme="dark"] .sl-conta-total{border-top-color:rgba(125,211,252,.45)}
 html[data-theme="dark"] .sl-conta-nome small,html[data-theme="dark"] .sl-folha-nota{color:#b9cde8}
 html[data-theme="dark"] .sl-simulacao{border-color:rgba(125,211,252,.28);background:rgba(16,42,76,.55)}
 html[data-theme="dark"] .sl-sim-input{border-color:rgba(125,211,252,.45);background:rgba(4,18,38,.5)}
+
+/* Dashboard enxuto: resumo essencial clicável (detalhe na Análise) */
+.dash-essencial{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;box-sizing:border-box;width:100%}
+.dash-essencial-item{box-sizing:border-box;min-width:0;display:grid;gap:2px;text-align:left;border:1px solid;border-radius:16px;padding:12px;cursor:pointer;font:inherit;color:inherit}
+.dash-essencial-rotulo{font-size:12px;font-weight:800;letter-spacing:.02em;opacity:.85}
+.dash-essencial-item strong{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.dash-essencial-item small{font-size:12px;opacity:.8;overflow-wrap:anywhere}
+html[data-theme="light"] .dash-essencial-item{background:linear-gradient(160deg,#f2fff7,#eef5ff);color:#102a4c;border-color:rgba(11,92,255,.2);box-shadow:0 8px 20px rgba(16,42,76,.1)}
+html[data-theme="dark"] .dash-essencial-item{background:linear-gradient(160deg,rgba(6,60,44,.72),rgba(13,36,71,.92));color:#f4f9ff;border-color:rgba(25,230,140,.3);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+/* Análise compacta: cards completos sem respiro duplicado */
+#analise-saldo-livre .mb-8,#analise-fatura .mb-8{margin-bottom:14px!important}
+.analytics-page .content-spacing{display:grid;gap:0}

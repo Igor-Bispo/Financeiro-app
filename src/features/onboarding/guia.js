@@ -32,7 +32,7 @@ const TOPICOS = [
     'Editar ou excluir categoria fica na própria aba Categorias.',
   ]],
   ['💚 Saldo Livre Real: posso gastar hoje?', [
-    'No topo do Dashboard, o Saldo Livre Real mostra quanto você pode gastar hoje já reservando o que ainda vai vencer no mês: recorrentes ativas ainda não lançadas, parcelas, vencimentos lançados e a meta de guardar do mês (meta com prazo).',
+    'Na aba Análise, o Saldo Livre Real mostra completo quanto você pode gastar hoje já reservando o que ainda vai vencer no mês: recorrentes ativas ainda não lançadas, parcelas, vencimentos lançados e a meta de guardar do mês (meta com prazo).',
     'É o livre do orçamento deste mês, não o saldo do banco. Sem entrada futura lançada, o card avisa que não está contando entradas futuras.',
     'A linha do tempo mostra o saldo projetado dia a dia e o dia do aperto: o dia de menor saldo e o que cai nele.',
     'Toque no número para abrir a conta item por item: saldo até hoje, mais entradas futuras, menos reservas, igual ao livre. Recorrente ou parcela já lançada não reserva em dobro.',
@@ -43,7 +43,7 @@ const TOPICOS = [
   ['💳 Fatura sob controle: cartões e limite livre', [
     'Cadastre cada cartão em Configurações → Cartões: nome, limite, dia de fechamento e dia de vencimento. Dá para editar e excluir depois.',
     'O cadastro fica guardado neste aparelho, por orçamento (igual às metas): não vai para a nuvem nem para quem compartilha o orçamento.',
-    'No Dashboard, abaixo do Saldo Livre, aparece a fatura atual e o dia em que ela fecha. Na aba Compromissos, os cartões ficam no topo, com recorrentes e parcelas abaixo.',
+    'No Dashboard fica só o resumo essencial (Saldo Livre e fatura atual), tocando nele você cai direto no detalhe na aba Análise. Na aba Compromissos, os cartões ficam no topo, com recorrentes e parcelas abaixo.',
     'Fatura atual é o que cai no ciclo aberto: compras desde o fechamento anterior até o próximo fechamento. Compra até o dia do fechamento (inclusive) entra nela; no dia seguinte já é da próxima fatura.',
     'Limite livre real é o limite menos a fatura atual e menos todas as parcelas futuras já lançadas. Se ficar negativo, o comprometido passou do limite.',
     'Melhor dia de comprar é o dia logo após o fechamento: a compra cai na próxima fatura e ganha o ciclo inteiro até vencer. Em Compromissos, simule um valor em “Comprar hoje cai onde?” para ver em qual fatura cai e quantos dias ganha esperando.',
@@ -51,8 +51,8 @@ const TOPICOS = [
     'Atenção ao estimado: as parcelas lançadas não guardam de qual cartão são, então entram como comprometido estimado, rotulado na tela. Compra à vista no cartão não tem marcação no app e não entra nesta conta. Nada aqui cria lançamento nem mexe no seu saldo: é só leitura do que já existe.',
   ]],
   ['📊 Dashboard, análise e metas', [
-    'O Dashboard mostra o resumo do mês: entrou, saiu e sobrou.',
-    'A aba Análise mostra para onde o dinheiro foi, por categoria.',
+    'O Dashboard mostra o essencial do mês: Saldo Livre, fatura atual, entrou, saiu e sobrou.',
+    'A aba Análise mostra o Saldo Livre completo, a Fatura sob controle completa e para onde o dinheiro foi, por categoria.',
     'Metas ficam no Dashboard e em Transações: crie uma meta, guarde valores e acompanhe a barra encher.',
   ]],
   ['🔎 Transações: buscar e exportar', [

@@ -7,9 +7,7 @@ import { buildWhatsAppReport, shareWhatsAppReport } from './whatsappReport.js';
 import { metasSectionHtml, setupMetasSection, budgetIdAtual } from '../busca-metas/metasUi.js';
 import { lerMetas } from '../busca-metas/buscaMetas.js';
 import { calcularSaldoLivre } from '../saldo-livre/saldoLivre.js';
-import { saldoLivreCardHtml, setupSaldoLivre } from '../saldo-livre/saldoLivreUi.js';
-import { lerCartoes } from '../cartoes/cartoes.js';
-import { faturaResumoHtml, setupFaturaResumo } from '../cartoes/cartoesUi.js';
+import { lerCartoes, calcularFatura } from '../cartoes/cartoes.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -204,8 +202,8 @@ export function renderDashboard(container) {
   html += '  <div class="tab-content">';
   html += '    <div class="content-spacing">';
 
-  // Saldo Livre Real: card herói no topo, reservando recorrentes
-  // ainda não lançadas, parcelas/vencimentos futuros e a meta do mês.
+  // Resumo essencial clicável: Saldo Livre e Fatura completos ficam
+  // na aba Análise (pedido do Igor Bispo); aqui só o número que importa.
   var saldoLivre = null;
   try {
     saldoLivre = calcularSaldoLivre({
@@ -214,12 +212,35 @@ export function renderDashboard(container) {
       metas: lerMetas(budgetIdAtual()),
       ano: year, mes: month, hoje: new Date(),
     });
-    html += saldoLivreCardHtml(saldoLivre, monthName + ' ' + year);
   } catch {}
-
-  // Fatura sob controle: resumo logo abaixo do Saldo Livre (só se
-  // houver cartão cadastrado em Configurações → Cartões).
-  try { html += faturaResumoHtml(lerCartoes(budgetIdAtual()), txAll, new Date()); } catch {}
+  var cartoesDash = [];
+  try { cartoesDash = lerCartoes(budgetIdAtual()); } catch {}
+  var faturaDash = null;
+  try {
+    if (cartoesDash.length) {
+      var rsDash = cartoesDash.map(function(c){ return calcularFatura(c, txAll, new Date(), { incluirSemVinculo: cartoesDash.length === 1 }); });
+      faturaDash = {
+        total: rsDash.reduce(function(a,r){ return a + r.faturaAtual; }, 0),
+        livre: rsDash.reduce(function(a,r){ return a + r.limiteLivre; }, 0),
+        fechaDia: rsDash[0].proximoFechamento.getDate(),
+      };
+    }
+  } catch {}
+  var slTitulo = !saldoLivre || !saldoLivre.temDados ? 'Sem lançamentos no mês'
+    : saldoLivre.livre < 0 ? 'Faltam R$ ' + formatBR(Math.abs(saldoLivre.livre))
+    : saldoLivre.livre === 0 ? 'Zero a zero no mês'
+    : (saldoLivre.ehMesCorrente ? 'Pode gastar R$ ' : 'Livre R$ ') + formatBR(saldoLivre.livre);
+  var slSub = !saldoLivre || !saldoLivre.temDados ? 'ver na Análise ›'
+    : saldoLivre.livre < 0 ? 'recuperar ≈ R$ ' + formatBR(Math.abs(saldoLivre.livrePorDia)) + '/dia ›'
+    : '≈ R$ ' + formatBR(saldoLivre.livrePorDia) + '/dia · ver conta ›';
+  html += '      <div class="dash-essencial" role="group" aria-label="Saldo Livre e Fatura, detalhe na Análise">';
+  html += '        <button type="button" class="dash-essencial-item" data-ir-analise="saldo"><span class="dash-essencial-rotulo">💚 Saldo Livre</span><strong>' + slTitulo + '</strong><small>' + slSub + '</small></button>';
+  if (faturaDash) {
+    html += '        <button type="button" class="dash-essencial-item" data-ir-analise="fatura"><span class="dash-essencial-rotulo">💳 Fatura atual</span><strong>R$ ' + formatBR(faturaDash.total) + '</strong><small>fecha dia ' + faturaDash.fechaDia + ' · limite livre R$ ' + formatBR(faturaDash.livre) + ' ›</small></button>';
+  } else {
+    html += '        <button type="button" class="dash-essencial-item" data-ir-config-cartoes><span class="dash-essencial-rotulo">💳 Fatura</span><strong>Sem cartão</strong><small>cadastrar em Configurações ›</small></button>';
+  }
+  html += '      </div>';
 
   // Resumo
   html += '      <div class="mb-8 dash-summary-wrap">';
@@ -272,223 +293,6 @@ export function renderDashboard(container) {
 
   // Metas de economia aparecendo no Dashboard (gerenciar em Transações)
   try { html += metasSectionHtml('dashboard'); } catch {}
-
-  // Top recorrentes (somente despesas recorrentes)
-  try {
-    var recMap = Object.create(null);
-    for (var rr=0; rr<tx.length; rr++) {
-      var trr = tx[rr];
-      if ((trr.tipo || 'despesa') !== 'despesa') continue;
-      var isRec = trr.recorrenteId || trr.recorrenteNome;
-      if (!isRec) continue;
-      var key = trr.recorrenteId || ('nome:' + (trr.recorrenteNome || 'Recorrente'));
-      var vrr = Math.abs(parseAmount(trr.valor !== null && trr.valor !== undefined ? trr.valor : trr.amount));
-      if (!recMap[key]) recMap[key] = { nome: trr.recorrenteNome || 'Recorrente', total: 0, count: 0, parcelaAtual: null, parcelasTotal: null, recId: (trr.recorrenteId || null) };
-      recMap[key].total += vrr;
-      recMap[key].count += 1;
-      // Capturar info de parcela quando disponível na transação
-      try {
-        if (trr.parcelaAtual !== null && trr.parcelaAtual !== undefined) {
-          var pa = Number(trr.parcelaAtual);
-          if (!isNaN(pa)) {
-            recMap[key].parcelaAtual = Math.max(recMap[key].parcelaAtual || 0, pa);
-          }
-        }
-        if (trr.parcelasTotal !== null && trr.parcelasTotal !== undefined) {
-          var pt = Number(trr.parcelasTotal);
-          if (!isNaN(pt)) recMap[key].parcelasTotal = pt;
-        }
-      } catch {}
-    }
-    var topRec = [];
-    for (var rkey in recMap) { if (Object.prototype.hasOwnProperty.call(recMap, rkey)) topRec.push({ key: rkey, nome: recMap[rkey].nome, total: recMap[rkey].total, count: recMap[rkey].count, parcelaAtual: recMap[rkey].parcelaAtual, parcelasTotal: recMap[rkey].parcelasTotal }); }
-    topRec.sort(function(a,b){ return b.total - a.total; });
-    if (topRec.length > 5) topRec = topRec.slice(0,5);
-
-    html += '      <div class="mb-8 dash-summary-wrap">';
-    html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
-    html += '          <div class="w-1 h-6 bg-gradient-to-b from-emerald-500 to-teal-500 rounded-full"></div>';
-    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">♻️ Top Recorrentes</h2>';
-    html += '        </div>';
-    html += '        <div class="u-card p-4">';
-    if (!topRec.length) {
-      html += '          <div class="empty-state">\n            <div class="empty-icon">♻️</div>\n            <div class="empty-text">Sem recorrentes neste período</div>\n            <div class="empty-description">Despesas recorrentes cadastradas aparecerão aqui</div>\n          </div>';
-    } else {
-      for (var tr=0; tr<topRec.length; tr++) {
-        var parcStr = '';
-        try {
-          if ((topRec[tr].parcelaAtual !== null && topRec[tr].parcelaAtual !== undefined) && (topRec[tr].parcelasTotal !== null && topRec[tr].parcelasTotal !== undefined)) {
-            parcStr = ' <span class="text-xs text-gray-500">• ' + String(topRec[tr].parcelaAtual) + '/' + String(topRec[tr].parcelasTotal) + '</span>';
-          }
-        } catch {}
-        html += '          <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">';
-        html += '            <div class="font-medium">' + (topRec[tr].nome || 'Recorrente') + ' <span class="text-xs text-gray-500">(' + String(topRec[tr].count) + ')</span>' + parcStr + '</div>';
-        html += '            <div class="text-sm text-gray-600 dark:text-gray-300">R$ ' + Number(topRec[tr].total || 0).toFixed(2) + '</div>';
-        html += '          </div>';
-      }
-    }
-    html += '        </div>';
-    html += '      </div>';
-  } catch {}
-
-  // Categorias & Limites (Top 5 + Controle de Limites)
-  try {
-    // Construir matriz com gasto por categoria (despesas) e dados de limite
-    var categoriasComDados = [];
-    for (var ci2 = 0; ci2 < cats.length; ci2++) {
-      var c2 = cats[ci2]; if (!c2) continue;
-      var catId = c2.id; var lim2 = parseAmount(c2.limite);
-      var tipoCat2 = (c2.tipo || 'despesa');
-      // Gasto do mês nesta categoria, considerando apenas despesas
-      var gasto2 = 0;
-      for (var ti=0; ti<tx.length; ti++) {
-        var tt = tx[ti];
-        var cidMatch = (tt.categoriaId || tt.categoryId) === catId;
-        var isDesp = (tt.tipo || 'despesa') === 'despesa';
-        if (cidMatch && isDesp) {
-          gasto2 += Math.abs(parseAmount(tt.valor !== null && tt.valor !== undefined ? tt.valor : tt.amount));
-        }
-      }
-      categoriasComDados.push({
-        id: catId,
-        nome: c2.nome || 'Categoria',
-        cor: c2.cor || '#4F46E5',
-        tipo: tipoCat2,
-        limite: lim2,
-        gasto: gasto2
-      });
-    }
-
-    var categoriasComGasto = categoriasComDados.filter(function(x){ return x.gasto > 0 && (x.tipo || 'despesa') === 'despesa'; });
-    categoriasComGasto.sort(function(a,b){ return b.gasto - a.gasto; });
-
-    var categoriasComLimite = categoriasComDados.filter(function(x){ return (x.limite || 0) > 0 && (x.tipo || 'despesa') === 'despesa'; })
-      .map(function(cat){
-        var limite = Number(cat.limite || 0);
-        var porcent = limite > 0 ? (cat.gasto / limite) * 100 : 0;
-        return { ...cat, porcentagem: porcent };
-      })
-      .sort(function(a,b){
-        var aEx = a.gasto > a.limite; var bEx = b.gasto > b.limite;
-        if (aEx && !bEx) return -1; if (!aEx && bEx) return 1; return b.gasto - a.gasto;
-      });
-
-    html += '      <div class="mb-8 dash-summary-wrap">';
-    html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
-    html += '          <div class="w-1 h-6 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>';
-    html += '          <h2 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">📊 Categorias & Limites</h2>';
-    html += '        </div>';
-    html += '        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">';
-
-    // Coluna 1: Top 5 Categorias
-    html += '          <div class="u-card overflow-hidden">';
-    html += '            <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">';
-    html += '              <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">🏆 Top 5 Categorias</h3>';
-    html += '              <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Categorias com maiores gastos</p>';
-    html += '            </div>';
-    html += '            <div class="p-4">';
-    if (categoriasComGasto.length === 0) {
-      html += '              <div class="empty-state">\n                <div class="empty-icon">📂</div>\n                <div class="empty-text">Nenhuma categoria com gastos</div>\n                <div class="empty-description">Suas categorias com despesas aparecerão aqui</div>\n              </div>';
-    } else {
-      var medalhas = ['🥇','🥈','🥉','4️⃣','5️⃣'];
-      var top5 = categoriasComGasto.slice(0,5);
-      for (var idx=0; idx<top5.length; idx++) {
-        var catTop = top5[idx];
-        var limiteTop = Number(catTop.limite || 0);
-        var pctTopReal = limiteTop > 0 ? (catTop.gasto / limiteTop) * 100 : 0;
-        var pctTop = Math.min(pctTopReal, 100);
-        var corBarra = 'bg-green-500';
-        if (pctTop >= 100) corBarra = 'bg-red-500';
-        else if (pctTop >= 90) corBarra = 'bg-red-400';
-        else if (pctTop >= 75) corBarra = 'bg-yellow-500';
-        else if (pctTop >= 50) corBarra = 'bg-orange-500';
-        html += '              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700 mb-3">';
-        html += '                <div class="flex items-center justify-between mb-2">';
-        html += '                  <div class="flex items-center gap-2">';
-        html += '                    <span class="text-lg">' + medalhas[idx] + '</span>';
-        html += '                    <div class="w-3 h-3 rounded-full" style="background-color: ' + catTop.cor + '"></div>';
-        html += '                    <span class="font-medium text-sm text-gray-900 dark:text-gray-100">' + catTop.nome + '</span>';
-        html += '                  </div>';
-        html += '                  <span class="font-bold text-sm ' + (limiteTop>0 && catTop.gasto>limiteTop ? 'text-red-600' : 'text-gray-900 dark:text-gray-100') + '">R$ ' + formatBR(catTop.gasto) + '</span>';
-        html += '                </div>';
-        if (limiteTop > 0) {
-          html += '                <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">';
-          html += '                  <span>Limite: R$ ' + formatBR(limiteTop) + '</span>';
-          html += '                  <span>' + pctTop.toFixed(1) + '%</span>';
-          html += '                </div>';
-          html += '                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">';
-          html += '                  <div class="' + corBarra + ' h-2 rounded-full transition-all duration-300" style="width: ' + pctTop + '%"></div>';
-          html += '                </div>';
-        } else {
-          html += '                <p class="text-xs text-gray-500 dark:text-gray-400">Sem limite definido</p>';
-        }
-        html += '              </div>';
-      }
-    }
-    html += '            </div>';
-    html += '          </div>';
-
-    // Coluna 2: Controle de Limites
-    html += '          <div class="u-card overflow-hidden">';
-    html += '            <div class="bg-gradient-to-r from-red-50 to-orange-50 dark:from-gray-800 dark:to-gray-800 p-4 border-b border-gray-200 dark:border-gray-700">';
-    html += '              <div class="flex justify-between items-center">';
-    html += '                <div>';
-    html += '                  <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">⚠️ Controle de Limites</h3>';
-    html += '                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Categorias com limites definidos</p>';
-    html += '                </div>';
-    html += '                <button onclick="window.showAddCategoryModal && window.showAddCategoryModal()" class="u-btn u-btn--primary mobile-btn">+ Nova</button>';
-    html += '              </div>';
-    html += '            </div>';
-    html += '            <div class="p-4">';
-    var catsLimite = categoriasComLimite;
-    if (!catsLimite.length) {
-      html += '              <div class="text-center py-6">';
-      html += '                <div class="text-3xl mb-2">🎯</div>';
-      html += '                <p class="text-gray-500 dark:text-gray-400 text-sm">Nenhuma categoria com limite definido</p>';
-      html += '                <button onclick="window.showAddCategoryModal && window.showAddCategoryModal()" class="u-btn u-btn--outline mt-2">+ Definir primeiro limite</button>';
-      html += '              </div>';
-    } else {
-      var maxItems = Math.min(6, catsLimite.length);
-      for (var li=0; li<maxItems; li++) {
-        var catL = catsLimite[li];
-        var limiteL = Number(catL.limite || 0);
-        var porcentL = limiteL > 0 ? (catL.gasto / limiteL) * 100 : 0;
-        var corBarraL = 'bg-green-500';
-        var icone = '✅';
-        if (porcentL >= 100) { corBarraL = 'bg-red-500'; icone = '🚨'; }
-        else if (porcentL >= 90) { corBarraL = 'bg-red-400'; icone = '⚠️'; }
-        else if (porcentL >= 75) { corBarraL = 'bg-yellow-500'; icone = 'âš¡'; }
-        else if (porcentL >= 50) { corBarraL = 'bg-orange-500'; icone = '📊'; }
-        var ringCls = porcentL >= 90 ? ' ring-2 ring-red-200 dark:ring-red-800' : '';
-        html += '              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-200 dark:border-gray-700' + ringCls + ' mb-3">';
-        html += '                <div class="flex items-center justify-between mb-2">';
-        html += '                  <div class="flex items-center gap-2">';
-        html += '                    <span class="text-sm">' + icone + '</span>';
-        html += '                    <div class="w-3 h-3 rounded-full" style="background-color: ' + catL.cor + '"></div>';
-        html += '                    <span class="font-medium text-sm text-gray-900 dark:text-gray-100">' + catL.nome + '</span>';
-        html += '                  </div>';
-        html += '                  <span class="font-bold text-sm ' + (catL.gasto > limiteL ? 'text-red-600' : 'text-gray-900 dark:text-gray-100') + '">R$ ' + formatBR(catL.gasto) + '</span>';
-        html += '                </div>';
-        html += '                <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">';
-        html += '                  <span>Limite: R$ ' + formatBR(limiteL) + '</span>';
-        var percClass = porcentL >= 100 ? 'text-red-600 font-bold' : (porcentL >= 90 ? 'text-orange-600 font-medium' : '');
-        html += '                  <span class="' + percClass + '">' + porcentL.toFixed(1) + '%</span>';
-        html += '                </div>';
-        html += '                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">';
-        html += '                  <div class="' + corBarraL + ' h-2 rounded-full transition-all duration-300" style="width: ' + Math.min(porcentL, 100) + '%"></div>';
-        html += '                </div>';
-        if (porcentL >= 100) {
-          html += '                <div class="mt-2 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900 dark:bg-opacity-20 px-2 py-1 rounded">Excedeu em R$ ' + formatBR(catL.gasto - limiteL) + '</div>';
-        }
-        html += '              </div>';
-      }
-    }
-    html += '            </div>';
-    html += '          </div>';
-
-    html += '        </div>';
-    html += '      </div>';
-  } catch {}
 
   // Recent transactions (last 5)
   try {
@@ -556,8 +360,15 @@ export function renderDashboard(container) {
   target.innerHTML = html;
 
   try { setupMetasSection(target, 'dashboard'); } catch {}
-  try { if (saldoLivre) setupSaldoLivre(target, saldoLivre); } catch {}
-  try { setupFaturaResumo(target); } catch {}
+  try {
+    target.querySelectorAll('[data-ir-analise]').forEach(function(b){
+      b.addEventListener('click', function(){
+        try { sessionStorage.setItem('servo:analise-foco', b.getAttribute('data-ir-analise')); } catch {}
+        window.location.hash = '#/analytics';
+      });
+    });
+    target.querySelector('[data-ir-config-cartoes]')?.addEventListener('click', function(){ window.location.hash = '#/settings'; });
+  } catch {}
 
   // Botão WhatsApp: gera o relatório atual na hora do clique e compartilha
   try {

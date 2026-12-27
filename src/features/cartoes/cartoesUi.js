@@ -193,8 +193,8 @@ export function settingsCartoesHtml() {
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>💳 Cartões</h2></div>
       <div class="u-card settings-card">
         <p>Cadastre cada cartão com limite, dia de fechamento e dia de vencimento.
-          A fatura atual, o limite livre real e o melhor dia de comprar aparecem no
-          Dashboard e no topo de Compromissos.</p>
+          A fatura atual, o limite livre real e o melhor dia de comprar aparecem completos
+          na aba Análise, resumidos no Dashboard e no topo de Compromissos.</p>
         <div class="ft-lista" data-ft-settings-lista></div>
         <form class="ft-form" data-ft-form>
           <label>Nome do cartão<input data-ft-nome type="text" placeholder="Ex: Cartão principal" autocomplete="off" /></label>
@@ -307,7 +307,7 @@ export function setupSettingsCartoes(scope = document) {
     const editado = i >= 0;
     limpar();
     pintar();
-    dizer(editado ? `Cartão "${cartao.nome}" atualizado.` : `Cartão "${cartao.nome}" cadastrado. Veja a fatura no Dashboard e em Compromissos.`);
+    dizer(editado ? `Cartão "${cartao.nome}" atualizado.` : `Cartão "${cartao.nome}" cadastrado. Veja a fatura completa na aba Análise.`);
     avisarCartoes(editado ? 'Cartão atualizado' : 'Cartão cadastrado');
   });
   pintar();
