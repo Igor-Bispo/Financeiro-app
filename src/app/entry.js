@@ -9,6 +9,7 @@ import '../css/correcao-espacamentos.css';
 import '../css/correcao-claro.css';
 import '../css/grupo-servo-contatos.css';
 import '../css/login-centrado.css';
+import '../css/boas-vindas.css';
 import { bootstrap } from './main.js';
 import { logger } from '@core/logger/logger.js';
 import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeService.js';
@@ -85,6 +86,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (authWireErr) {
       logger.warn('Falha ao configurar login/estado de auth:', authWireErr);
     }
+    // Boas-vindas do primeiro acesso: ouve app:ready (login novo) e
+    // confere também quem já abriu logado com o orçamento recém-criado.
+    try {
+      const bv = await import('@features/onboarding/boasVindas.js');
+      bv.installBoasVindas();
+      setTimeout(() => bv.mostrarBoasVindasSePendente(), 900);
+    } catch {}
     await bootstrap();
     // Se chegou foto compartilhada (WhatsApp/Atalho), abre a prévia dela.
     import('@features/importacao/fotoComprovante.js')

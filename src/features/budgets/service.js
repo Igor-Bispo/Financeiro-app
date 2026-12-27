@@ -172,6 +172,13 @@ export async function selectDefaultBudget(userId) {
 
       const budgetId = await createBudget(defaultBudgetData);
       const newBudget = await getById(budgetId);
+      // Primeiro acesso: orçamento recém-criado automaticamente.
+      // Marca boas-vindas pendentes (uma vez); usuário antigo, que já
+      // tinha orçamento, nunca passa por aqui e nunca vê a tela.
+      try {
+        const { marcarBoasVindasPendente } = await import('@features/onboarding/boasVindas.js');
+        marcarBoasVindasPendente(userId);
+      } catch {}
 
       if (newBudget) {
         setCurrentBudget(newBudget);
