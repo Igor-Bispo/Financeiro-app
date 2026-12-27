@@ -170,6 +170,46 @@ function setupSharing() {
     }
   };
 
+  // Resetar do zero: só o dono, com modal de certeza + digitar o nome.
+  // Apaga lançamentos, categorias, recorrentes/parcelas e metas;
+  // mantém orçamento, nome/ID, dono, membros e convites.
+  const resetOne = async (budget) => {
+    if (!isOwner(budget)) {
+      say(`Só o dono pode resetar "${budgetName(budget)}" do zero.`);
+      return;
+    }
+    const confirmar = await showConfirmationModal({
+      title: `Resetar "${budgetName(budget)}" do zero?`,
+      message: `Tem certeza que quer resetar do zero o orçamento "${budgetName(budget)}"?\n\nApaga: lançamentos, categorias, recorrentes/parcelas e metas.\nMantém: o orçamento, o nome/ID, o dono, os membros e os convites.\n\nNão tem volta. Os outros orçamentos não são afetados.`,
+      confirmText: 'Continuar para resetar',
+      variant: 'danger',
+      icon: '🧹',
+    });
+    if (!confirmar) return;
+    const digitado = await showInputModal({
+      title: 'Confirme o reset',
+      message: `Para resetar de vez, digite o nome do orçamento: ${budgetName(budget)}`,
+      placeholder: budgetName(budget),
+      confirmText: 'Resetar do zero',
+      icon: '⚠️',
+      label: 'Nome do orçamento',
+    });
+    if (!digitado) return;
+    if (String(digitado).trim().toLowerCase() !== budgetName(budget).toLowerCase()) {
+      say(`O nome digitado não confere. "${budgetName(budget)}" NÃO foi resetado.`);
+      return;
+    }
+    const { resetOwnedBudget } = await loadBudgets();
+    say(`Resetando "${budgetName(budget)}"…`);
+    const resultado = await resetOwnedBudget(budget, user);
+    toast(`Orçamento "${budgetName(budget)}" resetado do zero`);
+    say(`"${budgetName(budget)}" foi resetado do zero (${resultado?.apagados ?? 0} itens apagados). Membros e convites continuam.`);
+    if (activeBudget()?.id === budget.id) {
+      const { setCurrentBudgetGlobal } = await loadBudgets();
+      setCurrentBudgetGlobal({ ...budget });
+    }
+  };
+
   // Remover uma pessoa: só o dono, nunca o dono nem a si mesmo.
   // Confirmação bonita nomeando a pessoa e o orçamento.
   const removeOne = async (budget, member, btn) => {
@@ -320,6 +360,7 @@ function setupSharing() {
       addBtn('Copiar ID', () => copyId(budget));
       addBtn('Renomear', () => renameOne(budget));
       if (!isOwner(budget)) addBtn(`Sair de "${budgetName(budget)}"`, () => leaveOne(budget), 'budget-row-leave');
+      if (isOwner(budget)) addBtn('🧹 Resetar orçamento do zero', () => resetOne(budget), 'budget-row-reset');
       if (isOwner(budget)) addBtn(`🗑️ Excluir "${budgetName(budget)}"`, () => deleteOne(budget), 'budget-row-delete');
       row.appendChild(actions);
       listBox.appendChild(row);

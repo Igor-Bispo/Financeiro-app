@@ -1,7 +1,7 @@
 // Service Worker avançado para PWA (produção)
 // Versão do Service Worker - atualize sempre que modificar este arquivo
 // 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v6.83.0-20261226-grupo-servo-contatos';
+const VERSION = 'v6.84.0-20261226-reset-orcamento';
 const FOTO_CACHE = 'servo-financas-foto-compartilhada';
 const LOGIN_CACHE = 'servo-login-callback';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;

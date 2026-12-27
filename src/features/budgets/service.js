@@ -246,6 +246,26 @@ export async function deleteOwnedBudget(budget, user) {
   return resultado;
 }
 
+// Resetar o orçamento do zero: só o dono. Apaga lançamentos,
+// categorias, recorrentes/parcelas e as metas deste aparelho,
+// mantendo orçamento, nome/ID, dono, membros e convites. Depois
+// avisa os membros; falha de notificação não desfaz o reset.
+export async function resetOwnedBudget(budget, user) {
+  if (!budget?.id) throw new Error('Selecione um orçamento para resetar.');
+  if (!user?.uid) throw new Error('Entre com sua conta Google para resetar um orçamento.');
+  if (budget.userId !== user.uid && budget.criadoPor !== user.uid) {
+    throw new Error('Só o dono pode resetar este orçamento do zero.');
+  }
+  const resultado = await budgetsRepo.resetData(budget.id, user.uid);
+  try { localStorage.removeItem(`servo-metas-${budget.id}`); } catch {}
+  eventBus.emit('budget:reset', { id: budget.id });
+  try {
+    const { sendBudgetResetNotification } = await import('@features/notifications/NotificationService.js');
+    await sendBudgetResetNotification(budget, user);
+  } catch {}
+  return resultado;
+}
+
 // Renomear orçamento (só o nome; dados e membros ficam como estão).
 export async function renameBudget(id, nome) {
   const name = String(nome || '').trim();

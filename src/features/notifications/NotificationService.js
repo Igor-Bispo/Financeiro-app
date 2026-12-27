@@ -382,6 +382,26 @@ export async function removeUserFromBudget(budgetId, userUid) {
   }
 }
 
+// Avisa os membros que o dono resetou o orçamento do zero.
+export async function sendBudgetResetNotification(budget, user) {
+  const recipients = getNotificationRecipients(budget, user?.uid);
+  if (!recipients.length) return;
+  const { serverTimestamp } = await import('firebase/firestore');
+  const { create: createNotification } = await import('@data/repositories/notificationsRepo.js');
+  const senderName = user?.displayName || user?.email || 'O dono';
+  await Promise.all(recipients.map((recipientUid) => createNotification({
+    type: 'budget_reset',
+    budgetId: budget.id,
+    budgetName: budget.nome || 'Orçamento',
+    senderUid: user.uid,
+    senderName,
+    message: `O orçamento "${budget.nome || 'Orçamento'}" foi resetado do zero pelo dono. Lançamentos, categorias e recorrentes foram apagados; o acesso de todo mundo continua.`,
+    createdAt: serverTimestamp(),
+    read: false,
+    recipientUid,
+  }).catch(() => {})));
+}
+
 // Nome do remetente vem do login Google da própria conta. Não lemos
 // /users de outra pessoa: com a regra fechada isso seria negado.
 export async function getUserInfo(uid) {

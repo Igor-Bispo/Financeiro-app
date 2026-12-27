@@ -8,6 +8,24 @@ const EMULATOR_AVAILABLE = !!process.env.FIRESTORE_EMULATOR_HOST;
 if (!EMULATOR_AVAILABLE) {
   describe.skip('Firestore security rules (skipped - FIRESTORE_EMULATOR_HOST not set)', () => {
     it('skipped', () => {});
+    it('reset do zero: so dono apaga dados dos outros e marca reset; membro apaga o proprio', async () => {
+      // Membro nao zera: categoria/recorrente do dono e marcador de reset negados.
+      await assertFails(ctx('member').collection('categories').doc('cat1').delete());
+      await assertFails(ctx('member').collection('recorrentes').doc('rec1').delete());
+      await assertFails(ctx('member').collection('budgets').doc('b1').update({
+        ultimoResetEm: new Date(), resetPor: 'member', updatedAt: new Date()
+      }));
+      // Membro continua apagando o lancamento que ele criou.
+      await assertSucceeds(ctx('member').collection('transactions').doc('tx1').delete());
+      // Dono reseta: apaga categoria/recorrente e marca, orcamento fica.
+      await assertSucceeds(ctx('owner').collection('categories').doc('cat1').delete());
+      await assertSucceeds(ctx('owner').collection('recorrentes').doc('rec1').delete());
+      await assertSucceeds(ctx('owner').collection('budgets').doc('b1').update({
+        ultimoResetEm: new Date(), resetPor: 'owner', updatedAt: new Date()
+      }));
+      await assertSucceeds(ctx('member').collection('budgets').doc('b1').get());
+    });
+
   });
 }
 
@@ -44,6 +62,24 @@ async function seed() {
     });
     await db.collection('users').doc('owner').set({ email: 'owner@example.com', displayName: 'Owner' });
     await db.collection('logAplicacoes').doc('log1').set({ userId: 'owner', mesAno: '2026-12' });
+    it('reset do zero: so dono apaga dados dos outros e marca reset; membro apaga o proprio', async () => {
+      // Membro nao zera: categoria/recorrente do dono e marcador de reset negados.
+      await assertFails(ctx('member').collection('categories').doc('cat1').delete());
+      await assertFails(ctx('member').collection('recorrentes').doc('rec1').delete());
+      await assertFails(ctx('member').collection('budgets').doc('b1').update({
+        ultimoResetEm: new Date(), resetPor: 'member', updatedAt: new Date()
+      }));
+      // Membro continua apagando o lancamento que ele criou.
+      await assertSucceeds(ctx('member').collection('transactions').doc('tx1').delete());
+      // Dono reseta: apaga categoria/recorrente e marca, orcamento fica.
+      await assertSucceeds(ctx('owner').collection('categories').doc('cat1').delete());
+      await assertSucceeds(ctx('owner').collection('recorrentes').doc('rec1').delete());
+      await assertSucceeds(ctx('owner').collection('budgets').doc('b1').update({
+        ultimoResetEm: new Date(), resetPor: 'owner', updatedAt: new Date()
+      }));
+      await assertSucceeds(ctx('member').collection('budgets').doc('b1').get());
+    });
+
   });
 }
 
@@ -245,5 +281,23 @@ if (EMULATOR_AVAILABLE) {
       await assertFails(ctx('member').collection('logAplicacoes').doc('log1').delete());
       await assertSucceeds(ctx('owner').collection('logAplicacoes').doc('log1').delete());
     });
+    it('reset do zero: so dono apaga dados dos outros e marca reset; membro apaga o proprio', async () => {
+      // Membro nao zera: categoria/recorrente do dono e marcador de reset negados.
+      await assertFails(ctx('member').collection('categories').doc('cat1').delete());
+      await assertFails(ctx('member').collection('recorrentes').doc('rec1').delete());
+      await assertFails(ctx('member').collection('budgets').doc('b1').update({
+        ultimoResetEm: new Date(), resetPor: 'member', updatedAt: new Date()
+      }));
+      // Membro continua apagando o lancamento que ele criou.
+      await assertSucceeds(ctx('member').collection('transactions').doc('tx1').delete());
+      // Dono reseta: apaga categoria/recorrente e marca, orcamento fica.
+      await assertSucceeds(ctx('owner').collection('categories').doc('cat1').delete());
+      await assertSucceeds(ctx('owner').collection('recorrentes').doc('rec1').delete());
+      await assertSucceeds(ctx('owner').collection('budgets').doc('b1').update({
+        ultimoResetEm: new Date(), resetPor: 'owner', updatedAt: new Date()
+      }));
+      await assertSucceeds(ctx('member').collection('budgets').doc('b1').get());
+    });
+
   });
 }

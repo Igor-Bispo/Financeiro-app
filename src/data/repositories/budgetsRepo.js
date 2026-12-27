@@ -96,6 +96,34 @@ export async function removeWithData(id, ownerUid) {
   return { apagados: refs.length };
 }
 
+// Resetar o orçamento do zero: apaga lançamentos, categorias e
+// recorrentes dele, mas mantém o orçamento (nome/ID, dono, membros e
+// convites). Marca ultimoResetEm no documento; só o dono muda esse
+// campo na regra, então membro comum não dispara reset pela API.
+export async function resetData(id, ownerUid) {
+  const consultas = [
+    query(collection(db, 'transactions'), where('budgetId', '==', id)),
+    query(collection(db, 'categories'), where('budgetId', '==', id)),
+    query(collection(db, 'recorrentes'), where('budgetId', '==', id)),
+  ];
+  const refs = [];
+  for (const q of consultas) {
+    const snap = await getDocs(q);
+    snap.docs.forEach((d) => refs.push(d.ref));
+  }
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+  await updateDoc(doc(db, COLL, id), {
+    ultimoResetEm: new Date(),
+    resetPor: ownerUid,
+    updatedAt: new Date(),
+  });
+  return { apagados: refs.length };
+}
+
 // Listener em tempo real para mudanças
 export function listenToChanges(userId, callback, onError) {
   const colRef = collection(db, COLL);
