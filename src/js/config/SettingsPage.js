@@ -701,6 +701,24 @@ export function renderSettings(container) {
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👤 Conta</h2></div>
       <div class="u-card settings-card"><button id="btn-logout">Sair da conta</button></div>
     </div>
+    <div class="settings-section grupo-servo-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛡️ Grupo Servo</h2></div>
+      <div class="u-card settings-card grupo-servo-card">
+        <a class="grupo-servo-link" href="https://wa.me/5571992003106" target="_blank" rel="noopener noreferrer" aria-label="Contato de suporte no WhatsApp (71) 99200-3106">
+          <span class="grupo-servo-icon grupo-servo-icon--whatsapp" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg></span>
+          <span class="grupo-servo-text"><strong>Contato de suporte</strong><small>(71) 99200-3106</small></span><span class="grupo-servo-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="grupo-servo-link" href="https://www.instagram.com/servotechservicos/" target="_blank" rel="noopener noreferrer" aria-label="Instagram da Servotech @servotechservicos">
+          <span class="grupo-servo-icon grupo-servo-icon--instagram" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9 0 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3 0-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9 0-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1ZM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0Zm0 5.9A6.1 6.1 0 1 0 18.1 12 6.1 6.1 0 0 0 12 5.9Zm0 10.1A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm7.9-10.4a1.4 1.4 0 1 1-1.4-1.4 1.4 1.4 0 0 1 1.4 1.4Z"/></svg></span>
+          <span class="grupo-servo-text"><strong>Instagram da Servotech</strong><small>@servotechservicos</small></span><span class="grupo-servo-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="grupo-servo-link" href="https://servotechservicos.com.br" target="_blank" rel="noopener noreferrer" aria-label="Site da Servotech servotechservicos.com.br">
+          <span class="grupo-servo-icon grupo-servo-icon--site" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm7.9 6h-3.1a15.6 15.6 0 0 0-1.5-3.3A8 8 0 0 1 19.9 8ZM12 4.1c.8 1 1.6 2.3 2.1 3.9H9.9C10.4 6.4 11.2 5.1 12 4.1ZM4.1 8a8 8 0 0 1 4.6-3.3A15.6 15.6 0 0 0 7.2 8H4.1ZM4 13.8a8.2 8.2 0 0 1 0-3.6h2.7a17.4 17.4 0 0 0 0 3.6H4Zm.1 2.2h3.1c.3 1.2.8 2.3 1.5 3.3A8 8 0 0 1 4.1 16ZM12 19.9c-.8-1-1.6-2.3-2.1-3.9h4.2c-.5 1.6-1.3 2.9-2.1 3.9Zm2.5-6.1h-5a15.4 15.4 0 0 1 0-3.6h5a15.4 15.4 0 0 1 0 3.6Zm.8 5.5c.7-1 1.2-2.1 1.5-3.3h3.1a8 8 0 0 1-4.6 3.3Zm1.9-5.5a17.4 17.4 0 0 0 0-3.6H20a8.2 8.2 0 0 1 0 3.6h-2.8Z"/></svg></span>
+          <span class="grupo-servo-text"><strong>Site da Servotech</strong><small>servotechservicos.com.br</small></span><span class="grupo-servo-arrow" aria-hidden="true">›</span>
+        </a>
+        <p class="grupo-servo-footer">Grupo Servo</p>
+      </div>
+    </div>
   </div></div>
 </div>
   `;
