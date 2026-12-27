@@ -39,6 +39,21 @@ describe('boas-vindas só no primeiro acesso', () => {
 
   it('flag só é marcada na criação automática do orçamento', () => {
     expect(budgetsService).toContain('marcarBoasVindasPendente(userId)');
-    expect(sw).toContain('boas-vindas');
+    expect(sw).toContain('boas-vindas-guia');
+  });
+});
+
+import { abrirGuia } from '../src/features/onboarding/guia.js';
+describe('guia Aprender a usar', () => {
+  it('abre com todos os tópicos e fecha no Voltar', () => {
+    document.body.innerHTML = '';
+    abrirGuia();
+    const g = document.getElementById('guia-overlay');
+    expect(g).not.toBeNull();
+    for (const t of ['Primeiro acesso','Lançar despesa','Foto, PDF','Parcelada','Categorias','Dashboard','Transações','Notificações','Orçamentos','Resetar','Biometria','Suporte Grupo Servo']) {
+      expect(g.textContent).toContain(t);
+    }
+    document.getElementById('guia-voltar').click();
+    expect(document.getElementById('guia-overlay')).toBeNull();
   });
 });

@@ -57,6 +57,7 @@ export function mostrarBoasVindasSePendente() {
         </ul>
         <button type="button" class="boas-vindas-comecar" id="boas-vindas-comecar">Começar</button>
         <button type="button" class="boas-vindas-orcamentos" id="boas-vindas-orcamentos">Ver meus orçamentos</button>
+        <button type="button" class="boas-vindas-orcamentos" id="boas-vindas-guia">📚 Aprender a usar, passo a passo</button>
       </div>`;
 
     const fechar = (irParaOrcamentos) => {
@@ -72,6 +73,13 @@ export function mostrarBoasVindasSePendente() {
     };
     overlay.querySelector('#boas-vindas-comecar')?.addEventListener('click', () => fechar(false));
     overlay.querySelector('#boas-vindas-orcamentos')?.addEventListener('click', () => fechar(true));
+    overlay.querySelector('#boas-vindas-guia')?.addEventListener('click', async () => {
+      fechar(false);
+      try {
+        const { abrirGuia } = await import('./guia.js');
+        abrirGuia();
+      } catch {}
+    });
     document.body.appendChild(overlay);
     overlay.querySelector('#boas-vindas-comecar')?.focus?.();
     return true;

@@ -742,6 +742,16 @@ export function renderSettings(container) {
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👤 Conta</h2></div>
       <div class="u-card settings-card"><button id="btn-logout">Sair da conta</button></div>
     </div>
+    <div class="settings-section">
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📚 Aprender a usar</h2></div>
+      <div class="u-card settings-card">
+        <button type="button" class="aprender-usar-btn" id="aprender-usar-btn">
+          <span aria-hidden="true" style="font-size:24px">🎓</span>
+          <span>Guia passo a passo do aplicativo<small>Lançar, foto do comprovante, compartilhar orçamento e tudo mais, explicado simples</small></span>
+          <span aria-hidden="true" style="margin-left:auto;font-size:24px;opacity:.65">›</span>
+        </button>
+      </div>
+    </div>
     <div class="settings-section grupo-servo-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛡️ Grupo Servo</h2></div>
       <div class="u-card settings-card grupo-servo-card">
@@ -790,6 +800,12 @@ export function renderSettings(container) {
   } catch {}
 
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
+  document.getElementById('aprender-usar-btn')?.addEventListener('click', async () => {
+    try {
+      const { abrirGuia } = await import('../../features/onboarding/guia.js');
+      abrirGuia();
+    } catch {}
+  });
   try {
     const dataAuto = localStorage.getItem('servo-backup-automatico-data');
     const elAuto = document.getElementById('backup-auto-status');

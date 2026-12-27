@@ -10,6 +10,7 @@ import '../css/correcao-claro.css';
 import '../css/grupo-servo-contatos.css';
 import '../css/login-centrado.css';
 import '../css/boas-vindas.css';
+import '../css/guia.css';
 import { bootstrap } from './main.js';
 import { logger } from '@core/logger/logger.js';
 import { applyThemeSettings, setupThemeToggle } from '@features/theme/ThemeService.js';

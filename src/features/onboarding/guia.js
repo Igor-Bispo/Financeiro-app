@@ -1,0 +1,94 @@
+// Guia "Aprender a usar" (2026-12-27): passo a passo de tudo que o
+// app já faz, aberto de Configurações e das boas-vindas.
+const TOPICOS = [
+  ['🚀 Primeiro acesso', [
+    'Entre com sua conta Google, escolhendo a conta na tela do Google.',
+    'Se você ainda não tinha orçamento, o app cria sozinho o “Orçamento Principal”. Não precisa criar nada para começar.',
+    'Seus dados são só seus: só vê seu orçamento quem você convidar e aprovar.',
+  ]],
+  ['➕ Lançar despesa ou receita', [
+    'Toque no botão + (pode arrastar ele para onde quiser na tela).',
+    'Escolha Despesa ou Receita.',
+    'Preencha valor, descrição, categoria e data. Confira e salve.',
+    'Errou? Na aba Transações, toque no lançamento para editar ou excluir.',
+  ]],
+  ['📷 Foto, PDF ou colar do WhatsApp', [
+    'Toque no + e escolha “Adicionar foto/PDF” ou “Colar do WhatsApp”.',
+    'O app lê o comprovante no seu aparelho e monta a prévia.',
+    'Confira valor, descrição e categoria. Nada salva antes de você confirmar.',
+    'Na prévia, escolha À vista, Parcelada ou Recorrente.',
+  ]],
+  ['💳 Parcelada e recorrente', [
+    'Parcelada: informe em quantas vezes e se o valor é o total ou o de cada parcela. O app lança mês a mês.',
+    'Recorrente: para contas que se repetem todo mês, como aluguel e assinaturas.',
+    'Na aba Recorrentes você vê o que vence no mês e o total a pagar.',
+  ]],
+  ['🗂️ Categorias', [
+    'Na aba Categorias, crie categorias do seu jeito, como Mercado, Transporte e Lazer.',
+    'Cada lançamento fica numa categoria, e o app aprende as que você mais usa.',
+    'Editar ou excluir categoria fica na própria aba Categorias.',
+  ]],
+  ['📊 Dashboard, análise e metas', [
+    'O Dashboard mostra o resumo do mês: entrou, saiu e sobrou.',
+    'A aba Análise mostra para onde o dinheiro foi, por categoria.',
+    'Metas ficam no Dashboard e em Transações: crie uma meta, guarde valores e acompanhe a barra encher.',
+  ]],
+  ['🔎 Transações: buscar e exportar', [
+    'Na aba Transações, use a busca para achar qualquer lançamento, de qualquer mês.',
+    'O botão Exportar gera CSV, Excel, PDF ou backup dos seus dados.',
+    'Guarde o arquivo exportado em lugar seguro: ele tem seus dados financeiros.',
+  ]],
+  ['🔔 Notificações', [
+    'Na aba Notificações chegam os avisos do orçamento compartilhado: lançamento novo, convite e pedido de acesso.',
+    'Em Configurações → Notificações você ativa os avisos neste aparelho.',
+  ]],
+  ['👥 Orçamentos: criar, compartilhar e entrar', [
+    'Em Configurações → Orçamentos você cria outro orçamento, renomeia e troca entre eles.',
+    'Para compartilhar, convide pelo e-mail da pessoa. Ela aceita o convite e entra.',
+    'Também dá para passar o ID do orçamento: a pessoa cola o ID e isso gera um pedido de acesso. Só entra depois que o dono aprovar.',
+    'Quem participa vê e lança no mesmo orçamento, e todo mundo é avisado.',
+  ]],
+  ['🧹 Resetar ou excluir orçamento', [
+    'Só o dono do orçamento pode resetar do zero ou excluir, em Configurações → Orçamentos.',
+    'O app pede confirmação e o nome do orçamento antes, para ninguém apagar sem querer.',
+    'Resetar apaga lançamentos, categorias, recorrentes e metas, mas mantém o orçamento e as pessoas.',
+  ]],
+  ['🔐 Biometria e tema', [
+    'Em Configurações → Segurança, ative a biometria: depois de 1 minuto sem usar, o app pede Face ID ou digital.',
+    'O login continua sendo o Google; a biometria só destrava o aparelho.',
+    'Em Configurações → Aparência, escolha tema Claro, Escuro ou Automático (acompanha o celular).',
+  ]],
+  ['🛡️ Suporte Grupo Servo', [
+    'No fim de Configurações ficam os contatos do Grupo Servo: suporte no WhatsApp (71) 99200-3106, Instagram @servotechservicos e o site servotechservicos.com.br.',
+    'Travou em alguma tela? Chame no WhatsApp que a gente ajuda.',
+  ]],
+];
+
+export function abrirGuia() {
+  if (document.getElementById('guia-overlay')) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'guia-overlay';
+  overlay.className = 'guia-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'guia-titulo');
+  overlay.innerHTML = `
+    <div class="guia-card">
+      <div class="guia-topo">
+        <h2 id="guia-titulo">📚 Aprender a usar</h2>
+        <button type="button" class="guia-fechar" id="guia-fechar" aria-label="Fechar guia">✕</button>
+      </div>
+      <p class="guia-lead">Toque num assunto e siga o passo a passo. Pode voltar aqui quando quiser, em Configurações.</p>
+      ${TOPICOS.map(([titulo, passos], i) => `
+        <details class="guia-topico" ${i === 0 ? 'open' : ''}>
+          <summary>${titulo}</summary>
+          <ol>${passos.map((p) => `<li>${p}</li>`).join('')}</ol>
+        </details>`).join('')}
+      <button type="button" class="guia-voltar" id="guia-voltar">Voltar</button>
+    </div>`;
+  const fechar = () => overlay.remove();
+  overlay.querySelector('#guia-fechar')?.addEventListener('click', fechar);
+  overlay.querySelector('#guia-voltar')?.addEventListener('click', fechar);
+  document.body.appendChild(overlay);
+  overlay.querySelector('.guia-card')?.scrollTo?.(0, 0);
+}
