@@ -4,7 +4,6 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, getAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
-import { getAnalytics } from 'firebase/analytics';
 
 // authDomain PRECISA ser o mesmo domínio onde o app está aberto.
 // App em *.web.app com authDomain em *.firebaseapp.com: o Safari/iPhone
@@ -59,8 +58,7 @@ try {
   auth = getAuth(app);
 }
 const db = getFirestore(app);
-let analytics = null;
-try { analytics = getAnalytics(app); } catch { /* analytics pode não estar disponível */ }
+const analytics = null; // GA4 via gtag no index.html; SDK analytics fora do bundle inicial
 
 const authReady = Promise.resolve();
 

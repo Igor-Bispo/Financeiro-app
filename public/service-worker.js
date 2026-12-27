@@ -1,146 +1,73 @@
-// Service Worker avançado para PWA (produção)
-// Versão do Service Worker - atualize sempre que modificar este arquivo
-// 4.3.0 (2026-12-16): força troca dos caches após as correções visuais/mobile
-const VERSION = 'v6.96.0-20261227-fatura';
-const FOTO_CACHE = 'servo-financas-foto-compartilhada';
-const LOGIN_CACHE = 'servo-login-callback';
+// Service Worker do Servo Finanças (produção) — enxuto:
+// pré-cache só do essencial; bibliotecas pesadas (XLSX, jsPDF, OCR/PDF)
+// e fontes entram no cache sob demanda, no primeiro uso real.
+// Atualize VERSION sempre que modificar este arquivo: a ativação apaga
+// os caches das versões anteriores (inclusive o pré-cache pesado antigo).
+const VERSION = 'v6.97.0-20261227-compactacao';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
-const FALLBACK_CACHE = `financeiro-fallback-${VERSION}`;
-const MAX_CACHE_ITEMS = 100;
+// Bibliotecas de CDN com versão fixa na URL: cache próprio, preservado
+// entre versões do SW para o export/OCR seguir funcionando offline
+// depois do primeiro uso, sem baixar tudo de novo a cada atualização.
+const LIBS_CACHE = 'servo-financas-libs-v1';
+const FOTO_CACHE = 'servo-financas-foto-compartilhada';
+const LOGIN_CACHE = 'servo-login-callback';
+const KEEP_CACHES = [STATIC_CACHE, DYNAMIC_CACHE, LIBS_CACHE, FOTO_CACHE, LOGIN_CACHE];
+const MAX_CACHE_ITEMS = 60;
 
-// Ativar modo debug durante desenvolvimento
-const DEBUG = false; // Desabilitado para produção
-function log(...args) {
-  if (DEBUG) {console.log('[SW]', ...args);}
-}
-
-// Assets críticos para pré-cache (arquivos corretos do projeto)
+// Pré-cache essencial: casca do app, página offline, manifesto e o
+// ícone usado em notificações/instalação. icon-512, apple-touch-icon,
+// favicon e icon-48 não entram: o navegador/iOS busca quando precisa
+// e o cacheFirst abaixo guarda na primeira busca.
 const ASSETS = [
   '/',
-  '/index.html',
+  '/offline.html',
   '/manifest.json',
-  '/favicon.ico',
-  '/icon-48.png',
-  '/apple-touch-icon.png',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/offline.html'
+  '/icon-192.png'
 ];
 
-// Recursos externos para cache
-const EXTERNAL_RESOURCES = [
-  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
-  // Removido CDN do Tailwind - agora processado localmente
-  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+// Sob demanda (nunca no install): só estas origens/caminhos de CDN são
+// interceptados e cacheados no primeiro uso. Todo o resto cross-origin
+// — Google/Firebase Auth em especial — vai direto para a rede.
+const ON_DEMAND_LIBS = [
+  // Exportação (BackupService carrega com import() ao exportar)
+  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/',
+  // OCR de comprovante e leitura de PDF (fotoComprovante, ao usar foto/PDF)
+  'https://cdn.jsdelivr.net/npm/tesseract.js@',
+  'https://cdn.jsdelivr.net/npm/tesseract.js-core@',
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@',
+  'https://tessdata.projectnaptha.com/',
+  // Fonte Inter (CSS + arquivos woff2)
+  'https://fonts.googleapis.com/',
+  'https://fonts.gstatic.com/'
 ];
 
-// Rotas para estratégia Cache First
-const CACHE_FIRST_ROUTES = [
-  '/css/',
-  '/js/',
-  '/assets/',
-  '.css',
-  '.js',
-  '.woff2',
-  '.woff',
-  '.ttf',
-  '.png',
-  '.jpg',
-  '.svg',
-  '.ico',
-  'fonts.googleapis.com',
-  'fonts.gstatic.com'
-];
+const STATIC_EXTENSIONS = ['.css', '.js', '.woff2', '.woff', '.ttf', '.png', '.jpg', '.svg', '.ico'];
+const NETWORK_ONLY_PATHS = ['/api/', '/auth/'];
 
-// Rotas para estratégia stale-while-revalidate
-// Importante: Removemos '/' e '/index.html' para que usem network-first (ver abaixo),
-// garantindo que o HTML sempre seja buscado atualizado quando online.
-const STALE_WHILE_REVALIDATE_ROUTES = [
-  '/manifest.json',
-  '/favicon.ico',
-  '/@vite/',
-  '/@fs/'
-];
-
-// Rotas para ignorar cache
-const NETWORK_ONLY_ROUTES = [
-  '/api/',
-  '/auth/',
-  '/__/',
-  'https://www.googleapis.com/',
-  'https://identitytoolkit.googleapis.com/'
-];
-
-// Instalação - Pré-cache de assets críticos
 self.addEventListener('install', (e) => {
-  log('Instalando Service Worker');
-
   e.waitUntil(
-    Promise.all([
-      // Cache estático principal
-      caches.open(STATIC_CACHE).then(cache => {
-        log('Adicionando assets ao cache estático');
-        return Promise.allSettled(
-          ASSETS.map(url => cache.add(url).catch(err => {
-            log(`Falha ao cachear ${url}:`, err);
-            return null;
-          }))
-        );
-      }),
-      // Cache de recursos externos úteis offline
-      caches.open(DYNAMIC_CACHE).then(cache => {
-        log('Adicionando recursos externos ao cache');
-        return Promise.allSettled(
-          EXTERNAL_RESOURCES.map(url => cache.add(url).catch(err => {
-            log(`Falha ao cachear recurso externo ${url}:`, err);
-            return null;
-          }))
-        );
-      })
-    ])
-      .then(() => {
-        log('Pré-cache completo');
-        return self.skipWaiting();
-      })
-      .catch(err => {
-        log('Erro durante instalação:', err);
-      })
+    caches.open(STATIC_CACHE)
+      .then((cache) => Promise.allSettled(ASSETS.map((url) => cache.add(url))))
+      .then(() => self.skipWaiting())
   );
 });
 
-// Ativação - Limpeza de caches antigos
 self.addEventListener('activate', (e) => {
-  log('Ativando novo Service Worker');
-
   e.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
-        keys.map(key => {
-          if (![STATIC_CACHE, DYNAMIC_CACHE, FALLBACK_CACHE, FOTO_CACHE, LOGIN_CACHE].includes(key)) {
-            log('Removendo cache antigo:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => !KEEP_CACHES.includes(key)).map((key) => caches.delete(key))
+      ))
       .then(async () => {
-        log('Pronto para controlar clientes');
         await self.clients.claim();
-        // Notificar página de que o SW está pronto (para limpezas adicionais se necessário)
-        try {
-          const clients = await self.clients.matchAll();
-          clients.forEach(client => client.postMessage({ type: 'READY', version: VERSION }));
-        } catch {}
-      })
-      .catch(err => {
-        log('Erro durante ativação:', err);
+        const clients = await self.clients.matchAll();
+        clients.forEach((client) => client.postMessage({ type: 'READY', version: VERSION }));
       })
   );
 });
 
-// Interceptação de requisições
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   const url = new URL(request.url);
@@ -198,278 +125,121 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Ignorar requisições não-GET
-  if (request.method !== 'GET') {
+  if (request.method !== 'GET') return;
+
+  // Cross-origin: só as bibliotecas/fontes sob demanda acima passam
+  // pelo cache. NUNCA interceptar login/Google/Firebase Auth
+  // (apis.google.com, accounts.google.com, identitytoolkit,
+  // securetoken): vão direto para a rede, sem cache.
+  if (url.origin !== self.location.origin) {
+    if (ON_DEMAND_LIBS.some((prefix) => url.href.startsWith(prefix))) {
+      e.respondWith(cacheFirst(request, LIBS_CACHE));
+    }
     return;
   }
 
-  // NUNCA interceptar login/Google/Firebase Auth: cross-origin
-  // (apis.google.com/js, accounts.google.com, identitytoolkit,
-  // securetoken) e o namespace reservado /__/auth/** vão direto
-  // para a rede, sem passar pelo cache. Antes, isStaticAsset era
-  // testado primeiro e /js/ casava com apis.google.com/js/api.js,
-  // que o SW buscava/cacheava por conta própria — o iframe do
-  // Firebase Auth quebrava com auth/internal-error até no Safari.
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/__/') || isNetworkOnly(url)) {
-    return;
-  }
+  if (url.pathname.startsWith('/__/') ||
+      NETWORK_ONLY_PATHS.some((path) => url.pathname.startsWith(path))) return;
 
-  // Estratégia para diferentes tipos de recursos
-  if (isStaticAsset(url.pathname)) {
-    e.respondWith(cacheFirst(request));
-  } else if (isStaleWhileRevalidate(url.pathname)) {
+  if (url.pathname === '/manifest.json' || url.pathname === '/favicon.ico') {
     e.respondWith(staleWhileRevalidate(request));
+  } else if (isStaticAsset(url.pathname)) {
+    e.respondWith(cacheFirst(request, STATIC_CACHE));
   } else {
+    // HTML/navegação: rede primeiro (app sempre atualizado quando
+    // online), com a casca pré-cacheada como fallback offline.
     e.respondWith(networkFirstWithFallback(request));
   }
 });
 
-// Verificar se é um asset estático
 function isStaticAsset(pathname) {
-  return CACHE_FIRST_ROUTES.some(route => pathname.includes(route));
+  return pathname.startsWith('/assets/') ||
+    STATIC_EXTENSIONS.some((ext) => pathname.endsWith(ext));
 }
 
-// Verificar se é uma rota stale-while-revalidate
-function isStaleWhileRevalidate(pathname) {
-  return STALE_WHILE_REVALIDATE_ROUTES.some(route => pathname.includes(route));
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  // no-cache: ícone sem hash no nome não pode vir velho do cache HTTP.
+  const response = await fetch(request, { cache: 'no-cache' });
+  // opaque (status 0): script de CDN sem CORS; também pode guardar.
+  if (response.ok || response.type === 'opaque') {
+    await putAndTrim(cache, request, response.clone());
+  }
+  return response;
 }
 
-// Verificar se é uma rota que deve ignorar o cache
-function isNetworkOnly(url) {
-  // Considera tanto pathname quanto href para cobrir absolutos
-  return (
-    NETWORK_ONLY_ROUTES.some(route => url.pathname.includes(route) || url.href.includes(route)) ||
-    url.pathname.includes('/@vite/') ||
-    url.pathname.includes('/@fs/')
-  );
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(DYNAMIC_CACHE);
+  const cached = await cache.match(request);
+  const update = fetch(request, { cache: 'no-cache' })
+    .then(async (response) => {
+      if (response.ok) await putAndTrim(cache, request, response.clone());
+      return response;
+    })
+    .catch((error) => cached || Promise.reject(error));
+  return cached || update;
 }
 
-// Estratégia: Network First com fallback que consulta SOMENTE os caches da versão atual
 async function networkFirstWithFallback(request) {
   try {
-    // Tentar network primeiro
-    const networkResponse = await fetch(request, { cache: 'no-cache' });
-
-    // Se sucesso, cachear para uso futuro
-    if (networkResponse.ok) {
-      try {
-        await addToCache(DYNAMIC_CACHE, request, networkResponse.clone());
-      } catch (cacheError) {
-        log('Erro ao adicionar ao cache:', cacheError);
-      }
+    const response = await fetch(request, { cache: 'no-cache' });
+    if (response.ok) {
+      const cache = await caches.open(DYNAMIC_CACHE);
+      await putAndTrim(cache, request, response.clone());
     }
-    
-    return networkResponse;
+    return response;
   } catch (error) {
-    log('Network falhou, tentando cache:', error);
-    
-    // Fallback para caches ATUAIS (static/dynamic) apenas
-    try {
-      const staticCache = await caches.open(STATIC_CACHE);
-      const dynCache = await caches.open(DYNAMIC_CACHE);
-      const cachedResponse = (await staticCache.match(request)) || (await dynCache.match(request));
-      if (cachedResponse) return cachedResponse;
-    } catch {}
-    
-    // Fallback para página offline
+    const cached = (await (await caches.open(STATIC_CACHE)).match(request)) ||
+      (await (await caches.open(DYNAMIC_CACHE)).match(request));
+    if (cached) return cached;
     if (request.destination === 'document') {
-      return caches.match('/offline.html');
+      // Casca do app cobre /index.html e rotas internas offline.
+      return (await caches.match('/')) || caches.match('/offline.html');
     }
-    
     throw error;
   }
 }
 
-// Estratégia: Cache First (somente o cache estático atual)
-async function cacheFirst(request) {
+async function putAndTrim(cache, request, response) {
   try {
-    const cache = await caches.open(STATIC_CACHE);
-    const cachedResponse = await cache.match(request);
-    
-    if (cachedResponse) {
-      return cachedResponse;
-    }
-
-    try {
-      const networkResponse = await fetch(request, { cache: 'no-cache' });
-      if (networkResponse.ok) {
-        try {
-          await addToCache(STATIC_CACHE, request, networkResponse.clone());
-        } catch (cacheError) {
-          log('Erro ao adicionar ao cache estático:', cacheError);
-        }
-      }
-      return networkResponse;
-    } catch (error) {
-      log('Erro ao buscar recurso:', request.url, error);
-      throw error;
-    }
-  } catch (error) {
-    log('Erro geral no cacheFirst:', error);
-    throw error;
-  }
-}
-
-// Estratégia: Network Only
-async function networkOnly(request) {
-  return fetch(request);
-}
-
-// Estratégia: Stale While Revalidate
-async function staleWhileRevalidate(request) {
-  try {
-    // Tentar cache primeiro
-    const cache = await caches.open(DYNAMIC_CACHE);
-    const cachedResponse = await cache.match(request);
-    
-    // Iniciar atualização em background
-    const updatePromise = fetch(request, { cache: 'no-cache' })
-      .then(networkResponse => {
-        if (networkResponse.ok) {
-          try {
-            cache.put(request, networkResponse.clone());
-          } catch (cacheError) {
-            log('Erro ao atualizar cache:', cacheError);
-          }
-        }
-        return networkResponse;
-      })
-      .catch(error => {
-        log('Falha na atualização:', request.url, error);
-        throw error;
-      });
-    
-    // Retornar resposta do cache se disponível
-    return cachedResponse || updatePromise;
-  } catch (error) {
-    log('Erro em staleWhileRevalidate:', error);
-    throw error;
-  }
-}
-
-// Adicionar ao cache
-async function addToCache(cacheName, request, response) {
-  try {
-    const cache = await caches.open(cacheName);
     await cache.put(request, response);
-    
-    // Limpar cache se necessário
-    if (cacheName === DYNAMIC_CACHE) {
-      trimCache(cacheName);
-    }
-  } catch (error) {
-    log('Erro ao adicionar ao cache:', error);
-  }
-}
-
-// Limpar cache antigo
-async function trimCache(cacheName) {
-  try {
-    const cache = await caches.open(cacheName);
     const keys = await cache.keys();
-
     if (keys.length > MAX_CACHE_ITEMS) {
-      const keysToDelete = keys.slice(0, keys.length - MAX_CACHE_ITEMS);
-      await Promise.all(keysToDelete.map(key => cache.delete(key)));
-      log(`Removidos ${keysToDelete.length} itens do cache ${cacheName}`);
+      await Promise.all(keys.slice(0, keys.length - MAX_CACHE_ITEMS).map((key) => cache.delete(key)));
     }
-  } catch (error) {
-    log('Erro ao limpar cache:', error);
-  }
+  } catch {}
 }
 
-// Background Sync para dados offline
-self.addEventListener('sync', (e) => {
-  if (e.tag === 'background-sync') {
-    e.waitUntil(syncData());
-  }
-});
-
-// Sincronizar dados quando online
-async function syncData() {
-  try {
-    const clients = await self.clients.matchAll();
-    clients.forEach(client => {
-      client.postMessage({
-        type: 'SYNC_DATA',
-        timestamp: Date.now()
-      });
-    });
-  } catch (error) {
-    log('Erro na sincronização:', error);
-  }
-}
-
-// Atualizar conteúdo quando nova versão disponível
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'SKIP_WAITING') {
+  const data = e.data || {};
+  if (data.type === 'SKIP_WAITING' || data.action === 'skipWaiting') {
     self.skipWaiting();
-  }
-  
-  if (e.data && e.data.type === 'UPDATE_CONTENT') {
-    updateContent();
+  } else if (data.type === 'UPDATE_CONTENT') {
+    e.waitUntil(self.clients.matchAll().then((clients) => {
+      clients.forEach((client) => client.postMessage({ type: 'UPDATE_AVAILABLE', timestamp: Date.now() }));
+    }));
+  } else if (data.action === 'clearCache') {
+    e.waitUntil(caches.delete(DYNAMIC_CACHE));
+  } else if (data.action === 'getCacheStatus' && e.ports[0]) {
+    e.ports[0].postMessage({ static: STATIC_CACHE, dynamic: DYNAMIC_CACHE, version: VERSION });
   }
 });
 
-async function updateContent() {
-  try {
-    const clients = await self.clients.matchAll();
-    clients.forEach(client => {
-      client.postMessage({
-        type: 'UPDATE_AVAILABLE',
-        timestamp: Date.now()
-      });
-    });
-  } catch (error) {
-    log('Erro ao atualizar conteúdo:', error);
-  }
-}
-
-// Comunicação com a página
-self.addEventListener('message', (e) => {
-  switch (e.data.action) {
-  case 'skipWaiting':
-    log('Pulando espera de atualização');
-    self.skipWaiting();
-    break;
-
-  case 'clearCache':
-    log('Limpando cache dinâmico');
-    caches.delete(DYNAMIC_CACHE)
-      .then(() => log('Cache dinâmico limpo'))
-      .catch(err => log('Erro ao limpar cache:', err));
-    break;
-
-  case 'getCacheStatus':
-    e.ports[0].postMessage({
-      static: STATIC_CACHE,
-      dynamic: DYNAMIC_CACHE,
-      version: VERSION
-    });
-    break;
-  }
-});
-
-// Push notifications (opcional)
 self.addEventListener('push', (e) => {
-  const data = e.data.json();
-  const options = {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch {}
+  e.waitUntil(self.registration.showNotification(data.title || 'Servo Finanças', {
     body: data.body,
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     vibrate: [100, 50, 100],
-    data: { url: data.url }
-  };
-  e.waitUntil(
-    self.registration.showNotification(data.title, options)
-  );
+    data: { url: data.url || '/' }
+  }));
 });
 
-// Clique em notificação
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil(
-    clients.openWindow(e.notification.data.url)
-  );
+  e.waitUntil(clients.openWindow((e.notification.data && e.notification.data.url) || '/'));
 });
-

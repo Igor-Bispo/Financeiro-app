@@ -7,10 +7,7 @@ import '../css/correcao-transacoes-categorias.css';
 import '../css/correcao-restante.css';
 import '../css/correcao-espacamentos.css';
 import '../css/correcao-claro.css';
-import '../css/grupo-servo-contatos.css';
 import '../css/login-centrado.css';
-import '../css/boas-vindas.css';
-import '../css/guia.css';
 import '../css/saldo-livre.css';
 import '../css/fatura.css';
 import { bootstrap } from './main.js';
@@ -83,7 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch {}
     // Ativar login e observar estado de auth antes do bootstrap
     try {
-      const { setupLoginButton, checkAuthState } = await import('@features/index.js');
+      const { setupLoginButton, checkAuthState } = await import('@features/auth/AuthService.js');
       setupLoginButton();
       await checkAuthState();
     } catch (authWireErr) {

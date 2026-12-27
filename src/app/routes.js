@@ -1,10 +1,10 @@
 // src/app/routes.js - Sistema de rotas com lazy loading
 export const routes = {
-  '/': () => import('@features/index.js').then(m => ({ default: m.renderDashboard })),
-  '/dashboard': () => import('@features/index.js').then(m => ({ default: m.renderDashboard })),
+  '/': () => import('@features/dashboard/DashboardSimple.js').then(m => ({ default: m.renderDashboard })),
+  '/dashboard': () => import('@features/dashboard/DashboardSimple.js').then(m => ({ default: m.renderDashboard })),
   '/transactions': () => import('@features/transactions/TransactionsPage.js'),
   '/categories': () => import('@features/categories/CategoriesPage.js'),
-  '/recorrentes': () => import('@features/index.js').then(m => ({ default: m.renderRecorrentes })),
+  '/recorrentes': () => import('@features/recorrentes/RecorrentesPage.js').then(m => ({ default: m.renderRecorrentes })),
   // Análises: usar a página real via shim de features (que delega p/ js/ui/AnalyticsPage)
   '/analytics': () => import('@features/analytics/AnalyticsPage.js'),
   '/notifications': () => import('@features/notifications/NotificationsPage.js'),
@@ -13,7 +13,7 @@ export const routes = {
 };
 
 async function ensureChrome(activeRoute) {
-  try { const { renderFAB, renderBottomNav } = await import('@features/index.js'); renderFAB(); renderBottomNav(activeRoute); } catch {}
+  try { const { renderFAB, renderBottomNav } = await import('@features/ui/UIService.js'); renderFAB(); renderBottomNav(activeRoute); } catch {}
 }
 
 // Função para renderizar página baseada na rota
@@ -43,13 +43,13 @@ export async function renderPage(route) {
         try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
         // Garantir FAB visível após render da página
         try {
-          const { renderFAB } = await import('@features/index.js');
+          const { renderFAB } = await import('@features/ui/UIService.js');
           renderFAB();
         } catch (e) {
           console.warn('FAB render falhou:', e);
         }
         try {
-          const { renderBottomNav } = await import('@features/index.js');
+          const { renderBottomNav } = await import('@features/ui/UIService.js');
           const active = effectiveRoute === '/' ? '/dashboard' : effectiveRoute;
           renderBottomNav(active);
         } catch (e) {
@@ -81,7 +81,7 @@ export async function renderPage(route) {
         await renderDashboard(container);
         try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
         try {
-          const { renderBottomNav } = await import('@features/index.js');
+          const { renderBottomNav } = await import('@features/ui/UIService.js');
           renderBottomNav('/dashboard');
         } catch (e) {
           console.warn('Bottom nav render (fallback) falhou:', e);
@@ -111,7 +111,7 @@ export async function renderPage(route) {
         await renderDashboard(containerEl);
         try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
         try {
-          const { renderBottomNav } = await import('@features/index.js');
+          const { renderBottomNav } = await import('@features/ui/UIService.js');
           renderBottomNav('/dashboard');
         } catch (e) {
           console.warn('Bottom nav render (fallback catch) falhou:', e);

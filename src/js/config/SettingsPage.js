@@ -1,3 +1,4 @@
+import '../../css/grupo-servo-contatos.css';
 // settings page - minimal, stable shim
 /* eslint-disable no-console */
 /* global window, localStorage, Notification */

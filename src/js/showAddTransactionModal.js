@@ -111,9 +111,42 @@ window.showAddTransactionModal = function (initialData = {}) {
       } catch { return 0; }
     };
 
+    // Última categoria usada por tipo (2 toques: + → Despesa já vem com
+    // a categoria do último lançamento daquele tipo). Guardada no aparelho
+    // ao salvar; sem registro, cai para o lançamento mais recente do tipo.
+    // Nunca sobrescreve categoria explícita (edição, foto, voz) nem a
+    // categoria nova sugerida; a sugestão pela descrição continua valendo.
+    const ULTIMA_CATEGORIA_KEY = 'servo-ultima-categoria-v1';
+    const categoriaExiste = (id) => !!id && (window.appState?.categories || []).some((c) => c.id === id);
+    const lerUltimaCategoria = (tipo) => {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(ULTIMA_CATEGORIA_KEY) || '{}');
+        if (categoriaExiste(salvo?.[tipo])) return salvo[tipo];
+      } catch {}
+      let melhor = null;
+      let melhorData = -Infinity;
+      (window.appState?.transactions || []).forEach((t) => {
+        if (t?.tipo !== tipo || !categoriaExiste(t?.categoriaId)) return;
+        const d = txToDate(t);
+        const ts = d ? d.getTime() : 0;
+        if (ts >= melhorData) { melhorData = ts; melhor = t.categoriaId; }
+      });
+      return melhor;
+    };
+    const guardarUltimaCategoria = (tipo, categoriaId) => {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(ULTIMA_CATEGORIA_KEY) || '{}') || {};
+        if (categoriaId) salvo[tipo] = categoriaId; else delete salvo[tipo];
+        localStorage.setItem(ULTIMA_CATEGORIA_KEY, JSON.stringify(salvo));
+      } catch {}
+    };
+    let categoriaPreSelecionadaId = (!isEdicao && !initialData.categoriaId && !initialData.categoriaNovaNome)
+      ? lerUltimaCategoria(initialData.tipo === 'receita' ? 'receita' : 'despesa')
+      : null;
+
     const renderCategoryOptionsForMonth = (targetDate) => {
       const cats = (window.appState?.categories || []);
-      const sel = categoriaCriadaId || initialData.categoriaId || (initialData.categoriaNovaNome ? NOVA_CATEGORIA_VALUE : '');
+      const sel = categoriaCriadaId || initialData.categoriaId || (initialData.categoriaNovaNome ? NOVA_CATEGORIA_VALUE : '') || categoriaPreSelecionadaId || '';
       const novaOption = initialData.categoriaNovaNome && !categoriaCriadaId
         ? [`<option value="${NOVA_CATEGORIA_VALUE}" ${sel === NOVA_CATEGORIA_VALUE ? 'selected' : ''}>Criar categoria ${escapeHtml(initialData.categoriaNovaNome)}</option>`]
         : [];
@@ -158,8 +191,11 @@ window.showAddTransactionModal = function (initialData = {}) {
             id="valor" 
             name="valor" 
             value="${initialData.valor !== null && initialData.valor !== undefined ? initialData.valor : ''}"
-            step="0.01" 
+            step="0.01"
             min="0"
+            inputmode="decimal"
+            enterkeyhint="done"
+            autocomplete="off"
             class="u-input w-full"
             placeholder="0.00"
             required
@@ -276,6 +312,18 @@ window.showAddTransactionModal = function (initialData = {}) {
     // Adicionar o modal ao DOM
     document.body.appendChild(modal);
     console.log('✅ Modal de transação adicionado ao DOM');
+
+    // Lançamento novo: valor já focado para o teclado numérico abrir no
+    // mesmo toque que abriu o modal (iOS só abre teclado em foco síncrono
+    // dentro do gesto; setTimeout perderia o teclado). Edição não foca,
+    // para não jogar o teclado na cara de quem só quer conferir.
+    if (!isEdicao) {
+      const valorInput = modal.querySelector('#valor');
+      try {
+        valorInput?.focus({ preventScroll: true });
+        if (valorInput?.value) valorInput.select();
+      } catch {}
+    }
 
     // Anexo do comprovante: imagem é reduzida (máx. 1000px, JPEG) para
     // caber no documento; PDF entra se tiver até ~700 KB.
@@ -502,6 +550,8 @@ window.showAddTransactionModal = function (initialData = {}) {
             concluiu = true;
             modal.remove();
           }
+          // Só depois de salvar de verdade a categoria vira "última"
+          guardarUltimaCategoria(transactionData.tipo, transactionData.categoriaId);
           if (typeof window.refreshCurrentView === 'function') {
             window.refreshCurrentView();
           }
@@ -592,6 +642,16 @@ window.showAddTransactionModal = function (initialData = {}) {
       }
     };
     descricaoInput?.addEventListener('input', aplicarSugestao);
+    // Trocar Despesa↔Receita sem ter escolhido categoria na mão reaplica
+    // a última categoria daquele tipo (registrado antes da sugestão por
+    // descrição, que pode sobrescrever em seguida se houver palpite).
+    tipoSelect?.addEventListener('change', () => {
+      if (categoriaManual || isEdicao || initialData.categoriaNovaNome) return;
+      categoriaPreSelecionadaId = lerUltimaCategoria(tipoSelect.value);
+      categoriaSelect.innerHTML = renderCategoryOptionsForMonth(getSelectedMonthDate());
+      categoriaSelect.value = categoriaPreSelecionadaId || '';
+      updateCategoriaInfo();
+    });
     tipoSelect?.addEventListener('change', aplicarSugestao);
     if (initialData.descricao) aplicarSugestao();
     // Recalcular quando a data mudar (para refletir o mês escolhido)
@@ -603,9 +663,11 @@ window.showAddTransactionModal = function (initialData = {}) {
       updateCategoriaInfo();
     });
 
-    // Mostrar informações da categoria inicial se houver
-    if (initialData.categoriaId) {
-      categoriaSelect.dispatchEvent(new Event('change'));
+    // Mostrar informações da categoria inicial/pré-selecionada se houver.
+    // Direto, sem disparar 'change': o disparo marcaria a categoria como
+    // manual e bloquearia a sugestão pela descrição.
+    if (categoriaSelect.value) {
+      updateCategoriaInfo();
     }
   } catch (error) {
     console.error('❌ Erro ao criar modal de transação:', error);

@@ -43,6 +43,6 @@ describe('transação pergunta vezes e valor parcela ou total', () => {
     expect(modal).toContain('name="tipoValorParcelas" value="parcela"');
     expect(modal).toContain('Valor de cada parcela');
     expect(modal).toContain('resumoValorParcelas(');
-    expect(sw).toContain('v6.96.0-20261227-fatura');
+    expect(sw).toContain('v6.97.0-20261227-compactacao');
   });
 });

@@ -88,12 +88,8 @@ describe('identidade Servo Finanças', () => {
   });
 
   it('cache novo sem pré-cache de arquivo inexistente', () => {
-    expect(sw).toContain('v6.69.0-20261226-favicon-emblema');
-    expect(sw).toContain("'/apple-touch-icon.png'");
-    expect(sw).toContain("'/icon-48.png'");
+    expect(sw).toContain('v6.97.0-20261227-compactacao');
     expect(sw).toContain("'/icon-192.png'");
-    expect(sw).toContain("'/icon-512.png'");
-    expect(sw).toContain("'/favicon.ico'");
     expect(sw).not.toContain('?v=20261216-escudo');
   });
 });

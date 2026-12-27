@@ -1,3 +1,4 @@
+import '../../css/guia.css';
 // Guia "Aprender a usar" (2026-12-27): passo a passo de tudo que o
 // app já faz, aberto de Configurações e das boas-vindas.
 const TOPICOS = [

@@ -47,7 +47,11 @@ export function FAB() {
   // Container de ações
   const actionsContainer = createActionsContainer();
 
-  // Menu Adicionar do botão flutuante +: tudo que entra no orçamento num toque só
+  // Menu Adicionar do botão flutuante +: desenho seguro em 2 toques.
+  // O + NÃO abre Despesa direto (esconderia Receita/foto/voz e geraria
+  // lançamento errado por toque acidental): 1º toque abre este menu com
+  // Despesa primeiro, 2º toque em Despesa abre o modal já com o valor
+  // focado. Todas as opções continuam visíveis, nenhuma escondida.
   const botoesAdicionar = [
     { id: 'fab-despesa', text: 'Despesa', icon: '💸', color: 'var(--danger-color, #e5484d)', action: () => handleTransactionClick('despesa') },
     { id: 'fab-receita', text: 'Receita', icon: '💰', color: 'var(--success-color)', action: () => handleTransactionClick('receita') },
@@ -112,6 +116,7 @@ export function FAB() {
     button.innerHTML = '<span class="fab-main-icon" aria-hidden="true">+</span>';
     button.type = 'button';
     button.setAttribute('aria-label', 'Adicionar. Toque para abrir, arraste para mover o botão.');
+    button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
 
     // Estilos inline para evitar conflitos, usando variáveis CSS do tema
@@ -177,6 +182,8 @@ export function FAB() {
   function createActionsContainer() {
     const container = document.createElement('div');
     container.id = 'fab-actions';
+    container.setAttribute('role', 'menu');
+    container.setAttribute('aria-label', 'Adicionar');
 
     // Estilos inline para evitar conflitos
     container.style.cssText = `
@@ -207,6 +214,7 @@ export function FAB() {
     button.id = id;
     button.innerHTML = `${icon} ${text}`;
     button.type = 'button';
+    button.setAttribute('role', 'menuitem');
     button.setAttribute('aria-label', text);
 
     // Estilos inline para evitar conflitos, usando variáveis CSS do tema
@@ -304,7 +312,8 @@ export function FAB() {
       e.preventDefault();
       e.stopPropagation();
       if (Date.now() < suppressClickUntil) return;
-      toggleFAB();
+      // detail 0 = ativação por teclado: foca a 1ª opção (Despesa)
+      toggleFAB(e.detail === 0);
     };
 
     mainButton.addEventListener('click', toggleHandler);
@@ -476,7 +485,7 @@ export function FAB() {
     placeFab(saved.side === 'left' ? lim.minX : lim.maxX, lim.minY + ratio * (lim.maxY - lim.minY));
   }
 
-  function toggleFAB() {
+  function toggleFAB(focarPrimeiraOpcao = false) {
     if (isAnimating) {
       console.log('⚠️ FAB está animando, ignorando clique');
       return;
@@ -486,13 +495,13 @@ export function FAB() {
     console.log('🔧 Alternando FAB:', isOpen ? 'Fechando' : 'Abrindo');
 
     if (!isOpen) {
-      openFAB();
+      openFAB(focarPrimeiraOpcao);
     } else {
       closeFAB();
     }
   }
 
-  function openFAB() {
+  function openFAB(focarPrimeiraOpcao = false) {
     console.log('🔧 Abrindo FAB...');
 
     // Mostrar container de ações
@@ -515,6 +524,9 @@ export function FAB() {
 
     isOpen = true;
     mainButton.setAttribute('aria-expanded', 'true');
+    if (focarPrimeiraOpcao) {
+      try { actionsContainer.querySelector('#fab-despesa')?.focus({ preventScroll: true }); } catch {}
+    }
 
     setTimeout(() => {
       isAnimating = false;

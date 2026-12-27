@@ -77,13 +77,27 @@ function setupTransactionSearch() {
     if (searchInput.dataset.bound === '1') return;
     searchInput.dataset.bound = '1';
 
+    // Debounce de 150 ms + não redesenhar se a busca aplicada não mudou
+    // (espaço a mais, colar o mesmo texto etc. não remontam a lista).
+    let ultimaBuscaAplicada = null;
     searchInput.addEventListener('input', () => {
       if (searchInput._debounceTimer) { clearTimeout(searchInput._debounceTimer); }
       searchInput._debounceTimer = setTimeout(async () => {
         const q = __norm(searchInput.value);
+        if (q === ultimaBuscaAplicada) return;
+        ultimaBuscaAplicada = q;
         if (!q) {
           resultInfo && resultInfo.classList.add('hidden');
           try { list.innerHTML = renderAllTransactions(); } catch { list.innerHTML = ''; }
+          // A lista foi remontada: os observers antigos apontavam para
+          // sentinels removidos. Desliga e religa nos novos, senão o
+          // "carregar mais dias" por rolagem morria depois de buscar.
+          try {
+            teardownInfiniteScroll();
+            list.querySelectorAll('[id^="scroll-sentinel-"]').forEach((sen) => {
+              setupInfiniteScrollForMonth(sen.id.replace('scroll-sentinel-', ''));
+            });
+          } catch {}
           return;
         }
 
@@ -99,6 +113,7 @@ function setupTransactionSearch() {
         const counterEl = document.getElementById('transaction-search-count');
         if (counterEl) counterEl.textContent = String(filtered.length);
         resultInfo && resultInfo.classList.remove('hidden');
+        try { teardownInfiniteScroll(); } catch {}
         try { list.innerHTML = renderFilteredTransactions(filtered); } catch { list.innerHTML = ''; }
       }, 150);
     });
@@ -457,6 +472,7 @@ export function renderTransactions() {
     if (typeof window.loadMonthSection !== 'function') { window.loadMonthSection = loadMonthSection; }
     if (typeof window.loadAllOlderMonths !== 'function') { window.loadAllOlderMonths = loadAllOlderMonths; }
     if (typeof window.loadMoreDayGroups !== 'function') { window.loadMoreDayGroups = loadMoreDayGroups; }
+    window.loadMoreFilteredTransactions = loadMoreFilteredTransactions;
   } catch {}
 
   // Ensure edit/delete handlers exist even if legacy globals aren't loaded
@@ -877,7 +893,17 @@ export function loadMoreDayGroups(mesAno) {
   const end = Math.min(start + CHUNK, keys.length);
   if (start >= end) { return; }
     const chunkHtml = keys.slice(start, end).map(k => renderDayGroupHTML(k, groups[k], ano, mes)).join('');
-    container.insertAdjacentHTML('beforeend', chunkHtml);
+    // Incremental de verdade: entra antes do botão/sentinel (antes ia
+    // para o fim do container, depois deles, e o botão ficava no meio
+    // da lista). Itens já exibidos não são redesenhados.
+    const moreBtn = document.getElementById(`more-days-${mesAno}`);
+    const anchorEl = (moreBtn && container.contains(moreBtn) && moreBtn.parentElement)
+      || document.getElementById(`scroll-sentinel-${mesAno}`);
+    if (anchorEl && container.contains(anchorEl)) {
+      anchorEl.insertAdjacentHTML('beforebegin', chunkHtml);
+    } else {
+      container.insertAdjacentHTML('beforeend', chunkHtml);
+    }
     // Aplicar ajuste de scroll, mantendo o sentinel no mesmo lugar visual
     try {
       if (shouldAdjust && typeof window !== 'undefined') {
@@ -1080,9 +1106,28 @@ export function renderTransactionItemHTML(t, ano, mes) {
   `;
 }
 
-// Função para renderizar transações filtradas
+// Busca paginada: renderiza só o 1º lote e acrescenta os próximos sem
+// redesenhar os itens já na tela (antes, busca com centenas de acertos
+// montava a lista inteira de uma vez e travava o celular).
+const FILTERED_CHUNK = 30;
+const filteredRenderState = { items: [], shown: 0 };
+
+function filteredMoreButtonHTML() {
+  const restantes = filteredRenderState.items.length - filteredRenderState.shown;
+  if (restantes <= 0) return '';
+  return `
+    <div id="tx-filtered-more-wrap" class="mt-3 flex justify-center">
+      <button id="tx-filtered-more" type="button" class="u-btn u-btn--outline mobile-btn"
+        onclick="window.loadMoreFilteredTransactions && window.loadMoreFilteredTransactions()">Mostrar mais (${restantes} restantes)</button>
+    </div>`;
+}
+
+// Função para renderizar transações filtradas (1º lote)
 export function renderFilteredTransactions(filteredTransactions) {
-  if (!filteredTransactions.length) {
+  filteredRenderState.items = Array.isArray(filteredTransactions) ? filteredTransactions : [];
+  filteredRenderState.shown = Math.min(FILTERED_CHUNK, filteredRenderState.items.length);
+  try { window.loadMoreFilteredTransactions = loadMoreFilteredTransactions; } catch {}
+  if (!filteredRenderState.items.length) {
     return `
       <div class="text-center py-8">
         <div class="text-4xl mb-4">🔍</div>
@@ -1091,8 +1136,23 @@ export function renderFilteredTransactions(filteredTransactions) {
       </div>
     `;
   }
-  
-  return `<div class="tx-filtered-list">${filteredTransactions.map(t => renderTransactionItemHTML(t)).join('')}</div>`;
+
+  const lote = filteredRenderState.items.slice(0, filteredRenderState.shown);
+  return `<div class="tx-filtered-list">${lote.map(t => renderTransactionItemHTML(t)).join('')}</div>${filteredMoreButtonHTML()}`;
+}
+
+// Acrescenta o próximo lote da busca sem tocar nos itens já exibidos
+export function loadMoreFilteredTransactions() {
+  const { items, shown } = filteredRenderState;
+  if (shown >= items.length) return;
+  const listEl = document.querySelector('.tx-filtered-list');
+  if (!listEl) return;
+  const end = Math.min(shown + FILTERED_CHUNK, items.length);
+  listEl.insertAdjacentHTML('beforeend',
+    items.slice(shown, end).map(t => renderTransactionItemHTML(t)).join(''));
+  filteredRenderState.shown = end;
+  const wrap = document.getElementById('tx-filtered-more-wrap');
+  if (wrap) wrap.outerHTML = filteredMoreButtonHTML();
 }
 
 // Função para calcular número da parcela

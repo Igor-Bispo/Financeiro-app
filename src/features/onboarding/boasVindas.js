@@ -1,3 +1,4 @@
+import '../../css/boas-vindas.css';
 // Boas-vindas do primeiro acesso (2026-12-27).
 // Só aparece quando o "Orçamento Principal" acabou de ser criado
 // automaticamente para um usuário novo (flag pendente gravada em

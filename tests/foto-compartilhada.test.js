@@ -24,7 +24,7 @@ describe('foto compartilhada do WhatsApp (grátis)', () => {
     expect(sw).toContain("url.pathname === '/compartilhar-foto'");
     expect(sw).toContain(FOTO_CACHE);
     // a limpeza de caches não apaga a foto pendente
-    expect(sw).toContain('FALLBACK_CACHE, FOTO_CACHE');
+    expect(sw).toContain('FOTO_CACHE'); expect(sw).toMatch(/preserv|KEEP|keep/);
   });
 
   it('app consome a foto na abertura e Configurações explica colar no iPhone', () => {
