@@ -6,8 +6,6 @@ import { showMessageModal } from '../ui/confirmModal.js';
 import { buildWhatsAppReport, shareWhatsAppReport } from './whatsappReport.js';
 import { metasSectionHtml, setupMetasSection, budgetIdAtual } from '../busca-metas/metasUi.js';
 import { lerMetas } from '../busca-metas/buscaMetas.js';
-import { calcularSaldoLivre } from '../saldo-livre/saldoLivre.js';
-import { lerCartoes, calcularFatura } from '../cartoes/cartoes.js';
 
 let listenersAttached = false;
 // lastContainer era usado para re-render local; removido com mountPeriodIndicator
@@ -40,7 +38,6 @@ export function renderDashboard(container) {
       eventBus.on('recorrentes:updated', rerender);
       eventBus.on('recorrentes:changed', rerender);
       try { window.addEventListener('servo:metas-updated', rerender); } catch {}
-      try { window.addEventListener('servo:cartoes-updated', rerender); } catch {}
       listenersAttached = true;
     } catch {
       // eventBus may not be available in some tests; ignore
@@ -74,7 +71,7 @@ export function renderDashboard(container) {
   }
   function getTxDate(t) {
     if (!t) return null;
-    var candidates = [t.dataEfetivacao, t.dataLancamento, t.data, t.date, t.dataTransacao, t.createdAt]; // mesma prioridade de Transações/Análise/Saldo Livre
+    var candidates = [t.dataEfetivacao, t.dataLancamento, t.data, t.date, t.dataTransacao, t.createdAt]; // mesma prioridade de Transações/Análise
     for (var i=0;i<candidates.length;i++) {
       var d = toJsDate(candidates[i]);
       if (d) return d;
@@ -202,46 +199,6 @@ export function renderDashboard(container) {
   html += '  <div class="tab-content">';
   html += '    <div class="content-spacing">';
 
-  // Resumo essencial clicável: Saldo Livre e Fatura completos ficam
-  // na aba Análise (pedido do Igor Bispo); aqui só o número que importa.
-  var saldoLivre = null;
-  try {
-    saldoLivre = calcularSaldoLivre({
-      transacoes: txAll,
-      recorrentes: (window.appState && Array.isArray(window.appState.recorrentes)) ? window.appState.recorrentes : [],
-      metas: lerMetas(budgetIdAtual()),
-      ano: year, mes: month, hoje: new Date(),
-    });
-  } catch {}
-  var cartoesDash = [];
-  try { cartoesDash = lerCartoes(budgetIdAtual()); } catch {}
-  var faturaDash = null;
-  try {
-    if (cartoesDash.length) {
-      var rsDash = cartoesDash.map(function(c){ return calcularFatura(c, txAll, new Date(), { incluirSemVinculo: cartoesDash.length === 1 }); });
-      faturaDash = {
-        total: rsDash.reduce(function(a,r){ return a + r.faturaAtual; }, 0),
-        livre: rsDash.reduce(function(a,r){ return a + r.limiteLivre; }, 0),
-        fechaDia: rsDash[0].proximoFechamento.getDate(),
-      };
-    }
-  } catch {}
-  var slTitulo = !saldoLivre || !saldoLivre.temDados ? 'Sem lançamentos no mês'
-    : saldoLivre.livre < 0 ? 'Faltam R$ ' + formatBR(Math.abs(saldoLivre.livre))
-    : saldoLivre.livre === 0 ? 'Zero a zero no mês'
-    : (saldoLivre.ehMesCorrente ? 'Pode gastar R$ ' : 'Livre R$ ') + formatBR(saldoLivre.livre);
-  var slSub = !saldoLivre || !saldoLivre.temDados ? 'ver na Análise ›'
-    : saldoLivre.livre < 0 ? 'recuperar ≈ R$ ' + formatBR(Math.abs(saldoLivre.livrePorDia)) + '/dia ›'
-    : '≈ R$ ' + formatBR(saldoLivre.livrePorDia) + '/dia · ver conta ›';
-  html += '      <div class="dash-essencial" role="group" aria-label="Saldo Livre e Fatura, detalhe na Análise">';
-  html += '        <button type="button" class="dash-essencial-item" data-ir-analise="saldo"><span class="dash-essencial-rotulo">💚 Saldo Livre</span><strong>' + slTitulo + '</strong><small>' + slSub + '</small></button>';
-  if (faturaDash) {
-    html += '        <button type="button" class="dash-essencial-item" data-ir-analise="fatura"><span class="dash-essencial-rotulo">💳 Fatura atual</span><strong>R$ ' + formatBR(faturaDash.total) + '</strong><small>fecha dia ' + faturaDash.fechaDia + ' · limite livre R$ ' + formatBR(faturaDash.livre) + ' ›</small></button>';
-  } else {
-    html += '        <button type="button" class="dash-essencial-item" data-ir-config-cartoes><span class="dash-essencial-rotulo">💳 Fatura</span><strong>Sem cartão</strong><small>cadastrar em Configurações ›</small></button>';
-  }
-  html += '      </div>';
-
   // Resumo
   html += '      <div class="mb-8 dash-summary-wrap">';
   html += '        <div class="flex items-center gap-2 mb-4 dash-section-head">';
@@ -360,16 +317,6 @@ export function renderDashboard(container) {
   target.innerHTML = html;
 
   try { setupMetasSection(target, 'dashboard'); } catch {}
-  try {
-    target.querySelectorAll('[data-ir-analise]').forEach(function(b){
-      b.addEventListener('click', function(){
-        try { sessionStorage.setItem('servo:analise-foco', b.getAttribute('data-ir-analise')); } catch {}
-        window.location.hash = '#/analytics';
-      });
-    });
-    target.querySelector('[data-ir-config-cartoes]')?.addEventListener('click', function(){ window.location.hash = '#/settings'; });
-  } catch {}
-
   // Botão WhatsApp: gera o relatório atual na hora do clique e compartilha
   try {
     var waBtn = target.querySelector('#dash-whatsapp-report');

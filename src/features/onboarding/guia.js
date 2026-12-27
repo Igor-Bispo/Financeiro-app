@@ -43,7 +43,7 @@ const TOPICOS = [
   ['💳 Fatura sob controle: cartões e limite livre', [
     'Cadastre cada cartão em Configurações → Cartões: nome, limite, dia de fechamento e dia de vencimento. Dá para editar e excluir depois.',
     'O cadastro fica guardado neste aparelho, por orçamento (igual às metas): não vai para a nuvem nem para quem compartilha o orçamento.',
-    'No Dashboard fica só o resumo essencial (Saldo Livre e fatura atual), tocando nele você cai direto no detalhe na aba Análise. Na aba Compromissos, os cartões ficam no topo, com recorrentes e parcelas abaixo.',
+    'Saldo Livre e Fatura ficam só na aba Análise. Na aba Compromissos, os cartões ficam no topo, com recorrentes e parcelas abaixo.',
     'Fatura atual é o que cai no ciclo aberto: compras desde o fechamento anterior até o próximo fechamento. Compra até o dia do fechamento (inclusive) entra nela; no dia seguinte já é da próxima fatura.',
     'Limite livre real é o limite menos a fatura atual e menos todas as parcelas futuras já lançadas. Se ficar negativo, o comprometido passou do limite.',
     'Melhor dia de comprar é o dia logo após o fechamento: a compra cai na próxima fatura e ganha o ciclo inteiro até vencer. Em Compromissos, simule um valor em “Comprar hoje cai onde?” para ver em qual fatura cai e quantos dias ganha esperando.',
@@ -51,7 +51,7 @@ const TOPICOS = [
     'Atenção ao estimado: as parcelas lançadas não guardam de qual cartão são, então entram como comprometido estimado, rotulado na tela. Compra à vista no cartão não tem marcação no app e não entra nesta conta. Nada aqui cria lançamento nem mexe no seu saldo: é só leitura do que já existe.',
   ]],
   ['📊 Dashboard, análise e metas', [
-    'O Dashboard mostra o essencial do mês: Saldo Livre, fatura atual, entrou, saiu e sobrou.',
+    'O Dashboard mostra o essencial do mês: entrou, saiu, sobrou, metas e atividade recente.',
     'A aba Análise mostra o Saldo Livre completo, a Fatura sob controle completa e para onde o dinheiro foi, por categoria.',
     'Metas ficam no Dashboard e em Transações: crie uma meta, guarde valores e acompanhe a barra encher.',
   ]],

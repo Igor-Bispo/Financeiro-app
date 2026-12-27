@@ -1,4 +1,4 @@
-// Card herói + folha de detalhe do Saldo Livre Real no Dashboard.
+// Card herói + folha de detalhe do Saldo Livre Real na Análise.
 // Só apresentação: quem calcula é saldoLivre.js (puro e testável) e
 // nada aqui grava lançamento — a simulação é só uma conta na tela.
 import { simularGasto, parseValor } from './saldoLivre.js';

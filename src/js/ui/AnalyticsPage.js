@@ -107,7 +107,7 @@ export async function renderResumoMensal(holder) {
   } catch {}
   const a = analiseAvancada(transacoes, categorias, window?.appState?.recorrentes || [], ano, mes, new Date(), metasAnalise);
   // Saldo Livre completo + Fatura completa moram aqui na Análise
-  // (Dashboard só mostra o resumo essencial clicável). Carregados
+  // (não aparecem no Dashboard). Carregados
   // sob demanda: quem não abre a Análise não baixa essas telas.
   let saldoLivreObj = null; let saldoLivreHtml = ''; let faturaHtml = '';
   try {

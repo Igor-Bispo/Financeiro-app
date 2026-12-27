@@ -210,23 +210,12 @@ describe('Fatura sob controle — cadastro local por orçamento', () => {
 
 import fs from 'node:fs';
 import {
-  faturaResumoHtml, compromissosCartoesHtml, settingsCartoesHtml,
+  compromissosCartoesHtml, settingsCartoesHtml,
 } from '../src/features/cartoes/cartoesUi.js';
 
 describe('Fatura sob controle — telas', () => {
   const hoje = new Date(2026, 11, 20);
   const txs = [parcela(400, '2026-12-15'), parcela(400, '2027-01-15', { parcelaAtual: 2 })];
-
-  it('resumo do Dashboard mostra fatura atual, dia que fecha e limite livre', () => {
-    const html = faturaResumoHtml([cartao], txs, hoje);
-    expect(html).toContain('Fatura sob controle');
-    expect(html).toContain('fecha dia 25');
-    expect(html).toContain('Fecha em 5 dias');
-    expect(html).toMatch(/400,00/);
-    expect(html).toMatch(/limite livre.*2\.200,00/s);
-    expect(html).toContain('comprometido estimado');
-    expect(faturaResumoHtml([], txs, hoje)).toBe('');
-  });
 
   it('Compromissos mostra cartões com próxima, limite livre real e melhor dia', () => {
     const html = compromissosCartoesHtml([cartao], txs, hoje);

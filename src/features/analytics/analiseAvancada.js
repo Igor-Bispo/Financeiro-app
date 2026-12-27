@@ -163,7 +163,7 @@ export function analiseAvancada(transacoes, categorias, recorrentes, ano, mes, h
     if (ehMesCorrente && saldoLivre && saldoLivre.livre < 0) {
       recomendacoes.push(`Sem margem para gastar: faltam ${formatarReais(Math.abs(saldoLivre.livre))} para fechar o mês já reservando recorrentes, parcelas e vencimentos futuros. Para zerar até o fim do mês, recupere cerca de ${formatarReais(recuperarPorDia)} por dia (cortando, adiando ou registrando receita que ainda não entrou).`);
     } else if (ehMesCorrente && podeGastarPorDia !== null) {
-      recomendacoes.push(`Nos ${saldoLivre.diasRestantes} dia(s) restantes (contando hoje), segure os gastos variáveis em até ${formatarReais(podeGastarPorDia)} por dia: esse valor já reserva recorrentes, parcelas, vencimentos futuros e a meta do mês (Saldo Livre Real do Dashboard).`);
+      recomendacoes.push(`Nos ${saldoLivre.diasRestantes} dia(s) restantes (contando hoje), segure os gastos variáveis em até ${formatarReais(podeGastarPorDia)} por dia: esse valor já reserva recorrentes, parcelas, vencimentos futuros e a meta do mês (Saldo Livre Real, no topo desta aba).`);
     }
     const crescimento = queMaisCresceram.find((c) => c.totalAnterior > 0);
     if (crescimento) {

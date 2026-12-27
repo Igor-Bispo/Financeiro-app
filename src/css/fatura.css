@@ -9,11 +9,7 @@
 .ft-selo{font-size:12px;font-weight:800;border:1px solid;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .ft-frase{margin:0;font-size:19px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 .ft-frase span{display:block;font-size:13px;font-weight:600;margin-top:2px}
-.ft-resumo-linha,.ft-settings-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 2px;border-top:1px solid}
-.ft-resumo-nome{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
-.ft-resumo-nome small{display:block;font-size:12px;font-weight:600;margin-top:2px}
-.ft-resumo-valor{font-size:15px;font-weight:800;text-align:right;white-space:nowrap}
-.ft-resumo-valor small{display:block;font-size:12px;font-weight:700;margin-top:2px;white-space:normal}
+.ft-settings-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 2px;border-top:1px solid}
 .ft-nota{margin:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .ft-alerta{margin:0;font-size:13px;font-weight:700;line-height:1.45}
 .ft-negativo{color:#dc2626}
@@ -45,9 +41,8 @@
 
 html[data-theme="light"] .ft-card{background:linear-gradient(160deg,#eef5ff,#f2fff7);color:#102a4c;border-color:rgba(11,92,255,.2);box-shadow:0 14px 34px rgba(16,42,76,.14)}
 html[data-theme="light"] .ft-selo{border-color:rgba(11,92,255,.3);background:#fff;color:#1d3a5f}
-html[data-theme="light"] .ft-frase span,html[data-theme="light"] .ft-nota,html[data-theme="light"] .ft-resumo-nome small,html[data-theme="light"] .ft-resumo-valor small{color:#3d5a85}
-html[data-theme="light"] .ft-resumo-valor small.ft-negativo{color:#dc2626}
-html[data-theme="light"] .ft-resumo-linha,html[data-theme="light"] .ft-settings-item,html[data-theme="light"] .ft-conta li{border-color:rgba(11,92,255,.14)}
+html[data-theme="light"] .ft-frase span,html[data-theme="light"] .ft-nota{color:#3d5a85}
+html[data-theme="light"] .ft-settings-item,html[data-theme="light"] .ft-conta li{border-color:rgba(11,92,255,.14)}
 html[data-theme="light"] .ft-conta .ft-conta-total{border-top-color:rgba(11,92,255,.35)}
 html[data-theme="light"] .ft-barra{border-color:rgba(11,92,255,.25);background:#fff}
 html[data-theme="light"] .ft-sim{border-color:rgba(11,92,255,.2);background:#f7fbff}
@@ -56,9 +51,9 @@ html[data-theme="light"] .ft-btn--outline,html[data-theme="light"] .ft-acao{bord
 
 html[data-theme="dark"] .ft-card{background:linear-gradient(160deg,rgba(13,36,71,.92),rgba(6,60,44,.72));color:#f4f9ff;border-color:rgba(125,211,252,.3);box-shadow:0 14px 34px rgba(0,0,0,.45)}
 html[data-theme="dark"] .ft-selo{border-color:rgba(125,211,252,.4);background:rgba(16,42,76,.72);color:#e8f2ff}
-html[data-theme="dark"] .ft-frase span,html[data-theme="dark"] .ft-nota,html[data-theme="dark"] .ft-resumo-nome small,html[data-theme="dark"] .ft-resumo-valor small{color:#b9cde8}
-html[data-theme="dark"] .ft-resumo-valor small.ft-negativo,html[data-theme="dark"] .ft-negativo{color:#f87171}
-html[data-theme="dark"] .ft-resumo-linha,html[data-theme="dark"] .ft-settings-item,html[data-theme="dark"] .ft-conta li{border-color:rgba(125,211,252,.18)}
+html[data-theme="dark"] .ft-frase span,html[data-theme="dark"] .ft-nota{color:#b9cde8}
+html[data-theme="dark"] .ft-negativo{color:#f87171}
+html[data-theme="dark"] .ft-settings-item,html[data-theme="dark"] .ft-conta li{border-color:rgba(125,211,252,.18)}
 html[data-theme="dark"] .ft-conta .ft-conta-total{border-top-color:rgba(125,211,252,.45)}
 html[data-theme="dark"] .ft-barra{border-color:rgba(125,211,252,.35);background:rgba(4,18,38,.5)}
 html[data-theme="dark"] .ft-sim{border-color:rgba(125,211,252,.28);background:rgba(16,42,76,.55)}

@@ -1,4 +1,4 @@
-// Telas da Fatura sob controle: resumo no Dashboard, cartões no topo
+// Telas da Fatura sob controle: completa na Análise, cartões no topo
 // de Compromissos e cadastro em Configurações. Só apresentação +
 // cadastro local: quem calcula é cartoes.js (puro) e nada aqui cria
 // lançamento nem mexe no saldo — a fatura lê as parcelas que já
@@ -48,43 +48,6 @@ function notaEstimado(r, variosCartoes, semVinculo) {
   }
   partes.push('Compra à vista no cartão não tem marcação no app e não entra nesta conta.');
   return partes.join(' ');
-}
-
-// ---------- Resumo no Dashboard (abaixo do Saldo Livre) ----------
-export function faturaResumoHtml(cartoes, transacoes, hoje = new Date()) {
-  const lista = (cartoes || []).filter(Boolean);
-  if (!lista.length) return '';
-  const rs = resultados(lista, transacoes, hoje);
-  const semVinculo = lista.length > 1
-    ? comprometidoSemVinculo(lista, transacoes, hoje) : null;
-  const linhas = rs.map((r) => `
-    <div class="ft-resumo-linha">
-      <span class="ft-resumo-nome">💳 ${esc(r.cartao.nome)}
-        <small>fecha dia ${r.proximoFechamento.getDate()} (${esc(r.avisoFecha.toLowerCase())}) · vence ${fmtData(r.vencimentoAtual)}</small>
-      </span>
-      <span class="ft-resumo-valor">${esc(fmtBRL(r.faturaAtual))}
-        <small class="${r.estourouLimite ? 'ft-negativo' : ''}">limite livre ${esc(fmtBRL(r.limiteLivre))}</small>
-      </span>
-    </div>`).join('');
-  return `
-  <div class="mb-8 dash-summary-wrap">
-    <section class="ft-card" aria-label="Fatura sob controle">
-      <div class="ft-topo">
-        <span class="ft-titulo">💳 Fatura sob controle</span>
-        <span class="ft-selo">${esc(rs[0].avisoFecha)}</span>
-      </div>
-      <p class="ft-frase">Fatura atual: <strong>${esc(fmtBRL(rs.reduce((s, r) => s + r.faturaAtual, 0)))}</strong>
-        <span>fecha dia ${rs[0].proximoFechamento.getDate()}</span></p>
-      ${linhas}
-      <p class="ft-nota">${esc(notaEstimado(rs[0], lista.length > 1, semVinculo))}</p>
-      <button type="button" class="ft-btn" data-ft-ir-compromissos>Ver cartões em Compromissos</button>
-    </section>
-  </div>`;
-}
-
-export function setupFaturaResumo(container) {
-  container?.querySelector('[data-ft-ir-compromissos]')
-    ?.addEventListener('click', () => { window.location.hash = '#/recorrentes'; });
 }
 
 // ---------- Cartões no topo de Compromissos ----------
@@ -194,7 +157,7 @@ export function settingsCartoesHtml() {
       <div class="u-card settings-card">
         <p>Cadastre cada cartão com limite, dia de fechamento e dia de vencimento.
           A fatura atual, o limite livre real e o melhor dia de comprar aparecem completos
-          na aba Análise, resumidos no Dashboard e no topo de Compromissos.</p>
+          na aba Análise e no topo de Compromissos.</p>
         <div class="ft-lista" data-ft-settings-lista></div>
         <form class="ft-form" data-ft-form>
           <label>Nome do cartão<input data-ft-nome type="text" placeholder="Ex: Cartão principal" autocomplete="off" /></label>
