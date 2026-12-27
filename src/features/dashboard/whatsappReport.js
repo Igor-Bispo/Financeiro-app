@@ -22,7 +22,7 @@ export function formatBRL(n) {
 }
 
 function txDate(t) {
-  const candidates = [t?.data, t?.date, t?.dataTransacao, t?.createdAt, t?.updatedAt];
+  const candidates = [t?.dataEfetivacao, t?.dataLancamento, t?.data, t?.date, t?.dataTransacao, t?.createdAt];
   for (const c of candidates) {
     if (!c) continue;
     const m = typeof c === 'string' ? c.trim().match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
@@ -50,7 +50,7 @@ export function buildWhatsAppReport(state = {}, period = {}, now = new Date()) {
   const porCategoria = new Map();
   for (const t of tx) {
     const v = Math.abs(parseValor(t.valor ?? t.amount));
-    const tipo = t.tipo || t.type || 'despesa';
+    const bruto = parseValor(t.valor ?? t.amount); const tipo = t.tipo || t.type || (bruto >= 0 ? 'receita' : 'despesa');
     if (tipo === 'receita') {
       receitas += v;
     } else {
@@ -95,8 +95,8 @@ export function buildWhatsAppReport(state = {}, period = {}, now = new Date()) {
     `🧾 ${tx.length} lançamento(s) no mês`,
   );
   if (orcado > 0) {
-    const pct = Math.min(999, (despesas / orcado) * 100);
-    linhas.push(`🎯 Orçado: ${formatBRL(orcado)} (${pct.toFixed(1).replace('.', ',')}% usado)`);
+    const pct = (despesas / orcado) * 100;
+    linhas.push(`🎯 Orçado: ${formatBRL(orcado)} (${pct.toFixed(1).replace('.', ',')}% usado${despesas > orcado ? ` — estourou em ${formatBRL(despesas - orcado)}` : ''})`);
   }
   if (topCategorias.length) {
     linhas.push('', '*Top categorias de despesa:*');

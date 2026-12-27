@@ -149,7 +149,7 @@ export function renderDashboard(container) {
   var gastoPorCategoria = Object.create(null);
   for (var gx=0; gx<tx.length; gx++) {
     var tgc = tx[gx];
-    if ((tgc.tipo || 'despesa') !== 'despesa') continue;
+    var _vt=parseAmount(tgc.valor !== null && tgc.valor !== undefined ? tgc.valor : tgc.amount); if ((tgc.tipo || tgc.type || (_vt >= 0 ? 'receita' : 'despesa')) !== 'despesa') continue;
     var cidg = tgc.categoriaId || tgc.categoryId;
     if (!cidg) continue;
     var vv = Math.abs(parseAmount(tgc.valor !== null && tgc.valor !== undefined ? tgc.valor : tgc.amount));
@@ -166,13 +166,15 @@ export function renderDashboard(container) {
       if (perc >= 0.7) totalAlertas++;
     }
   }
-  var progressoOrcado = (orcado > 0) ? Math.min(Math.max(despesas / orcado, 0), 1) : 0;
+  var progressoReal = (orcado > 0) ? Math.max(despesas / orcado, 0) : 0;
+  var progressoOrcado = Math.min(progressoReal, 1); // só a barra satura; o número mostra o estouro real
+  var estourouOrcado = orcado > 0 && despesas > orcado;
 
   // Top categorias (despesas)
   var map = Object.create(null);
   for (var j=0;j<tx.length;j++) {
     var t = tx[j];
-    if ((t.tipo || 'despesa') !== 'despesa') continue;
+    var _vt2=parseAmount(t.valor !== null && t.valor !== undefined ? t.valor : t.amount); if ((t.tipo || t.type || (_vt2 >= 0 ? 'receita' : 'despesa')) !== 'despesa') continue;
     var cid = t.categoriaId || t.categoryId || (t.categoria && t.categoria.id) || 'sem-categoria';
     var val = parseAmount(t.valor !== null && t.valor !== undefined ? t.valor : t.amount);
     map[cid] = (map[cid] || 0) + Math.abs(val);
@@ -241,16 +243,17 @@ export function renderDashboard(container) {
   html += '          <div class="mt-4 rounded-xl p-4 bg-white/10 backdrop-blur-sm dash-progress">';
   html += '            <div class="flex items-center justify-between mb-2">';
   html += '              <div class="text-sm font-medium">Progresso do Orçamento</div>';
-  html += '              <div class="text-sm font-bold">' + (progressoOrcado*100).toFixed(1) + '%</div>';
+  html += '              <div class="text-sm font-bold">' + (orcado > 0 ? (progressoReal*100).toFixed(1).replace('.', ',') + '% usado' : 'sem limite definido') + '</div>';
   html += '            </div>';
   html += '            <div class="w-full bg-white/20 rounded-full h-3 overflow-hidden">';
-  html += '              <div class="bg-white h-3 rounded-full transition-all" style="width:' + Math.min(progressoOrcado*100, 100).toFixed(1) + '%"></div>';
+  html += '              <div class="' + (estourouOrcado ? 'bg-red-400' : 'bg-white') + ' h-3 rounded-full transition-all" style="width:' + Math.min(progressoOrcado*100, 100).toFixed(1) + '%"></div>';
   html += '            </div>';
   // Detalhes: valores de Despesas e Orçado
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
   html += '              <span>Despesas: R$ ' + formatBR(despesas) + '</span>';
   html += '              <span>Orçado: R$ ' + formatBR(orcado) + '</span>';
   html += '            </div>';
+  if (estourouOrcado) html += '            <div class="text-xs font-bold text-red-200 mt-2">🚨 Estourou o orçado em R$ ' + formatBR(despesas - orcado) + '</div>';
   html += '            <div class="flex items-center justify-between text-xs opacity-90 mt-2">';
   html += '              <span class="' + (totalAlertas>0 ? 'cursor-pointer hover:underline bg-red-500/20 px-2 py-0.5 rounded-full' : '') + '" ' + (totalAlertas>0 ? 'onclick="window.showCategoriasAlertaModal && window.showCategoriasAlertaModal()"' : '') + '>' + (totalAlertas>0 ? ('⚠️ ' + totalAlertas + ' alerta(s)') : 'Sem alertas de limite') + '</span>';
   html += '              <span>' + (totalTransacoes === 0 ? 'Sem lançamentos no período' : saldo > 0 ? '📈 Saldo do período positivo' : saldo < 0 ? '📉 Revisar gastos' : 'Saldo zerado no período') + '</span>';
@@ -385,7 +388,8 @@ export function renderDashboard(container) {
       for (var idx=0; idx<top5.length; idx++) {
         var catTop = top5[idx];
         var limiteTop = Number(catTop.limite || 0);
-        var pctTop = limiteTop > 0 ? Math.min((catTop.gasto / limiteTop) * 100, 100) : 0;
+        var pctTopReal = limiteTop > 0 ? (catTop.gasto / limiteTop) * 100 : 0;
+        var pctTop = Math.min(pctTopReal, 100);
         var corBarra = 'bg-green-500';
         if (pctTop >= 100) corBarra = 'bg-red-500';
         else if (pctTop >= 90) corBarra = 'bg-red-400';
@@ -588,7 +592,7 @@ export function renderDashboard(container) {
             var gasto = 0;
             for (var i=0;i<monthTx.length;i++) {
               var t = monthTx[i];
-              if ((t.tipo || 'despesa') !== 'despesa') continue;
+              var _vt2=parseAmount(t.valor !== null && t.valor !== undefined ? t.valor : t.amount); if ((t.tipo || t.type || (_vt2 >= 0 ? 'receita' : 'despesa')) !== 'despesa') continue;
               var cid = t.categoriaId || t.categoryId;
               if (cid === c.id) gasto += Math.abs(parseAmount(t.valor !== null && t.valor !== undefined ? t.valor : t.amount));
             }
