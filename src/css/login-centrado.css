@@ -33,7 +33,7 @@ html[data-theme="light"] #login-page #biometric-login-btn{border-width:1px!impor
 #login-page .hero-card .hero-sub{font-size:12px!important;line-height:1.35!important}
 #login-page .hero-panel{margin:6px 0 0!important;padding:6px 10px 2px!important}
 #login-page .hero-panel-head{margin:0 2px 2px!important}
-#login-page #hero-canvas{height:44px!important}
+#login-page #hero-canvas{height:min(118px,max(80px,calc(var(--app-height,100svh)*.16)))!important}
 #login-page .hero-chips{flex-wrap:nowrap!important;gap:4px!important;margin:6px 0 0!important}
 #login-page .hero-chips span{font-size:9.5px!important;padding:3px 6px!important}
 #login-page .hero-actions{margin-top:7px!important}
@@ -48,7 +48,7 @@ html[data-theme="light"] #login-page #biometric-login-btn{border-width:1px!impor
 @media (max-height:700px){
   #login-page .servo-emblema{width:34px!important;height:29px!important}
   #login-page .hero-card h1{font-size:19px!important}
-  #login-page #hero-canvas{height:36px!important}
+  #login-page #hero-canvas{height:min(96px,max(72px,calc(var(--app-height,100svh)*.15)))!important}
   #login-page .hero-card{padding:8px 12px 6px!important}
 }
 #login-page{overflow:clip!important;contain:paint!important}

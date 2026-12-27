@@ -19,3 +19,15 @@ html[data-theme="light"] #app-content .grupo-servo-footer{color:#3d5a80!importan
 html[data-theme="dark"] #app-content .grupo-servo-link{background:rgba(16,42,76,.72);color:#f4f9ff!important;border-color:rgba(125,211,252,.28)}
 html[data-theme="dark"] #app-content .grupo-servo-text small{color:#a9bcd6}
 html[data-theme="dark"] #app-content .grupo-servo-footer{color:#a9bcd6!important}
+
+/* Claro mais leve (2026-12-27): simbolo branco no icone colorido,
+   texto/borda suaves; escuro intacto. Botao + no tamanho do calculo
+   de arrasto (48px), sem cobrir texto. */
+#app-content .grupo-servo-icon{color:#fff!important}
+#app-content .grupo-servo-icon svg{fill:#fff!important;color:#fff!important}
+html[data-theme="light"] #app-content .grupo-servo-link{background:#f7fbff!important;color:#1d3a5f!important;border-color:rgba(11,92,255,.18)!important}
+html[data-theme="light"] #app-content .grupo-servo-text strong{color:#1d3a5f!important}
+html[data-theme="light"] #app-content .grupo-servo-text small{color:#5b7aa6!important}
+html[data-theme="light"] #app-content .grupo-servo-arrow{color:#7a97bb!important;opacity:1}
+html[data-theme="light"] #app-content .grupo-servo-footer{color:#5b7aa6!important}
+#fab-main{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;font-size:24px!important}

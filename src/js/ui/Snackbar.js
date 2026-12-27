@@ -53,10 +53,12 @@ class SnackbarSystem {
   // Método principal para mostrar notificações
   show(message, type = 'info', duration = null, action) {
     const hasAction = !!(action && typeof action === 'object' && action.label);
-    // Antes do login, sucesso/info não aparece: cobria o rodapé da tela
-    // de login ("Aplicação carregada"). Erro/aviso e avisos com botão
-    // (ex.: "Tentar de novo") continuam aparecendo.
-    if (!hasAction && (type === 'success' || type === 'info')) {
+    // Antes do login nenhum aviso de app aparece (sucesso, info ou erro
+    // de categoria/transação vindo de listener antigo): cobria a tela
+    // de login. Só mensagem de autenticação/biometria e aviso com
+    // botão aparecem; logado, todo aviso útil continua aparecendo.
+    const msgAuth = /autentica|biometria|login|entrar com google|conta google/i.test(String(message||''));
+    if (!hasAction && !msgAuth) {
       try {
         // Logado, aviso util sempre aparece. A tela de login some via
         // style.display='none' (toggleLoginPage), nao pela classe
