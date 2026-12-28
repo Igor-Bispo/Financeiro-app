@@ -385,6 +385,15 @@ function clearRedirectPending() {
   try { sessionStorage.removeItem(REDIRECT_MARKER); } catch {}
   try { localStorage.removeItem(REDIRECT_MARKER); } catch {}
 }
+function readRedirectMarker() {
+  for (const store of [
+    typeof sessionStorage !== 'undefined' ? sessionStorage : null,
+    typeof localStorage !== 'undefined' ? localStorage : null,
+  ]) {
+    try { const raw = store && store.getItem(REDIRECT_MARKER); if (raw) return raw; } catch {}
+  }
+  return null;
+}
 function wasRedirectPending() {
   for (const store of [
     typeof sessionStorage !== 'undefined' ? sessionStorage : null,
@@ -438,8 +447,12 @@ function withLoginTimeout(promise, ms, code) {
 // em vez de deixar a tela parada. Se navegou, esta pagina morreu e o
 // timer nao dispara; se voltou do Google, o marcador ja foi limpo.
 function armRedirectNavigationWatchdog() {
+  // Só vale para ESTA tentativa: se uma nova tentativa trocou o marcador,
+  // o watchdog antigo não pode limpar o marcador novo nem avisar timeout.
+  const marker = readRedirectMarker();
   const timer = setTimeout(() => {
     if (!wasRedirectPending()) return;
+    if (marker && readRedirectMarker() !== marker) return;
     clearRedirectPending();
     showLoginError(Object.assign(new Error('redirect nao navegou'), { code: 'auth/redirect-timeout' }));
     const hint = typeof document !== 'undefined' && document.getElementById('login-safari-hint');

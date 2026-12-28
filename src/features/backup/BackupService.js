@@ -1,45 +1,303 @@
 // features/backup/BackupService.js
 import { eventBus } from '@core/events/eventBus.js';
-import { showMessageModal } from '../ui/confirmModal.js';
+import { showConfirmationModal, showMessageModal } from '../ui/confirmModal.js';
+import {
+  LIMITE_BYTES_BACKUP,
+  montarBackup,
+  prepararRestauracao,
+  executarRestauracao,
+  textoPreviaRestauracao,
+} from './restaurarBackup.js';
 
-export async function importBackup() {
+export {
+  montarBackup,
+  prepararRestauracao,
+  executarRestauracao,
+  textoPreviaRestauracao,
+} from './restaurarBackup.js';
+
+function avisarBackup(message, type = 'success') {
+  try {
+    if (typeof window !== 'undefined' && window.Snackbar) {
+      window.Snackbar({ message, type });
+      return;
+    }
+  } catch {}
+  showMessageModal({
+    title: type === 'error' ? 'Backup' : 'Servo Finanças',
+    variant: type === 'error' ? 'error' : 'success',
+    message,
+  });
+}
+
+async function metasECartoesAtuais(budgetId) {
+  try {
+    const [{ lerMetas }, { lerCartoes }] = await Promise.all([
+      import('../busca-metas/buscaMetas.js'),
+      import('../cartoes/cartoes.js'),
+    ]);
+    return { metas: lerMetas(budgetId), cartoes: lerCartoes(budgetId) };
+  } catch {
+    const orcamento = window.appState?.currentBudget || {};
+    return { metas: orcamento.metasSync || [], cartoes: orcamento.cartoesSync || [] };
+  }
+}
+
+function contextoRestauracao(existentesExtra = null) {
+  const estado = window.appState || {};
+  return {
+    budgetId: estado.currentBudget?.id || '',
+    uid: estado.currentUser?.uid || '',
+    existentes: existentesExtra || {
+      transactions: estado.transactions || [],
+      categories: estado.categories || [],
+      recorrentes: estado.recorrentes || [],
+      metas: estado.currentBudget?.metasSync || [],
+      cartoes: estado.currentBudget?.cartoesSync || [],
+    },
+  };
+}
+
+// Gravador real: antes de gravar, confere na nuvem que quem restaura
+// é membro do orçamento atual (a regra fechada também barra, mas aqui
+// a pessoa recebe o motivo) e relê o que já existe no destino para o
+// plano final não duplicar mesmo com a tela desatualizada ou outra
+// restauração simultânea. Metas/cartões entram mesclados no documento
+// do orçamento (metasSync/cartoesSync), sem tocar em membros/dono.
+async function prepararGravacaoNaNuvem(bruto) {
+  const estado = window.appState || {};
+  const budgetId = estado.currentBudget?.id;
+  const uid = estado.currentUser?.uid;
+  if (!budgetId || !uid) throw new Error('Entre na sua conta e abra um orçamento antes de restaurar.');
+  const [{ db }, fs] = await Promise.all([
+    import('../../data/firebase/client.js'),
+    import('firebase/firestore'),
+  ]);
+  const orcamentoRef = fs.doc(db, 'budgets', String(budgetId));
+  const orcamentoSnap = await fs.getDoc(orcamentoRef);
+  if (!orcamentoSnap.exists()) throw new Error('O orçamento atual não foi encontrado.');
+  const orcamento = orcamentoSnap.data() || {};
+  const ehMembro = orcamento.userId === uid || orcamento.criadoPor === uid
+    || (Array.isArray(orcamento.usuariosPermitidos) && orcamento.usuariosPermitidos.includes(uid));
+  if (!ehMembro) {
+    throw new Error('Você não participa do orçamento atual, então nada foi restaurado nele.');
+  }
+  const lerColecao = async (nome) => {
+    const snap = await fs.getDocs(
+      fs.query(fs.collection(db, nome), fs.where('budgetId', '==', String(budgetId))));
+    return snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+  };
+  const [transactions, categories, recorrentes] = await Promise.all([
+    lerColecao('transactions'), lerColecao('categories'), lerColecao('recorrentes'),
+  ]);
+  const preparado = prepararRestauracao(bruto, {
+    budgetId, uid,
+    existentes: {
+      transactions, categories, recorrentes,
+      metas: Array.isArray(orcamento.metasSync) ? orcamento.metasSync : [],
+      cartoes: Array.isArray(orcamento.cartoesSync) ? orcamento.cartoesSync : [],
+    },
+  });
+  if (!preparado.ok) throw new Error(preparado.erros.join('\n'));
+
+  const gravarColecao = async (nome, itens) => {
+    for (let i = 0; i < itens.length; i += 400) {
+      const lote = fs.writeBatch(db);
+      for (const item of itens.slice(i, i + 400)) {
+        const dados = { ...item.dados };
+        for (const campo of ['createdAt', 'updatedAt']) {
+          if (typeof dados[campo] === 'string') dados[campo] = new Date(dados[campo]);
+        }
+        // ID determinístico: regravar o mesmo item é o mesmo documento.
+        lote.set(fs.doc(db, nome, item.id), dados);
+      }
+      await lote.commit();
+    }
+  };
+  const mesclarNoOrcamento = (campo, novos, salvarLocal) => fs.runTransaction(db, async (tx) => {
+    const snap = await tx.get(orcamentoRef);
+    if (!snap.exists()) throw new Error('O orçamento atual não foi encontrado.');
+    const atual = Array.isArray(snap.data()?.[campo]) ? snap.data()[campo] : [];
+    const ids = new Set(atual.map((x) => String(x?.id)));
+    const final = [...atual, ...novos.filter((x) => !ids.has(String(x.id)))];
+    tx.update(orcamentoRef, {
+      [campo]: final,
+      [`${campo}AtualizadoEm`]: new Date(),
+      [`${campo}AtualizadoPor`]: uid,
+      updatedAt: new Date(),
+    });
+    return final;
+  }).then(async (final) => {
+    // Cache local + estado da tela acompanham a nuvem.
+    try {
+      if (window.appState?.currentBudget?.id === budgetId) {
+        window.appState.currentBudget[campo] = final;
+      }
+      await salvarLocal(final);
+    } catch {}
+    return final;
+  });
+
+  const gravador = {
+    gravarColecao,
+    salvarMetas: async (novas) => {
+      const { salvarMetasLocal } = await import('../busca-metas/buscaMetas.js');
+      return mesclarNoOrcamento('metasSync', novas, (final) => salvarMetasLocal(budgetId, final));
+    },
+    salvarCartoes: async (novos) => {
+      const { salvarCartoesLocal } = await import('../cartoes/cartoes.js');
+      return mesclarNoOrcamento('cartoesSync', novos, (final) => salvarCartoesLocal(budgetId, final));
+    },
+  };
+  return { preparado, gravador };
+}
+
+/**
+ * Fluxo completo da restauração a partir do texto do arquivo:
+ * validar -> prévia com contagens -> confirmação -> gravar sem
+ * duplicar. Nada é gravado antes da confirmação.
+ */
+export async function restaurarBackupDeTexto(textoBruto) {
+  if (typeof textoBruto !== 'string' || textoBruto.length > LIMITE_BYTES_BACKUP) {
+    avisarBackup('Este arquivo é grande demais para ser um backup do Servo Finanças.', 'error');
+    return { ok: false, motivo: 'arquivo-grande' };
+  }
+  let bruto;
+  try {
+    bruto = JSON.parse(textoBruto);
+  } catch {
+    avisarBackup('Não consegui ler este arquivo. Escolha o backup JSON gerado pelo Servo Finanças.', 'error');
+    return { ok: false, motivo: 'json-invalido' };
+  }
+  const estado = window.appState || {};
+  if (!estado.currentUser?.uid || !estado.currentBudget?.id) {
+    avisarBackup('Entre na sua conta e abra um orçamento antes de restaurar.', 'error');
+    return { ok: false, motivo: 'sem-orcamento' };
+  }
+  const { metas, cartoes } = await metasECartoesAtuais(estado.currentBudget.id);
+  const preparado = prepararRestauracao(bruto, contextoRestauracao({
+    transactions: estado.transactions || [],
+    categories: estado.categories || [],
+    recorrentes: estado.recorrentes || [],
+    metas, cartoes,
+  }));
+  if (!preparado.ok) {
+    eventBus.emit('backup:error', preparado.erros.join('\n'));
+    await showMessageModal({
+      title: 'Não dá para restaurar este arquivo',
+      variant: 'error',
+      message: preparado.erros.join('\n'),
+    });
+    return { ok: false, motivo: 'invalido', preparado };
+  }
+  eventBus.emit('backup:preview', preparado.previa);
+  if (!preparado.previa.totalNovos) {
+    await showMessageModal({
+      title: 'Nada novo para restaurar',
+      message: `${textoPreviaRestauracao(preparado, estado.currentBudget.nome)}\n\nTudo deste backup já está neste orçamento.`,
+    });
+    return { ok: true, motivo: 'nada-novo', preparado };
+  }
+  const confirmou = await showConfirmationModal({
+    title: 'Restaurar este backup?',
+    message: textoPreviaRestauracao(preparado, estado.currentBudget.nome),
+    confirmText: 'Restaurar agora',
+    cancelText: 'Cancelar',
+    icon: '💾',
+  });
+  if (!confirmou) return { ok: false, motivo: 'cancelado', preparado };
+
+  try {
+    // Plano final contra a nuvem (membro conferido + dedupe fresco).
+    const { preparado: planoFinal, gravador } = await prepararGravacaoNaNuvem(bruto);
+    if (!planoFinal.previa.totalNovos) {
+      avisarBackup('Tudo deste backup já estava no orçamento. Nada foi duplicado.');
+      return { ok: true, motivo: 'nada-novo', preparado: planoFinal };
+    }
+    const resultado = await executarRestauracao(planoFinal.plano, gravador);
+    const g = resultado.gravados;
+    const resumo = `${g.transactions} lançamento(s), ${g.categories} categoria(s), `
+      + `${g.recorrentes} recorrente(s), ${g.metas} meta(s) e ${g.cartoes} cartão(ões)`;
+    if (!resultado.ok) {
+      eventBus.emit('backup:error', resultado.erro?.message || 'Falha na restauração');
+      await showMessageModal({
+        title: 'Restauração parou no meio',
+        variant: 'error',
+        message: `Já entraram: ${resumo}.\n\nConfira a conexão e restaure o mesmo arquivo de novo: o que já entrou não duplica, e o resto continua de onde parou.`,
+      });
+      return { ok: false, motivo: 'falha-gravacao', resultado, preparado: planoFinal };
+    }
+    eventBus.emit('backup:restored', resultado.gravados);
+    try { window.forceUIUpdate && window.forceUIUpdate(); } catch {}
+    await showMessageModal({
+      title: 'Backup restaurado',
+      variant: 'success',
+      message: `Entraram no orçamento atual: ${resumo}.\n\nSe restaurar o mesmo arquivo de novo, nada duplica.`,
+    });
+    return { ok: true, resultado, preparado: planoFinal };
+  } catch (erro) {
+    eventBus.emit('backup:error', erro?.message || 'Falha na restauração');
+    await showMessageModal({
+      title: 'Não foi possível restaurar',
+      variant: 'error',
+      message: erro?.message || 'Confira a conexão e tente de novo.',
+    });
+    return { ok: false, motivo: 'erro', erro };
+  }
+}
+
+// Escolher o arquivo de backup no aparelho e restaurar (com prévia).
+export async function selectBackupFile() {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = 'application/json';
-  input.onchange = async e => {
-    const file = e.target.files[0];
+  input.accept = 'application/json,.json';
+  input.onchange = async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
-
+    if (file.size > LIMITE_BYTES_BACKUP) {
+      avisarBackup('Este arquivo é grande demais para ser um backup do Servo Finanças.', 'error');
+      return;
+    }
     try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-
-      if (data.transactions && data.categories && data.budgets) {
-        eventBus.emit('backup:imported', { file, data });
-      } else {
-        eventBus.emit('backup:error', 'Arquivo de backup inválido');
-      }
+      await restaurarBackupDeTexto(await file.text());
     } catch (err) {
-      eventBus.emit('backup:error', `Erro ao ler backup: ${err.message}`);
+      avisarBackup(`Erro ao ler o backup: ${err.message}`, 'error');
     }
   };
   input.click();
 }
 
-export async function restoreBackup() {
-  eventBus.emit('backup:restore:requested');
+export async function importBackup() {
+  return selectBackupFile();
 }
 
-export async function selectBackupFile() {
-  eventBus.emit('backup:file:select');
+export async function restoreBackup() {
+  return selectBackupFile();
 }
 
 export async function previewBackup(data) {
-  eventBus.emit('backup:preview', data);
+  const preparado = prepararRestauracao(data, contextoRestauracao());
+  eventBus.emit('backup:preview', preparado.previa);
+  return preparado;
+}
+
+// Restaurar o snapshot automático guardado neste aparelho (mesmo
+// fluxo seguro: prévia, confirmação, sem duplicar).
+export async function restaurarBackupAutomatico() {
+  let bruto = null;
+  try { bruto = localStorage.getItem('servo-backup-automatico'); } catch {}
+  if (!bruto) {
+    avisarBackup('Ainda não há backup automático neste aparelho. Ele é feito uma vez por dia ao abrir o app.', 'warning');
+    return { ok: false, motivo: 'sem-backup-automatico' };
+  }
+  return restaurarBackupDeTexto(bruto);
 }
 
 // Funções de exportação (migradas do app.js)
-export function downloadBackup() {
+// Backup completo do orçamento atual: lançamentos, categorias,
+// recorrentes, metas e cartões — sem membros/dono (formato v2,
+// restaurável em Configurações → Aplicativo → Restaurar backup).
+export async function downloadBackup() {
   try {
     // Verificar se há dados para exportar
     if (!window.appState || !window.appState.transactions) {
@@ -54,13 +312,9 @@ export function downloadBackup() {
       return;
     }
 
-    // Baixa um JSON com todos os dados do usuário
-    const data = {
-      transactions: window.appState.transactions,
-      categories: window.appState.categories,
-      budgets: window.appState.budgets,
-      recorrentes: window.appState.recorrentes
-    };
+    const { metas, cartoes } = await metasECartoesAtuais(
+      window.appState.currentBudget?.id);
+    const data = montarBackup(window.appState, { metas, cartoes });
     const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: 'application/json'
     });
@@ -516,7 +770,16 @@ export function exportReadmePDF() {
 }
 
 export function showExportOptions() {
-  try { window.exportToCSV = exportToCSV; } catch {}
+  // Os botões do modal chamam os globais: ligar todos aqui (antes só o
+  // CSV era ligado e Backup/Excel/PDF não faziam nada na tela).
+  try {
+    window.exportToCSV = exportToCSV;
+    window.downloadBackup = downloadBackup;
+    window.exportToExcel = exportToExcel;
+    window.exportToPDF = exportToPDF;
+    window.exportReadmePDF = exportReadmePDF;
+    window.restoreBackup = restoreBackup;
+  } catch {}
   console.log('🔍 showExportOptions chamada');
   import('@ui/index.js').then(({ Modal }) => {
     Modal({
@@ -543,6 +806,10 @@ export function showExportOptions() {
             <span class="icon-standard">📖</span>
             Guia de Uso (PDF)
           </button>
+          <button onclick="window.restoreBackup && window.restoreBackup()" class="w-full u-btn u-btn--outline">
+            <span class="icon-standard">♻️</span>
+            Restaurar backup JSON
+          </button>
         </div>
       `
     });
@@ -568,7 +835,9 @@ export async function backupAutomaticoSePreciso() {
       await new Promise((r) => setTimeout(r, 1000));
     }
     if (!window.appState?.currentBudget) return null;
-    const snapshot = montarSnapshotBackup(window.appState);
+    const { metas, cartoes } = await metasECartoesAtuais(
+      window.appState.currentBudget.id);
+    const snapshot = montarSnapshotBackup(window.appState, new Date(), { metas, cartoes });
     try {
       localStorage.setItem(CHAVE_BACKUP_AUTO, JSON.stringify(snapshot));
     } catch {

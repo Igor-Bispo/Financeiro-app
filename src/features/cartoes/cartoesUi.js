@@ -153,7 +153,7 @@ export function setupCompromissosCartoes(container, cartoes, transacoes, hoje = 
 export function settingsCartoesHtml() {
   return `
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>💳 Cartões</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2 id="cfg-cartoes">💳 Cartões</h2></div>
       <div class="u-card settings-card">
         <p>Cadastre cada cartão com limite, dia de fechamento e dia de vencimento.
           A fatura atual, o limite livre real e o melhor dia de comprar aparecem completos

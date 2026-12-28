@@ -155,7 +155,8 @@ export function extrairItensNota(texto) {
     }
   }
   fechar();
-  return itens.filter((it) => it.descricao.length >= 2).slice(0, 30);
+  // PDF de nota pode ter itens em várias páginas: teto alto só contra lixo de OCR.
+  return itens.filter((it) => it.descricao.length >= 2).slice(0, 100);
 }
 
 const BANCOS = /^(bradesco|itau|itaú|santander|nubank|caixa|banco do brasil|bb|inter|c6|picpay|mercado pago|sicoob|sicredi|original|pan|neon|next|will bank|banco|pagbank|stone|getnet|cielo|rede)$/i;
@@ -298,8 +299,11 @@ async function prepararImagensOCR(file) {
   }
 }
 
-async function lerFotoOCR(file, progresso) {
-  // Tesseract.js sob demanda (só baixa quando a pessoa usa a foto).
+// OCR de uma ou várias imagens (foto única ou páginas escaneadas de PDF)
+// com um worker só: baixar/iniciar o Tesseract por página seria lento no celular.
+// Devolve um texto por arquivo, na mesma ordem.
+async function lerImagensOCR(arquivos, progresso) {
+  // Tesseract.js sob demanda (só baixa quando a pessoa usa a foto/PDF).
   if (!window.Tesseract) {
     await new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -316,21 +320,29 @@ async function lerFotoOCR(file, progresso) {
     // Nota fiscal é bloco de linhas: PSM 6 lê linha a linha (item, qtd, total)
     // melhor que o modo automático, que costuma pegar só o topo da nota.
     await worker.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
-    const imagens = await prepararImagensOCR(file);
     const textos = [];
-    for (const img of imagens) {
-      const { data } = await worker.recognize(img);
-      if (data?.text) textos.push(data.text);
+    for (const file of arquivos) {
+      const imagens = await prepararImagensOCR(file);
+      const partes = [];
+      for (const img of imagens) {
+        const { data } = await worker.recognize(img);
+        if (data?.text) partes.push(data.text);
+      }
+      // Faixas se sobrepõem: tira linha repetida em sequência na emenda.
+      const linhas = partes.join('\n').split(/\r?\n/);
+      textos.push(linhas.filter((l, i) => !l.trim() || semAcento(l.trim()) !== semAcento((linhas[i - 1] || '').trim())).join('\n'));
     }
-    // Faixas se sobrepõem: tira linha repetida em sequência na emenda.
-    const linhas = textos.join('\n').split(/\r?\n/);
-    return linhas.filter((l, i) => !l.trim() || semAcento(l.trim()) !== semAcento((linhas[i - 1] || '').trim())).join('\n');
+    return textos;
   } finally {
     await worker.terminate().catch(() => {});
   }
 }
 
-export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada = false, motivo = '', onConfirmar } = {}) {
+async function lerFotoOCR(file, progresso) {
+  return (await lerImagensOCR([file], progresso))[0] || '';
+}
+
+export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada = false, motivo = '', aviso = '', onConfirmar } = {}) {
   document.getElementById('foto-comprovante-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.id = 'foto-comprovante-overlay';
@@ -342,6 +354,7 @@ export function mostrarPreviaFoto({ fotoUrl, dados, categorias = [], duplicada =
       <h2>Confira antes de salvar</h2>
       <p class="sheet-sub">Li a foto e preenchi abaixo. Corrija o que precisar — nada é salvo até você confirmar.</p>
       ${fotoUrl ? `<img src="${esc(fotoUrl)}" alt="Foto do comprovante" class="sheet-foto" />` : ''}
+      ${aviso ? `<p id="foto-aviso" role="alert" class="sheet-alerta"><strong>Atenção:</strong> ${esc(aviso)}</p>` : ''}
       ${duplicada ? `<p class="sheet-alerta"><strong>Atenção:</strong> já existe lançamento igual no orçamento (${esc(motivo)}). Salve só se for outra compra mesmo.</p>` : ''}
       ${dados?.itens?.length ? `<div id="foto-itens" class="sheet-itens">
         <strong>${esc(dados.loja ? `Itens da nota — ${dados.loja}` : 'Itens da nota')}</strong>
@@ -583,37 +596,231 @@ export async function abrirDespesaPorFotoColada() {
 // Prévia sempre antes de salvar.
 export const ehPDF = (file) => file?.type === 'application/pdf' || /\.pdf$/i.test(file?.name || '');
 
-// PDF de comprovante: desenha a 1ª página como imagem JPEG no aparelho
-// (pdf.js sob demanda) e segue o mesmo fluxo de foto/OCR/prévia.
-export async function pdfParaImagem(file) {
-  const pdfjs = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
-  const dados = new Uint8Array(await file.arrayBuffer());
-  const pdf = await pdfjs.getDocument({ data: dados }).promise;
-  const pagina = await pdf.getPage(1);
-  const viewport = pagina.getViewport({ scale: 2 });
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.min(viewport.width, 1800);
-  canvas.height = Math.round(viewport.height * (canvas.width / viewport.width));
-  await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: pagina.getViewport({ scale: 2 * (canvas.width / viewport.width) }) }).promise;
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-  if (!blob) throw new Error('Não consegui abrir o PDF.');
-  return new File([blob], 'comprovante-pdf.jpg', { type: 'image/jpeg' });
+// PDF de comprovante multipágina: lê todas as páginas até um limite
+// razoável para o celular. Página com texto embutido usa esse texto (mais
+// fiel que OCR); página escaneada é desenhada e passa pelo mesmo OCR da
+// foto. Os textos são combinados num comprovante só — uma prévia, um
+// lançamento — sem repetir página/cabeçalho duplicado.
+export const LIMITE_PAGINAS_PDF = 10;
+
+const linhaNorm = (l) => semAcento(l).replace(/\s+/g, ' ').trim();
+const ehCabecalhoTabela = (l) => /descricao/.test(linhaNorm(l))
+  && /(qtd|item|codigo|un\.?|valor|vl)/.test(linhaNorm(l));
+
+// Junta os textos das páginas na ordem, tirando o que se repete entre elas:
+// página inteira duplicada, cabeçalho da nota repetido no topo da página
+// seguinte, cabeçalho da tabela de itens, número de página e bloco inicial
+// que já apareceu igual (sobreposição). Linha repetida solta no meio (ex.:
+// dois itens com mesmo preço) é mantida — pode ser item de verdade.
+export function combinarTextosPaginas(textosPaginas = []) {
+  const paginas = (textosPaginas || []).map((t) => String(t || '')
+    .split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    .filter((l) => !/^(pagina|pag\.?)\s*\d+(\s+de\s+\d+)?$/.test(linhaNorm(l))));
+  const cabecalho = new Set((paginas[0] || []).slice(0, 8).map(linhaNorm));
+  const paginasVistas = new Set();
+  const saida = [];
+  const saidaNorm = [];
+  let viuCabecalhoTabela = false;
+  paginas.forEach((original, idx) => {
+    const chave = original.map(linhaNorm).join('\n');
+    if (!chave || paginasVistas.has(chave)) return;
+    paginasVistas.add(chave);
+    let linhas = original;
+    if (idx > 0) {
+      let inicio = 0;
+      while (inicio < Math.min(linhas.length, 8) && cabecalho.has(linhaNorm(linhas[inicio]))) inicio++;
+      linhas = linhas.slice(inicio);
+      // Sobreposição: começo da página igual a um bloco já lido não entra de novo.
+      const normas = linhas.map(linhaNorm);
+      let maior = 0;
+      for (let i = 0; i < saidaNorm.length && normas.length; i++) {
+        if (saidaNorm[i] !== normas[0]) continue;
+        let n = 0;
+        while (n < normas.length && saidaNorm[i + n] === normas[n]) n++;
+        if (n > maior) maior = n;
+        if (maior === normas.length) break;
+      }
+      if (maior >= 3 || (maior > 0 && maior === linhas.length)) linhas = linhas.slice(maior);
+    }
+    for (const linha of linhas) {
+      const norma = linhaNorm(linha);
+      if (ehCabecalhoTabela(linha)) {
+        if (viuCabecalhoTabela) continue;
+        viuCabecalhoTabela = true;
+      }
+      if (norma && norma === saidaNorm[saidaNorm.length - 1]) continue;
+      saida.push(linha);
+      saidaNorm.push(norma);
+    }
+  });
+  return saida.join('\n');
 }
 
-export async function processarFotoComprovante(file, budget = window.appState?.currentBudget) {
-  if (!file || !budget) throw new Error('Entre e selecione um orçamento antes de adicionar por foto.');
-  if (ehPDF(file)) file = await pdfParaImagem(file);
+// Texto embutido da página (pdf.js): itens na ordem de leitura, quebra de
+// linha pelo hasEOL ou pela mudança de altura (transform[5]).
+export async function extrairTextoPaginaPdf(pagina) {
+  if (!pagina?.getTextContent) return '';
+  const conteudo = await pagina.getTextContent();
+  let texto = '';
+  let ultimoY = null;
+  for (const item of conteudo?.items || []) {
+    if (typeof item?.str !== 'string' || !item.str) continue;
+    const y = Array.isArray(item.transform) ? item.transform[5] : null;
+    if (texto && !texto.endsWith('\n')) {
+      texto += (y !== null && ultimoY !== null && Math.abs(y - ultimoY) > 2) ? '\n' : ' ';
+    }
+    texto += item.str;
+    if (item.hasEOL) texto += '\n';
+    if (y !== null) ultimoY = y;
+  }
+  return texto.trim();
+}
 
-  const fotoUrl = URL.createObjectURL(file);
+// Só confia no texto embutido se ele tiver conteúdo de comprovante; página
+// escaneada costuma não ter texto ou ter só rodapé/número de página, e aí
+// quem lê é o OCR.
+export function textoPaginaPdfUtil(texto) {
+  const limpo = String(texto || '').replace(/\s+/g, ' ').trim();
+  const uteis = (limpo.match(/[A-Za-zÀ-ÿ0-9]/g) || []).length;
+  if (uteis >= 30) return true;
+  return uteis >= 12 && /(r\$|valor|total|pix|pagamento)/.test(semAcento(limpo));
+}
+
+async function carregarPdfJs() {
+  try {
+    const pdfjs = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+    return pdfjs;
+  } catch {
+    throw new Error('sem internet para baixar o leitor de PDF');
+  }
+}
+
+async function abrirPdf(file, carregarPdf) {
+  const pdfjs = await carregarPdf();
+  try {
+    const dados = new Uint8Array(await file.arrayBuffer());
+    return await pdfjs.getDocument({ data: dados }).promise;
+  } catch {
+    throw new Error('Não consegui abrir o PDF. Ele pode estar protegido por senha ou danificado.');
+  }
+}
+
+async function renderizarPaginaPdf(pagina, numero = 1) {
+  const viewport = pagina.getViewport({ scale: 2 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.min(Math.round(viewport.width), 1800);
+  canvas.height = Math.round(viewport.height * (canvas.width / viewport.width));
+  await pagina.render({
+    canvasContext: canvas.getContext('2d'),
+    viewport: pagina.getViewport({ scale: 2 * (canvas.width / viewport.width) }),
+  }).promise;
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+  if (!blob) throw new Error('Não consegui abrir o PDF.');
+  return new File([blob], `comprovante-pdf-pagina-${numero}.jpg`, { type: 'image/jpeg' });
+}
+
+// Compatível com o fluxo antigo: 1ª página como imagem JPEG.
+export async function pdfParaImagem(file, { carregarPdf = carregarPdfJs, renderizarPagina = renderizarPaginaPdf } = {}) {
+  const pdf = await abrirPdf(file, carregarPdf);
+  try {
+    return await renderizarPagina(await pdf.getPage(1), 1);
+  } finally {
+    try { await pdf.destroy?.(); } catch { /* já fechado */ }
+  }
+}
+
+// Lê o PDF inteiro (até LIMITE_PAGINAS_PDF) e devolve o texto combinado,
+// a imagem da 1ª página para a prévia e o aviso quando algo ficou de fora
+// (páginas além do limite ou página que não deu para ler). As dependências
+// são injetáveis para teste sem baixar pdf.js/Tesseract.
+export async function lerPdfComprovante(file, {
+  carregarPdf = carregarPdfJs,
+  ocrImagens = lerImagensOCR,
+  renderizarPagina = renderizarPaginaPdf,
+} = {}) {
+  const pdf = await abrirPdf(file, carregarPdf);
+  const totalPaginas = Math.max(1, pdf.numPages || 1);
+  const paginasLidas = Math.min(totalPaginas, LIMITE_PAGINAS_PDF);
+  const avisos = [];
+  if (totalPaginas > LIMITE_PAGINAS_PDF) {
+    avisos.push(`Este PDF tem ${totalPaginas} páginas e li só as primeiras ${LIMITE_PAGINAS_PDF}. Confira a prévia — se o valor estiver numa página depois disso, preencha ou corrija antes de salvar.`);
+  }
+  const textos = Array(paginasLidas).fill('');
+  const paraOCR = [];
+  let imagemPrevia = null;
+  try {
+    for (let numero = 1; numero <= paginasLidas; numero++) {
+      let pagina;
+      try {
+        pagina = await pdf.getPage(numero);
+      } catch {
+        avisos.push(`Não consegui ler a página ${numero} do PDF.`);
+        continue;
+      }
+      try {
+        let texto = '';
+        try { texto = await extrairTextoPaginaPdf(pagina); } catch { texto = ''; }
+        if (textoPaginaPdfUtil(texto)) textos[numero - 1] = texto;
+        // Desenha a 1ª página para a prévia e qualquer página sem texto
+        // embutido útil para o OCR. Se só a prévia falhar e o texto veio,
+        // segue sem imagem em vez de perder a leitura.
+        if (numero === 1 || !textos[numero - 1]) {
+          try {
+            const imagem = await renderizarPagina(pagina, numero);
+            if (!imagemPrevia) imagemPrevia = imagem;
+            if (!textos[numero - 1]) paraOCR.push({ numero, imagem });
+          } catch {
+            if (!textos[numero - 1]) avisos.push(`Não consegui ler a página ${numero} do PDF.`);
+          }
+        }
+      } finally {
+        try { pagina.cleanup?.(); } catch { /* página já liberada */ }
+      }
+    }
+  } finally {
+    try { await pdf.destroy?.(); } catch { /* já fechado */ }
+  }
+  if (paraOCR.length) {
+    try {
+      const textosOCR = await ocrImagens(paraOCR.map((p) => p.imagem));
+      paraOCR.forEach((p, i) => { textos[p.numero - 1] = textosOCR?.[i] || ''; });
+    } catch {
+      avisos.push('Não consegui ler as páginas escaneadas do PDF agora — confira ou preencha os dados na prévia.');
+    }
+  }
+  return {
+    texto: combinarTextosPaginas(textos),
+    imagemPrevia,
+    totalPaginas,
+    paginasLidas,
+    truncado: totalPaginas > LIMITE_PAGINAS_PDF,
+    aviso: avisos.join(' '),
+  };
+}
+
+export async function processarFotoComprovante(file, budget = window.appState?.currentBudget, depsPdf) {
+  if (!file || !budget) throw new Error('Entre e selecione um orçamento antes de adicionar por foto.');
+  let fotoUrl = '';
   let dados = { descricao: '', valor: null, data: dataISO(new Date()), tipo: 'despesa' };
   let avisoLeitura = '';
-  try {
-    const texto = await lerFotoOCR(file);
-    dados = parseComprovante(texto);
-    if (!dados.valor) avisoLeitura = 'Não consegui ler o valor da foto — preencha na prévia.';
-  } catch {
-    avisoLeitura = 'Não consegui ler a foto agora — preencha os dados na prévia.';
+  if (ehPDF(file)) {
+    // PDF: texto/OCR de todas as páginas (até o limite) combinados num
+    // comprovante só; a prévia mostra a 1ª página e avisa se truncou.
+    const pdf = await lerPdfComprovante(file, depsPdf);
+    if (pdf.imagemPrevia) fotoUrl = URL.createObjectURL(pdf.imagemPrevia);
+    if (pdf.texto) dados = parseComprovante(pdf.texto);
+    avisoLeitura = [pdf.aviso, !dados.valor ? 'Não consegui ler o valor do PDF — preencha na prévia.' : '']
+      .filter(Boolean).join(' ');
+  } else {
+    fotoUrl = URL.createObjectURL(file);
+    try {
+      const texto = await lerFotoOCR(file);
+      dados = parseComprovante(texto);
+      if (!dados.valor) avisoLeitura = 'Não consegui ler o valor da foto — preencha na prévia.';
+    } catch {
+      avisoLeitura = 'Não consegui ler a foto agora — preencha os dados na prévia.';
+    }
   }
 
   let duplicada = false; let motivo = '';
@@ -634,7 +841,7 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
     } catch { categorias = []; }
   }
   const overlay = mostrarPreviaFoto({
-    fotoUrl, dados, categorias, duplicada, motivo,
+    fotoUrl, dados, categorias, duplicada, motivo, aviso: avisoLeitura,
     onConfirmar: async (tx) => {
       const { addTransactionWithNotifications } = await import('@features/transactions/service.js');
       const base = {
@@ -679,7 +886,6 @@ export async function processarFotoComprovante(file, budget = window.appState?.c
       return { mensagem: 'Salvo no orçamento aberto.' };
     },
   });
-  if (avisoLeitura) overlay.querySelector('#foto-status').textContent = avisoLeitura;
   return overlay;
 }
 

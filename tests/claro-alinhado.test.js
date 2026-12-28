@@ -7,9 +7,19 @@ const css = fs.readFileSync(path.join(root, 'src/css/correcao-claro.css'), 'utf8
 const entry = fs.readFileSync(path.join(root, 'src/app/entry.js'), 'utf8');
 
 describe('paridade claro x escuro', () => {
-  it('camada do claro é a última importada', () => {
+  it('camada do claro vence as correções; camadas novas têm paridade própria', () => {
     const imports = [...entry.matchAll(/import '\.\.\/css\/([\w-]+)\.css';/g)].map((m) => m[1]);
-    expect(imports[imports.length - 1]).toBe('correcao-claro');
+    const claro = imports.indexOf('correcao-claro');
+    expect(claro).toBeGreaterThan(imports.indexOf('styles'));
+    for (const camada of imports.slice(0, claro)) {
+      if (camada.startsWith('correcao-')) expect(claro).toBeGreaterThan(imports.indexOf(camada));
+    }
+    // login-centrado/saldo-livre/fatura vieram depois (2026-12-26/27) e
+    // trazem as próprias regras do tema claro; não dependem desta camada.
+    for (const camada of imports.slice(claro + 1)) {
+      const cssCamada = fs.readFileSync(path.join(root, `src/css/${camada}.css`), 'utf8');
+      expect(cssCamada, camada).toContain('html[data-theme="light"]');
+    }
   });
 
   it('correções de moldura/borda valem só no tema claro', () => {

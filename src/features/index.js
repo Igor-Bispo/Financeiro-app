@@ -62,6 +62,10 @@ export {
 // Backup & Export
 export {
   downloadBackup,
+  restoreBackup,
+  selectBackupFile,
+  restaurarBackupDeTexto,
+  restaurarBackupAutomatico,
   exportToExcel,
   exportToPDF,
   exportReadmePDF,

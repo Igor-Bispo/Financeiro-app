@@ -60,6 +60,7 @@ const TOPICOS = [
   ['🔎 Transações: buscar e exportar', [
     'Na aba Transações, use a busca para achar qualquer lançamento, de qualquer mês.',
     'O botão Exportar gera CSV, Excel, PDF ou backup dos seus dados.',
+    'Para voltar um backup, use Configurações → Aplicativo → Restaurar backup: o app mostra antes o que vai entrar, pede confirmação, não apaga nada, não duplica o que já existe e não importa membros de outro orçamento.',
     'Guarde o arquivo exportado em lugar seguro: ele tem seus dados financeiros.',
   ]],
   ['🔔 Notificações', [

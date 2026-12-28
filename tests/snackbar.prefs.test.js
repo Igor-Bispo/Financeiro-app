@@ -21,7 +21,8 @@ describe('snackbarPrefs', () => {
   it('saves and sanitizes custom values', async () => {
     const mod = await import('../src/features/ui/snackbarPrefs.js');
     const saved = mod.savePrefs({ defaultDuration: '1200', maxQueue: '0', position: 'top', align: 'right', bottom: -10, cooldownMs: -5, hoverPause: 'false' });
-    expect(saved.defaultDuration).toBe(1200);
+    expect(saved.defaultDuration).toBe(1500); // piso: 1200 é elevado ao mínimo
+    expect(mod.savePrefs({ defaultDuration: 2000 }).defaultDuration).toBe(2000);
     expect(saved.maxQueue).toBe(1);
     expect(saved.bottom).toBe(0);
     expect(saved.cooldownMs).toBe(0);

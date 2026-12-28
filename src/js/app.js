@@ -38,6 +38,7 @@ import {
 } from 'firebase/firestore';
 import { loginWithGoogle } from './auth.js';
 import { mensagemErroAcesso } from '@core/errors/accessError.js';
+import { showMessageModal } from '@features/ui/confirmModal.js';
 
 // Tornar Modal disponível globalmente para utilitários que usam window.Modal
 if (typeof window !== 'undefined') {
@@ -186,14 +187,14 @@ window.importBackup = function () {
         });
       } else {
         Snackbar({ message: 'Arquivo de backup inválido.', type: 'error' });
-        alert('Arquivo de backup inválido.');
+        showMessageModal('Arquivo de backup inválido.');
       }
     } catch (err) {
       Snackbar({
         message: 'Erro ao importar backup: ' + err.message,
         type: 'error'
       });
-      alert('Erro ao importar backup: ' + err.message);
+      showMessageModal('Erro ao importar backup: ' + err.message);
     }
   };
   input.click();
@@ -212,7 +213,7 @@ window.restoreBackup = function () {
         type: 'error'
       });
     } else {
-      alert('❌ Você precisa estar logado para restaurar backup.');
+      showMessageModal('❌ Você precisa estar logado para restaurar backup.');
     }
     return;
   }
@@ -226,7 +227,7 @@ window.restoreBackup = function () {
         type: 'error'
       });
     } else {
-      alert('❌ Nenhum orçamento selecionado.');
+      showMessageModal('❌ Nenhum orçamento selecionado.');
     }
     return;
   }
@@ -236,7 +237,7 @@ window.restoreBackup = function () {
   // Verificar se Modal está disponível
   if (!window.Modal) {
     console.error('❌ Modal não está disponível');
-    alert('Erro: Modal não está disponível. Tente recarregar a página.');
+    showMessageModal('Erro: Modal não está disponível. Tente recarregar a página.');
     return;
   }
 
@@ -281,7 +282,7 @@ window.restoreBackup = function () {
 
   } catch (error) {
     console.error('❌ Erro ao criar modal:', error);
-    alert('Erro ao abrir modal: ' + error.message);
+    showMessageModal('Erro ao abrir modal: ' + error.message);
   }
 };
 
@@ -328,7 +329,7 @@ window.selectBackupFile = function () {
             type: 'info'
           });
         } else {
-          alert('🔍 Lendo arquivo de backup...');
+          showMessageModal('🔍 Lendo arquivo de backup...');
         }
 
         const text = await file.text();
@@ -347,7 +348,7 @@ window.selectBackupFile = function () {
         // Verificar se Modal está disponível
         if (!window.Modal) {
           console.error('❌ Modal não está disponível');
-          alert('Erro: Modal não está disponível. Tente recarregar a página.');
+          showMessageModal('Erro: Modal não está disponível. Tente recarregar a página.');
           return;
         }
 
@@ -400,7 +401,7 @@ window.selectBackupFile = function () {
             type: 'error'
           });
         } else {
-          alert('🔍 Erro ao ler arquivo: ' + err.message);
+          showMessageModal('🔍 Erro ao ler arquivo: ' + err.message);
         }
       } finally {
         // Remover input do DOM
@@ -433,7 +434,7 @@ window.confirmRestoreBackup = async function (backupData) {
         type: 'info'
       });
     } else {
-      alert('🔄 Restaurando backup...');
+      showMessageModal('🔄 Restaurando backup...');
     }
 
     const userId = window.appState.currentUser.uid;
@@ -586,7 +587,7 @@ window.confirmRestoreBackup = async function (backupData) {
         duration: 5000
       });
     } else {
-      alert(mensagemSucesso);
+      showMessageModal(mensagemSucesso);
     }
 
     // 7. Recarregar página após um delay
@@ -607,7 +608,7 @@ window.confirmRestoreBackup = async function (backupData) {
         duration: 5000
       });
     } else {
-      alert(mensagemErro);
+      showMessageModal(mensagemErro);
     }
   }
 };
@@ -3218,7 +3219,7 @@ window.showExportOptions = function () {
 
   if (!window.Modal) {
     console.error('❌ Modal nao esti¡ disponi­vel');
-    alert('Erro: Modal nao esti¡ disponi­vel');
+    showMessageModal('Erro: Modal nao esti¡ disponi­vel');
     return;
   }
 
@@ -3255,7 +3256,7 @@ window.showExportOptions = function () {
 
   } catch (error) {
     console.error('❌ Erro ao criar modal:', error);
-    alert('Erro ao abrir modal de exportacao: ' + error.message);
+    showMessageModal('Erro ao abrir modal de exportacao: ' + error.message);
   }
 };
 
@@ -3271,7 +3272,7 @@ window.exportToExcel = function () {
           type: 'error'
         });
       } else {
-        alert('Erro: Biblioteca XLSX nao esti¡ carregada. Tente recarregar a pi¡gina.');
+        showMessageModal('Erro: Biblioteca XLSX nao esti¡ carregada. Tente recarregar a pi¡gina.');
       }
       return;
     }
@@ -3284,7 +3285,7 @@ window.exportToExcel = function () {
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponi­vel para exportar.');
+        showMessageModal('Nenhum dado disponi­vel para exportar.');
       }
       return;
     }
@@ -3351,7 +3352,7 @@ window.exportToExcel = function () {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar Excel: ' + error.message);
+      showMessageModal('Erro ao exportar Excel: ' + error.message);
     }
   }
 };
@@ -3368,7 +3369,7 @@ window.exportToPDF = function () {
           type: 'error'
         });
       } else {
-        alert('Erro: Biblioteca jsPDF nao esti¡ carregada. Tente recarregar a pi¡gina.');
+        showMessageModal('Erro: Biblioteca jsPDF nao esti¡ carregada. Tente recarregar a pi¡gina.');
       }
       return;
     }
@@ -3460,7 +3461,7 @@ window.exportToPDF = function () {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar PDF: ' + error.message);
+      showMessageModal('Erro ao exportar PDF: ' + error.message);
     }
   }
 };
@@ -3476,7 +3477,7 @@ window.downloadBackup = function () {
           type: 'warning'
         });
       } else {
-        alert('Nenhum dado disponi­vel para exportar.');
+        showMessageModal('Nenhum dado disponi­vel para exportar.');
       }
       return;
     }
@@ -3514,7 +3515,7 @@ window.downloadBackup = function () {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar backup: ' + error.message);
+      showMessageModal('Erro ao exportar backup: ' + error.message);
     }
   }
 };
@@ -3531,7 +3532,7 @@ window.exportReadmePDF = function () {
           type: 'error'
         });
       } else {
-        alert('Erro: Biblioteca jsPDF nao esti¡ carregada. Tente recarregar a pi¡gina.');
+        showMessageModal('Erro: Biblioteca jsPDF nao esti¡ carregada. Tente recarregar a pi¡gina.');
       }
       return;
     }
@@ -3620,7 +3621,7 @@ window.exportReadmePDF = function () {
         type: 'error'
       });
     } else {
-      alert('Erro ao exportar guia PDF: ' + error.message);
+      showMessageModal('Erro ao exportar guia PDF: ' + error.message);
     }
   }
 };
@@ -3814,7 +3815,7 @@ window.testNotification = function () {
         type: 'error'
       });
     } else {
-      alert(message);
+      showMessageModal(message);
     }
   }
 };

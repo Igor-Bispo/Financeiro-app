@@ -671,6 +671,9 @@ export function renderSettings(container) {
 <div class="tab-container settings-page">
   <div class="tab-header"><h2 class="tab-title-highlight">⚙️ Configurações</h2></div>
   <div class="tab-content"><div class="content-spacing">
+    <nav aria-label="Atalhos de Configurações" style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px">
+      ${[['Orçamentos','cfg-orcamentos'],['Cartões','cfg-cartoes'],['Backup','cfg-aplicativo'],['Segurança','cfg-seguranca'],['IA local','cfg-ia'],['Guia','cfg-guia']].map(([t,id])=>`<button type="button" data-cfg-jump="${id}" style="flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:999px">${t}</button>`).join('')}
+    </nav>
     <div class="settings-section">
       <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🎨 Aparência</h2></div>
       <div class="u-card settings-card">
@@ -694,7 +697,7 @@ export function renderSettings(container) {
       </div>
     </div>
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>👥 Orçamentos</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2 id="cfg-orcamentos">👥 Orçamentos</h2></div>
       <div class="u-card settings-card" id="sharing-section">
         <div class="received-invitations-box">
           <h3>📩 Convites recebidos</h3>
@@ -722,10 +725,14 @@ export function renderSettings(container) {
     </div>
     ${settingsCartoesHtml()}
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🛠️ Aplicativo</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2 id="cfg-aplicativo">🛠️ Aplicativo e backup</h2></div>
       <div class="u-card settings-card">
         <p id="backup-auto-status">💾 Backup automático: um por dia, guardado neste aparelho.</p>
+        <button id="btn-backup-baixar" type="button">💾 Baixar backup completo (JSON)</button>
+        <button id="btn-backup-restaurar" type="button">♻️ Restaurar backup (arquivo JSON)</button>
         <button id="btn-backup-auto" type="button">Baixar último backup automático</button>
+        <button id="btn-backup-auto-restaurar" type="button">♻️ Restaurar backup automático deste aparelho</button>
+        <p>Restaurar mostra antes o que vai entrar e pede confirmação. Tudo entra no orçamento atual, sem apagar nada, sem duplicar o que já existe e sem importar membros ou dono de outro orçamento.</p>
         <button id="btn-update" type="button">Atualizar aplicativo</button>
         <button id="btn-changelog" type="button">O que mudou</button>
         <button id="btn-about" type="button">Sobre o app</button>
@@ -733,7 +740,7 @@ export function renderSettings(container) {
       </div>
     </div>
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🔐 Segurança</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2 id="cfg-seguranca">🔐 Segurança</h2></div>
       <div class="u-card settings-card" id="biometric-section">
         <p>Biometria (Face ID/digital) é a trava deste aparelho: com ela ativada, o app trava após <strong>1 minuto</strong> sem usar e pede Face ID/digital para continuar, sem deslogar do Google. Qualquer toque ou rolagem reinicia a contagem. Ela não substitui o login com Google.</p>
         <button id="biometric-enable" type="button">🔐 Ativar biometria (Face ID/digital)</button>
@@ -746,7 +753,7 @@ export function renderSettings(container) {
       <div class="u-card settings-card"><button id="btn-logout">Sair da conta</button></div>
     </div>
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>📚 Aprender a usar</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2 id="cfg-guia">📚 Aprender a usar</h2></div>
       <div class="u-card settings-card">
         <button type="button" class="aprender-usar-btn" id="aprender-usar-btn">
           <span aria-hidden="true" style="font-size:24px">🎓</span>
@@ -760,7 +767,7 @@ export function renderSettings(container) {
       </div>
     </div>
     <div class="settings-section">
-      <div class="settings-section-head"><div class="settings-section-bar"></div><h2>🤖 IA local</h2></div>
+      <div class="settings-section-head"><div class="settings-section-bar"></div><h2 id="cfg-ia">🤖 IA local</h2></div>
       <div class="u-card settings-card">
         <p style="margin:0 0 10px;font-size:14px;line-height:1.5">Falar ou escrever, categoria aprendida, alerta de suspeito, resumo do mês e ajuda. A <strong>interpretação e o aprendizado rodam neste aparelho</strong>, grátis e sem baixar modelo pesado. Já o <strong>ditado por voz</strong> (microfone do navegador ou do teclado) <strong>segue as regras do aparelho/sistema</strong> e pode usar o serviço de ditado dele. Nada salva sem sua confirmação.</p>
         <label style="display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px">
@@ -827,6 +834,7 @@ export function renderSettings(container) {
     paintThemeChoice();
   } catch {}
 
+  document.querySelectorAll('[data-cfg-jump]').forEach((b)=>b.addEventListener('click',()=>document.getElementById(b.dataset.cfgJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
   try { setupSharing(); } catch { /* seção de compartilhamento é complementar */ }
   try { setupSettingsCartoes(el); } catch { /* cadastro de cartões é complementar */ }
   import('../../features/ia-local/iaLocal.js').then((ia) => {
@@ -880,6 +888,18 @@ export function renderSettings(container) {
       appSay(mod.baixarBackupAutomatico()
         ? 'Backup automático baixado.'
         : 'Ainda não há backup automático. Ele é feito uma vez por dia ao abrir o app.');
+    });
+    document.getElementById('btn-backup-baixar')?.addEventListener('click', async () => {
+      const mod = await import('../../features/backup/BackupService.js');
+      await mod.downloadBackup();
+    });
+    document.getElementById('btn-backup-restaurar')?.addEventListener('click', async () => {
+      const mod = await import('../../features/backup/BackupService.js');
+      await mod.selectBackupFile();
+    });
+    document.getElementById('btn-backup-auto-restaurar')?.addEventListener('click', async () => {
+      const mod = await import('../../features/backup/BackupService.js');
+      await mod.restaurarBackupAutomatico();
     });
   } catch {}
   try { setupBiometricSettings(); } catch { /* seção de segurança é complementar */ }

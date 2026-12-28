@@ -166,7 +166,7 @@ describe('login Google confiável no iPhone', () => {
     expect(snackbar).toHaveBeenCalled();
     expect(snackbar.mock.calls[0][0].message).toContain('retorno-sem-usuario');
     expect(snackbar.mock.calls[0][0].message).toContain('Tela de Início');
-  });
+  }, 15000); // processRedirectLogin aguarda a sessão por até 6s antes do veredito
 
   it('regra /__/auth/** vem DEPOIS de ** e vence o DENY (iframe do Auth)', () => {
     // No Firebase Hosting, para o mesmo header a ÚLTIMA regra que casa

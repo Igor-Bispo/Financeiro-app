@@ -46,10 +46,11 @@ describe('TransactionsPage month filtering', () => {
   const monthEl = document.querySelector('#month-2024-06');
   expect(monthEl).toBeTruthy();
   // Summary must reflect only the June transaction values within the selected month section
-  const incomeEl = monthEl.querySelector('.text-green-600');
-  expect(incomeEl).toBeTruthy();
-  expect(incomeEl.textContent).toMatch(/2500\.00/);
-  // There should be no -R$ 100.00 inside the selected month section
-  expect(monthEl.textContent).not.toMatch(/-\s?R\$\s?100\.00/);
+  const flowEl = monthEl.querySelector('.tx-month-flow');
+  expect(flowEl).toBeTruthy();
+  expect(flowEl.textContent).toContain('+R$ 2.500,00');
+  expect(flowEl.textContent).toContain('-R$ 0,00');
+  // There should be no -R$ 100,00 (May expense) inside the selected month section
+  expect(monthEl.textContent).not.toMatch(/-\s?R\$\s?100,00/);
   });
 });

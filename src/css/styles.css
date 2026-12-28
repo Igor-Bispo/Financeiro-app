@@ -8366,7 +8366,7 @@ html,body{overflow-x:clip!important;max-width:100%!important}
 #login-page .hero-actions>*+*{margin-top:10px!important}
 #login-page .hero-card{box-sizing:border-box!important;max-width:min(356px,calc(100vw - 24px))!important}
 /* Barra inferior: itens iguais, rótulo inteiro */
-#bottom-nav,#static-bottom-nav{box-sizing:border-box!important;max-width:100vw!important}
+#bottom-nav,#static-bottom-nav{box-sizing:border-box!important;max-width:100%!important}
 #bottom-nav>*{flex:1 1 0!important;min-width:0!important}
 
 /* Como lançar: à vista / parcelada / recorrente (2026-12-27).

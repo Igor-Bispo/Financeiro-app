@@ -8,6 +8,7 @@
 import { normalizarTexto, dataTx, fmtReais } from '../melhorias/melhorias.js';
 import { parseValor as parseValorTx } from '../saldo-livre/saldoLivre.js';
 import { lerSincronizado, salvarSincronizado } from '../sync-orcamento/syncOrcamento.js';
+import { montarBackup } from '../backup/restaurarBackup.js';
 
 export { fmtReais };
 
@@ -181,20 +182,17 @@ export function deveFazerBackupAutomatico(ultimoISO, hoje = new Date()) {
   return ultimo.toDateString() !== hoje.toDateString();
 }
 
-export function montarSnapshotBackup(estado = {}, agora = new Date()) {
-  const semAnexo = (t) => {
-    if (!t || !t.anexoDados) return t;
-    const { anexoDados, ...resto } = t;
-    return { ...resto, anexoOmitidoNoBackupAutomatico: true };
-  };
-  return {
+export function montarSnapshotBackup(estado = {}, agora = new Date(), extras = {}) {
+  // Mesmo formato restaurável do backup manual (v2, com metas e
+  // cartões, sem membros/dono), só sem o anexo embutido para caber
+  // no aparelho. Dá para restaurar direto em Configurações.
+  return montarBackup(estado, {
+    agora,
     automatico: true,
-    geradoEm: agora.toISOString(),
-    transactions: (estado.transactions || []).map(semAnexo),
-    categories: estado.categories || [],
-    budgets: estado.budgets || [],
-    recorrentes: estado.recorrentes || [],
-  };
+    semAnexos: true,
+    metas: extras.metas,
+    cartoes: extras.cartoes,
+  });
 }
 
 export const CHAVE_BACKUP_AUTO = 'servo-backup-automatico';

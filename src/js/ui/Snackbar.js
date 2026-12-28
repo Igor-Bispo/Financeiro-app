@@ -57,7 +57,10 @@ class SnackbarSystem {
     // de categoria/transação vindo de listener antigo): cobria a tela
     // de login. Só mensagem de autenticação/biometria e aviso com
     // botão aparecem; logado, todo aviso útil continua aparecendo.
-    const msgAuth = /autentica|biometria|login|entrar com google|conta google/i.test(String(message||''));
+    // "entrar"/"entrada" cobrem as mensagens reais de loginErrorMessagePT
+    // ("Não foi possível entrar agora", "não concluiu a entrada", "Sem
+    // conexão para entrar"), que sem botão sumiam antes do login.
+    const msgAuth = /autentica|biometria|login|entrar|entrada|conta google|muitas tentativas/i.test(String(message||''));
     if (!hasAction && !msgAuth) {
       try {
         // Logado, aviso util sempre aparece. A tela de login some via

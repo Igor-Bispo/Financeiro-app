@@ -15,13 +15,14 @@ describe('Notifications filters persistence', () => {
 
   it('loads defaults when localStorage is empty', () => {
     const f = getFilters();
-    expect(f).toEqual({ types: ['new_transaction','updated_transaction','deleted_transaction','category_added','category_updated','category_deleted','test_notification'], period: 'all', unreadOnly: false });
+    expect(f).toEqual({ types: ['new_transaction','updated_transaction','deleted_transaction','category_added','category_updated','category_deleted','budget_invitation'], period: 'all', unreadOnly: false });
   });
 
   it('loads from localStorage when present', () => {
     setLS(KEY, { types: ['category_added'], period: '7d', unreadOnly: true });
     const f = getFilters();
-    expect(f.types).toEqual(['category_added']);
+    // Convite de orçamento nunca é filtrado: entra mesmo fora do salvo.
+    expect(f.types).toEqual(['category_added', 'budget_invitation']);
     expect(f.period).toBe('7d');
     expect(f.unreadOnly).toBe(true);
   });

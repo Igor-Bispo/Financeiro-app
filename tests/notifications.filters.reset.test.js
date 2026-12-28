@@ -13,7 +13,7 @@ describe('Notifications filters reset', () => {
   // reset
   reset();
   const f = getFilters();
-  expect(f).toEqual({ types: ['new_transaction','updated_transaction','deleted_transaction','category_added','category_updated','category_deleted','test_notification'], period: 'all', unreadOnly: false });
+  expect(f).toEqual({ types: ['new_transaction','updated_transaction','deleted_transaction','category_added','category_updated','category_deleted','budget_invitation'], period: 'all', unreadOnly: false });
     const stored = JSON.parse(localStorage.getItem('notif_filters_v1'));
     expect(stored.unreadOnly).toBe(false);
     expect(stored.period).toBe('all');

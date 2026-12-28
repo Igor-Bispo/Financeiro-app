@@ -7,9 +7,9 @@ const snackbar = readFileSync(resolve(process.cwd(), 'src/js/ui/Snackbar.js'), '
 
 describe('alinhamento mobile sem laterais cortadas', () => {
   it('não usa 100vw como largura de container nem força .rounded-* a 100%', () => {
-    expect(css).not.toMatch(/width:\s*100vw\s*!important/);
+    expect(css).not.toMatch(/(?<![-\w])width:\s*100vw\s*!important/); // max-width:100vw (teto) não é largura de container
     expect(css).not.toMatch(/\.rounded-xl,\.rounded-2xl\{[^}]*width:\s*100%/);
-    expect(css).not.toMatch(/div\{max-width:100%!important\}/);
+    expect(css).not.toMatch(/(^|[}\s])div\{max-width:100%!important\}/m); // global; seletor escopado (.w-full>div) pode
   });
 
   it('tem um respiro lateral único e clip horizontal global', () => {
