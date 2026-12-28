@@ -3,7 +3,7 @@
 // e fontes entram no cache sob demanda, no primeiro uso real.
 // Atualize VERSION sempre que modificar este arquivo: a ativação apaga
 // os caches das versões anteriores (inclusive o pré-cache pesado antigo).
-const VERSION = 'v7.4.1-20261227-login-estavel';
+const VERSION = 'v7.4.2-20261227-login-sem-flash';
 const STATIC_CACHE = `financeiro-static-${VERSION}`;
 const DYNAMIC_CACHE = `financeiro-dynamic-${VERSION}`;
 // Bibliotecas de CDN com versão fixa na URL: cache próprio, preservado

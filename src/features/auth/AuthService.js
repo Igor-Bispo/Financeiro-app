@@ -152,17 +152,20 @@ export async function refreshBiometricButton() {
   } else {
     text = 'Biometria ativa neste aparelho para desbloquear o app.';
   }
+  // Suporte conferido ANTES de escrever na tela: rótulo/hint mudam uma
+  // única vez (nada de texto trocando em etapas sem login). Sem config
+  // e sem sessão, o texto é exatamente o do HTML inicial: zero mudança.
+  if (config || user?.uid) {
+    try {
+      const support = await biometricSupport();
+      if (!support.supported) {
+        text = 'Este navegador não oferece Face ID/digital para o app. Abra no Safari e ative em Configurações → Segurança.';
+      }
+    } catch {}
+  }
   const labelEl = btn.querySelector('.btn-login-text');
-  if (labelEl) labelEl.textContent = label;
-  if (hint) hint.textContent = text;
-  // Se o navegador nem oferece biometria, avisar já na tela (o clique
-  // também responde com a mesma orientação).
-  try {
-    const support = await biometricSupport();
-    if (!support.supported && hint) {
-      hint.textContent = 'Este navegador não oferece Face ID/digital para o app. Abra no Safari e ative em Configurações → Segurança.';
-    }
-  } catch {}
+  if (labelEl && labelEl.textContent !== label) labelEl.textContent = label;
+  if (hint && hint.textContent.trim() !== text) hint.textContent = text;
 }
 
 async function handleBiometricClick() {
