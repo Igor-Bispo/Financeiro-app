@@ -277,9 +277,13 @@ export async function activateRealtimeAfterLogin(user) {
 }
 
 // Configurar eventos globais
+let budgetSwitchSeq = 0;
 function setupGlobalEvents() {
   // Eventos de mudança de orçamento
   eventBus.on('budget:changed', (budget) => {
+    const previousId = appState.currentBudget?.id || null;
+    const trocouDeOrcamento = !!previousId && !!budget?.id && previousId !== budget.id;
+    const seq = ++budgetSwitchSeq;
     appState.currentBudget = budget;
     try {
       if (typeof window !== 'undefined') {
@@ -288,52 +292,63 @@ function setupGlobalEvents() {
       }
     } catch {}
     logger.info('Orçamento alterado:', budget?.id);
+    if (!budget?.id) return;
+    const nome = String(budget.nome || '').trim() || 'orçamento';
+    // Feedback imediato (relato 27/12: clicava em "Igor" e nada mostrava
+    // entrando/atualizando): aviso na hora + Dashboard no topo já, sem
+    // esperar a rede. Os dados entram em seguida, já no lugar certo.
+    if (trocouDeOrcamento) {
+      try { window.Snackbar?.({ message: `Entrando em "${nome}"… atualizando tudo.`, type: 'info', duration: 4000 }); } catch {}
+      try { navigateTo('/dashboard'); } catch { try { window.location.hash = '#/dashboard'; } catch {} }
+      import('@core/utils/globalUtils.js').then(({ scrollToTop }) => scrollToTop()).catch(() => {});
+    }
     try {
-      if (budget?.id) {
-        // Parar listeners anteriores
-        try { transactionsService.stopAllListeners(); } catch {}
-        try { categoriesService.stopAllListeners(); } catch {}
-        // Limpar dados visuais para evitar "vazamento" do orçamento anterior
-        appState.transactions = [];
-        appState.categories = [];
-        appState.recorrentes = [];
-        try {
-          if (typeof window !== 'undefined') {
-            window.appState.transactions = [];
-            window.appState.categories = [];
-            window.appState.recorrentes = [];
-          }
-        } catch {}
-        // Carregar dados do novo orçamento imediatamente
-        const userId = appState.user?.uid;
-        carregarDadosOrcamento(budget.id, userId)
-          .then(async ({ transactions, categories }) => {
-            appState.transactions = transactions;
-            appState.categories = categories;
-            try { eventBus.emit('transactions:updated', { budgetId: budget.id, transactions }); } catch {}
-            try { eventBus.emit('categories:updated', { budgetId: budget.id, categories }); } catch {}
-            // Iniciar listeners para o novo orçamento
-            try { transactionsService.startTransactionsListener(budget.id, userId); } catch {}
-            try { categoriesService.startCategoriesListener(budget.id); } catch {}
-            // Navegar para o Dashboard já com dados atualizados
-            try {
-              navigateTo('/dashboard');
-            } catch {
-              try { window.location.hash = '#/dashboard'; } catch {}
-            }
+      // Parar listeners anteriores
+      try { transactionsService.stopAllListeners(); } catch {}
+      try { categoriesService.stopAllListeners(); } catch {}
+      // Limpar dados visuais para evitar "vazamento" do orçamento anterior
+      appState.transactions = [];
+      appState.categories = [];
+      appState.recorrentes = [];
+      try {
+        if (typeof window !== 'undefined') {
+          window.appState.transactions = [];
+          window.appState.categories = [];
+          window.appState.recorrentes = [];
+        }
+      } catch {}
+      const userId = appState.user?.uid || window?.appState?.currentUser?.uid;
+      // Listeners legados do novo orçamento: documento (metas/cartões
+      // sincronizados), transações, categorias, recorrentes e
+      // notificações. Sem isto eles ficavam presos no orçamento antigo.
+      try { window.startAllListeners?.(budget.id)?.catch?.(() => {}); } catch {}
+      try {
+        window.dispatchEvent(new CustomEvent('servo:metas-updated'));
+        window.dispatchEvent(new CustomEvent('servo:cartoes-updated'));
+      } catch {}
+      carregarDadosOrcamento(budget.id, userId)
+        .then(async ({ transactions, categories }) => {
+          if (seq !== budgetSwitchSeq) return; // troca mais nova venceu
+          appState.transactions = transactions;
+          appState.categories = categories;
+          try { eventBus.emit('transactions:updated', { budgetId: budget.id, transactions }); } catch {}
+          try { eventBus.emit('categories:updated', { budgetId: budget.id, categories }); } catch {}
+          try { transactionsService.startTransactionsListener(budget.id, userId); } catch {}
+          try { categoriesService.startCategoriesListener(budget.id); } catch {}
+          if (trocouDeOrcamento) {
+            try { navigateTo('/dashboard'); } catch { try { window.location.hash = '#/dashboard'; } catch {} }
             try { const { scrollToTop } = await import('@core/utils/globalUtils.js'); scrollToTop(); } catch {}
-            // Fallback extra: se router não re-renderizar, tentar renderDashboard direto
-            try {
-              if (typeof window.renderDashboard === 'function') {
-                window.renderDashboard();
-              }
-            } catch {}
-          })
-          .catch(err => logger.warn('Falha ao recarregar dados no budget:changed:', err));
-
-        // Rodar correção automática silenciosa (uma vez por mês)
-        runAutoLegacyFixForBudget(budget.id);
-      }
+            try { window.renderDashboard?.(); } catch {}
+            try { window.Snackbar?.({ message: `Você entrou em "${nome}". Tudo atualizado.`, type: 'success' }); } catch {}
+          }
+        })
+        .catch(err => {
+          logger.warn('Falha ao recarregar dados no budget:changed:', err);
+          if (seq === budgetSwitchSeq && trocouDeOrcamento) {
+            try { window.Snackbar?.({ message: `Entrei em "${nome}", mas algo não carregou. Confira a conexão e toque na aba de novo.`, type: 'warning' }); } catch {}
+          }
+        });
+      runAutoLegacyFixForBudget(budget.id);
     } catch {}
   });
 

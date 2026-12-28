@@ -56,12 +56,22 @@ function setupSharing() {
 
   // Trocar de orçamento sem sair da conta: budget:changed recarrega
   // transações/categorias/listeners e abre o Dashboard já no novo orçamento.
-  const switchTo = async (budget) => {
+  const switchTo = async (budget, btn) => {
     if (!budget?.id) return;
-    if (activeBudget()?.id === budget.id) { say(`Você já está em "${budgetName(budget)}".`); return; }
-    const { setCurrentBudgetGlobal } = await loadBudgets();
-    say(`Entrando em "${budgetName(budget)}"…`);
-    setCurrentBudgetGlobal(budget);
+    if (activeBudget()?.id === budget.id) { say(`Você já está em "${budgetName(budget)}".`); toast(`Você já está em "${budgetName(budget)}"`); return; }
+    // Feedback no próprio botão + aviso na tela: o texto de status fica
+    // no fim da seção e o usuário não via nada acontecer (27/12).
+    if (btn) { btn.disabled = true; btn.textContent = `Entrando em "${budgetName(budget)}"…`; }
+    say(`Entrando em "${budgetName(budget)}"… atualizando tudo.`);
+    toast(`Entrando em "${budgetName(budget)}"…`, 'info');
+    try {
+      const { setCurrentBudgetGlobal } = await loadBudgets();
+      // budget:changed recarrega tudo e abre o Dashboard no topo.
+      setCurrentBudgetGlobal(budget);
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = `Entrar em "${budgetName(budget)}"`; }
+      throw e;
+    }
   };
 
   const leaveOne = async (budget) => {
@@ -354,11 +364,11 @@ function setupSharing() {
         btn.type = 'button';
         btn.textContent = label;
         if (cls) btn.className = cls;
-        btn.addEventListener('click', () => { Promise.resolve(fn()).catch((e) => say(e.message || 'Algo não deu certo.')); });
+        btn.addEventListener('click', () => { Promise.resolve(fn(btn)).catch((e) => say(e.message || 'Algo não deu certo.')); });
         actions.appendChild(btn);
         return btn;
       };
-      if (!active) addBtn(`Entrar em "${budgetName(budget)}"`, () => switchTo(budget), 'budget-row-use');
+      if (!active) addBtn(`Entrar em "${budgetName(budget)}"`, (btn) => switchTo(budget, btn), 'budget-row-use');
       addBtn('Copiar ID', () => copyId(budget));
       addBtn('Renomear', () => renameOne(budget));
       if (!isOwner(budget)) addBtn(`Sair de "${budgetName(budget)}"`, () => leaveOne(budget), 'budget-row-leave');
