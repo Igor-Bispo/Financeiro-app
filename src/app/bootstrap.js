@@ -306,6 +306,10 @@ function setupGlobalEvents() {
       // Parar listeners anteriores
       try { transactionsService.stopAllListeners(); } catch {}
       try { categoriesService.stopAllListeners(); } catch {}
+      // Estado carregando: Dashboard mostra "Carregando orçamento…"
+      // em vez de R$ 0,00 falso enquanto os dados não chegam (27/12).
+      appState.carregandoOrcamento = budget.id;
+      try { window.appState.carregandoOrcamento = budget.id; } catch {}
       // Limpar dados visuais para evitar "vazamento" do orçamento anterior
       appState.transactions = [];
       appState.categories = [];
@@ -329,8 +333,20 @@ function setupGlobalEvents() {
       carregarDadosOrcamento(budget.id, userId)
         .then(async ({ transactions, categories }) => {
           if (seq !== budgetSwitchSeq) return; // troca mais nova venceu
+          // Leitura pontual vazia (cache) não apaga o que o listener
+          // já trouxe deste orçamento — era isso que deixava o
+          // Dashboard zerado até atualizar a página (27/12).
+          const txListener = (window.appState?.transactionsBudgetId === budget.id && Array.isArray(window.appState?.transactions)) ? window.appState.transactions : null;
+          if ((!transactions || transactions.length === 0) && txListener && txListener.length) transactions = txListener;
           appState.transactions = transactions;
           appState.categories = categories;
+          appState.carregandoOrcamento = null;
+          try {
+            window.appState.transactions = transactions;
+            window.appState.transactionsBudgetId = budget.id;
+            window.appState.categories = categories;
+            window.appState.carregandoOrcamento = null;
+          } catch {}
           try { eventBus.emit('transactions:updated', { budgetId: budget.id, transactions }); } catch {}
           try { eventBus.emit('categories:updated', { budgetId: budget.id, categories }); } catch {}
           try { transactionsService.startTransactionsListener(budget.id, userId); } catch {}
@@ -343,6 +359,10 @@ function setupGlobalEvents() {
           }
         })
         .catch(err => {
+          if (seq === budgetSwitchSeq) {
+            appState.carregandoOrcamento = null;
+            try { window.appState.carregandoOrcamento = null; window.renderDashboard?.(); } catch {}
+          }
           logger.warn('Falha ao recarregar dados no budget:changed:', err);
           if (seq === budgetSwitchSeq && trocouDeOrcamento) {
             try { window.Snackbar?.({ message: `Entrei em "${nome}", mas algo não carregou. Confira a conexão e toque na aba de novo.`, type: 'warning' }); } catch {}
@@ -359,6 +379,13 @@ function setupGlobalEvents() {
       const transactions = payload.transactions ?? appState.transactions;
       if (budgetId && appState.currentBudget?.id === budgetId && Array.isArray(transactions)) {
         appState.transactions = transactions;
+        try {
+          window.appState = window.appState || {};
+          window.appState.transactions = transactions;
+          window.appState.transactionsBudgetId = budgetId;
+          if (window.appState.carregandoOrcamento === budgetId) window.appState.carregandoOrcamento = null;
+          if (appState.carregandoOrcamento === budgetId) appState.carregandoOrcamento = null;
+        } catch {}
       }
     } catch (e) {
       logger.warn('transactions:updated handler skipped:', e);

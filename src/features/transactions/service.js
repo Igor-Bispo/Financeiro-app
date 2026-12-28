@@ -23,13 +23,20 @@ export async function loadTransactions(budgetId, userId) {
     transactionsStore.setState({ loading: true, error: null });
     // Carregar por orçamento; não filtrar por usuário para incluir dados compartilhados
     if (!budgetId) throw new Error('Selecione um orçamento para carregar as transações.');
-    const transactions = await transactionsRepo.list({ budgetId });
+    let transactions = await transactionsRepo.list({ budgetId });
+    // Cache vazio não sobrescreve listener que já trouxe dados deste
+    // orçamento (Dashboard zerado até recarregar — relato 27/12).
+    try {
+      const atuais = window?.appState?.transactions;
+      if ((!transactions || transactions.length === 0) && Array.isArray(atuais) && atuais.length && window.appState.transactionsBudgetId === budgetId) transactions = atuais;
+    } catch {}
     transactionsStore.setState({ transactions, loading: false });
     // Atualizar estado global legado para compatibilidade imediata com UI
     try {
       if (typeof window !== 'undefined') {
         window.appState = window.appState || {};
         window.appState.transactions = transactions;
+        window.appState.transactionsBudgetId = budgetId;
       }
     } catch {}
     return transactions;
@@ -46,6 +53,14 @@ export function startTransactionsListener(budgetId, userId) {
 
   const unsubscribe = transactionsRepo.listenToChanges({ budgetId }, (transactions) => {
     transactionsStore.setState({ transactions, error: null });
+    try {
+      window.appState = window.appState || {};
+      if (!window.appState.currentBudget || window.appState.currentBudget.id === budgetId) {
+        window.appState.transactions = transactions;
+        window.appState.transactionsBudgetId = budgetId;
+        if (window.appState.carregandoOrcamento === budgetId) window.appState.carregandoOrcamento = null;
+      }
+    } catch {}
     eventBus.emit('transactions:updated', { budgetId, transactions });
   }, (error) => {
     transactionsStore.setState({ error: mensagemErroAcesso(error, 'carregar as transações') });

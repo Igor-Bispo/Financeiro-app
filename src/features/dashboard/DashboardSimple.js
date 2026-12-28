@@ -112,6 +112,7 @@ export function renderDashboard(container) {
 
   // Gather data from global state
   var txAll = (window.appState && Array.isArray(window.appState.transactions)) ? window.appState.transactions : [];
+  var carregandoOrcamento = !!(window.appState && window.appState.carregandoOrcamento && txAll.length === 0);
   var cats = (window.appState && Array.isArray(window.appState.categories)) ? window.appState.categories : [];
   var tx = txAll.filter(function(t){ return getYearMonthKey(getTxDate(t)) === ymKey; });
 
@@ -208,20 +209,20 @@ export function renderDashboard(container) {
   html += '        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl shadow-xl p-6 md:p-8 text-white dash-overview">';
   html += '          <div class="flex items-center justify-between mb-6 dash-overview-head">';
   html += '            <div><h3 class="text-xl md:text-2xl font-bold">Visão Geral</h3>';
-  html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' • ' + String(totalTransacoes) + ' transações</p></div>';
+  html += '            <p class="text-sm opacity-90">' + monthName + ' ' + year + ' • ' + (carregandoOrcamento ? 'carregando\u2026' : String(totalTransacoes) + ' transações') + '</p></div>';
   html += '            <div class="text-right">';
-  html += '              <div class="text-2xl md:text-3xl font-bold ' + (saldo >= 0 ? 'text-green-200' : 'text-red-200') + '">R$ ' + formatBR(saldo) + '</div>';
-  html += '              <p class="text-xs opacity-90">' + (saldo > 0 ? '✓ Saldo Positivo' : saldo < 0 ? '⚠️ Saldo Negativo' : 'Saldo zerado no período') + '</p>';
+  html += '              <div class="text-2xl md:text-3xl font-bold ' + (saldo >= 0 ? 'text-green-200' : 'text-red-200') + '">' + (carregandoOrcamento ? 'Carregando…' : 'R$ ' + formatBR(saldo)) + '</div>';
+  html += '              <p class="text-xs opacity-90">' + (carregandoOrcamento ? 'Atualizando os dados deste orçamento' : saldo > 0 ? '✓ Saldo Positivo' : saldo < 0 ? '⚠️ Saldo Negativo' : 'Saldo zerado no período') + '</p>';
   html += '            </div>';
   html += '          </div>';
   html += '          <div class="grid grid-cols-2 gap-4 dash-money-grid">';
   html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between dash-money-card">';
   html += '              <div class="flex items-center gap-3"><span class="text-2xl">💚</span><span class="text-sm opacity-90">Receitas</span></div>';
-  html += '              <div class="text-2xl md:text-3xl font-bold text-green-200">R$ ' + formatBR(receitas) + '</div>';
+  html += '              <div class="text-2xl md:text-3xl font-bold text-green-200">' + (carregandoOrcamento ? '…' : 'R$ ' + formatBR(receitas)) + '</div>';
   html += '            </div>';
   html += '            <div class="rounded-xl p-5 bg-white/15 backdrop-blur-sm flex items-center justify-between dash-money-card">';
   html += '              <div class="flex items-center gap-3"><span class="text-2xl">💸</span><span class="text-sm opacity-90">Despesas</span></div>';
-  html += '              <div class="text-2xl md:text-3xl font-bold text-red-200">R$ ' + formatBR(despesas) + '</div>';
+  html += '              <div class="text-2xl md:text-3xl font-bold text-red-200">' + (carregandoOrcamento ? '…' : 'R$ ' + formatBR(despesas)) + '</div>';
   html += '            </div>';
   html += '          </div>';
   // Orçado + progresso

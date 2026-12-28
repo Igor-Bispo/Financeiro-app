@@ -3974,11 +3974,15 @@ async function listenTransactions(budgetId) {
         return dateB - dateA; // Ordem decrescente (mais recente primeiro)
       });
 
+      if (String(window.appState.currentBudget?.id || '') !== String(budgetId)) return; // listener de orçamento antigo
+      const estavaCarregando = window.appState.carregandoOrcamento === budgetId;
       window.appState.transactions = transactions;
+      window.appState.transactionsBudgetId = budgetId;
+      if (estavaCarregando) window.appState.carregandoOrcamento = null;
       console.log('ðŸ"" Transacoes atualizadas:', transactions.length, 'itens');
       console.log('ðŸ"" Houve mudanca?', hasChanged);
 
-      if (hasChanged) {
+      if (hasChanged || estavaCarregando) {
         console.log('🎯 Atualizando UI api³s mudanca nas transacoes...');
         if (window.renderDashboard) {
           console.log('ðŸ"¨ Executando renderDashboard...');
