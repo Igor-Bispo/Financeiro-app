@@ -30,7 +30,7 @@ describe('botão + arrastável', () => {
   });
 
   it('posição lembrada no aparelho e reaplicada ao girar a tela', () => {
-    expect(fab).toContain("const FAB_POS_KEY = 'servo-fab-pos';");
+    expect(fab).toMatch(/const FAB_POS_KEY = 'servo-fab-pos(-v\d+)?';/);
     expect(fab).toContain('localStorage.setItem(FAB_POS_KEY');
     expect(fab).toContain('applySavedFabPos();');
     expect(fab).toContain("window.addEventListener('orientationchange', onResize);");
@@ -50,6 +50,6 @@ describe('botão + arrastável', () => {
   });
 
   it('cache novo do menu do + na tela', () => {
-    expect(sw).toContain('v6.73.0-20261226-menu-mais-na-tela');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });

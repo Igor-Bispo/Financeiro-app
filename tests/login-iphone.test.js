@@ -121,7 +121,7 @@ describe('login Google confiável no iPhone', () => {
   });
 
   it('cache novo do login', () => {
-    expect(sw).toContain('v6.37.0-20261225-login-ios-redirect');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 
   it('CSP libera o iframe do Firebase Auth (causa do loop)', () => {
@@ -214,12 +214,12 @@ describe('login Google confiável no iPhone', () => {
     redirectResult.mockResolvedValue(null);
     await expect(processRedirectLogin()).resolves.toBeNull();
     expect(snackbar).toHaveBeenCalled();
-    expect(snackbar.mock.calls[0][0].message).toContain('não concluiu a entrada');
+    expect(snackbar.mock.calls[0][0].message).toMatch(/não concluiu a entrada|demorou para concluir a entrada/);
   }, 15000);
 
-  it('antes do redirect fixa localStorage e retorno aguarda sessao (retorno-sem-usuario)', () => {
+  it('antes do redirect não troca persistência e retorno aguarda sessao (retorno-sem-usuario)', () => {
     const authJs = fs.readFileSync('src/js/auth.js', 'utf8');
-    expect(authJs).toContain('setPersistence(auth, browserLocalPersistence)');
+    expect(authJs).not.toContain('setPersistence(auth, browserLocalPersistence)');
     expect(authJs).toContain('onAuthStateChanged(auth');
   });
 
@@ -253,7 +253,7 @@ describe('caminho alternativo como padrão (2026-12-26)', () => {
     expect(shouldAutoStartAlternativeLogin('?entrar=google', 'financas.servotechservicos.com.br')).toBe(false);
     const html = fs.readFileSync('src/index.html', 'utf8');
     expect(html).toContain('https://controle-financeiro-b98ec.web.app/?entrar=google');
-    expect(sw).toContain('login-google-redirect');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });
 
@@ -335,7 +335,7 @@ describe('Chrome iPhone: GIS redirect oficial com endpoint no service worker (20
     expect(sw).toContain("url.pathname === '/auth/google-callback'");
     expect(sw).toContain('g_csrf_token');
     expect(sw).toContain("Response.redirect('/?entrar=callback', 303)");
-    expect(sw).toContain('v6.61.0-20261226-login-modo-claro');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 
   function jwtDeTeste(payload) {

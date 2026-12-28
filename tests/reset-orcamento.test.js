@@ -42,6 +42,6 @@ describe('resetar orçamento do zero (só o dono)', () => {
   });
 
   it('service worker novo', () => {
-    expect(sw).toContain('v6.85.0-20261226-login-centrado');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });

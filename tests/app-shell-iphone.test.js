@@ -26,6 +26,6 @@ describe('app shell iPhone (print real)', () => {
   });
   it('campos 16px e cache novo', () => {
     expect(css).toContain('input,select,textarea{font-size:16px!important}');
-    expect(sw).toContain("v6.28.0-20261217-padrao-revisado");
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });

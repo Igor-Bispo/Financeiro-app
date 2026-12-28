@@ -40,6 +40,8 @@ export function parseValor(v) {
   s = s.replace(/\s/g, '');
   if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
   else if (s.includes(',')) s = s.replace(',', '.');
+  // Sem vírgula, "1.234" é milhar pt-BR (não 1,234): grupos de 3 dígitos.
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   const n = parseFloat(s);
   return isNaN(n) ? NaN : (neg ? -n : n);
 }
@@ -72,37 +74,74 @@ export function parseOFX(texto) {
   return out;
 }
 
-function dividirCSV(linha, delim) {
-  const cols = []; let atual = ''; let aspas = false;
-  for (let i = 0; i < linha.length; i++) {
-    const c = linha[i];
+// Grade CSV respeitando aspas: descrição entre aspas pode conter o
+// delimitador e até quebra de linha ("" vira uma aspa).
+function gradeCSV(texto, delim) {
+  const grade = []; let linha = []; let atual = ''; let aspas = false;
+  const t = String(texto || '').replace(/^\uFEFF/, '');
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
     if (aspas) {
-      if (c === '"' && linha[i + 1] === '"') { atual += '"'; i++; }
+      if (c === '"' && t[i + 1] === '"') { atual += '"'; i++; }
       else if (c === '"') aspas = false;
       else atual += c;
-    } else if (c === '"') aspas = true;
-    else if (c === delim) { cols.push(atual); atual = ''; }
-    else atual += c;
+    } else if (c === '"' && atual.trim() === '') { aspas = true; atual = ''; }
+    else if (c === delim) { linha.push(atual); atual = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && t[i + 1] === '\n') i++;
+      linha.push(atual); atual = ''; grade.push(linha); linha = [];
+    } else atual += c;
   }
-  cols.push(atual);
-  return cols.map((c) => c.trim());
+  if (atual !== '' || linha.length) { linha.push(atual); grade.push(linha); }
+  return grade
+    .map((cols) => cols.map((c) => c.trim()))
+    .filter((cols) => cols.some((c) => c !== ''));
 }
 
 export function parseCSV(texto) {
-  const linhas = String(texto || '').split(/\r?\n/).filter((l) => l.trim());
-  if (!linhas.length) return [];
-  const delim = [';', '\t', ','].sort((a, b) => linhas[0].split(b).length - linhas[0].split(a).length)[0];
-  const grade = linhas.map((l) => dividirCSV(l, delim));
+  const primeiraLinha = String(texto || '').replace(/^\uFEFF/, '').split(/\r?\n/)[0] || '';
+  if (!primeiraLinha.trim()) return [];
+  const delim = [';', '\t', ','].sort((a, b) => primeiraLinha.split(b).length - primeiraLinha.split(a).length)[0];
+  const grade = gradeCSV(texto, delim);
+  if (!grade.length) return [];
   const cab = grade[0].map(normalizarDescricao);
-  const acha = (nomes) => cab.findIndex((c) => nomes.some((n) => c.includes(n)));
+  // Igualdade primeiro (ex.: "tipo" não pode casar com outra coluna),
+  // depois "contém".
+  const acha = (nomes) => {
+    const exato = cab.findIndex((c) => nomes.includes(c));
+    return exato >= 0 ? exato : cab.findIndex((c) => nomes.some((n) => c.includes(n)));
+  };
+  const achaColunaValor = (palavra) => cab.findIndex((c) =>
+    !c.includes('cartao') && new RegExp(`(^|\\s)${palavra}(\\s|$)`).test(c));
   let iData = acha(['data', 'date', 'dia']);
   let iDesc = acha(['descricao', 'historico', 'lancamento', 'memo', 'description', 'detalhe']);
   let iValor = acha(['valor', 'amount', 'montante', 'quantia']);
-  const temCabecalho = iData >= 0 && iValor >= 0;
+  let iTipo = acha(['tipo', 'natureza']);
+  if (iTipo < 0) iTipo = cab.findIndex((c) => c === 'd/c' || c.includes('debito/credito'));
+  // Extrato com débito e crédito em colunas separadas (sem coluna Valor).
+  const iDebito = achaColunaValor('debito') >= 0 ? achaColunaValor('debito') : achaColunaValor('saida');
+  const iCredito = achaColunaValor('credito') >= 0 ? achaColunaValor('credito') : achaColunaValor('entrada');
+  const temCabecalho = iData >= 0 && (iValor >= 0 || iDebito >= 0 || iCredito >= 0);
   if (!temCabecalho) { iData = 0; iDesc = 1; iValor = 2; }
+  const usaDebitoCredito = temCabecalho && (iDebito >= 0 || iCredito >= 0) &&
+    (iValor < 0 || iValor === iDebito || iValor === iCredito || (iDebito >= 0 && iCredito >= 0));
   const out = [];
   for (const cols of grade.slice(temCabecalho ? 1 : 0)) {
-    const tx = montar(dataISO(cols[iData]), cols[iDesc >= 0 ? iDesc : 1], parseValor(cols[iValor]), null);
+    let valorAssinado;
+    if (usaDebitoCredito) {
+      const debito = iDebito >= 0 ? parseValor(cols[iDebito]) : NaN;
+      const credito = iCredito >= 0 ? parseValor(cols[iCredito]) : NaN;
+      if (!isFinite(debito) && !isFinite(credito)) continue;
+      valorAssinado = Math.abs(credito || 0) - Math.abs(debito || 0);
+    } else {
+      valorAssinado = parseValor(cols[iValor]);
+      // CSV exportado pelo app (e de bancos) traz Tipo: despesa com valor
+      // positivo continua despesa na volta (roundtrip).
+      const tipo = iTipo >= 0 ? normalizarDescricao(cols[iTipo]) : '';
+      if (/despesa|debito|saida/.test(tipo) || tipo === 'd') valorAssinado = -Math.abs(valorAssinado);
+      else if (/receita|credito|entrada/.test(tipo) || tipo === 'c') valorAssinado = Math.abs(valorAssinado);
+    }
+    const tx = montar(dataISO(cols[iData]), cols[iDesc >= 0 ? iDesc : 1], valorAssinado, null);
     if (tx) out.push(tx);
   }
   return out;
@@ -156,6 +195,7 @@ export function mostrarPreviaImportacao(itens, { onConfirmar } = {}) {
   const overlay = document.createElement('div');
   overlay.id = 'import-extrato-overlay';
   overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', 'Prévia da importação de extrato');
   overlay.className = 'servo-sheet-overlay';
   const nDup = itens.filter((i) => i.duplicada).length;
@@ -193,7 +233,11 @@ export function mostrarPreviaImportacao(itens, { onConfirmar } = {}) {
   };
   overlay.addEventListener('change', atualizar);
   atualizar();
-  overlay.querySelector('#import-cancelar').addEventListener('click', () => overlay.remove());
+  const fecharPrevia = () => { document.removeEventListener('keydown', onKeyPrevia, true); overlay.remove(); };
+  const onKeyPrevia = (e) => { if (e.key === 'Escape' && !document.querySelector('[data-servo-confirm]')) { e.preventDefault(); fecharPrevia(); } };
+  document.addEventListener('keydown', onKeyPrevia, true);
+  overlay.querySelector('#import-cancelar').addEventListener('click', fecharPrevia);
+  try { overlay.querySelector('#import-cancelar')?.focus(); } catch {}
   confirmar.addEventListener('click', async () => {
     const escolhidas = [...overlay.querySelectorAll('[data-import-idx]:checked')].map((el) => itens[Number(el.dataset.importIdx)]);
     if (!escolhidas.length) return;
@@ -201,7 +245,7 @@ export function mostrarPreviaImportacao(itens, { onConfirmar } = {}) {
     try {
       const resultado = await onConfirmar(escolhidas, (feitas, total) => { status.textContent = `Importando ${feitas} de ${total}…`; });
       status.textContent = resultado?.mensagem || 'Importação concluída.';
-      setTimeout(() => overlay.remove(), 900);
+      setTimeout(fecharPrevia, 900);
     } catch (e) {
       status.textContent = `Não consegui importar: ${e?.message || e}`;
       confirmar.disabled = false;

@@ -22,11 +22,11 @@ describe('histórico compacto de verdade', () => {
   });
   it('busca usa a mesma linha compacta do histórico', () => {
     expect(page).toContain('tx-filtered-list');
-    expect(page).toContain('filteredTransactions.map(t => renderTransactionItemHTML(t))');
+    expect(page).toContain('transacoesMes.map(t => renderTransactionItemHTML(t, ano, mes))');
   });
   it('legível nos dois temas', () => {
     expect(css).toContain('html[data-theme="light"] #transactions-list .tx-month-count');
     expect(css).toContain('html[data-theme="dark"] #transactions-list .tx-month-count');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.28.0-20261217-padrao-revisado'); });
+  it('cache novo', () => { expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/); });
 });

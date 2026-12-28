@@ -92,19 +92,48 @@ export function downloadBackup() {
   }
 }
 
+// Data do lançamento (não a de criação): mesma prioridade do resto do
+// app. String 'AAAA-MM-DD' é dia de calendário: formatar direto, sem
+// new Date() (UTC), que em UTC-3 voltava um dia no CSV/Excel/PDF.
+export function dataExportacao(t) {
+  const v = t?.dataEfetivacao || t?.dataLancamento || t?.data || t?.date ||
+    t?.dataTransacao || t?.createdAt;
+  if (!v) return '';
+  if (typeof v === 'string') {
+    const s = v.trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
+  }
+  const d = v?.toDate ? v.toDate()
+    : (typeof v === 'object' && v.seconds ? new Date(v.seconds * 1000)
+      : new Date(typeof v === 'number' && v < 1e12 ? v * 1000 : v));
+  return d && !isNaN(d) ? d.toLocaleDateString('pt-BR') : '';
+}
+
+const dataOrdenacao = (t) => {
+  const [d, m, a] = dataExportacao(t).split('/').map(Number);
+  return a ? new Date(a, m - 1, d).getTime() : 0;
+};
+
+// Valor com sinal pelo tipo: despesa sai negativa, para o CSV exportado
+// voltar pela importação como despesa (não como receita).
+export function valorAssinadoExportacao(t) {
+  const v = Math.abs(parseFloat(t?.valor) || 0);
+  if (t?.tipo === 'despesa') return -v;
+  if (t?.tipo === 'receita') return v;
+  return parseFloat(t?.valor) || 0;
+}
+
 export function montarCsvTransacoes(transacoes = [], categorias = []) {
   const campo = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const dataDe = (t) => {
-    const v = t?.data || t?.date || t?.createdAt;
-    const d = v?.toDate ? v.toDate() : (v ? new Date(v) : null);
-    return d && !isNaN(d) ? d.toLocaleDateString('pt-BR') : '';
-  };
   const linhas = [['Data', 'Descricao', 'Tipo', 'Categoria', 'Valor'].join(';')];
   for (const t of transacoes || []) {
     linhas.push([
-      campo(dataDe(t)), campo(t?.descricao || ''), campo(t?.tipo || ''),
+      campo(dataExportacao(t)), campo(t?.descricao || ''), campo(t?.tipo || ''),
       campo((categorias || []).find((c) => c.id === t?.categoriaId)?.nome || ''),
-      String(parseFloat(t?.valor) || 0).replace('.', ','),
+      valorAssinadoExportacao(t).toFixed(2).replace('.', ','),
     ].join(';'));
   }
   return '\uFEFF' + linhas.join('\r\n');
@@ -163,15 +192,15 @@ export async function exportToExcel() {
     // Transações
     const transacoes = window.appState.transactions.map(t => ({
       Descricao: t.descricao,
-      Valor: t.valor,
+      Valor: valorAssinadoExportacao(t),
       Tipo: t.tipo,
-      Categoria: window.appState.categories.find(c => c.id === t.categoriaId)?.nome || '',
-      Data: t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toLocaleDateString() : ''
+      Categoria: (window.appState.categories || []).find(c => c.id === t.categoriaId)?.nome || '',
+      Data: dataExportacao(t)
     }));
     window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(transacoes), 'Transações');
 
     // Categorias
-    const categorias = window.appState.categories.map(c => ({
+    const categorias = (window.appState.categories || []).map(c => ({
       Nome: c.nome,
       Tipo: c.tipo,
       Limite: c.limite,
@@ -180,7 +209,7 @@ export async function exportToExcel() {
     window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(categorias), 'Categorias');
 
     // Orçamentos
-    const orcamentos = window.appState.budgets.map(b => ({
+    const orcamentos = (window.appState.budgets || []).map(b => ({
       Nome: b.nome,
       Descricao: b.descricao,
       ID: b.id
@@ -255,11 +284,11 @@ export async function exportToPDF() {
     // Resumo financeiro
     const totalReceitas = window.appState.transactions
       .filter(t => t.tipo === 'receita')
-      .reduce((sum, t) => sum + parseFloat(t.valor), 0);
+      .reduce((sum, t) => sum + Math.abs(parseFloat(t.valor) || 0), 0);
 
     const totalDespesas = window.appState.transactions
       .filter(t => t.tipo === 'despesa')
-      .reduce((sum, t) => sum + parseFloat(t.valor), 0);
+      .reduce((sum, t) => sum + Math.abs(parseFloat(t.valor) || 0), 0);
 
     const saldo = totalReceitas - totalDespesas;
 
@@ -285,13 +314,14 @@ export async function exportToPDF() {
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
 
-    window.appState.transactions
-      .sort((a, b) => new Date(b.createdAt?.toDate?.() || b.createdAt) - new Date(a.createdAt?.toDate?.() || a.createdAt))
+    [...window.appState.transactions]
+      .sort((a, b) => dataOrdenacao(b) - dataOrdenacao(a))
       .slice(0, 15)
       .forEach(t => {
-        const categoria = window.appState.categories.find(c => c.id === t.categoriaId)?.nome || 'Sem categoria';
-        const data = t.createdAt?.toDate?.() ? t.createdAt.toDate().toLocaleDateString() : 'Data não disponível';
-        const texto = `${data} - ${t.descricao} | R$ ${t.valor} | ${t.tipo} | ${categoria}`;
+        const categoria = (window.appState.categories || []).find(c => c.id === t.categoriaId)?.nome || 'Sem categoria';
+        const data = dataExportacao(t) || 'Data não disponível';
+        const valorFmt = Math.abs(parseFloat(t.valor) || 0).toFixed(2).replace('.', ',');
+        const texto = `${data} - ${t.descricao} | R$ ${valorFmt} | ${t.tipo} | ${categoria}`;
 
         if (y > 270) {
           doc.addPage();
@@ -312,10 +342,10 @@ export async function exportToPDF() {
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
 
-    window.appState.categories.forEach(cat => {
+    (window.appState.categories || []).forEach(cat => {
       const gastos = window.appState.transactions
         .filter(t => t.categoriaId === cat.id && t.tipo === 'despesa')
-        .reduce((sum, t) => sum + parseFloat(t.valor), 0);
+        .reduce((sum, t) => sum + Math.abs(parseFloat(t.valor) || 0), 0);
 
       if (gastos > 0) {
         const limite = cat.limite ? ` / R$ ${cat.limite}` : '';

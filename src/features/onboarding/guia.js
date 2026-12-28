@@ -98,7 +98,8 @@ const TOPICOS = [
 ];
 
 export function abrirGuia(topicoTitulo) {
-  if (document.getElementById('guia-overlay')) return;
+  const aberto = document.getElementById('guia-overlay');
+  if (aberto) return aberto; // não empilha guia
   const overlay = document.createElement('div');
   overlay.id = 'guia-overlay';
   overlay.className = 'guia-overlay';
@@ -119,10 +120,19 @@ export function abrirGuia(topicoTitulo) {
         </details>`).join('')}
       <button type="button" class="guia-voltar" id="guia-voltar">Voltar</button>
     </div>`;
-  const fechar = () => overlay.remove();
+  const focoAnterior = document.activeElement;
+  const fechar = () => {
+    document.removeEventListener('keydown', onKeyGuia, true);
+    overlay.remove();
+    try { focoAnterior?.focus?.(); } catch {}
+  };
+  const onKeyGuia = (e) => { if (e.key === 'Escape' && !document.querySelector('[data-servo-confirm]')) { e.preventDefault(); fechar(); } };
+  document.addEventListener('keydown', onKeyGuia, true);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) fechar(); });
   overlay.querySelector('#guia-fechar')?.addEventListener('click', fechar);
   overlay.querySelector('#guia-voltar')?.addEventListener('click', fechar);
   document.body.appendChild(overlay);
+  try { overlay.querySelector('#guia-fechar')?.focus(); } catch {}
   overlay.querySelector('.guia-card')?.scrollTo?.(0, 0);
   if (topicoTitulo) {
     const alvo = [...overlay.querySelectorAll('.guia-topico')]
@@ -132,4 +142,5 @@ export function abrirGuia(topicoTitulo) {
       setTimeout(() => alvo.scrollIntoView({ block: 'start' }), 60);
     }
   }
+  return overlay;
 }

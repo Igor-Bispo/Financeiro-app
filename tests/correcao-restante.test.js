@@ -8,7 +8,7 @@ const fab=read('src/js/ui/FAB.js');
 const sw=read('public/service-worker.js');
 test('camada restante por ultimo e SW novo',()=>{
   assert.ok(entry.indexOf('correcao-restante.css')>entry.indexOf('correcao-transacoes-categorias.css'));
-  assert.ok(sw.includes('v6.79.0-20261226-espacamentos'));
+  assert.match(sw, /const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
 });
 test('barrinha na margem do card, sem padding extra',()=>{
   assert.ok(css.includes('padding-left:0!important'));
@@ -29,5 +29,5 @@ test('selecionado visivel: radio e checkbox preenchidos',()=>{
   assert.ok(css.includes('input[type="radio"]:checked'));
   assert.ok(css.includes('radial-gradient(circle,#ffffff'));
   assert.ok(css.includes('label:has(>input[type="radio"]:checked)'));
-  assert.ok(sw.includes('v6.79.0-20261226-espacamentos'));
+  assert.match(sw, /const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
 });

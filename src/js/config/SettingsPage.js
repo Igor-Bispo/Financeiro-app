@@ -753,6 +753,10 @@ export function renderSettings(container) {
           <span>Guia passo a passo do aplicativo<small>Lançar, foto do comprovante, compartilhar orçamento e tudo mais, explicado simples</small></span>
           <span aria-hidden="true" style="margin-left:auto;font-size:24px;opacity:.65">›</span>
         </button>
+        <div style="margin-top:14px;border-top:1px solid rgba(127,127,127,.3);padding-top:12px">
+          <strong style="font-size:14px">📷 Foto do WhatsApp no iPhone (grátis, sem Atalho)</strong>
+          <p style="margin:6px 0 0;font-size:13.5px;line-height:1.55">Colar foto copiada do WhatsApp: no WhatsApp, abra a foto do comprovante, toque em <strong>Compartilhar</strong> e depois em <strong>Copiar</strong>. Volte ao Servo Finanças, toque no botão <strong>+</strong> e em <strong>“Colar do WhatsApp”</strong>, aceitando o aviso de colar do iPhone se ele aparecer. O app lê o comprovante neste aparelho e mostra a prévia: confira valor, descrição e categoria — nada é salvo antes de você confirmar. Se não colar, use no <strong>+</strong> a opção “Adicionar foto/PDF” e escolha a imagem salva.</p>
+        </div>
       </div>
     </div>
     <div class="settings-section">

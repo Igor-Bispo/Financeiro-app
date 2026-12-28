@@ -73,7 +73,8 @@ describe('reorganização: metas fora de Configurações', () => {
     );
     expect(csv).toContain('Data;Descricao;Tipo;Categoria;Valor');
     expect(csv).toContain('"Mercado ""bom"""');
-    expect(csv).toContain('452,5');
+    expect(csv).toContain('-452,50');
+    expect(csv).toContain('25/12/2026');
     expect(csv).not.toContain('base64');
   });
 });

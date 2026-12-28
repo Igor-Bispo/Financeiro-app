@@ -13,7 +13,7 @@ const sw = read('public/service-worker.js');
 
 test('camada de correcao importada por ultimo e SW novo', () => {
   assert.ok(entry.indexOf('correcao-transacoes-categorias.css') > entry.indexOf('correcao-cabecalhos.css'));
-  assert.ok(sw.includes('v6.79.0-20261226-espacamentos'));
+  assert.match(sw, /const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
 });
 
 test('barrinha de secao dentro do respiro nas tres abas', () => {

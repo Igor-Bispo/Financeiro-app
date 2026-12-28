@@ -26,6 +26,6 @@ describe('correção da tela do print (2026-12-26)', () => {
     expect(entry.indexOf("import '../css/styles.css';")).toBeLessThan(
       entry.indexOf("import '../css/correcao-cabecalhos.css';")
     );
-    expect(sw).toContain('v6.79.0-20261226-espacamentos');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });

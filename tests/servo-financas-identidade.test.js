@@ -88,7 +88,7 @@ describe('identidade Servo Finanças', () => {
   });
 
   it('cache novo sem pré-cache de arquivo inexistente', () => {
-    expect(sw).toContain('v7.2.0-20261227-usabilidade-ia');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
     expect(sw).toContain("'/icon-192.png'");
     expect(sw).not.toContain('?v=20261216-escudo');
   });

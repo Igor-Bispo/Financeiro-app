@@ -160,7 +160,7 @@ window.showAddTransactionModal = function (initialData = {}) {
           const limite = cat.limite ? parseFloat(cat.limite) : 0;
           const gastoMes = computeMonthlySpent(cat.id, targetDate);
           const disponivel = limite - gastoMes;
-          const disponivelText = limite > 0 ? ` (R$ ${disponivel.toFixed(2)} disponível)` : '';
+          const disponivelText = limite > 0 ? ` (R$ ${disponivel.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} disponível)` : '';
           return `<option value="${escapeHtml(cat.id)}" ${sel === cat.id ? 'selected' : ''}>${escapeHtml(cat.nome)}${disponivelText}</option>`;
         })
       ].join('');
@@ -612,23 +612,23 @@ window.showAddTransactionModal = function (initialData = {}) {
             statusText = 'Sem limite definido';
             statusClass = 'text-gray-500';
           } else if (disponivel < 0) {
-            statusText = `⚠️ Limite excedido em R$ ${Math.abs(disponivel).toFixed(2)}`;
+            statusText = `⚠️ Limite excedido em R$ ${fmtBRL(Math.abs(disponivel))}`;
             statusClass = 'text-red-600';
           } else if (disponivel < limite * 0.2) {
-            statusText = `⚠️ Quase no limite (${porcentagem.toFixed(1)}% usado)`;
+            statusText = `⚠️ Quase no limite (${porcentagem.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% usado)`;
             statusClass = 'text-yellow-600';
           } else {
-            statusText = `✓ Dentro do limite (${porcentagem.toFixed(1)}% usado)`;
+            statusText = `✓ Dentro do limite (${porcentagem.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% usado)`;
             statusClass = 'text-green-600';
           }
 
           categoriaInfo.innerHTML = `
             <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <div class="font-medium">${categoria.nome}</div>
+              <div class="font-medium">${escapeHtml(categoria.nome)}</div>
               <div class="text-xs mt-1">
-                <div>Limite: R$ ${limite.toFixed(2)}</div>
-                <div>Gasto: R$ ${gasto.toFixed(2)}</div>
-                <div>Disponível: R$ ${disponivel.toFixed(2)}</div>
+                <div>Limite: R$ ${fmtBRL(limite)}</div>
+                <div>Gasto: R$ ${fmtBRL(gasto)}</div>
+                <div>Disponível: R$ ${fmtBRL(disponivel)}</div>
                 <div class="${statusClass} mt-1">${statusText}</div>
               </div>
             </div>

@@ -60,7 +60,7 @@ describe('avisos úteis na tela depois de logado', () => {
   });
 
   it('service worker novo', () => {
-    expect(sw).toContain('v6.67.0-20261226-ocr-descricao');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });
 

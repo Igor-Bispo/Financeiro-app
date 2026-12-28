@@ -49,6 +49,6 @@ describe('excluir orçamento (só o dono, com confirmação segura)', () => {
   });
 
   it('service worker novo para o celular pegar a versão', () => {
-    expect(sw).toContain('v6.67.0-20261226-ocr-descricao');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });

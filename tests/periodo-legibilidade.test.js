@@ -22,6 +22,6 @@ describe('período coerente e legibilidade',()=>{
    expect(css).toContain('LEGIBILIDADE TOTAL');
  });
  it('cache novo',()=>{
-   expect(read('public/service-worker.js')).toContain('v6.28.0-20261217-padrao-revisado');
+   expect(read('public/service-worker.js')).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
  });
 });

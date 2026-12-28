@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
-import { parseOFX, parseCSV, parseExtrato, marcarDuplicadas, mostrarPreviaImportacao } from '../src/features/importacao/extratoImport.js';
+import { parseOFX, parseCSV, parseExtrato, parseValor, marcarDuplicadas, mostrarPreviaImportacao } from '../src/features/importacao/extratoImport.js';
+import { montarCsvTransacoes } from '../src/features/backup/BackupService.js';
 
 const OFX_TESTE = `OFXHEADER:100
 <OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKTRANLIST>
@@ -61,6 +62,46 @@ describe('importação de extrato OFX/CSV', () => {
     const escolhidas = onConfirmar.mock.calls[0][0];
     expect(escolhidas.map((t) => t.descricao)).toEqual(['Salário Teste', 'Farmácia Teste']);
     overlay.remove();
+  });
+
+it('CSV com débito e crédito em colunas separadas', () => {
+    const txs = parseCSV(`Data;Descrição;Débito;Crédito
+20/12/2026;Mercado;150,50;
+21/12/2026;Salário;;3.000,00
+22/12/2026;Estorno;50,00;50,00`);
+    expect(txs).toHaveLength(2);
+    expect(txs[0]).toMatchObject({ valor: 150.5, tipo: 'despesa' });
+    expect(txs[1]).toMatchObject({ valor: 3000, tipo: 'receita' });
+  });
+
+  it('descrição entre aspas com quebra de linha e delimitador não quebra a linha', () => {
+    const txs = parseCSV('Data;Descrição;Valor\n20/12/2026;"Mercado\nbom; demais";-452,50\n21/12/2026;Salário;100,00');
+    expect(txs).toHaveLength(2);
+    expect(txs[0]).toMatchObject({ descricao: 'Mercado bom; demais', valor: 452.5, tipo: 'despesa' });
+    expect(txs[1].tipo).toBe('receita');
+  });
+
+  it('parseValor: 1.234 é milhar pt-BR, 123.45 continua decimal', () => {
+    expect(parseValor('1.234')).toBe(1234);
+    expect(parseValor('-1.234')).toBe(-1234);
+    expect(parseValor('1.234.567')).toBe(1234567);
+    expect(parseValor('123.45')).toBe(123.45);
+    expect(parseValor('1.234,56')).toBe(1234.56);
+  });
+
+  it('roundtrip: CSV exportado volta com mesma data e despesa continua despesa', () => {
+    const csv = montarCsvTransacoes([
+      { descricao: 'Mercado', tipo: 'despesa', valor: 452.5, data: '2026-12-25', categoriaId: 'c1', createdAt: '2026-12-28' },
+      { descricao: 'Salário', tipo: 'receita', valor: 3000, dataLancamento: '2026-12-01', createdAt: '2026-12-28' },
+    ], [{ id: 'c1', nome: 'Alimentação' }]);
+    expect(csv).toContain('25/12/2026'); // sem voltar um dia (UTC-3)
+    expect(csv).toContain('-452,50');
+    const volta = parseCSV(csv);
+    expect(volta[0]).toMatchObject({ data: '2026-12-25', valor: 452.5, tipo: 'despesa' });
+    expect(volta[1]).toMatchObject({ data: '2026-12-01', valor: 3000, tipo: 'receita' });
+    // CSV antigo (valor positivo + coluna Tipo) também volta certo
+    const antigo = parseCSV('Data;Descricao;Tipo;Categoria;Valor\n"25/12/2026";"Mercado";"despesa";"Alimentação";452,5');
+    expect(antigo[0]).toMatchObject({ tipo: 'despesa', valor: 452.5 });
   });
 
   it('cancelar não salva nada; salvar usa fluxo com notificações, sem tocar regra/compartilhamento', () => {

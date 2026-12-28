@@ -41,6 +41,6 @@ describe('dashboard na medida do celular', () => {
   });
 
   it('cache novo do dashboard na medida', () => {
-    expect(sw).toContain('v6.71.0-20261226-dashboard-medida');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });

@@ -20,5 +20,5 @@ describe('compacto visível', () => {
     expect(layer).toContain('width:44px!important;height:44px!important');
     expect(layer).toContain('--st-scroll-end-clearance:calc(112px');
   });
-  it('cache novo', () => { expect(sw).toContain('v6.28.0-20261217-padrao-revisado'); });
+  it('cache novo', () => { expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/); });
 });

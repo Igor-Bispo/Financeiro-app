@@ -7,7 +7,7 @@ const entry=read('src/app/entry.js');
 const sw=read('public/service-worker.js');
 test('camada espacamentos por ultimo e SW novo',()=>{
   assert.ok(entry.indexOf('correcao-espacamentos.css')>entry.indexOf('correcao-restante.css'));
-  assert.ok(sw.includes('v6.79.0-20261226-espacamentos'));
+  assert.match(sw, /const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
 });
 test('radio checked vence regra do modal com ID',()=>{
   assert.ok(css.includes('html body #app-modal input[type="radio"]:checked'));

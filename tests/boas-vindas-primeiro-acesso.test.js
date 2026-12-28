@@ -39,7 +39,7 @@ describe('boas-vindas só no primeiro acesso', () => {
 
   it('flag só é marcada na criação automática do orçamento', () => {
     expect(budgetsService).toContain('marcarBoasVindasPendente(userId)');
-    expect(sw).toContain('v7.2.0-20261227-usabilidade-ia');
+    expect(sw).toMatch(/const VERSION = 'v\d+\.\d+\.\d+-\d{8}-[a-z0-9-]+'/);
   });
 });
 

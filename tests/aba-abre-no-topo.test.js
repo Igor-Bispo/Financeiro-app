@@ -14,7 +14,7 @@ describe('troca de aba abre no topo (relato 2026-12-26)', () => {
   it('menu inferior: tocar na aba ativa volta ao topo', () => {
     const html = read('src/index.html');
     expect(html).toContain("a.getAttribute('data-route')===atual");
-    expect(html).toContain('e.preventDefault();requestAnimationFrame(topo)');
+    expect(html).toContain('e.preventDefault();if(window.requestAnimationFrame)requestAnimationFrame(topo)');
     const nav = read('src/js/ui/BottomNav.js');
     expect(nav).toContain('Tocar na aba ja ativa volta ao topo');
   });
