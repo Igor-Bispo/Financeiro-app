@@ -54,8 +54,14 @@ function usuarioAtual() {
 // carregado/listening) quando presente; senão o cache local.
 export function lerSincronizado(budgetId, campo, lerLocal) {
   const b = orcamentoAtual(budgetId);
-  if (b && Array.isArray(b[campo])) return b[campo].map((x) => ({ ...x }));
-  return lerLocal(budgetId);
+  const local = lerLocal(budgetId) || [];
+  if (b && Array.isArray(b[campo])) {
+    // Nuvem vazia não apaga meta/cartão que ainda só existe neste
+    // aparelho (migração pendente) — era a meta sumindo na troca.
+    if (b[campo].length === 0 && local.length) return local.map((x) => ({ ...x }));
+    return b[campo].map((x) => ({ ...x }));
+  }
+  return local;
 }
 
 async function gravarNaNuvem(budgetId, campo, lista) {

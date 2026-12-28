@@ -64,6 +64,10 @@ export function setupMetasSection(scope, variant = 'dashboard') {
 
   const render = () => {
     const metas = lerMetas(budgetIdAtual());
+    if (!metas.length && window?.appState?.carregandoOrcamento) {
+      lista.innerHTML = '<p class="servo-metas-vazia">Carregando metas deste orçamento…</p>';
+      return;
+    }
     if (!metas.length) {
       lista.innerHTML = gerenciar
         ? '<p class="servo-metas-vazia">Nenhuma meta ainda. Crie a primeira abaixo e acompanhe o progresso aqui e no Dashboard.</p>'

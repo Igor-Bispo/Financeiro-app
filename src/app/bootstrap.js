@@ -90,11 +90,20 @@ async function carregarRecorrentes(budgetId) {
 // o resto continua e os listeners em tempo real completam depois.
 // Antes, Promise.all derrubava tudo e o toast dizia "sem permissão"
 // mesmo com o Dashboard carregado (print do Igor Bispo em 27/12).
+// Leitura direta com teto: getDocs pendurado (rede/iOS) não pode
+// prender o Dashboard em "Carregando…" para sempre (27/12 23h36).
+// Estourado o prazo, cai no listener/fallback e a tela destrava.
+function comTimeout(promise, ms, rotulo) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(`timeout-${rotulo}`)), ms)),
+  ]);
+}
 async function carregarDadosOrcamento(budgetId, userId) {
   const [tx, cat] = await Promise.allSettled([
-    transactionsService.loadTransactions(budgetId, userId),
-    categoriesService.loadCategories(budgetId),
-    carregarRecorrentes(budgetId)
+    comTimeout(transactionsService.loadTransactions(budgetId, userId), 6000, 'transacoes'),
+    comTimeout(categoriesService.loadCategories(budgetId), 6000, 'categorias'),
+    comTimeout(carregarRecorrentes(budgetId), 6000, 'recorrentes')
   ]);
   if (tx.status === 'rejected') logger.warn('Transações iniciais falharam; listener completa:', tx.reason?.message || tx.reason);
   if (cat.status === 'rejected') logger.warn('Categorias iniciais falharam; listener completa:', cat.reason?.message || cat.reason);
@@ -326,6 +335,26 @@ function setupGlobalEvents() {
       // sincronizados), transações, categorias, recorrentes e
       // notificações. Sem isto eles ficavam presos no orçamento antigo.
       try { window.startAllListeners?.(budget.id)?.catch?.(() => {}); } catch {}
+      // Listener de serviço já, sem esperar a leitura direta: se o
+      // getDocs pendurar, o listener entrega e destrava a tela.
+      try { transactionsService.startTransactionsListener(budget.id, userId); } catch {}
+      try { categoriesService.startCategoriesListener(budget.id); } catch {}
+      // Watchdog da troca: nunca ficar em "Carregando…" — destrava,
+      // redesenha e religa listeners uma vez.
+      setTimeout(() => {
+        if (seq !== budgetSwitchSeq) return;
+        if (window.appState?.carregandoOrcamento !== budget.id && appState.carregandoOrcamento !== budget.id) return;
+        appState.carregandoOrcamento = null;
+        try {
+          window.appState.carregandoOrcamento = null;
+          window.startAllListeners?.(budget.id)?.catch?.(() => {});
+          transactionsService.startTransactionsListener(budget.id, userId);
+          categoriesService.startCategoriesListener(budget.id);
+          window.dispatchEvent(new CustomEvent('servo:metas-updated'));
+          window.renderDashboard?.();
+          window.Snackbar?.({ message: `Entrei em "${nome}". Se algum dado demorar, ele entra sozinho em seguida.`, type: 'warning' });
+        } catch {}
+      }, 8000);
       try {
         window.dispatchEvent(new CustomEvent('servo:metas-updated'));
         window.dispatchEvent(new CustomEvent('servo:cartoes-updated'));

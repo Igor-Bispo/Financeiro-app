@@ -3850,6 +3850,7 @@ let unsubscribeBudget = null;
 let unsubscribeTransactions = null;
 let unsubscribeCategories = null;
 let unsubscribeRecorrentes = null;
+let ultimoBudgetListenerId = null;
 
 // Funcao para escutar mudancas no orcamento atual
 async function listenCurrentBudget(budgetId) {
@@ -3877,7 +3878,9 @@ async function listenCurrentBudget(budgetId) {
           cartoesMod.lerCartoesLocal, cartoesMod.salvarCartoesLocal,
           sync.chaveConteudoCartao, cartoesMod.normalizarCartao);
       }).catch(() => {});
-      if (syncMudou) {
+      const primeiroSnapshotDesteOrcamento = ultimoBudgetListenerId !== budgetId;
+      ultimoBudgetListenerId = budgetId;
+      if (syncMudou || primeiroSnapshotDesteOrcamento) {
         try {
           window.dispatchEvent(new CustomEvent('servo:metas-updated'));
           window.dispatchEvent(new CustomEvent('servo:cartoes-updated'));
@@ -4006,6 +4009,7 @@ async function listenTransactions(budgetId) {
       console.error('❌ Erro no listener de transacoes:', error);
       window.appState.transacoesError = mensagemErroAcesso(error, 'acompanhar as transações');
       // Listener de orçamento antigo não vira toast; dados já na tela também não.
+      if (window.appState.carregandoOrcamento === budgetId) { window.appState.carregandoOrcamento = null; window.renderDashboard?.(); }
       if (String(window.appState.currentBudget?.id || '') === String(budgetId) && !(window.appState.transactions?.length)) window.Snackbar?.({ message: window.appState.transacoesError, type: 'error' });
     }
   );
@@ -4175,11 +4179,15 @@ async function startAllListeners(budgetId) {
   // Parar listeners anteriores
   stopAllListeners();
 
-  await listenCurrentBudget(budgetId);
-  await listenTransactions(budgetId);
-  await listenCategories(budgetId);
-  await listenRecorrentes(budgetId);
-  await listenNotifications();
+  // Em paralelo: um listener lento/pendurado não prende os outros
+  // (troca de orçamento ficava em "Carregando…" — 27/12 23h36).
+  await Promise.allSettled([
+    listenCurrentBudget(budgetId),
+    listenTransactions(budgetId),
+    listenCategories(budgetId),
+    listenRecorrentes(budgetId),
+    listenNotifications(),
+  ]);
 
   console.log('✅ Todos os listeners iniciados');
   console.log('ðŸ" Verificando se listeners estao ativos:', {
@@ -4204,23 +4212,20 @@ async function startAllListeners(budgetId) {
 function stopAllListeners() {
   console.log('🛑 Parando todos os listeners...');
 
-  const listeners = [
-    'unsubscribeBudget',
-    'unsubscribeTransactions',
-    'unsubscribeCategories',
-    'unsubscribeRecorrentes',
-    'unsubscribeNotifications'
+  // As variáveis são do módulo, não do window: parar de verdade,
+  // senão listener do orçamento antigo continua escrevendo na tela.
+  const pares = [
+    ['unsubscribeBudget', () => unsubscribeBudget, (v) => { unsubscribeBudget = v; }],
+    ['unsubscribeTransactions', () => unsubscribeTransactions, (v) => { unsubscribeTransactions = v; }],
+    ['unsubscribeCategories', () => unsubscribeCategories, (v) => { unsubscribeCategories = v; }],
+    ['unsubscribeRecorrentes', () => unsubscribeRecorrentes, (v) => { unsubscribeRecorrentes = v; }],
+    ['unsubscribeNotifications', () => window.unsubscribeNotifications, (v) => { window.unsubscribeNotifications = v; }],
   ];
-
-  listeners.forEach(listenerName => {
-    if (window[listenerName]) {
-      try {
-        window[listenerName]();
-        window[listenerName] = null;
-        console.log(`✅ Listener ${listenerName} parado`);
-      } catch (error) {
-        console.error(`❌ Erro ao parar listener ${listenerName}:`, error);
-      }
+  pares.forEach(([nome, ler, gravar]) => {
+    const fn = ler();
+    if (fn) {
+      try { fn(); gravar(null); console.log(`✅ Listener ${nome} parado`); }
+      catch (error) { console.error(`❌ Erro ao parar listener ${nome}:`, error); }
     }
   });
 
