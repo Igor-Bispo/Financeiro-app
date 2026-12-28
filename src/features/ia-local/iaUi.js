@@ -18,6 +18,25 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dataBr = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR') : '');
 
+// Sessão de voz compartilhada entre aberturas da folha: no iOS, criar um
+// reconhecimento novo enquanto o anterior ainda libera o microfone faz a
+// nova sessão nascer morta (fica “Ouvindo” sem detectar nada). Por isso a
+// sessão anterior é abortada e aguardada antes de qualquer nova escuta.
+let sessaoVozIa = null; // { id, rec, encerrada: Promise }
+let seqVozIa = 0;
+let ultimoFimVozIa = 0;
+function abortarVozIaAnterior() {
+  const anterior = sessaoVozIa;
+  if (!anterior) return Promise.resolve();
+  sessaoVozIa = null;
+  try { anterior.rec.abort(); } catch { try { anterior.rec.stop(); } catch {} }
+  // Espera o onend real, mas nunca trava a interface esperando o iOS.
+  return Promise.race([
+    anterior.encerrada,
+    new Promise((r) => setTimeout(r, 1200)),
+  ]);
+}
+
 // ---------------- Análise: resumo 3 linhas + suspeitos acionáveis ----------------
 export function iaCardHtml({ resumo, analise, transacoes, categorias, ano, mes, nomeMes }) {
   // IA desligada: card some da Análise (manual e resto intactos).
@@ -252,6 +271,9 @@ export async function abrirFalarOuEscrever(opcoes = {}) {
   let estado = null;
   let reconhecimento = null;
   let ouvindo = false;
+  let sessaoAtual = 0;
+  let timersVoz = [];
+  const limparTimersVoz = () => { timersVoz.forEach(clearTimeout); timersVoz = []; };
 
   // Teclado aberto não cobre prévia/botões: folha acompanha a área visível.
   const ajustarViewport = () => {
@@ -261,7 +283,11 @@ export async function abrirFalarOuEscrever(opcoes = {}) {
   window.visualViewport?.addEventListener('resize', ajustarViewport);
 
   const fechar = () => {
-    try { reconhecimento?.stop(); } catch {}
+    sessaoAtual += 1; // eventos da sessão fechada são ignorados
+    limparTimersVoz();
+    ouvindo = false;
+    abortarVozIaAnterior();
+    reconhecimento = null;
     window.visualViewport?.removeEventListener('resize', ajustarViewport);
     overlay.remove();
     try { abridor?.focus?.({ preventScroll: true }); } catch {}
@@ -522,52 +548,166 @@ export async function abrirFalarOuEscrever(opcoes = {}) {
   });
 
   // Microfone do navegador (quando existe e a voz está ligada).
+  // Ciclo de vida pensado para o iOS: sessão limpa a cada toque, anterior
+  // abortada/aguardada, “Ouvindo” só depois do onstart real, watchdog de
+  // início/sem-fala/total, uma nova tentativa automática se a sessão nascer
+  // morta, erro sempre visível e botão de parar que aborta na hora.
   const micBtn = overlay.querySelector('#ia-mic');
-  micBtn?.addEventListener('click', () => {
-    if (!Reconhecimento || !vozLigada) return;
-    if (ouvindo) { try { reconhecimento?.stop(); } catch {} return; }
-    reconhecimento = new Reconhecimento();
-    reconhecimento.lang = 'pt-BR';
-    reconhecimento.interimResults = true;
-    reconhecimento.continuous = false;
+  const pintarMic = (ouvindoAgora) => {
+    micBtn?.setAttribute('aria-pressed', ouvindoAgora ? 'true' : 'false');
+    if (micBtn) micBtn.textContent = ouvindoAgora ? '⏹️' : '🎤';
+    micBtn?.setAttribute('aria-label', ouvindoAgora ? 'Parar microfone' : 'Falar pelo microfone');
+  };
+  const encerrarUiVoz = (mensagem) => {
+    ouvindo = false;
+    limparTimersVoz();
+    pintarMic(false);
+    if (mensagem !== undefined) mostrarErro(mensagem);
+  };
+
+  async function iniciarEscuta(tentativa = 0) {
+    const id = ++sessaoAtual;
     ouvindo = true;
-    micBtn.setAttribute('aria-pressed', 'true');
-    micBtn.textContent = '⏹️';
-    mostrarErro('Ouvindo… fale a frase, ex.: “gastei 50 no mercado ontem”.');
-    reconhecimento.onresult = (event) => {
-      let texto = '';
-      for (const resultado of event.results) texto += resultado[0]?.transcript || '';
-      if (texto.trim()) {
-        // Se já há prévia, a fala nova pode ser correção natural.
-        if (estado && aplicarCorrecaoIa(estado, texto, { categorias, cartoes })) {
-          fraseEl.value = texto.trim();
-          overlay.querySelector('#ia-corrigir-frase').click();
-        } else {
-          fraseEl.value = texto.trim();
-          interpretar(fraseEl.value);
-        }
+    pintarMic(true);
+    mostrarErro('Preparando microfone…');
+    // Para a sessão anterior (desta ou de outra abertura) e espera liberar.
+    await abortarVozIaAnterior();
+    const esperaCooldown = Math.max(0, 350 - (Date.now() - ultimoFimVozIa));
+    if (esperaCooldown) await new Promise((r) => setTimeout(r, esperaCooldown));
+    if (id !== sessaoAtual || !overlay.isConnected) return; // fechou/parou
+
+    const rec = new Reconhecimento();
+    reconhecimento = rec;
+    rec.lang = 'pt-BR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    try { rec.maxAlternatives = 1; } catch {}
+    let resolveEncerrada;
+    const encerrada = new Promise((r) => { resolveEncerrada = r; });
+    sessaoVozIa = { id, rec, encerrada };
+    const inicio = Date.now();
+    let comecou = false;
+    let ouviuAlgo = false;
+    let textoFinal = '';
+    let textoParcial = '';
+    let erroMostrado = false;
+    let paradaManual = false;
+    let retentando = false;
+    rec.__pararManual = () => { paradaManual = true; };
+
+    const falharERetentar = (mensagem) => {
+      if (id !== sessaoAtual) return;
+      try { rec.abort(); } catch {}
+      if (tentativa < 1 && overlay.isConnected) {
+        retentando = true;
+        mostrarErro('O microfone não respondeu. Tentando de novo…');
+        timersVoz.push(setTimeout(() => { if (id === sessaoAtual) iniciarEscuta(tentativa + 1); }, 450));
+      } else {
+        encerrarUiVoz(mensagem);
       }
     };
-    reconhecimento.onerror = (event) => {
+
+    // Watchdogs: sem onstart em 4s = sessão morta; sem fala em 10s após
+    // começar = encerra com aviso; teto total de 20s.
+    timersVoz.push(setTimeout(() => {
+      if (id === sessaoAtual && !comecou && !ouviuAlgo) {
+        falharERetentar('O microfone não respondeu neste aparelho. Toque no microfone para tentar de novo ou dite pelo teclado.');
+      }
+    }, 4000));
+    timersVoz.push(setTimeout(() => {
+      if (id === sessaoAtual && comecou && !ouviuAlgo) {
+        try { rec.abort(); } catch {}
+        encerrarUiVoz('Não ouvi nenhuma fala. Toque no microfone e fale perto dele, ou escreva a frase.');
+      }
+    }, 14000));
+    timersVoz.push(setTimeout(() => {
+      if (id === sessaoAtual) {
+        try { rec.stop(); } catch {}
+        if (!textoFinal && !textoParcial) {
+          encerrarUiVoz('Tempo de escuta encerrado sem frase completa. Toque no microfone e tente de novo, ou escreva.');
+        }
+      }
+    }, 20000));
+
+    rec.onstart = () => {
+      if (id !== sessaoAtual) return;
+      comecou = true;
+      mostrarErro('Ouvindo… fale a frase, ex.: “gastei 50 no mercado ontem”.');
+    };
+    rec.onresult = (event) => {
+      if (id !== sessaoAtual) return;
+      ouviuAlgo = true;
+      let parcial = '';
+      for (const resultado of event.results) {
+        const texto = resultado[0]?.transcript || '';
+        if (resultado.isFinal) textoFinal += texto;
+        else parcial += texto;
+      }
+      textoParcial = parcial;
+      const texto = (textoFinal || textoParcial).trim();
+      if (texto) fraseEl.value = texto;
+      if (textoFinal.trim()) {
+        // Só interpreta no resultado final; parcial só mostra na tela.
+        if (estado && aplicarCorrecaoIa(estado, textoFinal, { categorias, cartoes })) {
+          overlay.querySelector('#ia-corrigir-frase').click();
+        } else {
+          interpretar(textoFinal.trim());
+        }
+        mostrarErro('');
+      }
+    };
+    rec.onerror = (event) => {
+      if (id !== sessaoAtual || paradaManual) return;
       const mensagens = {
         'not-allowed': 'Microfone não liberado. Libere nas permissões do aparelho ou dite/escreva no campo — sua frase continua aqui.',
         'service-not-allowed': 'Ditado não liberado neste aparelho. Dite pelo teclado ou escreva a frase.',
         'no-speech': 'Não ouvi nenhuma fala. Toque no microfone e fale perto dele, ou escreva.',
+        'audio-capture': 'Não achei microfone neste aparelho. Dite pelo teclado ou escreva a frase.',
         network: 'O ditado do aparelho falhou. Tente de novo ou escreva a frase.',
       };
-      mostrarErro(mensagens[event.error] || 'Não consegui reconhecer a voz agora. Escreva ou dite pelo teclado.');
+      if (event.error === 'aborted' && !ouviuAlgo && Date.now() - inicio < 1500) {
+        falharERetentar('O microfone parou antes de ouvir. Toque no microfone para tentar de novo ou dite pelo teclado.');
+        return;
+      }
+      erroMostrado = true;
+      encerrarUiVoz(mensagens[event.error] || 'Não consegui reconhecer a voz agora. Toque no microfone para tentar de novo ou dite pelo teclado.');
     };
-    reconhecimento.onend = () => {
-      ouvindo = false;
-      micBtn.setAttribute('aria-pressed', 'false');
-      micBtn.textContent = '🎤';
+    rec.onend = () => {
+      ultimoFimVozIa = Date.now();
+      resolveEncerrada();
+      if (sessaoVozIa?.id === id) sessaoVozIa = null;
+      if (id !== sessaoAtual || paradaManual || retentando) return;
+      // Sessão que encerra quase na hora, sem ouvir nada: nasceu morta (iOS).
+      if (!ouviuAlgo && !erroMostrado && Date.now() - inicio < 1500) {
+        falharERetentar('O microfone parou antes de ouvir. Toque no microfone para tentar de novo ou dite pelo teclado.');
+        return;
+      }
+      if (!textoFinal.trim() && textoParcial.trim()) {
+        fraseEl.value = textoParcial.trim();
+        interpretar(textoParcial.trim());
+      }
+      encerrarUiVoz(ouviuAlgo || erroMostrado ? undefined : 'Não ouvi nenhuma fala. Toque no microfone e fale perto dele, ou escreva.');
+      if (ouviuAlgo && !erroMostrado) mostrarErro('');
     };
-    try { reconhecimento.start(); } catch {
-      ouvindo = false;
-      micBtn.setAttribute('aria-pressed', 'false');
-      micBtn.textContent = '🎤';
-      mostrarErro('Não consegui abrir o microfone. Dite pelo teclado ou escreva a frase.');
+    try {
+      rec.start();
+    } catch {
+      falharERetentar('Não consegui abrir o microfone. Toque no microfone para tentar de novo ou dite pelo teclado.');
     }
+  }
+
+  micBtn?.addEventListener('click', () => {
+    if (!Reconhecimento || !vozLigada) return;
+    if (ouvindo) {
+      // Parar de verdade: invalida a sessão, aborta e volta o botão já.
+      sessaoAtual += 1;
+      reconhecimento?.__pararManual?.();
+      abortarVozIaAnterior();
+      reconhecimento = null;
+      encerrarUiVoz('Microfone parado. Toque no microfone para falar de novo.');
+      return;
+    }
+    iniciarEscuta(0);
   });
 
   if (opcoes.frase) {
