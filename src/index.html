@@ -129,14 +129,14 @@
     #login-page #hero-canvas{display:block;width:100%;height:58px}
     #login-page .hero-chips{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center;margin:9px 0 2px;animation:heroUp .8s cubic-bezier(.22,1,.36,1) .4s both}
     #login-page .hero-chips span{font-size:10.5px;font-weight:700;color:#d9ffe9;background:rgba(25,230,140,.1);border:1px solid rgba(25,230,140,.34);padding:4px 8px;border-radius:999px;white-space:nowrap}
-    #login-page .hero-actions{margin-top:8px;animation:heroUp .8s cubic-bezier(.22,1,.36,1) .48s both}
+    #login-page .hero-actions{margin-top:8px;animation:none}
     #login-page .hero-actions>*+*{margin-top:9px}
     #login-page #btn-entrar,#login-page #biometric-login-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
     #login-page #btn-entrar{min-height:48px;border-radius:15px!important;background:#fff!important;color:#0a2144!important;border:0!important;font-size:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.35);animation:heroBtnGlow 2.8s ease-in-out infinite alternate}
     #login-page #btn-entrar:active{transform:scale(.985)}
     #login-page #biometric-login-btn{min-height:44px;border-radius:15px!important;background:rgba(255,255,255,.07)!important;color:#cfe6ff!important;border:1px solid rgba(150,200,255,.45)!important;font-size:15px!important}
     #login-page #biometric-login-btn:active{transform:scale(.985)}
-    #login-page #biometric-login-hint,#login-page #login-safari-hint p{color:#93b6e2!important;font-size:12px!important;line-height:1.45;margin:0}
+    #login-page #biometric-login-hint{min-height:34px;display:flex;align-items:center;justify-content:center}#login-page #biometric-login-hint,#login-page #login-safari-hint p{color:#93b6e2!important;font-size:12px!important;line-height:1.45;margin:0}
     #login-page #login-safari-link{color:#7CFC00;font-weight:700}
     #login-page .hero-rodape{color:#6f97c6;font-size:11px;font-weight:600;letter-spacing:.5px;margin:10px 0 0}
     @keyframes heroUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
@@ -241,7 +241,7 @@
           </button>
 
           <p id="login-alt-link" class="text-center" style="margin:10px 0 0">
-            <a href="https://controle-financeiro-b98ec.web.app/?entrar=google" style="color:#93b6e2;font-size:13px;font-weight:700;text-decoration:underline">Travou na escolha da conta? Entrar pelo caminho alternativo</a>
+            <a href="https://controle-financeiro-b98ec.web.app/?entrar=google" style="color:#93b6e2;font-size:13px;font-weight:700;text-decoration:underline">Travou na escolha da conta? Entrar pelo caminho alternativo<br><span style="font-size:11px;font-weight:600">Você sairá para controle-financeiro-b98ec.web.app, endereço oficial do Servo Finanças no Firebase.</span></a>
           </p>
 
           <div id="login-safari-hint" class="hidden text-center space-y-3">
@@ -255,7 +255,7 @@
               target="_blank"
               rel="noopener noreferrer"
               class="u-btn u-btn--outline w-full text-base flex items-center justify-center gap-2"
-            >🧭 Abrir no Safari</a>
+            >🧭 Abrir no Safari</a><p style="font-size:11px;margin:6px 0 0">Você sairá para controle-financeiro-b98ec.firebaseapp.com, endereço oficial do Servo Finanças no Firebase.</p>
           </div>
 
           <button
@@ -264,13 +264,13 @@
             class="u-btn u-btn--outline w-full text-lg md:text-xl flex items-center justify-center gap-3 btn-login-bio"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-            <span class="btn-login-text">Entrar com Biometria</span>
+            <span class="btn-login-text">Desbloquear com biometria</span>
           </button>
           <p id="biometric-login-hint" class="text-sm text-center text-gray-600 dark:text-gray-300" role="status">
             A biometria desbloqueia o app neste aparelho depois do login com Google. Ative em Configurações → Segurança.
           </p>
         </div>
-        <p class="hero-rodape">Servo Finanças · by Grupo Servo<br><a href="/privacidade.html" style="color:inherit;text-decoration:underline">Política de Privacidade</a> · <a href="/termos.html" style="color:inherit;text-decoration:underline">Termos de Uso</a></p>
+        <p class="hero-rodape">Servo Finanças · by Grupo Servo<br><a href="/sobre.html" style="color:inherit;text-decoration:underline">Sobre o Servo Finanças</a> · <a href="/privacidade.html" style="color:inherit;text-decoration:underline">Política de Privacidade</a> · <a href="/termos.html" style="color:inherit;text-decoration:underline">Termos de Uso</a></p>
       </div>
     </div>
 

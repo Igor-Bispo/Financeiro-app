@@ -141,7 +141,7 @@ export async function refreshBiometricButton() {
   let label = 'Desbloquear com biometria';
   let text = '';
   if (!config) {
-    label = 'Entrar com Biometria';
+    label = 'Desbloquear com biometria';
     text = 'Primeiro entre com Google. Depois ative o Face ID/digital em Configurações → Segurança.';
   } else if (!user?.uid) {
     text = 'Biometria ativada neste aparelho. Entre com Google uma vez para ela voltar a desbloquear o app.';
